@@ -1,0 +1,21 @@
+# Local dependencies for the services (PRD §14.3 step 4). Bound to localhost.
+# The password comes from the gitignored repo-root .env:
+#   docker compose --env-file .env -f infra/compose/docker-compose.yml up -d
+name: orbshot
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orbshot
+      POSTGRES_USER: orbshot
+      POSTGRES_PASSWORD: ${ORB_PG_PASSWORD:?set ORB_PG_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${ORB_PG_PORT:-54329}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbshot -d orbshot"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:

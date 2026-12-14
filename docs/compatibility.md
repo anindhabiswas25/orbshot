@@ -35,6 +35,18 @@ PRD §3.3 makes this a Phase 0 deliverable. Change a pin only with a recorded re
 | `@coral-xyz/anchor` | `0.32.1` | What MagicBlock's own apps use against Anchor 1.0.2 programs. Re-evaluate `@anchor-lang/core` when moving Anchor. |
 | `@solana/web3.js` | `1.98.4` | v1, for SDK compatibility. Evaluate `@solana/kit` for services in Step 6/7. |
 | `tweetnacl` | `1.0.3` | Signing the TEE auth challenge with local keys |
+| `pg` (+ `@types/pg`) | `8.23.1` | Worker (`services/worker`). INT8 is parsed as a string; amounts never pass through JS numbers. |
+
+Web3.js 1.x can't decode devnet's version-1 transactions (`getTransaction(s)` fails for the whole batch). The worker and the scripts fetch logs with a raw batched `getTransaction` (`maxSupportedTransactionVersion: 1`, JSON encoding) and only read the logs.
+
+Anchor TS's `EventParser` drops events Orbshot emits when it is invoked by another program first, which is how the VRF callback emits `PairSelected`. Use `decodeProgramEvents` from `@orbshot/sdk`, which tracks the invoke stack.
+
+## Services (Step 6)
+
+| Component | Pin | Notes |
+|---|---|---|
+| PostgreSQL | `postgres:16-alpine` | `infra/compose/docker-compose.yml`, bound to `127.0.0.1:${ORB_PG_PORT:-54329}`; password from `.env` |
+| Migrations | `migrations/*.sql` | Applied in name order by the worker at startup (`schema_migrations`); idempotent |
 
 ## External programs and accounts (devnet)
 

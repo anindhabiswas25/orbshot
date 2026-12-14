@@ -19,13 +19,11 @@ import {
   delegateBufferPdaFromDelegatedAccountAndOwnerProgram,
   delegationMetadataPdaFromDelegatedAccount,
   delegationRecordPdaFromDelegatedAccount,
-  getAuthToken,
   permissionPdaFromAccount,
 } from "@magicblock-labs/ephemeral-rollups-sdk";
-import nacl from "tweetnacl";
 import { createHash } from "node:crypto";
 import {
-  coordinate, entryScore, errorName as sdkErrorName, finalizedEntitlement, foldWinner, EMPTY_WINNER_SET, type WinnerSet,
+  coordinate, entryScore, finalizedEntitlement, foldWinner, EMPTY_WINNER_SET, type WinnerSet,
 } from "@orbshot/sdk";
 import {
   PROGRAM_ID, accounts, assert, assertDevnet, balance, chainTime, claim, clearEmptyLobby, closeVault, conn, createRound, entryPda,
@@ -34,8 +32,8 @@ import {
   writeEvidence,
 } from "./devnet.ts";
 import { expectRejected, fetchSigned, requestPair, submitSnapshot } from "./oracle.ts";
+import { TEE_RPC, perClock, sendEr, teeConnection, waitPer } from "./per.ts";
 
-const TEE_RPC = process.env.MAGIC_TEE_RPC_URL ?? "https://devnet-tee.magicblock.app";
 const TEE_VALIDATOR = new PublicKey("MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo");
 const SESSION_PROGRAM = new PublicKey("KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5");
 
@@ -52,35 +50,6 @@ const decodeShot = (data: Buffer): any => {
 
 // ------------------------------------------------------------------- PER
 
-async function teeConnection(kp: Keypair): Promise<Connection> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const { token } = await getAuthToken(TEE_RPC, kp.publicKey, (msg: Uint8Array) =>
-        Promise.resolve(nacl.sign.detached(msg, kp.secretKey)),
-      );
-      return new Connection(`${TEE_RPC}?token=${token}`, "confirmed");
-    } catch (e) {
-      if (attempt >= 3) throw e;
-      await sleep(1000 * (attempt + 1));
-    }
-  }
-}
-
-async function sendEr(er: Connection, ixs: TransactionInstruction[], signers: Keypair[]): Promise<string> {
-  const tx = new Transaction().add(...ixs);
-  tx.feePayer = signers[0]!.publicKey;
-  tx.recentBlockhash = (await er.getLatestBlockhash()).blockhash;
-  tx.sign(...signers);
-  const sig = await er.sendRawTransaction(tx.serialize(), { skipPreflight: true });
-  const res = await er.confirmTransaction(sig, "confirmed");
-  if (res.value.err) {
-    const custom = (res.value.err as { InstructionError?: [number, { Custom?: number }] }).InstructionError?.[1]?.Custom;
-    const name = custom === undefined ? undefined : sdkErrorName(custom);
-    throw Object.assign(new Error(`Error Code: ${name ?? JSON.stringify(res.value.err)}`), { sig });
-  }
-  return sig;
-}
-
 /** Expect `fn` to fail (optionally with Orbshot error `want`); records the outcome. */
 async function mustFail(step: string, want: string | null, fn: () => Promise<unknown>) {
   await expectRejected(step, want, fn);
@@ -93,21 +62,6 @@ async function readChoices(c: Connection, shot: PublicKey) {
   const rec = decodeShot(info.data);
   if (rec.revision === 0 && rec.count === 0) throw new Error("only the blank record is visible");
   return { revision: rec.revision, count: rec.count, cells: rec.cells.slice(0, rec.count) };
-}
-
-async function perClock(er: Connection): Promise<number | null> {
-  return er.getBlockTime(await er.getSlot("confirmed")).catch(() => null);
-}
-
-/** Waits for the PER clock (the one replace/seal checks) to reach `unix`. */
-async function waitPer(er: Connection, unix: number, label: string) {
-  for (let i = 0; i < 60; i++) {
-    const now = await perClock(er);
-    if (now !== null && now >= unix) return;
-    if (i % 4 === 0) console.log(`  waiting for PER ${label} (PER clock ${now})`);
-    await sleep(500);
-  }
-  throw new Error(`PER clock did not reach ${label}`);
 }
 
 // ----------------------------------------------------------- session key

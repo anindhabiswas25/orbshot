@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "description": "Orbshot client SDK: scoring math, rules/config hash, PDAs, errors",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./idl/orbshot.json": "./idl/orbshot.json"
+  },
   "scripts": {
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"

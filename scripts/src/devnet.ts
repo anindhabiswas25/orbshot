@@ -140,6 +140,15 @@ export function errorName(e: unknown): string {
   return all.match(/Error Code: (\w+)/)?.[1] ?? all.match(/custom program error: (0x[0-9a-f]+)/)?.[1] ?? msg.slice(0, 160);
 }
 
+/** Logs of transactions by signature (raw batch: devnet has v1 transactions web3.js 1.x can't decode). */
+export async function txLogs(sigs: string[]): Promise<({ err: unknown; logs: string[] } | null)[]> {
+  if (!sigs.length) return [];
+  const res: any[] = await (conn as any)._rpcBatchRequest(
+    sigs.map((s) => ({ methodName: "getTransaction", args: [s, { encoding: "json", commitment: "confirmed", maxSupportedTransactionVersion: 1 }] })),
+  );
+  return res.map((r) => (r.result ? { err: r.result.meta?.err ?? null, logs: r.result.meta?.logMessages ?? [] } : null));
+}
+
 /** Write the evidence log to docs/<dir>/<file>. */
 export function writeEvidence(dir: string, file: string) {
   const url = new URL(`docs/${dir}/`, root);
@@ -190,8 +199,9 @@ export const claim = (round: PublicKey, entryWallet: PublicKey, recipient = entr
     .claimFor()
     .accountsStrict({ round, vault: vaultPda(round), entry: entryPda(round, entryWallet), wallet: recipient })
     .rpc();
-export const closeVault = (round: PublicKey) =>
-  m.closeVault().accountsStrict({ round, vault: vaultPda(round), rentPayer: operator.publicKey }).rpc();
+/** Rent goes back to whoever paid it (the round's `rent_payer`). */
+export const closeVault = async (round: PublicKey) =>
+  m.closeVault().accountsStrict({ round, vault: vaultPda(round), rentPayer: (await fetchRound(round)).rentPayer }).rpc();
 
 export async function players(n: number): Promise<Keypair[]> {
   const ks = Array.from({ length: n }, () => Keypair.generate());

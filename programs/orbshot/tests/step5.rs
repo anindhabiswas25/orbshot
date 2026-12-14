@@ -531,3 +531,47 @@ fn settlement_guards() {
     env.cancel(&round).unwrap();
     assert_eq!(env.account::<Round>(&round).cancel_reason, custom(OrbshotError::SettlementExpired));
 }
+
+#[test]
+fn init_permission_is_idempotent_only_for_a_real_private_permission() {
+    use ephemeral_rollups_sdk::consts::{EPHEMERAL_VAULT_ID, MAGIC_PROGRAM_ID};
+    let (mut env, _) = setup5();
+    let (round, players) = ready_round(&mut env, 3);
+    let a = players[0].pubkey();
+    let shot = shot_pda(&round, &a);
+    write_shot(&mut env, &round, &a, ID, |_| {});
+    let init = |env: &mut Env| {
+        let ix = Instruction {
+            program_id: ID,
+            accounts: acc::InitPermission {
+                payer: env.keeper.pubkey(),
+                shot,
+                permission: permission_pda(&shot),
+                permission_program: PERMISSION_PROGRAM_ID,
+                ephemeral_vault: EPHEMERAL_VAULT_ID,
+                magic_program: MAGIC_PROGRAM_ID,
+            }
+            .to_account_metas(None),
+            data: ix::InitPermission {}.data(),
+        };
+        let keeper = env.keeper.insecure_clone();
+        env.send(&[ix], &keeper, &[])
+    };
+
+    // The real private permission: a no-op.
+    set_permission(&mut env, &shot, true);
+    init(&mut env).unwrap();
+    // A public permission is not accepted as "exists".
+    set_permission(&mut env, &shot, false);
+    expect_err(init(&mut env), OrbshotError::InvalidDelegation);
+    // Lamports alone (a stranger pre-funding the PDA) are not a permission:
+    // creation is attempted (the permission program isn't loaded here, so
+    // the CPI fails) instead of silently returning Ok.
+    env.svm
+        .set_account(
+            permission_pda(&shot),
+            Account { lamports: 1_000_000, data: vec![], owner: SYSTEM, executable: false, rent_epoch: 0 },
+        )
+        .unwrap();
+    assert!(init(&mut env).is_err(), "lamports-only decoy must not count as a permission");
+}

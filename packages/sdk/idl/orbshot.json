@@ -1,0 +1,4308 @@
+{
+  "address": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+  "metadata": {
+    "name": "orbshot",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Orbshot on-chain program (devnet only in v1)"
+  },
+  "docs": [
+    "`#[ephemeral]` adds the undelegation callback the delegation program",
+    "invokes when a ShotRecord is returned to base."
+  ],
+  "instructions": [
+    {
+      "name": "accept_admin",
+      "discriminator": [
+        112,
+        42,
+        45,
+        90,
+        116,
+        181,
+        13,
+        170
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending_admin",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_timeout",
+      "discriminator": [
+        26,
+        110,
+        181,
+        18,
+        120,
+        25,
+        207,
+        14
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.rules_version",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "check_rules",
+      "docs": [
+        "Read-only helper: validates `rules` and returns its config hash, so",
+        "clients can check their hash against the program's."
+      ],
+      "discriminator": [
+        130,
+        160,
+        207,
+        65,
+        251,
+        185,
+        204,
+        50
+      ],
+      "accounts": [],
+      "args": [
+        {
+          "name": "rules",
+          "type": {
+            "defined": {
+              "name": "RulesConfig"
+            }
+          }
+        }
+      ],
+      "returns": {
+        "array": [
+          "u8",
+          32
+        ]
+      }
+    },
+    {
+      "name": "claim_for",
+      "discriminator": [
+        245,
+        67,
+        97,
+        44,
+        59,
+        223,
+        144,
+        1
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "vault",
+            "entry"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "docs": [
+            "The original entry wallet; no alternate recipient is possible."
+          ],
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_vault",
+      "discriminator": [
+        141,
+        103,
+        17,
+        126,
+        72,
+        75,
+        29,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "docs": [
+            "unsolicited surplus (PRD §9.1, v1 policy)."
+          ],
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "consume_vrf",
+      "discriminator": [
+        147,
+        13,
+        167,
+        195,
+        209,
+        51,
+        78,
+        64
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "Scoped VRF identity PDA, bound to this program. Its presence as a signer proves",
+            "the callback was issued by the VRF program for this program."
+          ],
+          "signer": true,
+          "address": "BARKvDQ4qx6K8qDtVBdjSN1pvgf5RSbmuH8ksSxW1MRC"
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules"
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_round",
+      "discriminator": [
+        229,
+        218,
+        236,
+        169,
+        231,
+        80,
+        134,
+        112
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.active_rules_version",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "expected_round_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Keeper or any funded payer; pays round and vault rent and gets the",
+            "vault rent back on close."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "expected_round_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "delegate_shot",
+      "discriminator": [
+        140,
+        174,
+        91,
+        150,
+        75,
+        83,
+        112,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "round",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "buffer_shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                102,
+                10,
+                255,
+                70,
+                93,
+                97,
+                144,
+                184,
+                52,
+                17,
+                1,
+                15,
+                76,
+                76,
+                86,
+                168,
+                147,
+                47,
+                12,
+                159,
+                189,
+                113,
+                1,
+                76,
+                210,
+                57,
+                210,
+                84,
+                36,
+                64,
+                168,
+                132
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "validator",
+          "address": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
+        },
+        {
+          "name": "owner_program",
+          "address": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "finalize_round",
+      "discriminator": [
+        239,
+        160,
+        254,
+        11,
+        254,
+        144,
+        53,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.rules_version",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_permission",
+      "discriminator": [
+        66,
+        14,
+        153,
+        250,
+        187,
+        36,
+        179,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot.round",
+                "account": "ShotRecord"
+              },
+              {
+                "kind": "account",
+                "path": "shot.wallet",
+                "account": "ShotRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "permission",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  114,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110,
+                  58
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                136,
+                161,
+                10,
+                196,
+                33,
+                152,
+                1,
+                214,
+                246,
+                106,
+                29,
+                60,
+                6,
+                152,
+                192,
+                102,
+                169,
+                175,
+                212,
+                217,
+                180,
+                252,
+                231,
+                71,
+                151,
+                141,
+                209,
+                5,
+                168,
+                212,
+                103,
+                82
+              ]
+            }
+          }
+        },
+        {
+          "name": "permission_program",
+          "address": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1"
+        },
+        {
+          "name": "ephemeral_vault",
+          "writable": true,
+          "address": "MagicVau1t999999999999999999999999999999999"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_shot",
+      "discriminator": [
+        167,
+        26,
+        182,
+        108,
+        72,
+        1,
+        53,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Storage sponsor: pays the record and its future permission rent."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.rules_version",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program",
+          "address": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "admin",
+          "type": "pubkey"
+        },
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "join_round",
+      "discriminator": [
+        191,
+        222,
+        86,
+        25,
+        234,
+        174,
+        157,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "docs": [
+            "`init_if_needed` so a second join returns `AlreadyJoined` instead of a",
+            "generic \"account in use\" error; the handler rejects initialized entries."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "docs": [
+            "Deposits the entry from its own balance."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays Entry rent. May be the wallet itself or a sponsor."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "expected_rules_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "entry_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "mark_ready",
+      "discriminator": [
+        12,
+        90,
+        62,
+        28,
+        65,
+        49,
+        62,
+        228
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "seats",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "process_undelegation",
+      "discriminator": [
+        196,
+        28,
+        41,
+        206,
+        48,
+        37,
+        51,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "base_account",
+          "writable": true
+        },
+        {
+          "name": "buffer",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  110,
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101,
+                  45,
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "base_account"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                181,
+                183,
+                0,
+                225,
+                242,
+                87,
+                58,
+                192,
+                204,
+                6,
+                34,
+                1,
+                52,
+                74,
+                207,
+                151,
+                184,
+                53,
+                6,
+                235,
+                140,
+                229,
+                25,
+                152,
+                204,
+                98,
+                126,
+                24,
+                147,
+                128,
+                167,
+                62
+              ]
+            }
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "account_seeds",
+          "type": {
+            "vec": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_admin",
+      "discriminator": [
+        121,
+        214,
+        199,
+        212,
+        87,
+        39,
+        117,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "publish_rules",
+      "discriminator": [
+        213,
+        245,
+        134,
+        186,
+        168,
+        25,
+        143,
+        233
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "rules.version"
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "rules",
+          "type": {
+            "defined": {
+              "name": "RulesConfig"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_reveal",
+      "discriminator": [
+        77,
+        207,
+        156,
+        152,
+        103,
+        106,
+        158,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shot",
+          "docs": [
+            "Must be back under this program's ownership: `Account` checks the",
+            "owner, discriminator and (with the seeds) that it is the canonical PDA."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "replace_shots",
+      "discriminator": [
+        49,
+        48,
+        3,
+        44,
+        21,
+        229,
+        205,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "docs": [
+            "The owning wallet, or a session signer for it."
+          ],
+          "signer": true
+        },
+        {
+          "name": "shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot.round",
+                "account": "ShotRecord"
+              },
+              {
+                "kind": "account",
+                "path": "shot.wallet",
+                "account": "ShotRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "permission",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  101,
+                  114,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110,
+                  58
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                136,
+                161,
+                10,
+                196,
+                33,
+                152,
+                1,
+                214,
+                246,
+                106,
+                29,
+                60,
+                6,
+                152,
+                192,
+                102,
+                169,
+                175,
+                212,
+                217,
+                180,
+                252,
+                231,
+                71,
+                151,
+                141,
+                209,
+                5,
+                168,
+                212,
+                103,
+                82
+              ]
+            }
+          }
+        },
+        {
+          "name": "session_token",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "revision",
+          "type": "u32"
+        },
+        {
+          "name": "cells",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "request_pair",
+      "discriminator": [
+        164,
+        250,
+        113,
+        160,
+        122,
+        149,
+        16,
+        240
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Funded keeper; pays the VRF request fee."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true,
+          "address": "Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh"
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "schedule_round",
+      "discriminator": [
+        83,
+        64,
+        226,
+        38,
+        249,
+        64,
+        180,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.rules_version",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "score_entry",
+      "discriminator": [
+        231,
+        190,
+        137,
+        114,
+        174,
+        90,
+        253,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "seal_and_return_shot",
+      "discriminator": [
+        101,
+        135,
+        255,
+        215,
+        131,
+        50,
+        197,
+        55
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "shot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shot.round",
+                "account": "ShotRecord"
+              },
+              {
+                "kind": "account",
+                "path": "shot.wallet",
+                "account": "ShotRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "seal_lobby",
+      "discriminator": [
+        6,
+        47,
+        240,
+        158,
+        65,
+        225,
+        55,
+        87
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.rules_version",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_pause",
+      "discriminator": [
+        63,
+        32,
+        154,
+        2,
+        56,
+        103,
+        79,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "submit_snapshot",
+      "docs": [
+        "`message` must stay the first argument (see `instructions::oracle`)."
+      ],
+      "discriminator": [
+        38,
+        160,
+        21,
+        51,
+        100,
+        75,
+        87,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Anyone. Pays the evidence rent and the verifier's per-update fee."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "docs": [
+            "Written only if an out-of-bounds return cancels the round."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.round_id",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rules"
+        },
+        {
+          "name": "evidence",
+          "docs": [
+            "`init_if_needed`: a replay reaches the handler, which treats an",
+            "identical proof as a no-op and a conflicting one as an incident."
+          ],
+          "writable": true
+        },
+        {
+          "name": "pyth_program",
+          "address": "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt"
+        },
+        {
+          "name": "pyth_storage",
+          "address": "3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL"
+        },
+        {
+          "name": "pyth_treasury",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "instructions_sysvar",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "message",
+          "type": "bytes"
+        },
+        {
+          "name": "kind",
+          "type": {
+            "defined": {
+              "name": "SnapshotKind"
+            }
+          }
+        },
+        {
+          "name": "ed25519_ix_index",
+          "type": "u16"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Entry",
+      "discriminator": [
+        63,
+        18,
+        152,
+        113,
+        215,
+        246,
+        221,
+        250
+      ]
+    },
+    {
+      "name": "Evidence",
+      "discriminator": [
+        160,
+        73,
+        93,
+        206,
+        99,
+        242,
+        62,
+        92
+      ]
+    },
+    {
+      "name": "Round",
+      "discriminator": [
+        87,
+        127,
+        165,
+        51,
+        73,
+        78,
+        116,
+        174
+      ]
+    },
+    {
+      "name": "Rules",
+      "discriminator": [
+        12,
+        186,
+        182,
+        174,
+        196,
+        165,
+        88,
+        15
+      ]
+    },
+    {
+      "name": "ShotRecord",
+      "discriminator": [
+        110,
+        41,
+        141,
+        77,
+        170,
+        89,
+        149,
+        86
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ClaimPaid",
+      "discriminator": [
+        212,
+        155,
+        88,
+        118,
+        128,
+        99,
+        132,
+        42
+      ]
+    },
+    {
+      "name": "EntryScored",
+      "discriminator": [
+        241,
+        167,
+        213,
+        236,
+        50,
+        68,
+        93,
+        1
+      ]
+    },
+    {
+      "name": "LobbySealed",
+      "discriminator": [
+        9,
+        127,
+        107,
+        6,
+        196,
+        251,
+        47,
+        210
+      ]
+    },
+    {
+      "name": "OrbSettled",
+      "discriminator": [
+        219,
+        25,
+        194,
+        214,
+        162,
+        160,
+        218,
+        0
+      ]
+    },
+    {
+      "name": "PairRequested",
+      "discriminator": [
+        132,
+        6,
+        231,
+        47,
+        112,
+        25,
+        143,
+        191
+      ]
+    },
+    {
+      "name": "PairSelected",
+      "discriminator": [
+        142,
+        5,
+        77,
+        216,
+        110,
+        157,
+        190,
+        143
+      ]
+    },
+    {
+      "name": "PlayerJoined",
+      "discriminator": [
+        39,
+        144,
+        49,
+        106,
+        108,
+        210,
+        183,
+        38
+      ]
+    },
+    {
+      "name": "RevealRegistered",
+      "discriminator": [
+        14,
+        28,
+        46,
+        129,
+        162,
+        252,
+        255,
+        113
+      ]
+    },
+    {
+      "name": "RoundCancelled",
+      "discriminator": [
+        238,
+        141,
+        105,
+        175,
+        182,
+        158,
+        15,
+        7
+      ]
+    },
+    {
+      "name": "RoundCreated",
+      "discriminator": [
+        16,
+        19,
+        68,
+        117,
+        87,
+        198,
+        7,
+        124
+      ]
+    },
+    {
+      "name": "RoundFinalized",
+      "discriminator": [
+        43,
+        187,
+        17,
+        193,
+        36,
+        241,
+        48,
+        82
+      ]
+    },
+    {
+      "name": "RoundReady",
+      "discriminator": [
+        122,
+        180,
+        58,
+        49,
+        4,
+        159,
+        10,
+        89
+      ]
+    },
+    {
+      "name": "RoundScheduled",
+      "discriminator": [
+        236,
+        220,
+        109,
+        142,
+        13,
+        52,
+        77,
+        255
+      ]
+    },
+    {
+      "name": "ShotDelegated",
+      "discriminator": [
+        197,
+        155,
+        122,
+        162,
+        253,
+        148,
+        68,
+        180
+      ]
+    },
+    {
+      "name": "SnapshotAccepted",
+      "discriminator": [
+        151,
+        157,
+        38,
+        11,
+        187,
+        3,
+        245,
+        211
+      ]
+    },
+    {
+      "name": "SnapshotConflict",
+      "discriminator": [
+        163,
+        183,
+        91,
+        81,
+        46,
+        190,
+        2,
+        130
+      ]
+    },
+    {
+      "name": "VaultClosed",
+      "discriminator": [
+        238,
+        129,
+        38,
+        228,
+        227,
+        118,
+        249,
+        215
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "WrongClusterConfig",
+      "msg": "Client/deployment cluster configuration mismatch"
+    },
+    {
+      "code": 6001,
+      "name": "Paused",
+      "msg": "Protocol is paused for new rounds and joins"
+    },
+    {
+      "code": 6002,
+      "name": "WrongPhase",
+      "msg": "Instruction not allowed in the current round phase"
+    },
+    {
+      "code": 6003,
+      "name": "LobbyExpired",
+      "msg": "Lobby deadline has passed"
+    },
+    {
+      "code": 6004,
+      "name": "LobbyFull",
+      "msg": "Lobby is full"
+    },
+    {
+      "code": 6005,
+      "name": "AlreadyJoined",
+      "msg": "Wallet already joined this round"
+    },
+    {
+      "code": 6006,
+      "name": "WrongEntryAmount",
+      "msg": "Entry amount does not match the rules"
+    },
+    {
+      "code": 6007,
+      "name": "InsufficientPlayers",
+      "msg": "Not enough players"
+    },
+    {
+      "code": 6008,
+      "name": "WrongRound",
+      "msg": "Account belongs to a different round"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidRoster",
+      "msg": "Roster is invalid"
+    },
+    {
+      "code": 6010,
+      "name": "WrongRulesHash",
+      "msg": "Rules hash does not match"
+    },
+    {
+      "code": 6011,
+      "name": "VrfAlreadyRequested",
+      "msg": "VRF already requested for this round"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidVrfCallback",
+      "msg": "Invalid VRF callback"
+    },
+    {
+      "code": 6013,
+      "name": "PrepExpired",
+      "msg": "Preparation deadline has passed"
+    },
+    {
+      "code": 6014,
+      "name": "NotReady",
+      "msg": "Round is not ready"
+    },
+    {
+      "code": 6015,
+      "name": "InputClosed",
+      "msg": "Shot input window is closed"
+    },
+    {
+      "code": 6016,
+      "name": "InvalidShotCount",
+      "msg": "Shot list must contain 1 or 2 cells"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidCell",
+      "msg": "Cell out of range or shot list not in ascending order"
+    },
+    {
+      "code": 6018,
+      "name": "DuplicateCell",
+      "msg": "Duplicate cell in shot list"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidRevision",
+      "msg": "Shot revision is not the next revision"
+    },
+    {
+      "code": 6020,
+      "name": "UnauthorizedSession",
+      "msg": "Session is not authorized for this wallet"
+    },
+    {
+      "code": 6021,
+      "name": "InvalidExecutionLane",
+      "msg": "Instruction executed in the wrong lane (base vs PER)"
+    },
+    {
+      "code": 6022,
+      "name": "RevealTooEarly",
+      "msg": "Reveal before the round has closed"
+    },
+    {
+      "code": 6023,
+      "name": "InvalidDelegation",
+      "msg": "Invalid delegation or permission record"
+    },
+    {
+      "code": 6024,
+      "name": "MissingReveal",
+      "msg": "A required reveal is missing"
+    },
+    {
+      "code": 6025,
+      "name": "SnapshotTooEarly",
+      "msg": "Snapshot submitted before its timestamp"
+    },
+    {
+      "code": 6026,
+      "name": "InvalidOracleProof",
+      "msg": "Oracle proof failed verification"
+    },
+    {
+      "code": 6027,
+      "name": "WrongFeed",
+      "msg": "Wrong price feed"
+    },
+    {
+      "code": 6028,
+      "name": "WrongTimestamp",
+      "msg": "Wrong snapshot timestamp"
+    },
+    {
+      "code": 6029,
+      "name": "StalePrice",
+      "msg": "Price update is too old"
+    },
+    {
+      "code": 6030,
+      "name": "BadConfidence",
+      "msg": "Price confidence is too wide"
+    },
+    {
+      "code": 6031,
+      "name": "InvalidPrice",
+      "msg": "Price outside allowed bounds"
+    },
+    {
+      "code": 6032,
+      "name": "ArithmeticOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6033,
+      "name": "AlreadyFinalized",
+      "msg": "Round already finalized"
+    },
+    {
+      "code": 6034,
+      "name": "SettlementExpired",
+      "msg": "Settlement deadline has passed"
+    },
+    {
+      "code": 6035,
+      "name": "NoEntitlement",
+      "msg": "No entitlement for this entry"
+    },
+    {
+      "code": 6036,
+      "name": "AlreadyClaimed",
+      "msg": "Entitlement already claimed"
+    },
+    {
+      "code": 6037,
+      "name": "VaultInsolvent",
+      "msg": "Vault cannot cover tracked liabilities"
+    },
+    {
+      "code": 6038,
+      "name": "OutstandingLiability",
+      "msg": "Vault still has outstanding liabilities"
+    },
+    {
+      "code": 6039,
+      "name": "InvalidStep",
+      "msg": "Cell step outside allowed bounds"
+    },
+    {
+      "code": 6040,
+      "name": "InvalidRules",
+      "msg": "Rules failed validation"
+    },
+    {
+      "code": 6041,
+      "name": "MissingShotRecord",
+      "msg": "A seat has no blank shot record yet"
+    }
+  ],
+  "types": [
+    {
+      "name": "AssetProfile",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset_id",
+            "docs": [
+              "Orbshot's own asset ID. Not the Lazer feed ID."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "ticker",
+            "docs": [
+              "ASCII, zero-padded."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "lazer_feed_id",
+            "docs": [
+              "Pyth Pro (Lazer) numeric feed ID."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "exponent",
+            "docs": [
+              "Fixed price exponent; opening and closing snapshots must match it."
+            ],
+            "type": "i8"
+          },
+          {
+            "name": "cell_step_ppb",
+            "type": "u64"
+          },
+          {
+            "name": "er_feed",
+            "docs": [
+              "MagicBlock ER price feed account (display only, never settlement)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "er_feed_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "profile_version",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Global singleton `[b\"config\"]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_admin",
+            "docs": [
+              "`Pubkey::default()` when no rotation is pending."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "docs": [
+              "Blocks new rounds and joins only; existing obligations are unaffected."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "active_rules_version",
+            "docs": [
+              "0 until the first `publish_rules`."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "next_round_id",
+            "type": "u64"
+          },
+          {
+            "name": "active_round",
+            "docs": [
+              "The one nonterminal round, or `Pubkey::default()`."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entry",
+      "docs": [
+        "One wallet's seat `[b\"entry\", round, wallet]`. Kept as a proof record."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "deposit_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "joined_at",
+            "type": "i64"
+          },
+          {
+            "name": "rent_payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "revealed",
+            "type": "bool"
+          },
+          {
+            "name": "shot_count",
+            "type": "u8"
+          },
+          {
+            "name": "cells",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "scored",
+            "type": "bool"
+          },
+          {
+            "name": "score",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          },
+          {
+            "name": "claimed_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "reserved",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EntryScored",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "valid",
+            "type": "bool"
+          },
+          {
+            "name": "score",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Evidence",
+      "docs": [
+        "Write-once settlement evidence `[b\"evidence\", round, kind_u8]` (PRD §5.1).",
+        "Everything here came out of a Pyth payload verified on chain; index 0 is",
+        "the X asset and index 1 the Y asset."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": {
+              "defined": {
+                "name": "SnapshotKind"
+              }
+            }
+          },
+          {
+            "name": "timestamp_us",
+            "type": "u64"
+          },
+          {
+            "name": "channel_id",
+            "docs": [
+              "Signed channel ID (Pyth `ChannelId`; 3 = fixed_rate@200ms)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "feed_ids",
+            "type": {
+              "array": [
+                "u32",
+                2
+              ]
+            }
+          },
+          {
+            "name": "prices",
+            "type": {
+              "array": [
+                "i64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "exponents",
+            "type": {
+              "array": [
+                "i16",
+                2
+              ]
+            }
+          },
+          {
+            "name": "confidences",
+            "type": {
+              "array": [
+                "i64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "feed_update_us",
+            "type": {
+              "array": [
+                "u64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "payload_hash",
+            "docs": [
+              "SHA-256 of the signed payload (the bytes the Ed25519 signature covers)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "signer",
+            "docs": [
+              "Trusted Pyth signer that signed the payload."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "docs": [
+              "Verifier program that checked it."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "submitter",
+            "type": "pubkey"
+          },
+          {
+            "name": "submitted_at",
+            "type": "i64"
+          },
+          {
+            "name": "submitted_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LobbySealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "entry_count",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrbSettled",
+      "docs": [
+        "Both snapshots accepted: the orb's final position in micro-cells."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "x",
+            "type": "i64"
+          },
+          {
+            "name": "y",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PairRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "caller_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PairSelected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "asset_x",
+            "type": "u16"
+          },
+          {
+            "name": "asset_y",
+            "type": "u16"
+          },
+          {
+            "name": "randomness",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PlayerJoined",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry_count",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RevealRegistered",
+      "docs": [
+        "Emitted only after close, when shot cells become public."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "shot_count",
+            "type": "u8"
+          },
+          {
+            "name": "cells",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Round",
+      "docs": [
+        "One round `[b\"round\", id_u64_le]`. Fixed size: never reallocated."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "RoundStatus"
+              }
+            }
+          },
+          {
+            "name": "cancel_reason",
+            "docs": [
+              "OrbshotError code (6000+) that cancelled the round, else 0."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "rules",
+            "type": "pubkey"
+          },
+          {
+            "name": "rules_version",
+            "type": "u32"
+          },
+          {
+            "name": "rules_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "entry_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "min_players",
+            "type": "u8"
+          },
+          {
+            "name": "max_players",
+            "type": "u8"
+          },
+          {
+            "name": "rent_payer",
+            "docs": [
+              "Paid round + vault rent; receives vault rent back on close."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "lobby_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "sealed_at",
+            "type": "i64"
+          },
+          {
+            "name": "prep_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "t0",
+            "type": "i64"
+          },
+          {
+            "name": "t_lock",
+            "type": "i64"
+          },
+          {
+            "name": "t_end",
+            "type": "i64"
+          },
+          {
+            "name": "settle_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "ready",
+            "type": "bool"
+          },
+          {
+            "name": "entry_count",
+            "type": "u8"
+          },
+          {
+            "name": "roster",
+            "type": {
+              "array": [
+                "pubkey",
+                20
+              ]
+            }
+          },
+          {
+            "name": "vrf_requested",
+            "type": "bool"
+          },
+          {
+            "name": "pair_selected",
+            "type": "bool"
+          },
+          {
+            "name": "asset_x",
+            "type": "u16"
+          },
+          {
+            "name": "asset_y",
+            "type": "u16"
+          },
+          {
+            "name": "randomness",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "open_prices",
+            "type": {
+              "array": [
+                "i64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "close_prices",
+            "type": {
+              "array": [
+                "i64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "open_timestamp_us",
+            "type": "u64"
+          },
+          {
+            "name": "close_timestamp_us",
+            "type": "u64"
+          },
+          {
+            "name": "x",
+            "type": "i64"
+          },
+          {
+            "name": "y",
+            "type": "i64"
+          },
+          {
+            "name": "registered_bitmap",
+            "type": "u32"
+          },
+          {
+            "name": "scored_bitmap",
+            "type": "u32"
+          },
+          {
+            "name": "valid_bitmap",
+            "type": "u32"
+          },
+          {
+            "name": "winner_bitmap",
+            "type": "u32"
+          },
+          {
+            "name": "has_best_score",
+            "type": "bool"
+          },
+          {
+            "name": "best_score",
+            "type": "u64"
+          },
+          {
+            "name": "gross_deposits",
+            "type": "u64"
+          },
+          {
+            "name": "refund_liability",
+            "type": "u64"
+          },
+          {
+            "name": "prize_liability",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_total",
+            "type": "u64"
+          },
+          {
+            "name": "valid_count",
+            "type": "u8"
+          },
+          {
+            "name": "winner_count",
+            "type": "u8"
+          },
+          {
+            "name": "per_winner_floor",
+            "type": "u64"
+          },
+          {
+            "name": "remainder",
+            "type": "u64"
+          },
+          {
+            "name": "vrf_requested_at",
+            "docs": [
+              "Base clock when `request_pair` ran; 0 = never."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "pair_selected_at",
+            "docs": [
+              "Base clock when the VRF callback chose the pair; 0 = not yet."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "shot_bitmap",
+            "docs": [
+              "Seats whose blank ShotRecord exists."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "delegated_bitmap",
+            "docs": [
+              "Seats whose ShotRecord delegation `mark_ready` has verified on base."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "reserved",
+            "docs": [
+              "Room for later steps without reallocating live rounds."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                40
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "reason",
+            "docs": [
+              "OrbshotError code that caused the cancellation."
+            ],
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "rules_version",
+            "type": "u32"
+          },
+          {
+            "name": "config_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "entry_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "lobby_deadline",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundFinalized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "x",
+            "type": "i64"
+          },
+          {
+            "name": "y",
+            "type": "i64"
+          },
+          {
+            "name": "best_score",
+            "type": "u64"
+          },
+          {
+            "name": "valid_bitmap",
+            "type": "u32"
+          },
+          {
+            "name": "winner_bitmap",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundReady",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundScheduled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "t0",
+            "type": "i64"
+          },
+          {
+            "name": "t_lock",
+            "type": "i64"
+          },
+          {
+            "name": "t_end",
+            "type": "i64"
+          },
+          {
+            "name": "settlement_deadline",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Preparing"
+          },
+          {
+            "name": "Scheduled"
+          },
+          {
+            "name": "Settling"
+          },
+          {
+            "name": "Finalized"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rules",
+      "docs": [
+        "Immutable published rules `[b\"rules\", version_u32_le]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version_layout",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "config_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "published_at",
+            "type": "i64"
+          },
+          {
+            "name": "rules",
+            "type": {
+              "defined": {
+                "name": "RulesConfig"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RulesConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u32"
+          },
+          {
+            "name": "program_version",
+            "type": "u32"
+          },
+          {
+            "name": "entry_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "min_players",
+            "type": "u8"
+          },
+          {
+            "name": "max_players",
+            "type": "u8"
+          },
+          {
+            "name": "lobby_timeout_s",
+            "type": "u32"
+          },
+          {
+            "name": "prep_timeout_s",
+            "type": "u32"
+          },
+          {
+            "name": "start_lead_s",
+            "type": "u32"
+          },
+          {
+            "name": "prediction_s",
+            "type": "u32"
+          },
+          {
+            "name": "suspense_s",
+            "type": "u32"
+          },
+          {
+            "name": "settlement_window_s",
+            "type": "u32"
+          },
+          {
+            "name": "grid_cols",
+            "type": "u8"
+          },
+          {
+            "name": "grid_rows",
+            "type": "u8"
+          },
+          {
+            "name": "max_shots",
+            "type": "u8"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "channel",
+            "type": "u8"
+          },
+          {
+            "name": "max_staleness_us",
+            "type": "u64"
+          },
+          {
+            "name": "max_conf_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_price_mantissa",
+            "type": "u64"
+          },
+          {
+            "name": "max_abs_return_ppb",
+            "type": "u64"
+          },
+          {
+            "name": "assets",
+            "docs": [
+              "Sorted ascending by `asset_id`, distinct."
+            ],
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "AssetProfile"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "SessionTokenV2",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "session_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "valid_until",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShotDelegated",
+      "docs": [
+        "A seat's private record was delegated (no choices: it is blank)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShotRecord",
+      "docs": [
+        "One seat's private prediction `[b\"shot\", round, wallet]` (PRD §7). Created",
+        "blank on base, armed with the frozen schedule and delegated to the TEE",
+        "validator before t0, written only inside the PER, and returned sealed after",
+        "t_end. Never contains choices while it is readable on base."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "rules_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "max_shots",
+            "type": "u8"
+          },
+          {
+            "name": "armed",
+            "docs": [
+              "Set by `delegate_shot` together with the schedule, immediately before",
+              "delegation. Shot instructions refuse an unarmed record, so they can",
+              "never run on a base copy."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "t0",
+            "type": "i64"
+          },
+          {
+            "name": "t_lock",
+            "type": "i64"
+          },
+          {
+            "name": "t_end",
+            "type": "i64"
+          },
+          {
+            "name": "revision",
+            "docs": [
+              "Full-replacement counter; each accepted write is exactly +1."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "count",
+            "type": "u8"
+          },
+          {
+            "name": "cells",
+            "docs": [
+              "Ascending; only `cells[..count]` is meaningful."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "last_accepted_at",
+            "docs": [
+              "PER clock of the last accepted write (0 = none)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "sealed",
+            "type": "bool"
+          },
+          {
+            "name": "sealed_at",
+            "type": "i64"
+          },
+          {
+            "name": "rent_payer",
+            "docs": [
+              "Paid the record and its permission rent."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SnapshotAccepted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "kind",
+            "docs": [
+              "0 = open, 1 = close."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "timestamp_us",
+            "type": "u64"
+          },
+          {
+            "name": "price_x",
+            "type": "i64"
+          },
+          {
+            "name": "price_y",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SnapshotConflict",
+      "docs": [
+        "Incident: a second, validly signed payload for the same round boundary",
+        "disagrees with the accepted one. The first proof stays (PRD §5.1); stop new",
+        "rounds and investigate."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "timestamp_us",
+            "type": "u64"
+          },
+          {
+            "name": "accepted_payload_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "conflicting_payload_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "SnapshotKind",
+      "docs": [
+        "Which boundary a settlement snapshot describes. `kind as u8` (0 or 1, the",
+        "Borsh variant index) is the `kind_u8` in the Evidence seeds."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Close"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "docs": [
+        "Native SOL escrow `[b\"vault\", round]`. Program-owned, never delegated.",
+        "Lamports = rent reserve + tracked deposits (+ any unsolicited donation,",
+        "which is never counted toward the pool)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_payer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "returned_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

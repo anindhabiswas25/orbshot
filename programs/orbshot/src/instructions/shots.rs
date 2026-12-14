@@ -280,7 +280,12 @@ pub struct InitPermission<'info> {
 /// wallet the only member, no authority flag for anyone.
 pub fn init_permission_handler(ctx: Context<InitPermission>) -> Result<()> {
     require!(ctx.accounts.shot.armed, OrbshotError::InvalidExecutionLane);
-    if ctx.accounts.permission.lamports() > 0 {
+    // Idempotent only for the real thing: an account merely holding lamports
+    // (e.g. pre-funded by a stranger) is not a permission, so creation is
+    // attempted and fails loudly instead of silently leaving the record public.
+    let shot_key = ctx.accounts.shot.key();
+    if *ctx.accounts.permission.owner == PERMISSION_PROGRAM_ID {
+        require_private(&ctx.accounts.permission.to_account_info(), &shot_key)?;
         msg!("permission exists");
         return Ok(());
     }

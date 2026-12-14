@@ -14,3 +14,10 @@ test("errors and program ID match the IDL", { skip: !existsSync(idlPath) && "run
   const fromSdk = ORBSHOT_ERRORS.map((name, i) => [ERROR_CODE_OFFSET + i, name]);
   assert.deepEqual(fromSdk, fromIdl);
 });
+
+// Services load the checked-in IDL; it must equal the build output.
+test("checked-in IDL matches the build", { skip: !existsSync(idlPath) && "run anchor build first" }, () => {
+  const built = JSON.parse(readFileSync(idlPath, "utf8"));
+  const shipped = JSON.parse(readFileSync(new URL("../idl/orbshot.json", import.meta.url), "utf8"));
+  assert.deepEqual(shipped, built, "run: cp target/idl/orbshot.json packages/sdk/idl/");
+});

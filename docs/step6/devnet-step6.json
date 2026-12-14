@@ -1,0 +1,458 @@
+{
+  "at": "2026-12-14T11:36:48.665Z",
+  "evidence": [
+    {
+      "step": "start",
+      "program": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "nextRoundId": "30"
+    },
+    {
+      "step": "worker_started",
+      "generation": 1,
+      "crash": "request_pair"
+    },
+    {
+      "step": "worker_created_round",
+      "round": "4Cr2d9uoa4ratmrG9atuh6cS9bVnAKQrxeyLmW5h8rVQ",
+      "id": "30"
+    },
+    {
+      "step": "join_round",
+      "wallet": "3amoyMHFDb6Qf5oHHCkCYSfkSmx83bXZTKuewWw5jVHw",
+      "sig": "3tuAoK1XutcFd99uZF8VP3pC9g7buEU2FjxHzDiAZfT6KaPouDvfG6Zn4CYQ9azWhTnpsi1L69vJhrG3biBgXgc1"
+    },
+    {
+      "step": "join_round",
+      "wallet": "GnbGoH4tEQyfx5Yh4PbPxAkKWGHkBwb3Njm6FWUxbC8r",
+      "sig": "3RgJwMkUG7Sv77o3wZZC3qA2KWvLv3eKh2Dtv4TMeB7F1XR49nBvozhhcJWdbMNikMGc3XQhJMg9Nu9iJWpMo4zf"
+    },
+    {
+      "step": "join_round",
+      "wallet": "JE4k8aGWWdi4vVStFrJ74TjfbgM91AjtCevt95ixVZuZ",
+      "sig": "3UidaNpP8BXenL1Ny3ck3xhX1xpM7r9ywAhbFHnEbg2pLq7v17WR5HtxAXpd1j3rhUky4pguRttnUe3XmWdTNiMK"
+    },
+    {
+      "step": "worker_died",
+      "generation": 1,
+      "signal": null,
+      "planned": true
+    },
+    {
+      "step": "worker_started",
+      "generation": 2,
+      "crash": "register_reveal"
+    },
+    {
+      "step": "scheduled",
+      "t0": 1797247947,
+      "tLock": 1797247959,
+      "tEnd": 1797247965
+    },
+    {
+      "step": "players_wrote",
+      "sigs": [
+        "F5u33KGBbQ6zqPZaWcfsVwERoofpRZKzJiJAh4JtX1SAAZwZF11uwHrj1dUJgN89yXnUwjzY8KWFvZzfV2bqs8q",
+        "49843jYENS2jrzQxChFV6RYmCXXgY7KHn3ZiLL5v1cBGWJVtq8y8hwk2oZAZJwTGn2AcYmiCHV8joUQDyxF1JMPN",
+        "31eJaj16KfbohBMYoNeuYHDs2py8jsJFf3m9y66t4mc7JSMMmR5aD6R7wS5TZiPGYqPzxafKuF8m93NDkyKFTRc8"
+      ],
+      "msAfterT0": 2029
+    },
+    {
+      "step": "worker_died",
+      "generation": 2,
+      "signal": null,
+      "planned": true
+    },
+    {
+      "step": "worker_started",
+      "generation": 3,
+      "crash": "external_claim"
+    },
+    {
+      "step": "worker_died",
+      "generation": 3,
+      "signal": "SIGKILL",
+      "planned": true
+    },
+    {
+      "step": "worker_started",
+      "generation": 4,
+      "crash": null
+    },
+    {
+      "step": "worker_stopped",
+      "kills": [
+        {
+          "generation": 1,
+          "kind": "self SIGKILL after send",
+          "detail": "{\"chaos\":\"SIGKILL after send\",\"action\":\"request_pair\"}"
+        },
+        {
+          "generation": 2,
+          "kind": "self SIGKILL after send",
+          "detail": "{\"chaos\":\"SIGKILL after send\",\"action\":\"register_reveal\"}"
+        },
+        {
+          "generation": 3,
+          "kind": "external kill -9",
+          "after": "claim_for sent",
+          "sig": "4HfqLHnedZhXgf18SrbRoYH4cEqQn86mNe5XDz7fh1zuW5w96Ct2TD6yH2PtzfkG1T6CwThmyFHwTEepxFcjV7Fk"
+        }
+      ],
+      "sentByWorker": {
+        "create_round": 2,
+        "seal_lobby": 1,
+        "init_shot": 2,
+        "schedule_round": 1,
+        "delegate_shot": 3,
+        "init_permission": 6,
+        "mark_ready": 1,
+        "submit_open": 1,
+        "seal_and_return": 3,
+        "submit_close": 1,
+        "score_entry": 3,
+        "finalize_round": 1,
+        "claim_for": 1,
+        "close_vault": 1
+      }
+    },
+    {
+      "step": "clear_abandoned_lobby",
+      "round": "3GZBTHAf63P6sxVEmSjmvELC7RPb7FFx9Ls8rZw3QNme",
+      "seal": "Br3mQjdF52wpUmjXKrZvpsbXnyYeeTZr9F36oMC3dabAnMrh4ErVqquuLVJrHCWxz1JhrEcmTENmJC3tPr6mUQp",
+      "close": "kzaQP7WoFNAqoDW5kgLD6eCA7ZLRSGuJDDi8Hjg68Hs4KkGdxbyPB3CprDhsXYrpdfUyBVHZKNhJsqVQBubvGqY"
+    },
+    {
+      "step": "chain_event_counts",
+      "counts": {
+        "vaultClosed": 1,
+        "claimPaid": 2,
+        "roundFinalized": 1,
+        "entryScored": 3,
+        "snapshotAccepted": 2,
+        "orbSettled": 1,
+        "revealRegistered": 3,
+        "roundReady": 1,
+        "shotDelegated": 3,
+        "roundScheduled": 1,
+        "pairSelected": 1,
+        "pairRequested": 1,
+        "lobbySealed": 1,
+        "playerJoined": 3,
+        "roundCreated": 1
+      },
+      "expected": {
+        "roundCreated": 1,
+        "playerJoined": 3,
+        "lobbySealed": 1,
+        "pairRequested": 1,
+        "pairSelected": 1,
+        "roundScheduled": 1,
+        "shotDelegated": 3,
+        "roundReady": 1,
+        "snapshotAccepted": 2,
+        "orbSettled": 1,
+        "revealRegistered": 3,
+        "entryScored": 3,
+        "roundFinalized": 1,
+        "claimPaid": 2,
+        "vaultClosed": 1
+      }
+    },
+    {
+      "step": "payout",
+      "seat": 0,
+      "owed": "150000000",
+      "received": "150000000",
+      "claimed": true
+    },
+    {
+      "step": "payout",
+      "seat": 1,
+      "owed": "150000000",
+      "received": "150000000",
+      "claimed": true
+    },
+    {
+      "step": "payout",
+      "seat": 2,
+      "owed": "0",
+      "received": "0",
+      "claimed": false
+    },
+    {
+      "step": "finalized",
+      "x": "508521",
+      "y": "447820",
+      "winnerBitmap": 3,
+      "winnerCount": 2,
+      "validBitmap": 7
+    },
+    {
+      "step": "indexer_replay",
+      "liveCatchUpEvents": 4,
+      "replay": {
+        "events": 359,
+        "ms": 96135,
+        "roundsProjected": 32
+      },
+      "sameAsLive": true,
+      "sameAsChain": true,
+      "eventCounts": [
+        {
+          "type": "claimPaid",
+          "n": 2
+        },
+        {
+          "type": "entryScored",
+          "n": 3
+        },
+        {
+          "type": "lobbySealed",
+          "n": 1
+        },
+        {
+          "type": "orbSettled",
+          "n": 1
+        },
+        {
+          "type": "pairRequested",
+          "n": 1
+        },
+        {
+          "type": "pairSelected",
+          "n": 1
+        },
+        {
+          "type": "playerJoined",
+          "n": 3
+        },
+        {
+          "type": "revealRegistered",
+          "n": 3
+        },
+        {
+          "type": "roundCreated",
+          "n": 1
+        },
+        {
+          "type": "roundFinalized",
+          "n": 1
+        },
+        {
+          "type": "roundReady",
+          "n": 1
+        },
+        {
+          "type": "roundScheduled",
+          "n": 1
+        },
+        {
+          "type": "shotDelegated",
+          "n": 3
+        },
+        {
+          "type": "snapshotAccepted",
+          "n": 2
+        },
+        {
+          "type": "vaultClosed",
+          "n": 1
+        }
+      ],
+      "txAttempts": [
+        {
+          "action": "claim_for",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "claim_for",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "close_vault",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "delegate_shot",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "delegate_shot",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "delegate_shot",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "finalize_round",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "0",
+          "status": "confirmed",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "1",
+          "status": "confirmed",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "2",
+          "status": "confirmed",
+          "n": 1
+        },
+        {
+          "action": "init_permission",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_shot",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_shot",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "init_shot",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "mark_ready",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "register_reveal",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "register_reveal",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "register_reveal",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "request_pair",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "schedule_round",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "score_entry",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "score_entry",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "score_entry",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "seal_and_return",
+          "seat": "0",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "seal_and_return",
+          "seat": "1",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "seal_and_return",
+          "seat": "2",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "seal_lobby",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "submit_close",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        },
+        {
+          "action": "submit_open",
+          "seat": "-",
+          "status": "sent",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "step": "done",
+      "pass": true,
+      "operator": 6721419588
+    }
+  ]
+}

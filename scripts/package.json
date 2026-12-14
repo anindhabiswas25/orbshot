@@ -7,7 +7,8 @@
     "devnet-smoke": "tsx --env-file=../.env src/devnet-smoke.ts",
     "typecheck": "tsc -p tsconfig.json",
     "devnet-step4": "tsx --env-file=../.env src/devnet-step4.ts",
-    "devnet-step5": "tsx --env-file=../.env src/devnet-step5.ts"
+    "devnet-step5": "tsx --env-file=../.env src/devnet-step5.ts",
+    "devnet-step6": "tsx --env-file=../.env src/devnet-step6.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",
