@@ -1,0 +1,57 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  ANCHOR_VERSION: 1.2.2
+  SOLANA_VERSION: 4.4.2
+
+jobs:
+  vectors:
+    name: reference model (Python)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 fixtures/reference_model.py --check
+
+  rust:
+    name: program (Rust tests + SBF build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor CLI
+        run: cargo install --git https://github.com/solana-foundation/anchor --tag v${ANCHOR_VERSION} anchor-cli --locked
+      - run: cargo test -p orbshot --locked
+      - run: anchor build
+      - name: Devnet build must be SBPF v3 (SIMD-0500)
+        run: readelf -h target/deploy/orbshot.so | grep -q 'Flags:.*0x3'
+      - uses: actions/upload-artifact@v4
+        with: { name: idl, path: target/idl/orbshot.json }
+
+  ts:
+    name: SDK + contracts (TypeScript)
+    needs: rust
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with: { name: idl, path: target/idl }
+      - run: pnpm -r typecheck
+      - run: pnpm -r test

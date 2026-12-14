@@ -2,15 +2,16 @@
 
 PRD §3.3 makes this a Phase 0 deliverable. Change a pin only with a recorded reason and a fresh run of the spikes (`docs/phase0/README.md`).
 
-**Status:** the dependency set compiles together to SBF (proven 2026-12-14). Live integration evidence is collected in `docs/phase0/results/`.
+**Status:** the dependency set compiles together to SBF (proven 2026-12-14). Toolchain moved to Anchor 1.2.2 / Solana 4.4.2 the same day because devnet now only accepts SBPF v3 deploys. Live integration evidence is collected in `docs/phase0/results/`.
 
 ## Toolchain
 
 | Tool | Pinned | Observed on dev machine | Notes |
 |---|---|---|---|
-| Solana / Agave CLI | 3.1.x (docs: 3.1.9) | 3.1.10 | MagicBlock quickstarts list 3.1.9 |
+| Solana / Agave CLI | **4.4.2** | 4.4.2 | Needed to build and deploy SBPF v3 (devnet SIMD-0500, epoch 1224). 3.x cannot parse v3 ELFs. |
 | Rust (host) | stable ≥ 1.89 | 1.95.0 | SBF builds use the platform-tools toolchain |
-| Anchor CLI | **1.0.2** | 1.0.2 (via avm) | `avm install 1.0.2 && avm use 1.0.2` |
+| Anchor CLI | **1.2.2** | 1.2.2 (via avm) | Builds SBPF v3 by default. Pin `solana_version` in `Anchor.toml` too, or the avm shim switches the Solana CLI (1.2.2 defaults to 4.1.2). |
+| platform-tools | v1.57 (Rust 1.95) | v1.57 | Ships with cargo-build-sbf 4.5; v1.51 cannot build v3 |
 | Node | 24 LTS | 24.21.0 | |
 | pnpm | 11.x | 11.17.0 | |
 
@@ -18,8 +19,8 @@ PRD §3.3 makes this a Phase 0 deliverable. Change a pin only with a recorded re
 
 | Crate | Pin | Why |
 |---|---|---|
-| `anchor-lang` | `=1.0.2` (features `init-if-needed`) | MagicBlock examples target 1.0.2 |
-| `anchor-*` sub-crates (attribute-*, derive-*, syn) | **must be locked to 1.0.2** in `Cargo.lock` | ⚠ `anchor-lang 1.0.2` declares caret deps, so a fresh lock pulls 1.2.2 macros. Those generate calls to `create_account_allow_prefund`, which doesn't exist in 1.0.2, and the build fails. Fix: `cargo update -p <crate> --precise 1.0.2` for all ten sub-crates. The committed `Cargo.lock` holds this. |
+| `anchor-lang` | `=1.2.2` (features `init-if-needed`) | Upgraded 2026-12-14 for SBPF v3; all Phase 0 spikes re-passed on it with ER SDK 0.18.2 and Pyth 0.10.0 |
+| `anchor-*` sub-crates | resolved to 1.2.2 | The hand-locking needed on 1.0.2 (caret deps pulling 1.2.2 macros) no longer applies. |
 | `ephemeral-rollups-sdk` | `=0.18.2`, features `anchor, access-control, vrf` | 0.18.x works with the public TEE validator (validator 1.1.1). 0.20.x is validator 2.0 only (devnet-us) and needs anchor ≥1.2.2. VRF ships inside this crate (`ephemeral-vrf-sdk` 0.18.2). |
 | `pyth-lazer-solana-contract` | `=0.10.0`, feature `cpi` | 0.10 → anchor ^1.0, solana-program ^3. **0.11 needs anchor ^1.2.1 / solana-program ^4 and won't build with this stack.** Re-exports `pyth-lazer-protocol` 0.46 as `protocol`. |
 | `session-keys` | `=3.1.1`, feature `no-entrypoint` | anchor >=0.28,<2. Use **SessionTokenV2** only (V1 can be revoked by any wallet). |
@@ -69,7 +70,8 @@ From `magicblock-labs/real-time-pricing-oracle/pyth_lazer_list.json` (main, 2026
 
 | What | Cluster | Program ID | Deploy signature |
 |---|---|---|---|
-| `orbshot-spike` (Phase 0, throwaway) | devnet | `HvgzkmZ3s8XcSGudHHvZeZB1K6ajCqNCr67NcLke4Wjw` | _pending_ |
+| `orbshot-spike` (Phase 0, throwaway) | devnet | `HvgzkmZ3s8XcSGudHHvZeZB1K6ajCqNCr67NcLke4Wjw` | `2nrfRon8UaVtYvYvoAohYFymB5aSoqWzJhprXyiRzwth6b1SoZqazBfgZEE3g8f5q111HZozvNV4A2tSfBxCfkC3` (v3 upgrade) |
+| `orbshot` | not deployed | `7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh` | keypair backed up in gitignored `keys/` |
 
 ## Operational notes
 

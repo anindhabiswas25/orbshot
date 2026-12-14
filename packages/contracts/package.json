@@ -1,0 +1,23 @@
+{
+  "name": "@orbshot/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JSON Schemas, OpenAPI 3.1 and WebSocket contracts (PRD §12)",
+  "exports": {
+    "./schemas/*": "./schemas/*",
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "build": "tsx scripts/build-openapi.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@orbshot/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Orbshot client SDK: scoring math, rules/config hash, PDAs, errors",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbshot.dev/schemas/ws.schema.json",
+  "title": "Orbshot public WebSocket protocol v1 (PRD §12.3)",
+  "description": "No private predictions or opponent shot counts before close.",
+  "$defs": {
+    "ClientMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "subscribe" },
+            "round_id": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "const": "current" }] },
+            "after_seq": { "$ref": "common.schema.json#/$defs/U64String" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "round_id"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "unsubscribe" },
+            "round_id": { "$ref": "common.schema.json#/$defs/U64String" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": { "type": { "const": "pong" } }
+        }
+      ]
+    },
+    "EventType": {
+      "enum": ["round.snapshot", "round.phase", "roster.changed", "pair.selected", "market.tick", "market.quality", "round.finalized", "round.cancelled", "claim.updated", "heartbeat"]
+    },
+    "ServerEvent": {
+      "type": "object",
+      "required": ["version", "type", "round_id", "epoch", "seq", "server_time_ms", "commitment", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "type": { "$ref": "#/$defs/EventType" },
+        "round_id": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "type": "null" }] },
+        "epoch": { "type": "string", "minLength": 1, "description": "Changes on server restart; a change means resync" },
+        "seq": { "$ref": "common.schema.json#/$defs/U64String" },
+        "server_time_ms": { "$ref": "common.schema.json#/$defs/U64String" },
+        "commitment": { "$ref": "common.schema.json#/$defs/Commitment" },
+        "data": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "market.tick" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/MarketTick" } } }
+        }
+      ]
+    },
+    "AxisTick": {
+      "type": "object",
+      "required": ["asset_id", "source_timestamp_us", "mantissa", "exponent", "coordinate"],
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": { "type": "integer" },
+        "source_timestamp_us": { "$ref": "common.schema.json#/$defs/U64String" },
+        "mantissa": { "$ref": "common.schema.json#/$defs/I64String" },
+        "exponent": { "type": "integer", "minimum": -12, "maximum": 0 },
+        "coordinate": { "$ref": "common.schema.json#/$defs/I64String" }
+      }
+    },
+    "MarketTick": {
+      "type": "object",
+      "required": ["x", "y", "quality", "baseline_proven"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "$ref": "#/$defs/AxisTick" },
+        "y": { "$ref": "#/$defs/AxisTick" },
+        "quality": { "enum": ["LIVE", "DEGRADED", "STALE", "UNAVAILABLE"] },
+        "baseline_proven": { "type": "boolean", "description": "Opening snapshot accepted on-chain" }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ target/
 node_modules/
 **/.anchor/
 test-ledger/
+.cache/
 # secrets — never commit keys, API tokens or env files
 .env
 .env.*

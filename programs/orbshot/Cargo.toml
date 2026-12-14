@@ -1,0 +1,31 @@
+[package]
+name = "orbshot"
+version = "0.1.0"
+description = "Orbshot on-chain program (devnet only in v1)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "orbshot"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.2", features = ["init-if-needed"] }
+solana-sha256-hasher = "=3.1.0"
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

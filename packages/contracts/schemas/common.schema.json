@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbshot.dev/schemas/common.schema.json",
+  "title": "Orbshot common types (PRD §12.1)",
+  "$defs": {
+    "Pubkey": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$" },
+    "Signature": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,88}$" },
+    "U64String": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,19})$", "description": "u64 as decimal string" },
+    "I64String": { "type": "string", "pattern": "^(0|-?[1-9][0-9]{0,18})$", "description": "i64 as decimal string" },
+    "UnixSeconds": { "$ref": "#/$defs/U64String" },
+    "Hash32Hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Cell": { "type": "integer", "minimum": 0, "maximum": 80 },
+    "Seat": { "type": "integer", "minimum": 0, "maximum": 19 },
+    "Network": { "enum": ["devnet", "localnet"] },
+    "Commitment": { "enum": ["processed", "confirmed", "finalized"] },
+    "RoundStatus": {
+      "enum": ["LOBBY", "PREPARING", "SCHEDULED", "READY", "ACTIVE", "SETTLING", "FINALIZED", "CANCELLED"]
+    },
+    "ErrorCode": {
+      "type": "string",
+      "description": "Program error name (packages/sdk/src/errors.ts) or an API domain code",
+      "pattern": "^[A-Z][A-Za-z]+$"
+    },
+    "Meta": {
+      "type": "object",
+      "required": ["request_id", "as_of_slot", "commitment", "stale"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1 },
+        "as_of_slot": { "$ref": "#/$defs/U64String" },
+        "commitment": { "$ref": "#/$defs/Commitment" },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "required": ["error"],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "retryable", "request_id"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "$ref": "#/$defs/ErrorCode" },
+            "message": { "type": "string" },
+            "retryable": { "type": "boolean" },
+            "request_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "Page": {
+      "type": "object",
+      "required": ["next_cursor"],
+      "properties": {
+        "next_cursor": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

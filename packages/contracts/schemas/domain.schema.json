@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbshot.dev/schemas/domain.schema.json",
+  "title": "Orbshot domain types (PRD §2, §9, §12.2)",
+  "$defs": {
+    "AssetProfile": {
+      "type": "object",
+      "required": ["asset_id", "ticker", "lazer_feed_id", "exponent", "cell_step_ppb", "er_feed", "er_feed_owner", "profile_version"],
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "ticker": { "type": "string", "pattern": "^[\\x20-\\x7e]{1,8}$" },
+        "lazer_feed_id": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "exponent": { "type": "integer", "minimum": -12, "maximum": 0 },
+        "cell_step_ppb": { "$ref": "common.schema.json#/$defs/U64String" },
+        "er_feed": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "er_feed_owner": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "profile_version": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      }
+    },
+    "RulesConfig": {
+      "description": "Wire form of programs/orbshot/src/rules.rs RulesConfig; u64 fields as decimal strings.",
+      "type": "object",
+      "required": ["version", "program_version", "entry_lamports", "min_players", "max_players", "lobby_timeout_s", "prep_timeout_s", "start_lead_s", "prediction_s", "suspense_s", "settlement_window_s", "grid_cols", "grid_rows", "max_shots", "fee_bps", "channel", "max_staleness_us", "max_conf_bps", "max_price_mantissa", "max_abs_return_ppb", "assets"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "program_version": { "type": "integer", "minimum": 0 },
+        "entry_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "min_players": { "type": "integer", "minimum": 3, "maximum": 20 },
+        "max_players": { "type": "integer", "minimum": 3, "maximum": 20 },
+        "lobby_timeout_s": { "type": "integer", "minimum": 1 },
+        "prep_timeout_s": { "type": "integer", "minimum": 1 },
+        "start_lead_s": { "type": "integer", "minimum": 0 },
+        "prediction_s": { "type": "integer", "minimum": 1 },
+        "suspense_s": { "type": "integer", "minimum": 0 },
+        "settlement_window_s": { "type": "integer", "minimum": 1 },
+        "grid_cols": { "const": 9 },
+        "grid_rows": { "const": 9 },
+        "max_shots": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "fee_bps": { "const": 0 },
+        "channel": { "const": 1, "description": "1 = fixed_rate@200ms" },
+        "max_staleness_us": { "$ref": "common.schema.json#/$defs/U64String" },
+        "max_conf_bps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "max_price_mantissa": { "$ref": "common.schema.json#/$defs/U64String" },
+        "max_abs_return_ppb": { "$ref": "common.schema.json#/$defs/U64String" },
+        "assets": { "type": "array", "minItems": 3, "maxItems": 8, "items": { "$ref": "#/$defs/AssetProfile" } }
+      }
+    },
+    "AxisAsset": {
+      "type": "object",
+      "required": ["symbol", "cell_step_ppb"],
+      "properties": {
+        "asset_id": { "type": "integer" },
+        "symbol": { "type": "string" },
+        "cell_step_ppb": { "$ref": "common.schema.json#/$defs/U64String" }
+      }
+    },
+    "RoundSummary": {
+      "type": "object",
+      "required": ["round_id", "status", "network", "entry_lamports", "gross_lamports", "participant_count", "min_players", "max_players", "grid_size", "max_shots", "platform_fee_bps"],
+      "properties": {
+        "round_id": { "$ref": "common.schema.json#/$defs/U64String" },
+        "round": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "status": { "$ref": "common.schema.json#/$defs/RoundStatus" },
+        "network": { "$ref": "common.schema.json#/$defs/Network" },
+        "rules_hash": { "$ref": "common.schema.json#/$defs/Hash32Hex" },
+        "entry_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "gross_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "participant_count": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "min_players": { "type": "integer" },
+        "max_players": { "type": "integer" },
+        "grid_size": { "const": 9 },
+        "max_shots": { "type": "integer" },
+        "asset_x": { "$ref": "#/$defs/AxisAsset" },
+        "asset_y": { "$ref": "#/$defs/AxisAsset" },
+        "lobby_deadline_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
+        "t0_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
+        "lock_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
+        "end_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
+        "settle_deadline_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
+        "market_quality": { "enum": ["LIVE", "DEGRADED", "STALE", "UNAVAILABLE"] },
+        "platform_fee_bps": { "const": 0 }
+      }
+    },
+    "SeatResult": {
+      "type": "object",
+      "required": ["seat", "wallet", "valid", "cells", "best_score", "entitlement_lamports", "claim_status"],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/Seat" },
+        "wallet": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "valid": { "type": "boolean" },
+        "cells": { "type": "array", "maxItems": 2, "items": { "$ref": "common.schema.json#/$defs/Cell" } },
+        "best_score": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "type": "null" }] },
+        "winner": { "type": "boolean" },
+        "entitlement_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "claim_status": { "enum": ["none", "entitled", "pending", "confirmed", "finalized"] },
+        "claim_signature": { "oneOf": [{ "$ref": "common.schema.json#/$defs/Signature" }, { "type": "null" }] }
+      }
+    },
+    "RoundResult": {
+      "type": "object",
+      "required": ["round_id", "status", "cancel_reason", "seats", "gross_lamports", "refund_lamports", "prize_lamports", "claimed_lamports", "outstanding_lamports"],
+      "properties": {
+        "round_id": { "$ref": "common.schema.json#/$defs/U64String" },
+        "status": { "enum": ["FINALIZED", "CANCELLED"] },
+        "cancel_reason": { "oneOf": [{ "$ref": "common.schema.json#/$defs/ErrorCode" }, { "type": "null" }] },
+        "return_x_ppb": { "$ref": "common.schema.json#/$defs/I64String" },
+        "return_y_ppb": { "$ref": "common.schema.json#/$defs/I64String" },
+        "x": { "$ref": "common.schema.json#/$defs/I64String" },
+        "y": { "$ref": "common.schema.json#/$defs/I64String" },
+        "valid_count": { "type": "integer" },
+        "winners": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Seat" } },
+        "seats": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/SeatResult" } },
+        "gross_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "refund_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "prize_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "claimed_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
+        "outstanding_lamports": { "$ref": "common.schema.json#/$defs/U64String" }
+      }
+    },
+    "TransactionTemplate": {
+      "type": "object",
+      "required": ["network", "program_id", "recent_blockhash", "last_valid_block_height", "serialized_message_base64", "required_signers", "expected_round", "expected_rules_hash", "expires_at"],
+      "additionalProperties": false,
+      "properties": {
+        "network": { "$ref": "common.schema.json#/$defs/Network" },
+        "program_id": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "recent_blockhash": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "last_valid_block_height": { "$ref": "common.schema.json#/$defs/U64String" },
+        "serialized_message_base64": { "type": "string", "contentEncoding": "base64" },
+        "required_signers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Pubkey" } },
+        "expected_round": { "$ref": "common.schema.json#/$defs/Pubkey" },
+        "expected_rules_hash": { "$ref": "common.schema.json#/$defs/Hash32Hex" },
+        "expires_at": { "$ref": "common.schema.json#/$defs/UnixSeconds" }
+      }
+    }
+  }
+}

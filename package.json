@@ -1,0 +1,12 @@
+{
+  "name": "orbshot",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "vectors:check": "python3 fixtures/reference_model.py --check"
+  }
+}

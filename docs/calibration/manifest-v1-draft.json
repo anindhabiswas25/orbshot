@@ -1,0 +1,224 @@
+{
+  "schema": "orbshot.calibration.v1",
+  "status": "DRAFT: proxy data (Binance USDT spot); re-run on Pyth Pro feeds to certify",
+  "method": "aligned non-overlapping 18 s windows; step = clamp(ceil(p95/4/1000)*1000, 5000, 2000000)",
+  "period_utc": [
+    "2026-12-06",
+    "2026-12-12"
+  ],
+  "window_s": 18,
+  "lock_s": 12,
+  "code_version": "f591d06",
+  "targets": {
+    "overflow_fraction": [
+      0.05,
+      0.15
+    ],
+    "center_cell_occupancy_max": 0.4
+  },
+  "assets": [
+    {
+      "ticker": "BTC",
+      "lazer_feed_id": 1,
+      "proxy_symbol": "BTCUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 1186305,
+      "p50_abs_return_ppb": 271373,
+      "cell_step_ppb": 297000,
+      "input_sha256": "9bb00b713209bde3a77b32eb153ca6b32233b5f8369df8cd9801dc181076e279"
+    },
+    {
+      "ticker": "ETH",
+      "lazer_feed_id": 2,
+      "proxy_symbol": "ETHUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 1137563,
+      "p50_abs_return_ppb": 254896,
+      "cell_step_ppb": 285000,
+      "input_sha256": "a916fe3b8a47939dfecacc89e803c810121c6a2b31319eee061414090a41dd32"
+    },
+    {
+      "ticker": "SOL",
+      "lazer_feed_id": 6,
+      "proxy_symbol": "SOLUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 1156451,
+      "p50_abs_return_ppb": 329163,
+      "cell_step_ppb": 290000,
+      "input_sha256": "8ca9993a2f2917411c903204be8a2585b37de4e2f9f388a19a5cd46b6a8fa38b"
+    },
+    {
+      "ticker": "DOGE",
+      "lazer_feed_id": 13,
+      "proxy_symbol": "DOGEUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 1107665,
+      "p50_abs_return_ppb": 211909,
+      "cell_step_ppb": 277000,
+      "input_sha256": "17f9d62bac51e5e0d4992ef411126f6f6cba53206dc9b560208d746ee65f91bb"
+    },
+    {
+      "ticker": "XRP",
+      "lazer_feed_id": 14,
+      "proxy_symbol": "XRPUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 1126972,
+      "p50_abs_return_ppb": 255558,
+      "cell_step_ppb": 282000,
+      "input_sha256": "30d80ec230afe3a6ee792a289b1064728fe0fcc9550cb3250754d9f871c87590"
+    },
+    {
+      "ticker": "BNB",
+      "lazer_feed_id": 15,
+      "proxy_symbol": "BNBUSDT",
+      "samples": 33599,
+      "enough_samples": true,
+      "p95_abs_return_ppb": 970019,
+      "p50_abs_return_ppb": 225697,
+      "cell_step_ppb": 243000,
+      "input_sha256": "4430c9f9c375b8d185445c59b8ace8aece5d9b845e98134b501c5f6e3852e363"
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "BTC/ETH",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1793,
+      "overflow_fraction": 0.0501,
+      "return_correlation": 0.8757,
+      "lock_cell_equals_final_cell": 0.3381,
+      "median_move_after_lock_cells": 0.984
+    },
+    {
+      "pair": "BTC/SOL",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0774,
+      "overflow_fraction": 0.054,
+      "return_correlation": 0.7703,
+      "lock_cell_equals_final_cell": 0.2766,
+      "median_move_after_lock_cells": 1.1
+    },
+    {
+      "pair": "BTC/DOGE",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0987,
+      "overflow_fraction": 0.054,
+      "return_correlation": 0.7551,
+      "lock_cell_equals_final_cell": 0.3044,
+      "median_move_after_lock_cells": 1.056
+    },
+    {
+      "pair": "BTC/XRP",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1769,
+      "overflow_fraction": 0.053,
+      "return_correlation": 0.7729,
+      "lock_cell_equals_final_cell": 0.3251,
+      "median_move_after_lock_cells": 1.027
+    },
+    {
+      "pair": "BTC/BNB",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1709,
+      "overflow_fraction": 0.0484,
+      "return_correlation": 0.8887,
+      "lock_cell_equals_final_cell": 0.3387,
+      "median_move_after_lock_cells": 0.966
+    },
+    {
+      "pair": "ETH/SOL",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0824,
+      "overflow_fraction": 0.0518,
+      "return_correlation": 0.803,
+      "lock_cell_equals_final_cell": 0.2856,
+      "median_move_after_lock_cells": 1.067
+    },
+    {
+      "pair": "ETH/DOGE",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1044,
+      "overflow_fraction": 0.0519,
+      "return_correlation": 0.7892,
+      "lock_cell_equals_final_cell": 0.3114,
+      "median_move_after_lock_cells": 1.026
+    },
+    {
+      "pair": "ETH/XRP",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1838,
+      "overflow_fraction": 0.0514,
+      "return_correlation": 0.7922,
+      "lock_cell_equals_final_cell": 0.3336,
+      "median_move_after_lock_cells": 1.002
+    },
+    {
+      "pair": "ETH/BNB",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1764,
+      "overflow_fraction": 0.0477,
+      "return_correlation": 0.8933,
+      "lock_cell_equals_final_cell": 0.3455,
+      "median_move_after_lock_cells": 0.946
+    },
+    {
+      "pair": "SOL/DOGE",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0563,
+      "overflow_fraction": 0.0529,
+      "return_correlation": 0.7764,
+      "lock_cell_equals_final_cell": 0.2811,
+      "median_move_after_lock_cells": 1.207
+    },
+    {
+      "pair": "SOL/XRP",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0965,
+      "overflow_fraction": 0.0519,
+      "return_correlation": 0.7748,
+      "lock_cell_equals_final_cell": 0.2947,
+      "median_move_after_lock_cells": 1.05
+    },
+    {
+      "pair": "SOL/BNB",
+      "samples": 33599,
+      "center_cell_occupancy": 0.0817,
+      "overflow_fraction": 0.0522,
+      "return_correlation": 0.8018,
+      "lock_cell_equals_final_cell": 0.2917,
+      "median_move_after_lock_cells": 1.053
+    },
+    {
+      "pair": "DOGE/XRP",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1295,
+      "overflow_fraction": 0.051,
+      "return_correlation": 0.7883,
+      "lock_cell_equals_final_cell": 0.3279,
+      "median_move_after_lock_cells": 1.177
+    },
+    {
+      "pair": "DOGE/BNB",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1068,
+      "overflow_fraction": 0.051,
+      "return_correlation": 0.8053,
+      "lock_cell_equals_final_cell": 0.3222,
+      "median_move_after_lock_cells": 1.01
+    },
+    {
+      "pair": "XRP/BNB",
+      "samples": 33599,
+      "center_cell_occupancy": 0.1835,
+      "overflow_fraction": 0.051,
+      "return_correlation": 0.8042,
+      "lock_cell_equals_final_cell": 0.3395,
+      "median_move_after_lock_cells": 0.996
+    }
+  ]
+}
