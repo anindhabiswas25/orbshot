@@ -575,3 +575,62 @@ fn init_permission_is_idempotent_only_for_a_real_private_permission() {
         .unwrap();
     assert!(init(&mut env).is_err(), "lamports-only decoy must not count as a permission");
 }
+
+fn close_shot(env: &mut Env, round: &Pubkey, wallet: &Pubkey, rent_payer: Pubkey) -> Result<(), InstructionError> {
+    let ix = Instruction {
+        program_id: ID,
+        accounts: acc::CloseShot { round: *round, shot: shot_pda(round, wallet), rent_payer }.to_account_metas(None),
+        data: ix::CloseShot {}.data(),
+    };
+    let anyone = env.funded(1_000_000_000);
+    env.send(&[ix], &anyone, &[])
+}
+
+#[test]
+fn close_shot_reclaims_rent_only_for_returned_records_of_terminal_rounds() {
+    let (mut env, o) = setup5();
+    let (round, players) = ready_round(&mut env, 3);
+    let r: Round = env.account(&round);
+    let sponsor = env.keeper.pubkey();
+    let p0 = players[0].pubkey();
+
+    // Still delegated (owned by the delegation program): refused, whatever the phase.
+    assert_ne!(env.svm.get_account(&shot_pda(&round, &p0)).unwrap().owner, ID);
+    assert!(close_shot(&mut env, &round, &p0, sponsor).is_err());
+
+    env.set_time(r.t0);
+    for p in &players {
+        enter_per(&mut env, &round, &p.pubkey());
+        replace(&mut env, &round, p, &p.pubkey(), None, 1, &[40]).unwrap();
+        return_sealed(&mut env, &round, &p.pubkey());
+    }
+    // Back on base but the round is not terminal: refused.
+    expect_err(close_shot(&mut env, &round, &p0, sponsor), OrbshotError::WrongPhase);
+
+    settle_orb(&mut env, &o, &round, 0, 0);
+    for p in &players {
+        reveal(&mut env, &round, &p.pubkey()).unwrap();
+    }
+    finalize(&mut env, &round).unwrap();
+    assert_eq!(env.account::<Round>(&round).status, RoundStatus::Finalized);
+
+    // Rent goes only to the record's rent payer.
+    let thief = Keypair::new().pubkey();
+    expect_err(close_shot(&mut env, &round, &p0, thief), OrbshotError::WrongRound);
+    for p in &players {
+        let key = shot_pda(&round, &p.pubkey());
+        let rent = env.lamports(&key);
+        let before = env.lamports(&sponsor);
+        close_shot(&mut env, &round, &p.pubkey(), sponsor).unwrap();
+        assert_eq!(env.lamports(&sponsor) - before, rent);
+        assert!(env.svm.get_account(&key).map_or(true, |a| a.lamports == 0));
+    }
+    // Closed once; the outcome is still in Round/Entry and claims are unaffected.
+    assert!(close_shot(&mut env, &round, &p0, sponsor).is_err());
+    let e0: Entry = env.account(&entry_pda(&round, &p0));
+    assert!(e0.revealed && e0.scored);
+    for p in &players {
+        env.claim(&round, &p.pubkey()).unwrap();
+    }
+    env.close_vault(&round).unwrap();
+}

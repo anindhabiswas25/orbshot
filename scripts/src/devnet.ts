@@ -43,6 +43,7 @@ export const rulesPda = (v: number) => pda(Buffer.from("rules"), u32(v));
 export const roundPda = (id: bigint) => pda(Buffer.from("round"), u64(id));
 export const vaultPda = (round: PublicKey) => pda(Buffer.from("vault"), round.toBuffer());
 export const entryPda = (round: PublicKey, w: PublicKey) => pda(Buffer.from("entry"), round.toBuffer(), w.toBuffer());
+export const shotPda = (round: PublicKey, w: PublicKey) => pda(Buffer.from("shot"), round.toBuffer(), w.toBuffer());
 
 // Untyped IDL: method and account names are checked at runtime by Anchor.
 export const m = program.methods as any;
@@ -203,6 +204,21 @@ export const claim = (round: PublicKey, entryWallet: PublicKey, recipient = entr
 export const closeVault = async (round: PublicKey) =>
   m.closeVault().accountsStrict({ round, vault: vaultPda(round), rentPayer: (await fetchRound(round)).rentPayer }).rpc();
 
+/** close_shot for every record of a terminal round that is back on base
+ *  (delegated ones must be returned by the worker first). */
+export async function closeShots(round: PublicKey) {
+  const r = await fetchRound(round);
+  const sigs: string[] = [];
+  for (const w of r.roster.slice(0, r.entryCount) as PublicKey[]) {
+    const shot = shotPda(round, w);
+    const info = await conn.getAccountInfo(shot, "confirmed");
+    if (!info || !info.owner.equals(PROGRAM_ID)) continue;
+    const rec = program.coder.accounts.decode("shotRecord", info.data);
+    sigs.push(await m.closeShot().accountsStrict({ round, shot, rentPayer: rec.rentPayer }).rpc());
+  }
+  return sigs;
+}
+
 export async function players(n: number): Promise<Keypair[]> {
   const ks = Array.from({ length: n }, () => Keypair.generate());
   for (const k of ks) await transfer(k.publicKey, 0.11 * LAMPORTS_PER_SOL);
@@ -237,20 +253,25 @@ export async function recoverStuckRound() {
   const round: PublicKey = config.activeRound;
   let r = await fetchRound(round);
   if ("open" in r.status && r.entryCount === 0) return; // clearEmptyLobby's job
-  let sig: string;
-  if ("open" in r.status) {
-    // Fewer than min_players: sealing at the deadline cancels the lobby.
-    await waitUntil(Number(r.lobbyDeadline), "abandoned lobby deadline");
-    sig = await transition(round, "sealLobby");
-  } else if ("scheduled" in r.status || "settling" in r.status || "preparing" in r.status) {
-    const deadline = "preparing" in r.status ? Number(r.prepDeadline) : r.ready ? Number(r.settleDeadline) : Number(r.t0);
-    await waitUntil(deadline, "abandoned round timeout");
-    sig = await transition(round, "cancelTimeout");
-  } else return;
+  // Step until terminal: a lobby with >= min players seals into PREPARING.
+  const sigs: string[] = [];
+  while (!("finalized" in r.status || "cancelled" in r.status)) {
+    if ("open" in r.status) {
+      // Fewer than min_players: sealing at the deadline cancels the lobby.
+      await waitUntil(Number(r.lobbyDeadline), "abandoned lobby deadline");
+      sigs.push(await transition(round, "sealLobby"));
+    } else {
+      const deadline = "preparing" in r.status ? Number(r.prepDeadline) : r.ready ? Number(r.settleDeadline) : Number(r.t0);
+      await waitUntil(deadline, "abandoned round timeout");
+      sigs.push(await transition(round, "cancelTimeout"));
+    }
+    r = await fetchRound(round);
+  }
+  const sig = sigs.join(",");
   r = await fetchRound(round);
   const claims = [];
   for (const w of r.roster.slice(0, r.entryCount) as PublicKey[]) claims.push(await claim(round, w));
-  log("recovered_abandoned_round", { round: round.toBase58(), cancel: sig, cancelReason: r.cancelReason, claims, close: await closeVault(round) });
+  log("recovered_abandoned_round", { round: round.toBase58(), cancel: sig, cancelReason: r.cancelReason, claims, close: await closeVault(round), closeShots: await closeShots(round) });
 }
 
 /** Clears an abandoned, empty lobby left by an interrupted run: waits for its

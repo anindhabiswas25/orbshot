@@ -9,20 +9,24 @@
     "devnet-step4": "tsx --env-file=../.env src/devnet-step4.ts",
     "devnet-step5": "tsx --env-file=../.env src/devnet-step5.ts",
     "devnet-step6": "tsx --env-file=../.env src/devnet-step6.ts",
-    "devnet-step7": "tsx --env-file=../.env src/devnet-step7.ts"
+    "devnet-step7": "tsx --env-file=../.env src/devnet-step7.ts",
+    "publish-rules": "tsx --env-file=../.env src/publish-rules.ts",
+    "devnet-step8": "tsx --env-file=../.env src/devnet-step8.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",
     "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
+    "@orbshot/contracts": "workspace:*",
     "@orbshot/sdk": "workspace:*",
     "@solana/kit": "8.6.0",
     "@solana/web3.js": "1.98.4",
+    "ajv": "8.20.0",
     "tweetnacl": "1.0.3",
-    "@orbshot/contracts": "workspace:*",
-    "ajv": "8.20.0"
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "@types/ws": "8.18.2",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }

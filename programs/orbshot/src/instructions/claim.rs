@@ -121,3 +121,41 @@ pub fn close_vault_handler(ctx: Context<CloseVault>) -> Result<()> {
     });
     Ok(())
 }
+
+#[derive(Accounts)]
+pub struct CloseShot<'info> {
+    #[account(seeds = [seeds::ROUND, &round.round_id.to_le_bytes()], bump = round.bump)]
+    pub round: Box<Account<'info, Round>>,
+    /// `Account` checks owner and discriminator: a record still delegated to
+    /// the PER (owned by the delegation program) cannot be closed.
+    #[account(
+        mut,
+        close = rent_payer,
+        seeds = [seeds::SHOT, round.key().as_ref(), shot.wallet.as_ref()],
+        bump = shot.bump,
+        has_one = round @ OrbshotError::WrongRound,
+        has_one = rent_payer @ OrbshotError::WrongRound,
+    )]
+    pub shot: Box<Account<'info, ShotRecord>>,
+    /// CHECK: pinned by `shot.has_one = rent_payer` (the storage sponsor).
+    #[account(mut)]
+    pub rent_payer: UncheckedAccount<'info>,
+}
+
+/// Permissionless rent reclaim for a shot record back on base after the
+/// round is terminal. The outcome already lives in Round/Entry (revealed
+/// cells are copied by `register_reveal`), so nothing settlement needs is
+/// lost; `init_shot` only runs while PREPARING, so the record cannot be
+/// recreated. The ER-side permission account's rent is not reachable here.
+pub fn close_shot_handler(ctx: Context<CloseShot>) -> Result<()> {
+    let round = &ctx.accounts.round;
+    require!(round.status.is_terminal(), OrbshotError::WrongPhase);
+    let shot = &ctx.accounts.shot;
+    emit!(ShotClosed {
+        version: EVENT_VERSION,
+        round_id: round.round_id,
+        seat: shot.seat,
+        returned_lamports: shot.to_account_info().lamports(),
+    });
+    Ok(())
+}

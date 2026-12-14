@@ -1,0 +1,258 @@
+{
+  "at": "2026-12-14T16:18:23.725Z",
+  "evidence": [
+    {
+      "step": "clear_abandoned_lobby",
+      "round": "CDnMCNAKFzbia3h1E9zPeSwizQfe3k7kcq6PgJQwSB6Y",
+      "seal": "5T8SfXotRkETrrujQcxWCiVGVp17zWB2TKBPSySsrTGmby9423DjVRC8ddXoRYPr3E69ACcPSEv5kn4XNrBRMj7V",
+      "close": "2MeLjU1AsAaUxo4acUPoTZvbPUEpd9p5mFCBYxEgghZg5gHJABNCFfvimnai9RvRZqApBVkFpSEZktAVf7MXMYMV"
+    },
+    {
+      "step": "start",
+      "scenario": "load",
+      "nextRoundId": "44",
+      "rulesVersion": 2
+    },
+    {
+      "step": "service_started",
+      "name": "worker-a",
+      "env": {
+        "KEEPER_AUTO_CREATE": "true"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "worker-b",
+      "env": {
+        "KEEPER_AUTO_CREATE": "true"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "api",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080",
+        "API_WS_MAX_PER_IP": "200",
+        "API_RATE_LIMITS": "6000,200,300"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "gateway",
+      "env": {}
+    },
+    {
+      "step": "cli_join",
+      "n": 20
+    },
+    {
+      "step": "service_stopped",
+      "name": "api",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_started",
+      "name": "api-restart",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080",
+        "API_WS_MAX_PER_IP": "200",
+        "API_RATE_LIMITS": "6000,200,300"
+      }
+    },
+    {
+      "step": "service_stopped",
+      "name": "gateway",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_started",
+      "name": "gateway-restart",
+      "env": {}
+    },
+    {
+      "step": "chaos",
+      "api": "restarted",
+      "gateway": "restarted",
+      "at": 1797265065
+    },
+    {
+      "step": "t24_report",
+      "round": "44",
+      "status": "FINALIZED",
+      "cancel_reason": 0,
+      "players": 20,
+      "winners": 1,
+      "per_ack_ms": {
+        "n": 80,
+        "p50": 794,
+        "p95": 886,
+        "max": 926
+      },
+      "revisions_accepted": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "shot_errors": [],
+      "spectators": {
+        "n": 100,
+        "messages": 37500,
+        "schema_invalid": 0,
+        "reconnected": 100,
+        "saw_epoch_change": 100,
+        "got_terminal": 100,
+        "stuck": [],
+        "shot_fields_before_close": 0,
+        "tick_rate_hz_one_client": 4.67,
+        "tick_age_ms": {
+          "p50": 24,
+          "p95": 53
+        }
+      },
+      "terminal_after_t_end_s": 13,
+      "workers": {
+        "a_sent": 91,
+        "b_sent": 75
+      },
+      "events": {
+        "vaultClosed": 1,
+        "shotClosed": 20,
+        "claimPaid": 1,
+        "roundFinalized": 1,
+        "revealRegistered": 20,
+        "entryScored": 20,
+        "snapshotAccepted": 2,
+        "orbSettled": 1,
+        "roundReady": 1,
+        "shotDelegated": 20,
+        "roundScheduled": 1,
+        "pairSelected": 1,
+        "pairRequested": 1,
+        "lobbySealed": 1,
+        "playerJoined": 20,
+        "roundCreated": 1
+      },
+      "duplicate_effects": [],
+      "instructions": {
+        "CloseVault": {
+          "n": 1,
+          "maxCu": 7159,
+          "maxBytes": 276
+        },
+        "CloseShot": {
+          "n": 20,
+          "maxCu": 7407,
+          "maxBytes": 276
+        },
+        "ClaimFor": {
+          "n": 1,
+          "maxCu": 15441,
+          "maxBytes": 309
+        },
+        "FinalizeRound": {
+          "n": 1,
+          "maxCu": 14354,
+          "maxBytes": 276
+        },
+        "RegisterReveal": {
+          "n": 20,
+          "maxCu": 14456,
+          "maxBytes": 276
+        },
+        "SubmitSnapshot": {
+          "n": 2,
+          "maxCu": 45342,
+          "maxBytes": 762
+        },
+        "MarkReady": {
+          "n": 3,
+          "maxCu": 68204,
+          "maxBytes": 750
+        },
+        "DelegateShot": {
+          "n": 20,
+          "maxCu": 72659,
+          "maxBytes": 476
+        },
+        "ScheduleRound": {
+          "n": 1,
+          "maxCu": 14204,
+          "maxBytes": 276
+        },
+        "InitShot": {
+          "n": 20,
+          "maxCu": 27427,
+          "maxBytes": 343
+        },
+        "ConsumeVrf": {
+          "n": 1,
+          "maxCu": 39922,
+          "maxBytes": 589
+        },
+        "RequestPair": {
+          "n": 1,
+          "maxCu": 24347,
+          "maxBytes": 376
+        },
+        "SealLobby": {
+          "n": 1,
+          "maxCu": 14132,
+          "maxBytes": 276
+        },
+        "JoinRound": {
+          "n": 20,
+          "maxCu": 28693,
+          "maxBytes": 384
+        },
+        "CreateRound": {
+          "n": 1,
+          "maxCu": 31768,
+          "maxBytes": 351
+        }
+      },
+      "verify": {
+        "ok": true,
+        "incomplete": []
+      }
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker-a",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker-b",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "api-restart",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "gateway-restart",
+      "signal": "SIGTERM"
+    }
+  ]
+}

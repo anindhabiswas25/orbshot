@@ -2,7 +2,7 @@
 // (PRD §12.4). The package root stays dependency-light (math, rules, PDAs on
 // @solana/kit, proof verification); this entry point adds:
 //   - web3 PDA helpers
-//   - unsigned transaction templates: join, claim, cancel_timeout (base) and
+//   - unsigned transaction templates: join, claim, cancel_timeout, close_shot (base) and
 //     replace_shots (PER, signed locally; cells never leave the client)
 //   - inspectTemplate: what a wallet must check before signing
 //   - PER auth adapter and the owner's private shot read
@@ -166,6 +166,28 @@ export async function buildClaimFor(a: ClaimArgs): Promise<TransactionTemplate> 
   return template(a.connection, [ix], a.feePayer, [], { network: a.network, programId, round: a.round, rulesHashHex });
 }
 
+export interface CloseShotArgs extends Base {
+  round: PublicKey;
+  /** The seat's wallet (the record's PDA seed). */
+  wallet: PublicKey;
+  feePayer: PublicKey;
+}
+
+/** close_shot: permissionless rent reclaim for a shot record of a terminal
+ *  round once it is back on base; the rent goes only to its recorded payer. */
+export async function buildCloseShot(a: CloseShotArgs): Promise<TransactionTemplate> {
+  const programId = a.programId ?? PROGRAM_ID;
+  const program = orbshotProgram(a.connection, programId);
+  const { rulesHashHex } = await roundInfo(program, a.round);
+  const shot = getShotPda(a.round, a.wallet, programId);
+  const info = await a.connection.getAccountInfo(shot, "confirmed");
+  if (!info) throw new Error("shot record does not exist (already closed?)");
+  if (!info.owner.equals(programId)) throw new Error("shot record is still delegated to the PER");
+  const rec: any = program.coder.accounts.decode("shotRecord", info.data);
+  const ix = await program.methods.closeShot().accountsStrict({ round: a.round, shot, rentPayer: rec.rentPayer }).instruction();
+  return template(a.connection, [ix], a.feePayer, [], { network: a.network, programId, round: a.round, rulesHashHex });
+}
+
 export interface CancelArgs extends Base {
   round: PublicKey;
   feePayer: PublicKey;
@@ -228,8 +250,11 @@ export interface TemplateExpectation {
   /** Instruction name, e.g. "join_round". */
   instruction: string;
   round: PublicKey;
-  /** For claims: the recipient must be this wallet. */
+  /** For claims: the recipient must be this wallet. For close_shot: the
+   *  record must be this wallet's canonical shot PDA. */
   wallet?: PublicKey;
+  /** For close_shot: the rent must go to this account. */
+  rentPayer?: PublicKey;
   rulesHashHex?: string;
   maxComputeUnitPriceMicroLamports?: bigint;
 }
@@ -287,7 +312,9 @@ export function inspectTemplate(t: TransactionTemplate, e: TemplateExpectation):
   const f = found!;
   if (f.instruction !== e.instruction) fail(`instruction ${f.instruction}, expected ${e.instruction}`);
   if (f.accounts.round !== e.round.toBase58() || t.expected_round !== e.round.toBase58()) fail("round mismatch");
-  if (e.wallet && f.accounts.wallet !== e.wallet.toBase58()) fail(`recipient ${f.accounts.wallet}`);
+  if (e.wallet && f.accounts.shot && f.accounts.shot !== getShotPda(e.round, e.wallet, programId).toBase58()) fail("shot is not the wallet's canonical record");
+  if (e.wallet && !f.accounts.shot && f.accounts.wallet !== e.wallet.toBase58()) fail(`recipient ${f.accounts.wallet}`);
+  if (e.rentPayer && f.accounts.rent_payer !== e.rentPayer.toBase58()) fail(`rent payer ${f.accounts.rent_payer}`);
   if (e.wallet && f.accounts.entry && f.accounts.entry !== getEntryPda(e.round, e.wallet, programId).toBase58()) fail("entry is not the wallet's canonical entry");
   if (e.rulesHashHex) {
     if (t.expected_rules_hash !== e.rulesHashHex) fail("rules hash mismatch");

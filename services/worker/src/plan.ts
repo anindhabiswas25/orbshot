@@ -75,7 +75,8 @@ export type ActionKind =
   | "score_entry"
   | "finalize_round"
   | "claim_for"
-  | "close_vault";
+  | "close_vault"
+  | "close_shot";
 
 export interface Action {
   kind: ActionKind;
@@ -85,7 +86,13 @@ export interface Action {
   seats?: number[];
 }
 
-/** Job identity: (round, action, seat_key). */
+/** Seats per mark_ready transaction. Each seat adds two accounts (~67
+ *  bytes); 20 seats in one transaction measured 1,554 bytes on devnet,
+ *  over the 1,232-byte limit. Groups of 8 stay near 750 bytes. */
+export const MARK_READY_GROUP = 8;
+
+/** Job identity: (round, action, seat_key). For mark_ready, `seat` is the
+ *  first seat of its group. */
 export const seatKey = (a: Action) => (a.seat === undefined ? "-" : String(a.seat));
 
 const bit = (seat: number) => 1 << seat;
@@ -130,7 +137,12 @@ export function planRound(r: RoundView, now: Clocks, opts: { autoClaim: boolean 
       if (t < r.t0) {
         for (const s of r.seats) if (s.shot === "base" && !s.armed) out.push({ kind: "delegate_shot", seat: s.seat });
         const toVerify = r.seats.filter((s) => s.shot === "delegated" && !has(r.delegatedBitmap, s.seat)).map((s) => s.seat);
-        if (toVerify.length) out.push({ kind: "mark_ready", seats: toVerify });
+        // Fixed seat groups keep job identity stable as seats get verified;
+        // the program accumulates delegated_bitmap across batches.
+        for (let g = 0; g * MARK_READY_GROUP < r.entryCount; g++) {
+          const seats = toVerify.filter((s) => Math.floor(s / MARK_READY_GROUP) === g);
+          if (seats.length) out.push({ kind: "mark_ready", seat: g * MARK_READY_GROUP, seats });
+        }
       }
       // Permissions are needed before players can write; late is still useful
       // until t_lock.
@@ -154,6 +166,8 @@ export function planRound(r: RoundView, now: Clocks, opts: { autoClaim: boolean 
     case "finalized":
     case "cancelled": {
       returnDelegated();
+      // Records back on base are only rent now: reclaim it for the sponsor.
+      for (const s of r.seats) if (s.shot === "base") out.push({ kind: "close_shot", seat: s.seat });
       if (!r.vaultExists) break;
       if (opts.autoClaim) for (const s of r.seats) if (!s.claimed && s.entitlement > 0n) out.push({ kind: "claim_for", seat: s.seat });
       if (r.outstanding === 0n) out.push({ kind: "close_vault" });

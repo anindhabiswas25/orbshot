@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Connection, Keypair, PublicKey, SystemProgram, TransactionMessage } from "@solana/web3.js";
 import {
-  getConfigPda, getEntryPda, getRoundPda, getVaultPda, inspectTemplate, orbshotProgram, PROGRAM_ID, signTemplate, type TransactionTemplate,
+  getConfigPda, getEntryPda, getRoundPda, getShotPda, getVaultPda, inspectTemplate, orbshotProgram, PROGRAM_ID, signTemplate, type TransactionTemplate,
 } from "../src/client/index.ts";
 import { entryPda, roundPda } from "../src/index.ts";
 
@@ -59,4 +59,19 @@ test("rejects a swapped recipient, fee payer, instruction, rules hash, foreign p
   const drain = SystemProgram.transfer({ fromPubkey: w, toPubkey: thief, lamports: 1 });
   bad(tpl([drain, await join(w)], w), { feePayer: w, instruction: "join_round", round }, /unexpected program/);
   bad(tpl([await join(w)], w, { expires_at: "1" }), { feePayer: w, instruction: "join_round", round }, /expired/);
+});
+
+test("close_shot: canonical record of the wallet, rent only to the expected payer", async () => {
+  const w = Keypair.generate().publicKey;
+  const sponsor = Keypair.generate().publicKey;
+  const payer = Keypair.generate().publicKey;
+  const close = (shot: PublicKey, rentPayer: PublicKey) =>
+    program.methods.closeShot().accountsStrict({ round, shot, rentPayer }).instruction();
+  const expect = { feePayer: payer, instruction: "close_shot", round, wallet: w, rentPayer: sponsor };
+  const ok = inspectTemplate(tpl([await close(getShotPda(round, w), sponsor)], payer), expect);
+  assert.equal(ok.accounts.rent_payer, sponsor.toBase58());
+  const toPayer = tpl([await close(getShotPda(round, w), payer)], payer);
+  assert.throws(() => inspectTemplate(toPayer, expect), /rent payer/);
+  const foreign = tpl([await close(getShotPda(round, Keypair.generate().publicKey), sponsor)], payer);
+  assert.throws(() => inspectTemplate(foreign, expect), /canonical record/);
 });

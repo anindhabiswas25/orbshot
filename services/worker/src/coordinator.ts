@@ -53,8 +53,17 @@ export class Coordinator {
     for (const [i, r] of all.entries()) {
       const terminal = "finalized" in r.round.status || "cancelled" in r.round.status;
       if (!terminal || vaults[i]) this.tracked.add(r.pubkey.toBase58());
+      else if (await this.hasShotRecords(r.pubkey, r.round)) this.tracked.add(r.pubkey.toBase58()); // rent to reclaim
     }
     log({ step: "rescan", rounds: all.length, tracked: [...this.tracked] });
+  }
+
+  /** Any shot record of this round still on chain (base or delegated)? */
+  private async hasShotRecords(round: PublicKey, data: any): Promise<boolean> {
+    const wallets = (data.roster as PublicKey[]).slice(0, data.entryCount);
+    if (!wallets.length) return false;
+    const infos = await this.chain.conn.getMultipleAccountsInfo(wallets.map((w) => this.chain.shotPda(round, w)));
+    return infos.some((x) => x !== null);
   }
 
   async tick() {
@@ -106,7 +115,7 @@ export class Coordinator {
     this.ctx.set(key, { ctx: { round: roundKey, data: read.round, wallets: read.wallets }, view });
     await syncJobs(this.db, key, actions);
     const terminal = phase === "finalized" || phase === "cancelled";
-    if (terminal && !view.vaultExists && !view.seats.some((s) => s.shot === "delegated")) {
+    if (terminal && !view.vaultExists && !view.seats.some((s) => s.shot !== "missing")) {
       this.tracked.delete(key);
       log({ step: "round_done", round: key, phase });
     }

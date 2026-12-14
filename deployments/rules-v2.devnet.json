@@ -1,0 +1,55 @@
+{
+  "_comment": "Devnet rules v2: v1 with start_lead_s 15 -> 30 (Step 5/7 measured ~8 s to delegate 3 seats; 20 seats need more lead). program_version 2 = build with close_shot. Steps still from the DRAFT calibration (docs/calibration); not certified.",
+  "version": 2,
+  "program_version": 2,
+  "entry_lamports": "100000000",
+  "min_players": 3,
+  "max_players": 20,
+  "lobby_timeout_s": 60,
+  "prep_timeout_s": 90,
+  "start_lead_s": 30,
+  "prediction_s": 12,
+  "suspense_s": 6,
+  "settlement_window_s": 120,
+  "grid_cols": 9,
+  "grid_rows": 9,
+  "max_shots": 2,
+  "fee_bps": 0,
+  "channel": 1,
+  "max_staleness_us": "1000000",
+  "max_conf_bps": 100,
+  "max_price_mantissa": "1000000000000000",
+  "max_abs_return_ppb": "1000000000",
+  "assets": [
+    {
+      "asset_id": 1,
+      "ticker": "BTC",
+      "lazer_feed_id": 1,
+      "exponent": -8,
+      "cell_step_ppb": "297000",
+      "er_feed": "71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 1
+    },
+    {
+      "asset_id": 2,
+      "ticker": "ETH",
+      "lazer_feed_id": 2,
+      "exponent": -8,
+      "cell_step_ppb": "285000",
+      "er_feed": "5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 1
+    },
+    {
+      "asset_id": 3,
+      "ticker": "SOL",
+      "lazer_feed_id": 6,
+      "exponent": -8,
+      "cell_step_ppb": "290000",
+      "er_feed": "ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 1
+    }
+  ]
+}

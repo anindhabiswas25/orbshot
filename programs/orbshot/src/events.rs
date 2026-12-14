@@ -158,3 +158,11 @@ pub struct VaultClosed {
     pub round_id: u64,
     pub returned_lamports: u64,
 }
+
+#[event]
+pub struct ShotClosed {
+    pub version: u8,
+    pub round_id: u64,
+    pub seat: u8,
+    pub returned_lamports: u64,
+}

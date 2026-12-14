@@ -137,6 +137,11 @@ pub mod orbshot {
         instructions::claim::close_vault_handler(ctx)
     }
 
+    /// Rent reclaim for a returned shot record of a terminal round.
+    pub fn close_shot(ctx: Context<CloseShot>) -> Result<()> {
+        instructions::claim::close_shot_handler(ctx)
+    }
+
     /// Read-only helper: validates `rules` and returns its config hash, so
     /// clients can check their hash against the program's.
     pub fn check_rules(_ctx: Context<CheckRules>, rules: rules::RulesConfig) -> Result<[u8; 32]> {

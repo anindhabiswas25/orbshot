@@ -188,6 +188,13 @@ export async function build(chain: Chain, a: Action, ctx: RoundCtx | null): Prom
       return base([
         await m.closeVault().accountsStrict({ round, vault: chain.vaultPda(round), rentPayer: r.rentPayer }).instruction(),
       ]);
+    case "close_shot": {
+      const shot = chain.shotPda(round, seatWallet());
+      const info = await chain.conn.getAccountInfo(shot, "confirmed");
+      if (!info) throw new Error("shot record already closed");
+      const rec = chain.decode("shotRecord", info.data);
+      return base([await m.closeShot().accountsStrict({ round, shot, rentPayer: rec.rentPayer }).instruction()]);
+    }
     default:
       throw new Error(`no builder for ${a.kind}`);
   }

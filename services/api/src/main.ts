@@ -48,6 +48,9 @@ const { app } = await buildApp(db, chain, {
     pyth_verifier: env("PYTH_VERIFIER_PROGRAM_ID", "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt"),
   },
   teeValidator: env("MAGIC_TEE_VALIDATOR_ID", "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"),
+  stream: { maxConnectionsPerIp: Number(env("API_WS_MAX_PER_IP", "20")) },
+  // Per-IP requests/minute: read, auth, tx.
+  rateLimits: env("API_RATE_LIMITS", "600,20,30").split(",").map(Number) as [number, number, number],
 });
 await app.listen({ port, host });
 console.log(JSON.stringify({ step: "api_listening", url: publicUrl, ...pre }));

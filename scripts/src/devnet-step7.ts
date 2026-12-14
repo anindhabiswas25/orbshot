@@ -13,144 +13,26 @@
 // p95 age < 1 s; payouts exact; the worker sent no claim.
 //
 //   pnpm --filter @orbshot/scripts devnet-step7
-import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { Keypair, PublicKey, type Connection } from "@solana/web3.js";
-import { Ajv2020 } from "ajv/dist/2020.js";
 import { coordinate } from "@orbshot/sdk";
 import { getShotPda, getVaultPda } from "@orbshot/sdk/client";
 import {
-  assert, assertDevnet, balance, chainTime, clearEmptyLobby, closeVault, configPda, conn, accounts, log, players, recoverStuckRound, root, sleep, sweep,
+  assert, assertDevnet, balance, chainTime, clearEmptyLobby, closeVault, configPda, conn, accounts, log, players, recoverStuckRound, sweep,
   waitUntil, writeEvidence,
 } from "./devnet.ts";
 import { teeConnection } from "./per.ts";
+import { Harness, pct, serverEvent, until, type Service } from "./harness.ts";
 
-const API_PORT = 18080;
-const API = `http://127.0.0.1:${API_PORT}`;
-const RPC = process.env.SOLANA_RPC_URL!;
-const runDir = new URL("var/step7/", root);
-mkdirSync(runDir, { recursive: true });
-
-// ------------------------------------------------------------ schemas
-
-const schemaDir = new URL("packages/contracts/schemas/", root);
-const ajv = new Ajv2020({ strict: false, allErrors: true });
-for (const f of readdirSync(schemaDir)) ajv.addSchema(JSON.parse(readFileSync(new URL(f, schemaDir), "utf8")));
-const serverEvent = ajv.getSchema("https://orbshot.dev/schemas/ws.schema.json#/$defs/ServerEvent")!;
-
-// ----------------------------------------------------------- services
-
-interface Service {
-  name: string;
-  child: ChildProcess;
-  lines: any[];
-  exited: Promise<void>;
-}
-const services: Service[] = [];
-
-function start(name: string, dir: string, env: Record<string, string> = {}): Service {
-  const out = createWriteStream(new URL(`${name}.log`, runDir), { flags: "a" });
-  const child = spawn("npx", ["tsx", "--env-file=../../.env", "src/main.ts"], {
-    cwd: new URL(dir, root),
-    env: { ...process.env, ...env }, // set values win over --env-file
-    stdio: ["ignore", "pipe", "pipe"],
-    detached: true,
-  });
-  const s: Service = { name, child, lines: [], exited: new Promise((r) => child.on("exit", () => r())) };
-  let buf = "";
-  child.stdout!.on("data", (d: Buffer) => {
-    out.write(d);
-    buf += d.toString();
-    for (let i = buf.indexOf("\n"); i >= 0; i = buf.indexOf("\n")) {
-      const line = buf.slice(0, i);
-      buf = buf.slice(i + 1);
-      try {
-        s.lines.push(JSON.parse(line));
-      } catch {
-        /* not JSON */
-      }
-    }
-  });
-  child.stderr!.on("data", (d: Buffer) => out.write(d));
-  services.push(s);
-  log("service_started", { name, env });
-  return s;
-}
-
-async function stop(s: Service) {
-  try {
-    process.kill(-s.child.pid!, "SIGTERM");
-  } catch {
-    /* gone */
-  }
-  await Promise.race([s.exited, sleep(15_000)]);
-  try {
-    process.kill(-s.child.pid!, "SIGKILL");
-  } catch {
-    /* gone */
-  }
-  services.splice(services.indexOf(s), 1);
-}
-
-// ---------------------------------------------------------------- CLI
-
-const CLI = new URL("packages/cli/bin/orbshot", root).pathname;
-
-/** One CLI invocation with --json; returns its JSON lines and exit code. */
-function cli(args: string[], timeoutMs = 600_000): Promise<{ code: number; out: any[]; err: string }> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(CLI, [...args, "--json", "--api", API, "--rpc", RPC], { stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (d) => (out += d));
-    child.stderr.on("data", (d) => (err += d));
-    const t = setTimeout(() => (child.kill("SIGKILL"), reject(new Error(`orbshot ${args[0]} timed out`))), timeoutMs);
-    child.on("exit", (code) => {
-      clearTimeout(t);
-      const lines = out.split("\n").filter(Boolean).map((l) => JSON.parse(l));
-      resolve({ code: code ?? -1, out: lines, err });
-    });
-  });
-}
-async function ok(args: string[]) {
-  const r = await cli(args);
-  if (r.code !== 0) throw new Error(`orbshot ${args.join(" ")} failed (${r.code}): ${JSON.stringify(r.out)} ${r.err}`);
-  return r.out;
-}
-
-/** `orbshot watch` as a background process collecting every message. */
-function watch(roundId: string) {
-  const msgs: any[] = [];
-  const child = spawn(CLI, ["watch", roundId, "--json", "--api", API], { stdio: ["ignore", "pipe", "pipe"] });
-  let buf = "";
-  child.stdout.on("data", (d: Buffer) => {
-    buf += d.toString();
-    for (let i = buf.indexOf("\n"); i >= 0; i = buf.indexOf("\n")) {
-      msgs.push({ at: Date.now(), m: JSON.parse(buf.slice(0, i)) });
-      buf = buf.slice(i + 1);
-    }
-  });
-  return { msgs, stop: () => child.kill("SIGTERM") };
-}
-
-function keyFile(name: string, k: Keypair) {
-  const p = new URL(`${name}-keypair.json`, runDir);
-  writeFileSync(p, JSON.stringify(Array.from(k.secretKey)), { mode: 0o600 });
-  return p.pathname;
-}
-
-async function until<T>(what: string, f: () => Promise<T | null | undefined | false>, ms = 300_000, every = 2000): Promise<T> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const v = await f().catch(() => null);
-    if (v) return v;
-    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
-    await sleep(every);
-  }
-}
-const statusOf = async (ref: string) => (await ok(["status", ref]))[0];
-const get = async (path: string) => (await (await fetch(API + path)).json()) as any;
-const pct = (xs: number[], p: number) => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * p))]!;
+const h = new Harness("step7", 18080);
+const API = h.api;
+const start = (name: string, dir: string, env: Record<string, string> = {}) => h.start(name, dir, env);
+const stop = (s: Service) => h.stop(s);
+const cli = (args: string[]) => h.cli(args);
+const ok = (args: string[]) => h.ok(args);
+const watch = (id: string) => h.watch(id);
+const keyFile = (name: string, k: Keypair) => h.keyFile(name, k);
+const statusOf = (ref: string) => h.status(ref);
+const get = (path: string) => h.get(path);
 
 // ---------------------------------------------------------------- main
 
@@ -162,7 +44,7 @@ async function main() {
   log("start", { nextRoundId: startNext });
 
   let worker = start("worker", "services/worker/", { KEEPER_AUTO_CLAIM: "false", KEEPER_AUTO_CREATE: "true" });
-  start("api", "services/api/", { API_PORT: String(API_PORT), API_PUBLIC_URL: API });
+  start("api", "services/api/", { API_PORT: String(h.apiPort), API_PUBLIC_URL: API });
   start("gateway", "services/market-gateway/");
   await until("api ready", async () => (await fetch(`${API}/health/ready`)).ok, 120_000);
 
@@ -315,6 +197,6 @@ try {
   console.log("STEP 7 GATE: FAIL");
   process.exitCode = 1;
 } finally {
-  for (const s of [...services]) await stop(s);
+  await h.stopAll();
   process.exit();
 }

@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-14T15:48:20.398Z",
+  "evidence": [
+    {
+      "step": "clear_abandoned_lobby",
+      "round": "HDinEzw692sob3wrDqBFfnMzYsBgF39fFdxfnQfNvu43",
+      "seal": "3usHhRBtjyod8nGemQbKBSwHkkhV6k7YzXCxDxSEcYagCxavxtf8uu1JD9ERacF4LWSdh9n4tNMcjknRoT9bVWXd",
+      "close": "2E7bvP1vUj29xuQbemhwAPWzP55CQgNby1NCCnC9RyfrKUuLANMzLtEC8cTym7yTvKBfLphaoqG6tDaiuzs56g9z"
+    },
+    {
+      "step": "start",
+      "scenario": "recovery",
+      "nextRoundId": "35",
+      "rulesVersion": 2
+    },
+    {
+      "step": "service_started",
+      "name": "worker",
+      "env": {
+        "KEEPER_AUTO_CREATE": "true"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "api",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080"
+      }
+    },
+    {
+      "step": "cli_join",
+      "n": 3
+    },
+    {
+      "step": "shots_in_per",
+      "round": "35",
+      "ready": true,
+      "phase": "scheduled",
+      "t0": 1797263112,
+      "tEnd": 1797263130,
+      "settleDeadline": 1797263250
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker",
+      "signal": "SIGKILL"
+    },
+    {
+      "step": "service_stopped",
+      "name": "api",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "everything_stopped",
+      "worker": "SIGKILL",
+      "api": "stopped",
+      "per": "not used",
+      "early_cancel": "Simulation failed. \nMessage: Transaction simulation failed: Error processing Instruction 0: custom program error: 0x1772",
+      "chain_time": 1797263115
+    },
+    {
+      "step": "direct_recovery",
+      "sdk_reason": "SettlementExpired",
+      "cancel": "3G1xKjYVMCygDciP173kGvFXQF9pBNugiHF1AwNJyvmnJLdhSWXZ3P1J8SEDJ3Afvn51RK2MRMETsYJAqiCb1Be3",
+      "cancel_reason": 6034,
+      "refunds": [
+        {
+          "sig": "ZiY8W2og1ySrTE2dvP3LXDyhea4tcBH88EChvMey4QdPQSddVLsgmZyF52Pbj1oiRseKoKACxehcE4LWwQEK1vD",
+          "delta": "99995000"
+        },
+        {
+          "sig": "MmCmMTWRwXsZjePYgaAfey126T3chPjtUKQWundXHUDvqEemsu3Jrkncc1YM1U9wkiMs5CR5kLAnf4WBNBZbtmS",
+          "delta": "99995000"
+        },
+        {
+          "sig": "5CXDthRvHTf3jr5w7jdGsgNZPjTfmYSuQTDuBaWVwpX9Biz3smSwL7cb1cAxRdWWDrLCKZ4f58EzvYM8Sw8xZH5P",
+          "delta": "99995000"
+        }
+      ]
+    },
+    {
+      "step": "records_still_delegated",
+      "owners": [
+        "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+        "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+        "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+      ]
+    },
+    {
+      "step": "service_started",
+      "name": "worker-restart",
+      "env": {
+        "KEEPER_AUTO_CREATE": "false"
+      }
+    },
+    {
+      "step": "cleanup",
+      "sponsor_rent_back": 2968975,
+      "events": {
+        "shotClosed": 3,
+        "vaultClosed": 1,
+        "claimPaid": 3,
+        "roundCancelled": 1,
+        "roundReady": 1,
+        "shotDelegated": 3,
+        "roundScheduled": 1,
+        "pairSelected": 1,
+        "pairRequested": 1,
+        "lobbySealed": 1,
+        "playerJoined": 3,
+        "roundCreated": 1
+      }
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker-restart",
+      "signal": "SIGTERM"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "at": "2026-12-14T15:57:38.904Z",
+  "evidence": [
+    {
+      "step": "start",
+      "scenario": "oracle",
+      "nextRoundId": "37",
+      "rulesVersion": 2
+    },
+    {
+      "step": "service_started",
+      "name": "worker",
+      "env": {
+        "KEEPER_AUTO_CREATE": "true",
+        "PYTH_API_KEY": "(set)"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "api",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "gateway",
+      "env": {}
+    },
+    {
+      "step": "cli_join",
+      "n": 3
+    },
+    {
+      "step": "oracle_withheld",
+      "cancel_reason": 6034,
+      "open_snapshot": false,
+      "alerts": [
+        {
+          "kind": "stuck_delegation",
+          "severity": "warning",
+          "message": "3 record(s) still delegated"
+        },
+        {
+          "kind": "stuck_delegation",
+          "severity": "warning",
+          "message": "3 record(s) still delegated"
+        },
+        {
+          "kind": "stuck_delegation",
+          "severity": "warning",
+          "message": "3 record(s) still delegated"
+        },
+        {
+          "kind": "stuck_delegation",
+          "severity": "warning",
+          "message": "3 record(s) still delegated"
+        },
+        {
+          "kind": "stuck_delegation",
+          "severity": "warning",
+          "message": "3 record(s) still delegated"
+        },
+        {
+          "kind": "pyth_auth",
+          "severity": "critical",
+          "message": "PYTH_API_KEY missing"
+        },
+        {
+          "kind": "stuck_submit_open",
+          "severity": "warning",
+          "message": "submit_open failing: PYTH_API_KEY missing"
+        }
+      ],
+      "soft_pause": {
+        "paused": true,
+        "reason": "pyth_auth: PYTH_API_KEY missing"
+      },
+      "stream_qualities": [
+        "BASELINE_PENDING"
+      ],
+      "baseline_ever_proven": false,
+      "claim_events": 3,
+      "worker_claims": 6,
+      "schema_valid": true
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "api",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "gateway",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "soft_pause_cleared"
+    }
+  ]
+}

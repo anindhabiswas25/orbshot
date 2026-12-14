@@ -86,9 +86,11 @@ From `magicblock-labs/real-time-pricing-oracle/pyth_lazer_list.json` (main, 2026
 | `orbshot` (Step 3) | devnet | `7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh` | `3wGQnZN3ThGxrEkoDtQQTiVQiuGEXVtmsyecdJuXHab9CiSLRVaESHBZVR3oCcrXLfaBi55hbwTuWrQWhGnc6Qby`; keypair backed up in gitignored `keys/` |
 | `orbshot` (Step 4 upgrade) | devnet | same | extend +130,000 bytes, then `5PALTupx5NWUq4VX2p3hAGLhdosErPboBcUdss4f6KNrUEgTAwfdN9bDeMajBTwvmRmyBFsU9LmtvcU4sMq6VtAh`; .so SHA-256 `09eeab59…c483` |
 | `orbshot` (Step 5 upgrade) | devnet | same | extend +264,800 bytes, deploy `3XLQcvhj…hP`; then (CLI auto-extend +376) upgrade `CePPzTmnCrqLtKSXm3YLHT2GGhD9PyRtHSoetvR8Uwb56KPNvk2ZrBdxXCVFpydqDJKm8LoZzh25qJvJED8vYfH`; .so SHA-256 `54f9c540…c2c1` |
+| `orbshot` (Step 8 upgrade: `close_shot`) | devnet | same | CLI auto-extend to 735,432 bytes, upgrade `3X9aDt8GkaVRRautB5wTzg4L5pLVrzfT6dPWG33gHYH1YfFfY9ZDS1FUSPDhaDcAWdTQwCDTawqikcvQjXs4wd3g`; .so SHA-256 `368b96b5…731d` |
 
 ## Operational notes
 
+- `solana program extend` refuses fewer than 10,240 bytes; `solana program deploy` auto-extends by the exact shortfall instead.
 - Upgrading a deployed program to a larger binary needs `solana program extend <id> <bytes>` first; the Step 4 binary (481,488 bytes) outgrew the Step 3 allocation (363,840).
 - PER inputs are judged by the **PER clock**, which jittered ±1–3 s against base block time on devnet. Wait on the PER clock (`getBlockTime` on the TEE endpoint) before writing or sealing.
 - LiteSVM tests load the real devnet VRF, Pyth verifier and delegation program binaries from `fixtures/programs` (hashes and refresh steps in its README). LiteSVM needs its `precompiles` feature for the Ed25519 program.

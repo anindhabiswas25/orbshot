@@ -58,10 +58,10 @@ importers:
     dependencies:
       '@coral-xyz/anchor':
         specifier: 0.32.1
-        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@magicblock-labs/ephemeral-rollups-sdk':
         specifier: 0.18.2
-        version: 0.18.2(bufferutil@4.2.0)
+        version: 0.18.2(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@noble/hashes':
         specifier: 2.5.0
         version: 2.5.0
@@ -86,10 +86,10 @@ importers:
     dependencies:
       '@coral-xyz/anchor':
         specifier: 0.32.1
-        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@magicblock-labs/ephemeral-rollups-sdk':
         specifier: 0.18.2
-        version: 0.18.2(bufferutil@4.2.0)
+        version: 0.18.2(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@orbshot/contracts':
         specifier: workspace:*
         version: link:../packages/contracts
@@ -108,10 +108,16 @@ importers:
       tweetnacl:
         specifier: 1.0.3
         version: 1.0.3
+      ws:
+        specifier: 8.23.2
+        version: 8.23.2(bufferutil@4.2.0)(utf-8-validate@6.1.0)
     devDependencies:
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       tsx:
         specifier: 4.23.16
         version: 4.23.16
@@ -123,7 +129,7 @@ importers:
     dependencies:
       '@coral-xyz/anchor':
         specifier: 0.32.1
-        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@fastify/cors':
         specifier: 11.4.3
         version: 11.4.3
@@ -175,7 +181,7 @@ importers:
     dependencies:
       '@coral-xyz/anchor':
         specifier: 0.32.1
-        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@orbshot/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -209,10 +215,10 @@ importers:
     dependencies:
       '@coral-xyz/anchor':
         specifier: 0.32.1
-        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@magicblock-labs/ephemeral-rollups-sdk':
         specifier: 0.18.2
-        version: 0.18.2(bufferutil@4.2.0)
+        version: 0.18.2(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@orbshot/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -1449,7 +1455,7 @@ snapshots:
 
   '@coral-xyz/anchor-errors@0.31.1': {}
 
-  '@coral-xyz/anchor@0.32.1(bufferutil@4.2.0)(typescript@5.9.3)':
+  '@coral-xyz/anchor@0.32.1(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)':
     dependencies:
       '@coral-xyz/anchor-errors': 0.31.1
       '@coral-xyz/borsh': 0.31.1(@solana/web3.js@1.98.4(bufferutil@4.2.0)(typescript@5.9.3))
@@ -1593,12 +1599,12 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@magicblock-labs/ephemeral-rollups-sdk@0.18.2(bufferutil@4.2.0)':
+  '@magicblock-labs/ephemeral-rollups-sdk@0.18.2(bufferutil@4.2.0)(utf-8-validate@6.1.0)':
     dependencies:
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.2
       '@phala/dcap-qvl': 0.3.9
-      '@solana/web3.js': 1.99.0(bufferutil@4.2.0)(typescript@5.9.3)
+      '@solana/web3.js': 1.99.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       bs58: 6.0.0
       rpc-websockets: 9.3.9
       tweetnacl: 1.0.3
@@ -1844,7 +1850,7 @@ snapshots:
       '@solana/signers': 8.6.0(typescript@5.9.3)
       '@solana/subscribable': 8.6.0(typescript@5.9.3)
       '@solana/sysvars': 8.6.0(typescript@5.9.3)
-      '@solana/transaction-confirmation': 8.6.0(bufferutil@4.2.0)(typescript@5.9.3)
+      '@solana/transaction-confirmation': 8.6.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@solana/transaction-introspection': 8.6.0(typescript@5.9.3)
       '@solana/transaction-messages': 8.6.0(typescript@5.9.3)
       '@solana/transactions': 8.6.0(typescript@5.9.3)
@@ -2115,7 +2121,7 @@ snapshots:
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
 
-  '@solana/transaction-confirmation@8.6.0(bufferutil@4.2.0)(typescript@5.9.3)':
+  '@solana/transaction-confirmation@8.6.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)':
     dependencies:
       '@solana/addresses': 8.6.0(typescript@5.9.3)
       '@solana/codecs-strings': 8.6.0(typescript@5.9.3)
@@ -2207,7 +2213,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@solana/web3.js@1.99.0(bufferutil@4.2.0)(typescript@5.9.3)':
+  '@solana/web3.js@1.99.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)':
     dependencies:
       '@babel/runtime': 7.29.19
       '@noble/curves': 1.9.7

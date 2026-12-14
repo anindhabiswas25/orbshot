@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-14T15:52:08.552Z",
+  "evidence": [
+    {
+      "step": "start",
+      "scenario": "prep",
+      "nextRoundId": "36",
+      "rulesVersion": 2
+    },
+    {
+      "step": "service_started",
+      "name": "worker",
+      "env": {
+        "KEEPER_AUTO_CREATE": "true",
+        "WORKER_CRASH_AFTER_SEND": "seal_lobby"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "api",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080"
+      }
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "service_stopped",
+      "name": "api",
+      "signal": "SIGTERM"
+    },
+    {
+      "step": "worker_died_after_seal",
+      "phase": "preparing",
+      "vrfRequested": false,
+      "pairSelected": false,
+      "prepDeadline": 1797263489
+    },
+    {
+      "step": "direct_recovery",
+      "early_cancel": "Simulation failed. \nMessage: Transaction simulation failed: Error processing Instruction 0: custom program error: 0x1772",
+      "cancel": "gdEWQTuHwGwtumuPrXcQ5vwZXtbwri4Gn5BEZaMaemtLqy48YJ5pa7WeTA9TsWvEfLc7ixTiXmNvuy3nZwzs7oe",
+      "cancel_reason": 6013,
+      "refunds": [
+        {
+          "sig": "41t1Pv8M36sVZX2Jf97gcrwJtPjb6QYhirV8ivoaQEB17ihqyEjYRKgqbvoVXbhEiMgKCTsvDHuWnq7DGzmNpUQR",
+          "delta": "99995000"
+        },
+        {
+          "sig": "44B8j7c983iwAafW8jBZi3SVhnD4LHuQApfp1J37JQhF1W84yBMc7tML4T7UBAouMX4sS3KPKavoqnxYc9k1GqjD",
+          "delta": "99995000"
+        },
+        {
+          "sig": "5Fpf6x9MiMs6jeEsDyBXrJfV5ZoXCrMMvEnUTyt5GjoDTUdzysg8iFTWA75H2GFFSg9Kd17fjkHKKc9Azpm1oiwU",
+          "delta": "99995000"
+        }
+      ]
+    },
+    {
+      "step": "service_started",
+      "name": "worker-restart",
+      "env": {
+        "KEEPER_AUTO_CREATE": "false"
+      }
+    },
+    {
+      "step": "service_stopped",
+      "name": "worker-restart",
+      "signal": "SIGTERM"
+    }
+  ]
+}
