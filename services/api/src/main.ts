@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { buildApp } from "./app.ts";
 import { SolanaChain } from "./chain.ts";
 import { connect } from "./db.ts";
+import { serveMetrics } from "./metrics.ts";
 
 const root = new URL("../../../", import.meta.url);
 const env = (k: string, d?: string) => {
@@ -53,9 +54,12 @@ const { app } = await buildApp(db, chain, {
   rateLimits: env("API_RATE_LIMITS", "600,20,30").split(",").map(Number) as [number, number, number],
 });
 await app.listen({ port, host });
+const metricsPort = Number(process.env.API_METRICS_PORT ?? 9465);
+const metrics = metricsPort ? serveMetrics(metricsPort, process.env.API_METRICS_HOST || "127.0.0.1") : null;
 console.log(JSON.stringify({ step: "api_listening", url: publicUrl, ...pre }));
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, async () => {
+    metrics?.close();
     await app.close();
     await db.end();
     process.exit(0);

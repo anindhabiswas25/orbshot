@@ -1,6 +1,6 @@
 # Step 8: recovery, chaos and load (devnet)
 
-Status: **in progress.** This file covers the first part: `close_shot`, rules v2 and the T17/T24 devnet gates. T23, the security review, observability and the release bundle are still open.
+Status: **in progress.** This file covers `close_shot`, rules v2 and the T17/T24 devnet gates. T23 is below. See also [SECURITY.md](SECURITY.md) and [OBSERVABILITY.md](OBSERVABILITY.md). The release bundle (manifest, test report, public proof bundle, known limitations, T25, G1–G7 sign-off) is still open.
 
 Run any gate with `pnpm --filter @orbshot/scripts devnet-step8 -- <recovery|prep|oracle|load>`. Each one writes `docs/step8/<scenario>.json`.
 
@@ -87,3 +87,21 @@ Other fixes from these runs:
 - The API rate limits per IP are configurable (`API_RATE_LIMITS`, `API_WS_MAX_PER_IP`); the gate raises them because all its clients share one IP.
 - `recoverStuckRound` now steps an abandoned round all the way to terminal: a lobby with at least 3 players seals into PREPARING, not straight to cancelled. It then closes the records too.
 - The gate sweeps its throwaway wallets even when it fails, and sweeps leftover gate wallets at the start of the next run.
+
+## T23: wrong cluster and release build
+
+Run with `pnpm --filter @orbshot/scripts t23`; evidence in `t23.json`. A local JSON-RPC stub reports testnet's genesis hash. **12 refusals**, each exiting non-zero before touching the DB or signing:
+
+- Worker, API and gateway against the testnet genesis stub.
+- Worker, API and gateway against a `mainnet` URL.
+- Worker and gateway with `ORB_NETWORK=mainnet`.
+- Worker with `EXPECTED_DEVNET_GENESIS_HASH` set to testnet. That variable could previously widen the pin; now it can only confirm devnet.
+- CLI: an API describing testnet, an RPC on testnet, and a mainnet URL (all `WrongCluster`).
+
+The worker now runs its preflight before connecting to or migrating the database.
+
+No mock verifier in the release build:
+- The program has no feature flags beyond Anchor's standard set, and no `cfg(feature)` or mock-like code paths in source.
+- The oracle accounts are pinned to `pyth_lazer_solana_contract::ID` and `STORAGE_ID`, and verification is a CPI to `verify_message`.
+- The release binary carries the verifier ID. The pinned crate 0.10.0's `STORAGE_ID` equals the official storage account (`3rdJbqfn…`); it is compiled inline, so it is read from the crate source.
+- The deployed program data equals the release build (SHA-256 `368b96b5…731d`, zero tail).

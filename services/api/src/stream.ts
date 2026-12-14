@@ -19,6 +19,7 @@ import { publicStatus } from "@orbshot/sdk";
 import type { Db } from "./db.ts";
 import type { ChainPort } from "./chain.ts";
 import { roundResult, roundSummary, TERMINAL, type EntryRow, type RoundRow, type SnapshotRow } from "./views.ts";
+import { wsDroppedTicks, wsForcedCloses, wsRefused } from "./metrics.ts";
 
 export interface StreamOptions {
   heartbeatMs: number;
@@ -122,6 +123,7 @@ export class Hub {
   attach(socket: WebSocket, ip: string): Client | null {
     const n = (this.perIp.get(ip) ?? 0) + 1;
     if (n > this.opts.maxConnectionsPerIp) {
+      wsRefused.inc();
       socket.close(1008, "too many connections");
       return null;
     }
@@ -299,6 +301,10 @@ export class Hub {
   get clientCount() {
     return this.clients.size;
   }
+
+  queueDepths(): number[] {
+    return [...this.clients].map((c) => c.queueDepth);
+  }
 }
 
 export class Client {
@@ -333,7 +339,10 @@ export class Client {
     if (e.type === "market.tick") {
       // Superseded ticks are dropped; nothing else is.
       const i = this.queue.findIndex((q) => q.type === "market.tick" && q.round_id === e.round_id);
-      if (i >= 0) this.queue.splice(i, 1);
+      if (i >= 0) {
+        this.queue.splice(i, 1);
+        wsDroppedTicks.inc();
+      }
     }
     this.queue.push(e);
     if (this.queue.length > this.hub.opts.queueMax) {
@@ -359,9 +368,14 @@ export class Client {
     if (++this.errors >= 5) this.close(1008, "too many protocol errors");
   }
 
+  get queueDepth() {
+    return this.queue.length;
+  }
+
   close(code: number, reason: string) {
     if (this.closed) return;
     this.closed = true;
+    wsForcedCloses.inc({ code: String(code) });
     this.socket.close(code, reason);
   }
 }

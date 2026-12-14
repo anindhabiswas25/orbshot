@@ -1,0 +1,107 @@
+{
+  "at": "2026-12-14T16:29:35.119Z",
+  "evidence": [
+    {
+      "step": "refused",
+      "case": "worker: testnet genesis",
+      "code": 1,
+      "matched": "wrong cluster",
+      "ms": 780
+    },
+    {
+      "step": "refused",
+      "case": "worker: mainnet URL",
+      "code": 1,
+      "matched": "mainnet RPC refused",
+      "ms": 721
+    },
+    {
+      "step": "refused",
+      "case": "api: testnet genesis",
+      "code": 1,
+      "matched": "not devnet",
+      "ms": 886
+    },
+    {
+      "step": "refused",
+      "case": "api: mainnet URL",
+      "code": 1,
+      "matched": "refusing a mainnet RPC URL",
+      "ms": 845
+    },
+    {
+      "step": "refused",
+      "case": "gateway: testnet genesis",
+      "code": 1,
+      "matched": "not devnet",
+      "ms": 696
+    },
+    {
+      "step": "refused",
+      "case": "gateway: mainnet URL",
+      "code": 1,
+      "matched": "refusing a mainnet RPC URL",
+      "ms": 716
+    },
+    {
+      "step": "refused",
+      "case": "worker: ORB_NETWORK=mainnet",
+      "code": 1,
+      "matched": "ORB_NETWORK must be devnet",
+      "ms": 706
+    },
+    {
+      "step": "refused",
+      "case": "gateway: ORB_NETWORK=mainnet",
+      "code": 1,
+      "matched": "ORB_NETWORK must be devnet",
+      "ms": 692
+    },
+    {
+      "step": "refused",
+      "case": "worker: EXPECTED_DEVNET_GENESIS_HASH widened to testnet",
+      "code": 1,
+      "matched": "EXPECTED_DEVNET_GENESIS_HASH 4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY is not devnet",
+      "ms": 796
+    },
+    {
+      "step": "refused",
+      "case": "cli: API describes testnet",
+      "code": 2,
+      "matched": "WrongCluster",
+      "ms": 535
+    },
+    {
+      "step": "refused",
+      "case": "cli: RPC is testnet",
+      "code": 2,
+      "matched": "WrongCluster\",\"message\":\"RPC genesis 4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY is not devnet",
+      "ms": 517
+    },
+    {
+      "step": "refused",
+      "case": "cli: mainnet URL",
+      "code": 2,
+      "matched": "WrongCluster",
+      "ms": 492
+    },
+    {
+      "step": "release_build",
+      "extra_features": [],
+      "cfg_feature_in_src": [],
+      "mock_like_identifiers": [],
+      "oracle_pinned": {
+        "verifier": true,
+        "storage": true,
+        "cpi": true
+      },
+      "binary_has_verifier_id": true,
+      "pyth_crate": "0.10.0",
+      "crate_storage_id": "3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL",
+      "release_sha256": "368b96b585442d91424b935e0a11d20f1048a4cf8466dd2bc5a3da14f43d731d",
+      "deployed_sha256": "368b96b585442d91424b935e0a11d20f1048a4cf8466dd2bc5a3da14f43d731d",
+      "deployed_tail_zero": true,
+      "upgrade_authority": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL"
+    }
+  ]
+}

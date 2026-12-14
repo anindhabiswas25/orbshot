@@ -53,7 +53,11 @@ export class Indexer {
       if (batch.length < 1000) break;
       before = batch[batch.length - 1]!.signature;
     }
-    if (!sigs.length) return 0;
+    if (!sigs.length) {
+      // Heartbeat: a completed pass with nothing new still counts as caught up.
+      await this.db.query("update index_cursors set updated_at = now() where source = $1", [this.source]);
+      return 0;
+    }
     sigs.reverse(); // oldest first
     let n = 0;
     for (let i = 0; i < sigs.length; i += 25) {

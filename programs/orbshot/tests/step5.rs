@@ -634,3 +634,76 @@ fn close_shot_reclaims_rent_only_for_returned_records_of_terminal_rounds() {
     }
     env.close_vault(&round).unwrap();
 }
+
+/// The forged-return attack from the security review: an attacker hand-builds
+/// the undelegation callback (or the delegation program's own undelegate) to
+/// recreate a delegated record on base with chosen, "sealed" contents.
+#[test]
+fn hand_built_undelegation_cannot_forge_a_returned_record() {
+    let (mut env, _o) = setup5();
+    let (round, players) = ready_round(&mut env, 3);
+    let wallet = players[0].pubkey();
+    let shot = shot_pda(&round, &wallet);
+    let before = env.svm.get_account(&shot).unwrap();
+    assert_eq!(before.owner, DELEGATION_PROGRAM_ID);
+    let attacker = env.funded(1_000_000_000);
+    let seeds = vec![orbshot::seeds::SHOT.to_vec(), round.to_bytes().to_vec(), wallet.to_bytes().to_vec()];
+
+    // Strongest setting: the canonical buffer already holds a forged sealed record.
+    let buffer = Pubkey::find_program_address(&[b"undelegate-buffer", shot.as_ref()], &DELEGATION_PROGRAM_ID).0;
+    let mut forged = shot_of(&env, &round, &wallet);
+    forged.sealed = true;
+    forged.count = 1;
+    forged.cells = [40, 0];
+    let mut data = Vec::new();
+    forged.try_serialize(&mut data).unwrap();
+    env.svm
+        .set_account(buffer, Account { lamports: 10_000_000, data, owner: DELEGATION_PROGRAM_ID, executable: false, rent_epoch: 0 })
+        .unwrap();
+
+    let callback = |buffer: Pubkey, signer: bool| Instruction {
+        program_id: ID,
+        accounts: {
+            let mut m = acc::InitializeAfterUndelegation { base_account: shot, buffer, payer: attacker.pubkey(), system_program: SYSTEM }
+                .to_account_metas(None);
+            m[1].is_signer = signer;
+            m
+        },
+        data: ix::ProcessUndelegation { account_seeds: seeds.clone() }.data(),
+    };
+    // 1. Canonical buffer: only the delegation program can sign for it.
+    assert!(env.send(&[callback(buffer, false)], &attacker, &[]).is_err());
+    // 2. A buffer the attacker can sign for is not the canonical buffer.
+    let fake = Keypair::new();
+    assert!(env.send(&[callback(fake.pubkey(), true)], &attacker, &[&fake]).is_err());
+    // 3. The delegation program's own undelegate, signed by a non-validator.
+    //    Hand-built from magicblock-delegation-program-api 3.1.0 build_undelegate.
+    let dlp = |seeds: &[&[u8]]| Pubkey::find_program_address(seeds, &DELEGATION_PROGRAM_ID).0;
+    let undelegate = Instruction {
+        program_id: DELEGATION_PROGRAM_ID,
+        accounts: vec![
+            AccountMeta::new(attacker.pubkey(), true),
+            AccountMeta::new(shot, false),
+            AccountMeta::new_readonly(ID, false),
+            AccountMeta::new(buffer, false),
+            AccountMeta::new_readonly(dlp_pda(b"state-diff", &shot), false),
+            AccountMeta::new_readonly(dlp_pda(b"commit-state-record", &shot), false),
+            AccountMeta::new(dlp_pda(b"delegation", &shot), false),
+            AccountMeta::new(dlp_pda(b"delegation-metadata", &shot), false),
+            AccountMeta::new(env.keeper.pubkey(), false),
+            AccountMeta::new(dlp(&[b"fees-vault"]), false),
+            AccountMeta::new(dlp(&[b"v-fees-vault", attacker.pubkey().as_ref()]), false),
+            AccountMeta::new_readonly(SYSTEM, false),
+        ],
+        data: 3u64.to_le_bytes().to_vec(), // DlpDiscriminator::Undelegate
+    };
+    assert!(env.send(&[undelegate], &attacker, &[]).is_err());
+
+    // Nothing moved: still delegated, unchanged; the round cannot use it.
+    let after = env.svm.get_account(&shot).unwrap();
+    assert_eq!((after.owner, &after.data, after.lamports), (before.owner, &before.data, before.lamports));
+    let r: Round = env.account(&round);
+    env.set_time(r.t_end);
+    // Anchor's owner check refuses a record the delegation program still owns.
+    expect_anchor_err(reveal(&mut env, &round, &wallet), 3007); // AccountOwnedByWrongProgram
+}

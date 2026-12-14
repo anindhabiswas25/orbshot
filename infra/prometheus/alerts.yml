@@ -1,0 +1,75 @@
+# PRD §14.4 alerts. The worker also records most of these in the `alerts`
+# table (exported as orbshot_open_alerts), so a rule fires whichever side
+# detects the condition first.
+groups:
+  - name: orbshot
+    rules:
+      - alert: AccountingDiscrepancy
+        expr: min(orbshot_vault_discrepancy_lamports) < 0 or sum(orbshot_open_alerts{kind=~"vault_shortfall|vault_missing|liability_mismatch"}) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "Vault holds less than the chain owes, or entitlements do not reconcile. New rounds are paused by the reconciler."
+
+      - alert: ClockDrift
+        # Both clocks are whole-second block times, so one sample jitters by
+        # +-1 s; the 5-minute mean resolves sub-second offsets. Healthy devnet
+        # reads ~+0.7 s (base `confirmed` trails the tip by 1-2 slots while ER
+        # slots are ~50 ms), so the PRD's 500 ms is not measurable this way;
+        # this fires at 1.5 s (docs/step8/OBSERVABILITY.md).
+        expr: abs(avg_over_time(orbshot_per_clock_skew_seconds[5m])) > 1.5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "PER clock differs from the base clock by more than 1.5 s (5-minute mean)."
+
+      - alert: EvidenceFailureSpike
+        expr: sum(rate(orbshot_evidence_fetch_seconds_count{status!="ok"}[10m])) > 0 and sum(rate(orbshot_evidence_fetch_seconds_count{status!="ok"}[10m])) >= sum(rate(orbshot_evidence_fetch_seconds_count{status="ok"}[10m]))
+        labels: { severity: critical }
+        annotations:
+          summary: "Signed Pyth snapshot fetches failing at least as often as they succeed."
+
+      - alert: ExpiredCredentials
+        expr: sum(orbshot_open_alerts{kind="pyth_auth"}) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "Pyth rejected the API token (401/403/no entitlement). New rounds are soft-paused."
+
+      - alert: RoundPastDeadline
+        expr: orbshot_rounds_overdue > 0 or sum(orbshot_open_alerts{kind=~"round_past_deadline|stuck_delegation|stuck_.*"}) > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "A round is unresolved past its deadline or a keeper action keeps failing. Anyone can cancel_timeout + claim_for."
+
+      - alert: KeeperBalanceLow
+        expr: orbshot_balance_lamports < 200000000
+        labels: { severity: warning }
+        annotations:
+          summary: "Keeper or sponsor balance below 0.2 SOL (KEEPER_MIN_LAMPORTS buffer)."
+
+      - alert: StreamStale
+        expr: (max(orbshot_market_phase{phase=~"active|locked"}) == 1) and (orbshot_market_seconds_since_publish > 2 or max(orbshot_market_quality{quality=~"STALE|UNAVAILABLE"}) == 1)
+        for: 2s
+        labels: { severity: warning }
+        annotations:
+          summary: "Market stream stale for more than 2 s during an active round."
+
+      - alert: IndexLag
+        expr: orbshot_index_staleness_seconds > 60
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "Indexer has not completed a backfill pass for over a minute (DB/chain lag)."
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} /metrics unreachable (failed health)."
+
+      - alert: WebSocketSlowConsumers
+        expr: sum(rate(orbshot_ws_forced_closes_total{code="1013"}[5m])) > 0.1
+        labels: { severity: info }
+        annotations:
+          summary: "Clients being dropped for slow consumption."

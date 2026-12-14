@@ -77,6 +77,18 @@ export async function resolveAlert(db: Db, kind: string, round: string | null = 
 }
 
 /** Soft pause of new rounds (worker-side; on-chain pause is admin-only). */
+/** The worker is done with these rounds: resolve their round-scoped alerts
+ *  and retire jobs left open by a worker that stopped before re-planning. */
+export async function finishRounds(db: Db, rounds: string[]) {
+  if (!rounds.length) return;
+  await db.query("update alerts set resolved_at = now() where round_pubkey = any($1) and resolved_at is null", [rounds]);
+  await db.query(
+    `update jobs set state = 'done', lease_owner = null, lease_until = null, updated_at = now()
+     where round_pubkey = any($1) and state in ('pending','running','sent')`,
+    [rounds],
+  );
+}
+
 export async function setPause(db: Db, reason: string | null) {
   await db.query(
     `insert into system_state (key, value) values ('pause_new_rounds', $1)

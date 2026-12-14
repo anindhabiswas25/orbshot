@@ -9,6 +9,7 @@ import { connect } from "./db.ts";
 import { ChainClock } from "./clock.ts";
 import { Orb, type AxisConfig, type RoundView } from "./orb.ts";
 import { Publisher } from "./publish.ts";
+import * as metrics from "./metrics.ts";
 
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const env = (k: string, d?: string) => {
@@ -123,6 +124,7 @@ async function followRound() {
     if (orb && orb.phase(clock.nowMs()) === "ended") {
       log({ step: "round_done", round: orb.round.roundId.toString(), accepted: orb.accepted, rejected: orb.rejected });
       orb = null;
+      metrics.status(null);
       await unsubscribe();
     }
     return;
@@ -144,17 +146,22 @@ async function publishTick() {
   if (!o || busy) return;
   const now = Date.now();
   if (o.phase(clock.nowMs()) !== "ended" && er && now - lastUpdateMs > WATCHDOG_MS) {
+    metrics.resubscribes.inc();
     log({ step: "resubscribe", round: o.round.roundId.toString(), silent_ms: now - lastUpdateMs });
     await subscribe(o).catch((e) => log({ step: "resubscribe_failed", error: String(e?.message ?? e) }));
   }
   const t = o.tick(now, clock.nowMs());
   busy = true;
   try {
-    await pub.health(o.round.pubkey, o.status(now, clock.nowMs()), now);
+    const st = o.status(now, clock.nowMs());
+    metrics.status(st);
+    await pub.health(o.round.pubkey, st, now);
     if (!t) return;
     await pub.publish(o.round.pubkey, o.round.roundId.toString(), t.tick);
     o.published(t.key, now);
+    metrics.published(t.tick.x.age_ms, t.tick.y.age_ms, now);
   } catch (e: any) {
+    metrics.publishFailures.inc();
     log({ step: "publish_failed", error: String(e?.message ?? e) });
   } finally {
     busy = false;
@@ -177,11 +184,14 @@ const loop = (fn: () => Promise<void>, ms: number, name: string) => {
 };
 
 await clock.sync();
+const metricsPort = Number(process.env.GATEWAY_METRICS_PORT ?? 9466);
+const metricsServer = metricsPort ? metrics.serveMetrics(metricsPort, process.env.GATEWAY_METRICS_HOST || "127.0.0.1") : null;
 const stops = [loop(() => clock.sync(), 5000, "clock"), loop(followRound, ROUND_POLL_MS, "round"), loop(publishTick, PUBLISH_MS, "publish")];
 log({ step: "gateway_started", epoch: pub.epoch, er: erHttp });
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, async () => {
     stops.forEach((s) => s());
+    metricsServer?.close();
     await unsubscribe();
     await db.end();
     process.exit(0);

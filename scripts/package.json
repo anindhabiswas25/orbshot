@@ -11,7 +11,9 @@
     "devnet-step6": "tsx --env-file=../.env src/devnet-step6.ts",
     "devnet-step7": "tsx --env-file=../.env src/devnet-step7.ts",
     "publish-rules": "tsx --env-file=../.env src/publish-rules.ts",
-    "devnet-step8": "tsx --env-file=../.env src/devnet-step8.ts"
+    "devnet-step8": "tsx --env-file=../.env src/devnet-step8.ts",
+    "t23": "tsx --env-file=../.env src/t23.ts",
+    "upgrade-check": "tsx --env-file=../.env src/upgrade-check.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

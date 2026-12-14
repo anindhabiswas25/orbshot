@@ -136,3 +136,19 @@ test("freezes at t_end: later updates are dropped and one ended tick is publishe
   assert.equal(last.x.mantissa, "100");
   assert.equal(o.tick(end + 5000, end + 5000), null, "nothing after the ended tick, even as quality would age to STALE");
 });
+
+test("metrics: one-hot quality/phase, tick age, idle clears", async () => {
+  const m = await import("../src/metrics.ts");
+  m.status({ quality: "LIVE", phase: "active" });
+  m.published(30, 55);
+  let text = await m.registry.metrics();
+  assert.match(text, /orbshot_market_quality\{quality="LIVE"\} 1/);
+  assert.match(text, /orbshot_market_quality\{quality="STALE"\} 0/);
+  assert.match(text, /orbshot_market_phase\{phase="active"\} 1/);
+  assert.match(text, /orbshot_market_tick_age_ms\{axis="y"\} 55/);
+  assert.match(text, /orbshot_market_ticks_published_total 1/);
+  m.status(null);
+  text = await m.registry.metrics();
+  assert.match(text, /orbshot_market_phase\{phase="active"\} 0/);
+  assert.match(text, /^orbshot_market_seconds_since_publish 0$/m);
+});

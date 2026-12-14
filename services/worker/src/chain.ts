@@ -97,8 +97,11 @@ export class Chain {
 
   /** Fail closed on the wrong cluster, program or missing integrations (PRD §14.2). */
   async preflight() {
+    // The env value can only confirm the pin, never widen it to another cluster.
+    const pinned = process.env.EXPECTED_DEVNET_GENESIS_HASH;
+    if (pinned && pinned !== DEVNET_GENESIS) throw new Error(`EXPECTED_DEVNET_GENESIS_HASH ${pinned} is not devnet`);
     const genesis = await this.conn.getGenesisHash();
-    if (genesis !== (process.env.EXPECTED_DEVNET_GENESIS_HASH || DEVNET_GENESIS)) throw new Error(`wrong cluster: ${genesis}`);
+    if (genesis !== DEVNET_GENESIS) throw new Error(`wrong cluster: ${genesis}`);
     const keys = [
       this.cfg.programId,
       this.cfg.delegationProgram,

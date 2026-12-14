@@ -276,3 +276,31 @@ fn refunds_conserve_lamports_for_every_lobby_size() {
         assert_eq!(env.lamports(&vault), rent + donation, "n={n}");
     }
 }
+
+#[test]
+fn claim_refuses_an_alternate_vault_and_a_live_round() {
+    let mut env = Env::ready();
+    let r0 = env.create_round(0).unwrap();
+    let a = env.funded(1_000_000_000);
+    env.join(&r0, &a).unwrap();
+    env.set_time(T0 + 60);
+    env.seal(&r0).unwrap(); // 1 player: cancelled, `a` owed a refund
+
+    let r1 = env.create_round(1).unwrap();
+    let b = env.funded(1_000_000_000);
+    env.join(&r1, &b).unwrap();
+    // A live round pays nothing.
+    expect_err(env.claim(&r1, &b.pubkey()), OrbshotError::WrongPhase);
+    // r0's entry paid out of r1's vault (which holds b's deposit): seeds refuse it.
+    let ix = Instruction {
+        program_id: ID,
+        accounts: acc::ClaimFor { round: r0, vault: vault_pda(&r1), entry: entry_pda(&r0, &a.pubkey()), wallet: a.pubkey() }
+            .to_account_metas(None),
+        data: ix::ClaimFor {}.data(),
+    };
+    let keeper = env.keeper.insecure_clone();
+    expect_anchor_err(env.send(&[ix], &keeper, &[]), anchor_lang::error::ErrorCode::ConstraintSeeds as u32);
+    let held = env.lamports(&vault_pda(&r1));
+    env.claim(&r0, &a.pubkey()).unwrap();
+    assert_eq!(env.lamports(&vault_pda(&r1)), held, "r1's vault untouched");
+}

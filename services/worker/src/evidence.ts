@@ -11,6 +11,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import type { Chain } from "./chain.ts";
+import { evidenceFetch } from "./metrics.ts";
 
 /** 401/403: credentials broken. Alert and stop new rounds (PRD §5.1). */
 export class PythAuthError extends Error {}
@@ -31,8 +32,13 @@ export function payloadHash(message: Buffer): string {
 }
 
 export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: number[], deadlineMs: number): Promise<Signed> {
+  const started = Date.now();
+  const done = (status: string) => evidenceFetch.observe({ status }, (Date.now() - started) / 1000);
   const key = chain.cfg.pythKey;
-  if (!key) throw new PythAuthError("PYTH_API_KEY missing");
+  if (!key) {
+    done("auth");
+    throw new PythAuthError("PYTH_API_KEY missing");
+  }
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(chain.cfg.pythUrl, {
       method: "POST",
@@ -50,14 +56,24 @@ export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: numb
     }).catch((e) => ({ ok: false, status: 0, error: e }) as const);
     if (res.ok) {
       const body = (await (res as Response).json()) as { solana?: { data: string }; parsed?: unknown };
-      if (!body.solana) throw new PythAuthError("response without solana payload (entitlement?)");
+      if (!body.solana) {
+        done("auth");
+        throw new PythAuthError("response without solana payload (entitlement?)");
+      }
       const message = Buffer.from(body.solana.data, "base64");
+      done("ok");
       return { message, parsed: body.parsed, payloadHash: payloadHash(message) };
     }
-    if (res.status === 401 || res.status === 403) throw new PythAuthError(`Pyth HTTP ${res.status}`);
+    if (res.status === 401 || res.status === 403) {
+      done("auth");
+      throw new PythAuthError(`Pyth HTTP ${res.status}`);
+    }
     // 404/429/503/network: backoff with jitter, bounded by the deadline.
     const wait = Math.min(8000, 400 * 2 ** Math.min(attempt, 5)) + Math.random() * 250;
-    if (Date.now() + wait > deadlineMs) throw new Error(`signed price unavailable (last HTTP ${res.status})`);
+    if (Date.now() + wait > deadlineMs) {
+      done("unavailable");
+      throw new Error(`signed price unavailable (last HTTP ${res.status})`);
+    }
     await new Promise((r) => setTimeout(r, wait));
   }
 }

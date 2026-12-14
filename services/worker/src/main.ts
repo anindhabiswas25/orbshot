@@ -10,21 +10,26 @@ import { Indexer } from "./indexer.ts";
 import { Per } from "./per.ts";
 import { Reconciler } from "./reconciler.ts";
 import { logLine } from "./redact.ts";
+import { registerStateMetrics, serveMetrics } from "./metrics.ts";
 
 const log = (o: Record<string, unknown>) => console.log(logLine(o));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const cfg = loadConfig();
+const chain = new Chain(cfg);
+// Cluster, programs and keys first: nothing touches the DB on a wrong cluster.
+log({ step: "preflight", ...(await chain.preflight()), autoCreate: cfg.autoCreate, autoClaim: cfg.autoClaim, execute: cfg.execute });
 const db = connect();
 await migrate(db);
-const chain = new Chain(cfg);
-log({ step: "preflight", ...(await chain.preflight()), autoCreate: cfg.autoCreate, autoClaim: cfg.autoClaim, execute: cfg.execute });
 
 const owner = `${process.pid}-${randomUUID().slice(0, 8)}`;
 const per = new Per(cfg.teeUrl, cfg.keeper, cfg.permissionProgram);
 const coordinator = new Coordinator(db, chain, per, owner);
 const indexer = new Indexer(db, chain);
 const reconciler = new Reconciler(db, chain);
+registerStateMetrics(db, chain);
+const metricsPort = Number(process.env.WORKER_METRICS_PORT ?? 9464);
+const metricsServer = metricsPort ? serveMetrics(metricsPort, process.env.WORKER_METRICS_HOST || "127.0.0.1") : null;
 await coordinator.rescan();
 // Touched-round sets live in memory, so (re)project every round from its
 // accounts at startup and periodically (PRD §11.3): a crash between event
@@ -78,6 +83,7 @@ await Promise.all([
     await reconciler.checkBalances();
   }),
 ]);
+metricsServer?.close();
 await db.end();
 log({ step: "stopped" });
 // Losing sleep timers and RPC sockets would otherwise hold the process open.

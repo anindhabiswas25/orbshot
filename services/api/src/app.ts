@@ -17,6 +17,7 @@ import {
   eventSignatures, meta, proofBundle, publicEntry, roundResult, roundSummary, TERMINAL,
   type EntryRow, type RoundRow, type SnapshotRow,
 } from "./views.ts";
+import { httpRequests, httpSeconds, observeHub } from "./metrics.ts";
 
 export interface AppConfig {
   auth: AuthConfig;
@@ -78,6 +79,13 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   const hub = new Hub(db, chain, { ...DEFAULT_STREAM, ...cfg.stream }, schema("ws.schema.json#/$defs/ClientMessage"));
   if (cfg.startStream !== false) await hub.start();
   app.addHook("onClose", async () => hub.stop());
+  observeHub(hub);
+  app.addHook("onResponse", async (req, reply) => {
+    // Route templates only (e.g. /v1/rounds/:round), never raw paths.
+    const route = req.routeOptions.url ?? "unmatched";
+    httpRequests.inc({ route, method: req.method, status: String(reply.statusCode) });
+    httpSeconds.observe({ route }, reply.elapsedTime / 1000);
+  });
 
   const limiter = new Limiter();
   const [readRpm, authRpm, txRpm] = cfg.rateLimits ?? [600, 20, 30];

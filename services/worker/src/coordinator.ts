@@ -6,7 +6,8 @@ import type { Connection, PublicKey } from "@solana/web3.js";
 import { PublicKey as PK } from "@solana/web3.js";
 import { errorName as sdkErrorName } from "@orbshot/sdk";
 import type { Chain } from "./chain.ts";
-import { alert, isPaused, resolveAlert, setPause, type Db } from "./db.ts";
+import { alert, finishRounds, isPaused, resolveAlert, setPause, type Db } from "./db.ts";
+import { actionFailures, perClockSkew, txSent } from "./metrics.ts";
 import { archive, fetchSigned, PythAuthError, snapshotIxs } from "./evidence.ts";
 import { backoff, lease, release, syncJobs, type Job } from "./jobs.ts";
 import { build, type RoundCtx } from "./actions.ts";
@@ -50,20 +51,31 @@ export class Coordinator {
   async rescan() {
     const all = await this.chain.allRounds();
     const vaults = await this.chain.conn.getMultipleAccountsInfo(all.map((r) => this.chain.vaultPda(r.pubkey)));
+    // Terminal rounds without a vault stay tracked only while shot records
+    // remain (rent to reclaim). One batched read covers all of them.
+    const candidates: { key: string; shots: PublicKey[] }[] = [];
     for (const [i, r] of all.entries()) {
       const terminal = "finalized" in r.round.status || "cancelled" in r.round.status;
       if (!terminal || vaults[i]) this.tracked.add(r.pubkey.toBase58());
-      else if (await this.hasShotRecords(r.pubkey, r.round)) this.tracked.add(r.pubkey.toBase58()); // rent to reclaim
+      else {
+        const wallets = (r.round.roster as PublicKey[]).slice(0, r.round.entryCount);
+        candidates.push({ key: r.pubkey.toBase58(), shots: wallets.map((w) => this.chain.shotPda(r.pubkey, w)) });
+      }
     }
+    const keys = candidates.flatMap((c) => c.shots);
+    const exists = new Set<string>();
+    for (let i = 0; i < keys.length; i += 100) {
+      const infos = await this.chain.conn.getMultipleAccountsInfo(keys.slice(i, i + 100));
+      infos.forEach((x, j) => x && exists.add(keys[i + j]!.toBase58()));
+    }
+    const done: string[] = [];
+    for (const c of candidates) {
+      if (c.shots.some((s) => exists.has(s.toBase58()))) this.tracked.add(c.key);
+      else if (!this.tracked.has(c.key)) done.push(c.key);
+    }
+    // Nothing left to do for these rounds.
+    await finishRounds(this.db, done);
     log({ step: "rescan", rounds: all.length, tracked: [...this.tracked] });
-  }
-
-  /** Any shot record of this round still on chain (base or delegated)? */
-  private async hasShotRecords(round: PublicKey, data: any): Promise<boolean> {
-    const wallets = (data.roster as PublicKey[]).slice(0, data.entryCount);
-    if (!wallets.length) return false;
-    const infos = await this.chain.conn.getMultipleAccountsInfo(wallets.map((w) => this.chain.shotPda(round, w)));
-    return infos.some((x) => x !== null);
   }
 
   async tick() {
@@ -74,6 +86,8 @@ export class Coordinator {
       isPaused(this.db),
     ]);
     const clocks: Clocks = { base: baseNow, per: perNow };
+    if (perNow === null) perClockSkew.reset();
+    else perClockSkew.set(perNow - baseNow);
     this.lastClocks = clocks;
     const active = config.activeRound.equals(PK.default) ? null : (config.activeRound as PublicKey).toBase58();
     if (active) this.tracked.add(active);
@@ -117,6 +131,7 @@ export class Coordinator {
     const terminal = phase === "finalized" || phase === "cancelled";
     if (terminal && !view.vaultExists && !view.seats.some((s) => s.shot !== "missing")) {
       this.tracked.delete(key);
+      await finishRounds(this.db, [key]);
       log({ step: "round_done", round: key, phase });
     }
   }
@@ -163,6 +178,7 @@ export class Coordinator {
         ixs: built.ixs,
         payer: built.payer,
       });
+      txSent.inc({ action: a.kind, layer: built.layer });
       log({ step: "sent", round: job.round_pubkey, action: a.kind, seat: a.seat, seats: a.seats, layer: built.layer, sig });
       await release(this.db, job, this.owner, { state: "sent", delayMs: 1500, error: null });
     } catch (e) {
@@ -171,6 +187,7 @@ export class Coordinator {
         await setPause(this.db, `pyth_auth: ${e.message}`);
       }
       const code = e instanceof SendError ? e.code : String((e as Error).message ?? e).slice(0, 200);
+      actionFailures.inc({ action: a.kind });
       log({ step: "action_failed", round: job.round_pubkey, action: a.kind, seat: a.seat, attempts: job.attempts, error: code });
       if (job.attempts >= 12) await alert(this.db, `stuck_${a.kind}`, "warning", `${a.kind} failing: ${code}`, job.round_pubkey);
       await release(this.db, job, this.owner, { state: "pending", delayMs: backoff(job.attempts), error: code });

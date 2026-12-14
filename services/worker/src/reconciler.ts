@@ -5,6 +5,7 @@ import { cancelledEntitlement, finalizedEntitlement } from "@orbshot/sdk";
 import type { PublicKey } from "@solana/web3.js";
 import type { Chain } from "./chain.ts";
 import { alert, resolveAlert, setPause, type Db } from "./db.ts";
+import { vaultDiscrepancy } from "./metrics.ts";
 
 export interface VaultCheck {
   round: string;
@@ -53,6 +54,7 @@ export class Reconciler {
     else await resolveAlert(this.db, "stuck_delegation", key);
 
     if (!read.vault) {
+      vaultDiscrepancy.remove({ round_id: r.roundId.toString() });
       if (outstanding !== 0n) await alert(this.db, "vault_missing", "critical", `vault closed with ${outstanding} outstanding`, key);
       return null;
     }
@@ -60,6 +62,7 @@ export class Reconciler {
     if (!this.rentMin.has(len)) this.rentMin.set(len, BigInt(await this.chain.conn.getMinimumBalanceForRentExemption(len)));
     const actual = BigInt(read.vault.lamports);
     const inv = vaultInvariant(this.rentMin.get(len)!, gross, claimed, actual);
+    vaultDiscrepancy.set({ round_id: r.roundId.toString() }, Number(actual - inv.expected));
 
     // Terminal rounds: the SDK's entitlements must account for exactly what is outstanding.
     let unclaimed: bigint | null = null;
