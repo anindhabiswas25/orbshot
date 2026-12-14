@@ -1,0 +1,446 @@
+[
+  {
+    "at": "2026-12-14T05:18:55.875Z",
+    "case": "wallets",
+    "owner": "5nouWLagKgk7wni25qm3MpACh52MGMomPGTDPz7TzwLT",
+    "opponent": "4mapZj9UCWkDQQnZ8vwhUqG2PeMqNqrdZfDwkfrRajrT",
+    "spectator": "9dPTDQesMVzefMkiqgTsRxHRycCQi7rNKVsyrzoxYt3U",
+    "sessionSigner": "5yz1gKfShgzGhqCRNGJfpR4JBNH1nandXX29FRQcdaE8"
+  },
+  {
+    "at": "2026-12-14T05:19:08.039Z",
+    "case": "init+delegate",
+    "initSig": "5BpTVnHhHNT5Vg3WxBsvW4BerwnpnALwy1vDNFGYrwe1kRmretTcwir4QdGZb1LX4YjJiLVGXNrNbyFSyp2bTEtL",
+    "delSig": "5S4nL7j5RC97cfNNtc1V52jUMtrz5tEMeTuyb8S2i9e3kxYD16tUKp2U9cnBvvv6hce3AqWjMb6veKsqwpdLehn4",
+    "probe": "9bDRHukTiMAPDRbupfuoV1Eq4u1PBJTBEgi94gBdiYe2",
+    "tEnd": 1797225616
+  },
+  {
+    "at": "2026-12-14T05:19:09.140Z",
+    "case": "session v2 created",
+    "sessSig": "2stgMb3fWxiSqrSe963aJyBFbA313cvy6LhXnwLBkoXoouNgp9c4zKuRJAEXrLDZqU5HiQJoD5Ff59erks4fRmbV",
+    "sessionToken": "BHzC3avafYfHxXGciVkLjKZkr8i7atR3i7ztALqdGbxA",
+    "validUntil": "1797225788"
+  },
+  {
+    "at": "2026-12-14T05:19:12.657Z",
+    "case": "init_permission (private, owner-only)",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "2UXsJaiCkeLjVbTkjX23Nc8PKdYtL8PTfVsQrdjZdYL7XWQZgjBD2GvY35LpGaArNmHPStkCkgq6hjy2AYvbSKKC"
+  },
+  {
+    "at": "2026-12-14T05:19:14.066Z",
+    "case": "owner write rev1 [40,51]",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "LDMuMptw8fYYurrJyH6erkLRDnF13YXNB6zdLoPUwC33pAd9xTRH1aTxmB85u7YBCatptSc4zAdE29MDEBLFem2"
+  },
+  {
+    "at": "2026-12-14T05:19:14.829Z",
+    "case": "session-key write rev2 [42,50]",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "FjHEP6eh6z3aNHFnokhiaU5gTrtgKSkG47tv8x3oPYBi1sQouChePMJH73hLD7FW2fEZBLP5egdrDn1KfupHgvV"
+  },
+  {
+    "at": "2026-12-14T05:19:15.657Z",
+    "case": "opponent write (no authority) rejected",
+    "expected": "rejection",
+    "got": "ER tx 5JaSh4ikhQvGsdeGM67NN5RnCtN4bot4m8NcUze4a8R8qseWua4Gggu2z2ktegVVfQ5TjmBchazMP5QUL6R5r7xS failed: {\"InstructionError\":[0,{\"Custom\":6013}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:16.567Z",
+    "case": "invalid: duplicate cells rejected",
+    "expected": "rejection",
+    "got": "ER tx 5kFTRP1ZtuzRQWEYiWYNVU9F727KCUnRne2V36i6WJHCYmwwUQ48tF5QR3XZxhmXHB7mj5V9jtaR4ecqDg5TjVtU failed: {\"InstructionError\":[0,{\"Custom\":6011}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:18.099Z",
+    "case": "invalid: stale revision rejected",
+    "expected": "rejection",
+    "got": "ER tx 3o9o5DW8mYEGAJG3zojeSDbWnDnfAHXAsFWFj2fSD5Pu4jTMy3aPahvvZJXTku3Rz9smE8WMBvzrvDEJZfMN4sQ1 failed: {\"InstructionError\":[0,{\"Custom\":6012}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:19.391Z",
+    "case": "invalid: third shot rejected",
+    "expected": "rejection",
+    "got": "ER tx 5RW6yCnJbRHBQXrPC2PaRRgU2p5tf3uAWwsdseyRdUQEviHhx7DPvZQuvihFcPWKYBQpmF8FPESrZzc496DLWsiw failed: {\"InstructionError\":[0,{\"Custom\":6009}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:19.596Z",
+    "case": "owner reads own private record",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": {
+      "revision": 2,
+      "cells": [
+        42,
+        50
+      ]
+    }
+  },
+  {
+    "at": "2026-12-14T05:19:19.803Z",
+    "case": "opponent cannot read record",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:19.928Z",
+    "case": "spectator cannot read record",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:20.054Z",
+    "case": "no-token TEE read rejected",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:21.383Z",
+    "case": "public base RPC shows no choices",
+    "expected": "rejection",
+    "got": "only blank copy visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:43.636Z",
+    "case": "clock drift samples",
+    "samples": [
+      {
+        "perMinusWallMs": -839,
+        "baseMinusWallMs": -839
+      },
+      {
+        "perMinusWallMs": -580.5,
+        "baseMinusWallMs": 419.5
+      },
+      {
+        "perMinusWallMs": -353,
+        "baseMinusWallMs": -353
+      },
+      {
+        "perMinusWallMs": -851.5,
+        "baseMinusWallMs": 148.5
+      },
+      {
+        "perMinusWallMs": -532,
+        "baseMinusWallMs": -532
+      },
+      {
+        "perMinusWallMs": -164.5,
+        "baseMinusWallMs": -164.5
+      },
+      {
+        "perMinusWallMs": -749,
+        "baseMinusWallMs": -749
+      },
+      {
+        "perMinusWallMs": -532.5,
+        "baseMinusWallMs": -532.5
+      }
+    ]
+  },
+  {
+    "at": "2026-12-14T05:19:44.505Z",
+    "case": "third party cannot revoke active V2 session",
+    "expected": "rejection",
+    "got": "InvalidAuthority",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:45.540Z",
+    "case": "early seal_and_return rejected (clock < t_end)",
+    "expected": "rejection",
+    "got": "ER tx 4onZGjpNTN1uJ7vPV6W9bBJzuWrB9TcgC5c5pDvwcuz2VTyrvknHhGKkjKABcimbPiAe193rULXqxvrH4LFjstsH failed: {\"InstructionError\":[0,{\"Custom\":6014}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:45.939Z",
+    "case": "stranger direct Magic-program commit+undelegate rejected",
+    "expected": "rejection",
+    "got": "ER tx 4qnWBKj6KMjToptjKBgeQ9bzwqTyaJVeop2F7XA36RutsT99ZctWuB1dgPYnFfw8133EaANhZNHwL6D6Tmz9BwMz failed: {\"InstructionError\":[0,\"InvalidInstructionData\"]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:19:50.643Z",
+    "case": "session write after revoke rejected",
+    "afterMs": 2527,
+    "error": "ER tx 2sxAaytb2QTMEepAVfX69fDBWb9S7Gc1MKRhJopQYGC3nhM2rTKdsExGVNYfzaTLBtyUuQVjCW7wbhVbRYjX4Faz failed: {\"InstructionError\":[0,{\"Custom\":3012}]}"
+  },
+  {
+    "at": "2026-12-14T05:19:50.644Z",
+    "case": "revocation propagation",
+    "revokeSig": "e1DpoKF4fQZqt8gaabqxmQsJ6XJh9cmUEiJ8GeNTLV54ifkCZtUHzfpzLB5VqHmvXTpXpXPVz9W442j3tvMoUNr",
+    "lastAcceptedAfterRevokeMs": null
+  },
+  {
+    "at": "2026-12-14T05:20:19.562Z",
+    "case": "write after t_end rejected",
+    "expected": "rejection",
+    "got": "ER tx MVmTYGSWaG7vW3VXEZoYU9S1BWdrKQir4wtxH7BGZVGSGZPEubM3pDs6YBJzNbG7xT7fHrMxKWKtSXGZ5rcCZ5M failed: {\"InstructionError\":[0,{\"Custom\":6008}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:20:20.732Z",
+    "case": "seal_and_return after t_end",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "3VsAzNyCxtWWfF3yfQUskWQ8qUUMqrDH6qA4StPepmEMtSz6QZgCUsrqJozXi4rCUvDzgswG6YBDrEY8t8pD5S3L"
+  },
+  {
+    "at": "2026-12-14T05:20:23.343Z",
+    "case": "returned to base",
+    "returnedMs": 1217,
+    "sealed": true,
+    "revision": 10,
+    "count": 1,
+    "cells": [
+      10,
+      0
+    ]
+  },
+  {
+    "at": "2026-12-14T05:20:23.344Z",
+    "case": "summary",
+    "pass": true,
+    "passed": 18,
+    "total": 18
+  },
+  {
+    "at": "2026-12-14T05:25:44.108Z",
+    "case": "wallets",
+    "owner": "EBHxhmfhdQzz2egxZuJNxWskurm9qXEe1D1iJURR2yeK",
+    "opponent": "5gg9tYTS1ESXMARdCgPffG3PPZhh4GQAGpD9JL1eWppy",
+    "spectator": "83jKXQxaQgJZHnfsHGKHpng175LjM7sY71f4jUzuPMvY",
+    "sessionSigner": "Gby1tzZg5edtoQzffkJeTzn5WyM4eXfib4T8ayUAMFfZ"
+  },
+  {
+    "at": "2026-12-14T05:25:53.861Z",
+    "case": "init+delegate",
+    "initSig": "3BWzXE1EoydcyCFNAperqqDg26QccbBr9cma2UCLxpeFAE78N1fBcvF6WJeotHoJe4uZTobPWJMGCw3YxaAgxWLy",
+    "delSig": "5vzVwVFz1Jnsd5pHZbfAnkYM9R97Q1vwv4cVRhsg5WZ4V5a1WEQ62q13PEnh8zVSkJk816ugHQPjJYy7YKbeGtuk",
+    "probe": "9PpqjP2cHniWWNyppgYowhcEgePUcaJNtv7urWZ3q5rt",
+    "tEnd": 1797226022
+  },
+  {
+    "at": "2026-12-14T05:25:54.875Z",
+    "case": "session v2 created",
+    "sessSig": "4h9Tv117PwUXu6Mq3uU9KvVu1xQazvR6ULEbpKWPCKsY852UVwKjA7HPG4fjckrc156LsjX4VFApumYNgjBGmzqJ",
+    "sessionToken": "9brBRnJAez8CR3CC28ivPzYoR1ZTBpDf26iXgNG8PtYL",
+    "validUntil": "1797226193"
+  },
+  {
+    "at": "2026-12-14T05:25:58.223Z",
+    "case": "init_permission (private, owner-only)",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "rMwHcHdagLAZ6CRPcBXPRFovKWqWRgZ3Ybyrr1sdyovBpcXK4PBd5pBH1guA5WuLoHZFXqiBqLf3fxqibTfYC16"
+  },
+  {
+    "at": "2026-12-14T05:25:58.722Z",
+    "case": "owner write rev1 [40,51]",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "PMv7TWXWoQymABrgWwX5zx6aGB7ExrGYSxz6y6mqam84ZkbQWXA4q7CrrWoiMJqCWYkWvCTLZ7frykGa717nqNc"
+  },
+  {
+    "at": "2026-12-14T05:25:59.518Z",
+    "case": "session-key write rev2 [42,50]",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "2DyQtJ7rS7KcJJoNKRcqcu1oGSwfk76iU34WaZSa265ziknZ2sAQa5rDMBNgT114EMoxLHJNj3xUUCaaHpjCFFEz"
+  },
+  {
+    "at": "2026-12-14T05:26:00.859Z",
+    "case": "opponent write (no authority) rejected",
+    "expected": "rejection",
+    "got": "ER tx Z9y2Nz5LbYsoJ4dQJpMTeFDPQWecAHFKwTL3ymX1vfcyMwv1wEJ1cM1yb41Fvmp2K1VcWEDKcjajGrCGARhsyA8 failed: {\"InstructionError\":[0,{\"Custom\":6013}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:01.859Z",
+    "case": "invalid: duplicate cells rejected",
+    "expected": "rejection",
+    "got": "ER tx 47uhduUfGVVGryhuzA12F8jcdus1qvAShiKTN2md5jk9ys3jXU8XR8tCQ4gTALU1Kv293VRcpcjoCznoHiGkNK4v failed: {\"InstructionError\":[0,{\"Custom\":6011}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:02.352Z",
+    "case": "invalid: stale revision rejected",
+    "expected": "rejection",
+    "got": "ER tx 5uDbM2VmZax9aMp7mTAoZ2rBWDg8btdSU6V1n5B6prkqoYycpQthGWHPjfVQh1vHLdYdXFrWxZHUvpiJsMr3w3RY failed: {\"InstructionError\":[0,{\"Custom\":6012}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:02.886Z",
+    "case": "invalid: third shot rejected",
+    "expected": "rejection",
+    "got": "ER tx 3MwBSYSm6mH9vqo8bEcSDtNNGvGUkVqExa7fsNyB7A3SyFsX9pKqrhh7vvcYLxw66BegxFvxEyjynMkrDYHU1M8p failed: {\"InstructionError\":[0,{\"Custom\":6009}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:03.043Z",
+    "case": "owner reads own private record",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": {
+      "revision": 2,
+      "cells": [
+        42,
+        50
+      ]
+    }
+  },
+  {
+    "at": "2026-12-14T05:26:03.188Z",
+    "case": "opponent cannot read record",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:03.337Z",
+    "case": "spectator cannot read record",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:03.470Z",
+    "case": "no-token TEE read rejected",
+    "expected": "rejection",
+    "got": "account not visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:04.780Z",
+    "case": "public base RPC shows no choices",
+    "expected": "rejection",
+    "got": "only blank copy visible",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:28.570Z",
+    "case": "clock drift samples",
+    "samples": [
+      {
+        "perMinusWallMs": -316,
+        "baseMinusWallMs": -316
+      },
+      {
+        "perMinusWallMs": -1327.5,
+        "baseMinusWallMs": 672.5
+      },
+      {
+        "perMinusWallMs": -958.5,
+        "baseMinusWallMs": -958.5
+      },
+      {
+        "perMinusWallMs": -518,
+        "baseMinusWallMs": -518
+      },
+      {
+        "perMinusWallMs": -922.5,
+        "baseMinusWallMs": -922.5
+      },
+      {
+        "perMinusWallMs": -382.5,
+        "baseMinusWallMs": -382.5
+      },
+      {
+        "perMinusWallMs": -895.5,
+        "baseMinusWallMs": 104.5
+      },
+      {
+        "perMinusWallMs": -441.5,
+        "baseMinusWallMs": -441.5
+      }
+    ]
+  },
+  {
+    "at": "2026-12-14T05:26:29.405Z",
+    "case": "third party cannot revoke active V2 session",
+    "expected": "rejection",
+    "got": "InvalidAuthority",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:30.532Z",
+    "case": "early seal_and_return rejected (clock < t_end)",
+    "expected": "rejection",
+    "got": "ER tx 4WN9yDoc5P8DJQ3ep2JSoimdhC6QCGgNeZzv6E2bJvTBAmteLqpAQ4iy17NnHr8pQ5DzJJUkQn4h7GNnkRfM9FnU failed: {\"InstructionError\":[0,{\"Custom\":6014}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:31.863Z",
+    "case": "stranger direct Magic-program commit+undelegate rejected",
+    "expected": "rejection",
+    "got": "ER tx 5C2HkyHXvtuJStyodWnSiWPKr6VsCHGadidgrUJXDcbHQ6H5WQLQB3E1SsgYeMgP4wCrhwCv7n5qAUjkksLFAfGW failed: {\"InstructionError\":[0,\"InvalidInstructionData\"]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:26:36.560Z",
+    "case": "session write after revoke rejected",
+    "afterMs": 1132,
+    "error": "ER tx 4QeBQFxhQXZ6cGHep9bU2bs4QghTfUfhjGa9Xz7yEisncB5vMC99KPLX8hXxUvKgde9ZURVSMJxm7GsPykMxRfFP failed: {\"InstructionError\":[0,{\"Custom\":3012}]}"
+  },
+  {
+    "at": "2026-12-14T05:26:36.561Z",
+    "case": "revocation propagation",
+    "revokeSig": "56Ve4QuNsRakFMcUX41SzrHgGtcYswn74RdKaJ4ag3svXtMeSEGHi1h2D3u37dH2SD3TRbVeCZ1inyvK1Yv7kNYJ",
+    "lastAcceptedAfterRevokeMs": null
+  },
+  {
+    "at": "2026-12-14T05:27:05.920Z",
+    "case": "write after t_end rejected",
+    "expected": "rejection",
+    "got": "ER tx 58ZABVjAJoetbhrPxTK47qht8n9PiHwJaXNBQQL8BdVwuTQqWmeZ6B3WpdDfFBKomuZeUEV2vyeuXXixSMUSGsfV failed: {\"InstructionError\":[0,{\"Custom\":6008}]}",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:27:07.116Z",
+    "case": "seal_and_return after t_end",
+    "expected": "success",
+    "got": "success",
+    "pass": true,
+    "out": "2Uq7vZ1ziyEcYTzc8A9DLMcGuC26Z1Kqnntpuk53s1LPG3MLbCsgCGd5ERijFMEfbJosMs3xs8nSwVQjxfRyvAm3"
+  },
+  {
+    "at": "2026-12-14T05:27:09.669Z",
+    "case": "returned to base",
+    "returnedMs": 1303,
+    "sealed": true,
+    "revision": 10,
+    "count": 1,
+    "cells": [
+      10,
+      0
+    ]
+  },
+  {
+    "at": "2026-12-14T05:27:09.670Z",
+    "case": "summary",
+    "pass": true,
+    "passed": 18,
+    "total": 18
+  }
+]

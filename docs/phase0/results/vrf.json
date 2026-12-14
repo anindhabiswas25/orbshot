@@ -1,0 +1,82 @@
+[
+  {
+    "at": "2026-12-14T05:18:47.964Z",
+    "case": "request",
+    "sig": "4vHkciMwwvV4bP82gDNBvBoBgZbMZ2Hz58upbkkwRA5SLyu8fuB5w7wiWF2xtLCB3yCxevF1qL7dUJKfvjNZbQdt",
+    "pairProbe": "HGxu7pQ9MqraFPb1ga1wMVtGNoiPiYgE6GtGqFJrKU82"
+  },
+  {
+    "at": "2026-12-14T05:18:49.576Z",
+    "case": "callback",
+    "pass": true,
+    "latencyMs": 5113,
+    "chainLatencyS": "0",
+    "randomnessHex": "ed309489455fceaea92bfb6536e8ef9a747b472a3e13a0b6118141edbe3d5c12",
+    "onchainPair": [
+      1,
+      2
+    ],
+    "tsRecomputedPair": [
+      1,
+      2
+    ],
+    "callbackSig": "2Mdo44tmPnaU48YtXaYSk3uYhVj3grqEJbq5RkNJZu9J9m4jABaXHnSajbgDan65Lj9trHUjCBaHFQWrGyTBZeZn"
+  },
+  {
+    "at": "2026-12-14T05:18:50.343Z",
+    "case": "spoofed callback rejected",
+    "pass": true,
+    "error": "ConstraintAddress"
+  },
+  {
+    "at": "2026-12-14T05:18:51.094Z",
+    "case": "duplicate request rejected",
+    "pass": true,
+    "error": "0x0"
+  },
+  {
+    "at": "2026-12-14T05:18:51.095Z",
+    "case": "summary",
+    "pass": true
+  },
+  {
+    "at": "2026-12-14T05:25:38.941Z",
+    "case": "request",
+    "sig": "3JhrGwYfuZiBQLUaHx6M7Fzh4jWs5cqeioTiyRCdBLgbrd9jBGa8pBzeUZYpJJq5GUthFCrM6dAEBcDSeX4mtMjR",
+    "pairProbe": "3djxTiCziMv48EwYZxWBhVgKugJDrW8kjb1KSBzDRhmw"
+  },
+  {
+    "at": "2026-12-14T05:25:40.582Z",
+    "case": "callback",
+    "pass": true,
+    "latencyMs": 7414,
+    "chainLatencyS": "0",
+    "randomnessHex": "6aab3f6a37deea2933e10d72babb906430092f911e308b2f3faba6b2e375393c",
+    "onchainPair": [
+      2,
+      13
+    ],
+    "tsRecomputedPair": [
+      2,
+      13
+    ],
+    "callbackSig": "3ZUjeS1WdGXb9hTwaUTCeGM7qpnskRsggefpzeDtRvvbtreT8euZjizjsbJQr7mFwcNUJJoWtakBTdY6H23rXYBd"
+  },
+  {
+    "at": "2026-12-14T05:25:41.414Z",
+    "case": "spoofed callback rejected",
+    "pass": true,
+    "error": "ConstraintAddress"
+  },
+  {
+    "at": "2026-12-14T05:25:42.197Z",
+    "case": "duplicate request rejected",
+    "pass": true,
+    "error": "0x0"
+  },
+  {
+    "at": "2026-12-14T05:25:42.197Z",
+    "case": "summary",
+    "pass": true
+  }
+]

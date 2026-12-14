@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.4.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+orbshot_spike = "HvgzkmZ3s8XcSGudHHvZeZB1K6ajCqNCr67NcLke4Wjw"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "echo 'run spike scripts in spikes/scripts'"
+
+[hooks]

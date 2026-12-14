@@ -1,0 +1,28 @@
+[package]
+name = "orbshot-spike"
+version = "0.1.0"
+description = "Phase 0 integration spikes for Orbshot (devnet only, throwaway)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "orbshot_spike"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.2", features = ["init-if-needed"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "access-control", "vrf"] }
+pyth-lazer-solana-contract = { version = "=0.10.0", features = ["cpi"] }
+session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
+solana-sha256-hasher = "=3.1.0"
+solana-sdk-ids = "=3.1.0"

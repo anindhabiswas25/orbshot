@@ -1,0 +1,23 @@
+{
+  "name": "orbshot-spike-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Phase 0 devnet spike runners (throwaway). See docs/phase0.",
+  "scripts": {
+    "spike:pyth": "tsx pyth.ts",
+    "spike:per": "tsx per.ts",
+    "spike:vrf": "tsx vrf.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
+    "@solana/web3.js": "1.98.4",
+    "tweetnacl": "1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

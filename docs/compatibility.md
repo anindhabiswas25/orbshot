@@ -1,0 +1,77 @@
+# Orbshot compatibility matrix
+
+PRD §3.3 makes this a Phase 0 deliverable. Change a pin only with a recorded reason and a fresh run of the spikes (`docs/phase0/README.md`).
+
+**Status:** the dependency set compiles together to SBF (proven 2026-12-14). Live integration evidence is collected in `docs/phase0/results/`.
+
+## Toolchain
+
+| Tool | Pinned | Observed on dev machine | Notes |
+|---|---|---|---|
+| Solana / Agave CLI | 3.1.x (docs: 3.1.9) | 3.1.10 | MagicBlock quickstarts list 3.1.9 |
+| Rust (host) | stable ≥ 1.89 | 1.95.0 | SBF builds use the platform-tools toolchain |
+| Anchor CLI | **1.0.2** | 1.0.2 (via avm) | `avm install 1.0.2 && avm use 1.0.2` |
+| Node | 24 LTS | 24.21.0 | |
+| pnpm | 11.x | 11.17.0 | |
+
+## Rust crates (program)
+
+| Crate | Pin | Why |
+|---|---|---|
+| `anchor-lang` | `=1.0.2` (features `init-if-needed`) | MagicBlock examples target 1.0.2 |
+| `anchor-*` sub-crates (attribute-*, derive-*, syn) | **must be locked to 1.0.2** in `Cargo.lock` | ⚠ `anchor-lang 1.0.2` declares caret deps, so a fresh lock pulls 1.2.2 macros. Those generate calls to `create_account_allow_prefund`, which doesn't exist in 1.0.2, and the build fails. Fix: `cargo update -p <crate> --precise 1.0.2` for all ten sub-crates. The committed `Cargo.lock` holds this. |
+| `ephemeral-rollups-sdk` | `=0.18.2`, features `anchor, access-control, vrf` | 0.18.x works with the public TEE validator (validator 1.1.1). 0.20.x is validator 2.0 only (devnet-us) and needs anchor ≥1.2.2. VRF ships inside this crate (`ephemeral-vrf-sdk` 0.18.2). |
+| `pyth-lazer-solana-contract` | `=0.10.0`, feature `cpi` | 0.10 → anchor ^1.0, solana-program ^3. **0.11 needs anchor ^1.2.1 / solana-program ^4 and won't build with this stack.** Re-exports `pyth-lazer-protocol` 0.46 as `protocol`. |
+| `session-keys` | `=3.1.1`, feature `no-entrypoint` | anchor >=0.28,<2. Use **SessionTokenV2** only (V1 can be revoked by any wallet). |
+| `solana-sha256-hasher` | `=3.1.0` | Anchor 1.0 no longer re-exports `solana_program::hash` |
+| `solana-sdk-ids` | `=3.1.0` | Instructions sysvar ID |
+
+## TypeScript packages
+
+| Package | Pin | Notes |
+|---|---|---|
+| `@magicblock-labs/ephemeral-rollups-sdk` | `0.18.2` | Matches the Rust line. Provides `getAuthToken`, `verifyTeeRpcIntegrity`, `permissionPdaFromAccount`, `createCommitAndUndelegateInstruction` |
+| `@coral-xyz/anchor` | `0.32.1` | What MagicBlock's own apps use against Anchor 1.0.2 programs. Re-evaluate `@anchor-lang/core` when moving Anchor. |
+| `@solana/web3.js` | `1.98.4` | v1, for SDK compatibility. Evaluate `@solana/kit` for services in Step 6/7. |
+| `tweetnacl` | `1.0.3` | Signing the TEE auth challenge with local keys |
+
+## External programs and accounts (devnet)
+
+Each was checked with `getAccountInfo` on 2026-12-14. Never hardcode a value that can be read from chain.
+
+| Name | Address | Check |
+|---|---|---|
+| Pyth Lazer verifier | `pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt` | executable, upgradeable loader |
+| Pyth Lazer storage | `3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL` | owner = verifier; 2 trusted Ed25519 signers (expire 2034-11 and 2035-06); fee 1 lamport |
+| Pyth Lazer treasury (**devnet**) | `opsLibxVY7Vz5eYMmSfX8cLFCFVYTtH6fr6MiifMpA7` | ⚠ read from storage. The docs' `Gx4MBPb1…` is **not** the devnet treasury. |
+| MagicBlock Delegation program | `DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh` | executable |
+| MagicBlock Permission program | `ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1` | executable |
+| MagicBlock VRF program | `Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz` | executable |
+| VRF base queue | `Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh` | owner = VRF program |
+| TEE validator identity | `MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo` | from docs; endpoint `https://devnet-tee.magicblock.app` |
+| Session keys program | `KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5` | declared by crate; verify on devnet (spike 5) |
+| Pricing oracle program (ER) | `PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd` | feeds are read on the **ER** endpoint only |
+
+## Feed registry candidates (Pyth Lazer IDs)
+
+From `magicblock-labs/real-time-pricing-oracle/pyth_lazer_list.json` (main, 2026-12-14). All have exponent −8.
+
+| Asset | Lazer ID | Min channel |
+|---|---|---|
+| BTC/USD | 1 | fixed_rate@50ms |
+| ETH/USD | 2 | fixed_rate@50ms |
+| SOL/USD | 6 | fixed_rate@50ms |
+| DOGE/USD | 13 | fixed_rate@200ms |
+| XRP/USD | 14 | fixed_rate@200ms |
+| BNB/USD | 15 | fixed_rate@200ms |
+
+## Deployments
+
+| What | Cluster | Program ID | Deploy signature |
+|---|---|---|---|
+| `orbshot-spike` (Phase 0, throwaway) | devnet | `HvgzkmZ3s8XcSGudHHvZeZB1K6ajCqNCr67NcLke4Wjw` | _pending_ |
+
+## Operational notes
+
+- The public `api.devnet.solana.com` returned HTTP 429 during a 466 KB program deploy and the deploy stalled. **Use a dedicated devnet RPC** (`SOLANA_RPC_URL`) for deploys, the keeper and the indexer, as PRD §14.2 already recommends.
+- `anchor deploy` is deprecated in 1.0.2 in favour of `anchor program deploy`. `solana program deploy --use-rpc --max-sign-attempts 60 --with-compute-unit-price 20000` is more robust on a congested RPC. After a failed deploy, reclaim leftover buffers with `solana program close --buffers`.

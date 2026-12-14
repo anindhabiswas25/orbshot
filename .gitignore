@@ -1,0 +1,11 @@
+# build
+target/
+node_modules/
+**/.anchor/
+test-ledger/
+# secrets — never commit keys, API tokens or env files
+.env
+.env.*
+!.env.example
+*-keypair.json
+id.json

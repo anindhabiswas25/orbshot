@@ -1,0 +1,102 @@
+[
+  {
+    "at": "2026-12-14T05:31:33.448Z",
+    "case": "fetch",
+    "timestampUs": "1797226260000000",
+    "messageBytes": 188,
+    "fetchMs": 3079,
+    "parsed": {
+      "timestampUs": "1797226260000000",
+      "priceFeeds": [
+        {
+          "priceFeedId": 1,
+          "price": "4728603973521",
+          "exponent": -8,
+          "confidence": 2827626479,
+          "feedUpdateTimestamp": 1797226260000000
+        },
+        {
+          "priceFeedId": 6,
+          "price": "5782500000",
+          "exponent": -8,
+          "confidence": 1445744,
+          "feedUpdateTimestamp": 1797226260000000
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-14T05:31:46.859Z",
+    "case": "fetch",
+    "timestampUs": "1797226274000000",
+    "messageBytes": 188,
+    "fetchMs": 2028,
+    "parsed": {
+      "timestampUs": "1797226274000000",
+      "priceFeeds": [
+        {
+          "priceFeedId": 1,
+          "price": "4728874976845",
+          "exponent": -8,
+          "confidence": 2763223155,
+          "feedUpdateTimestamp": 1797226274000000
+        },
+        {
+          "priceFeedId": 6,
+          "price": "5781189802",
+          "exponent": -8,
+          "confidence": 1312360,
+          "feedUpdateTimestamp": 1797226274000000
+        }
+      ]
+    }
+  },
+  {
+    "at": "2026-12-14T05:31:52.382Z",
+    "case": "valid exact snapshot",
+    "ok": true,
+    "sig": "674Jhkc8Ux8PzjC2vLCMAUKtRJfKCUwkJrE93qZ1SotNeuhmLrmy7Smq3U8ARoWTVXwYP87mkNX489ZKXsnG6iqH",
+    "txBytes": 676,
+    "computeUnits": 35874
+  },
+  {
+    "at": "2026-12-14T05:31:53.225Z",
+    "case": "wrong expected timestamp (+1s)",
+    "ok": false,
+    "error": "WrongTimestamp",
+    "txBytes": 676
+  },
+  {
+    "at": "2026-12-14T05:31:53.995Z",
+    "case": "tampered payload byte",
+    "ok": false,
+    "error": "0x2",
+    "txBytes": 676
+  },
+  {
+    "at": "2026-12-14T05:31:55.045Z",
+    "case": "missing ed25519 instruction",
+    "ok": false,
+    "error": "InvalidInstructionData",
+    "txBytes": 625
+  },
+  {
+    "at": "2026-12-14T05:31:55.788Z",
+    "case": "feed order reversed",
+    "ok": false,
+    "error": "WrongFeed",
+    "txBytes": 676
+  },
+  {
+    "at": "2026-12-14T05:31:55.788Z",
+    "case": "summary",
+    "pass": true,
+    "results": {
+      "valid": true,
+      "wrongTs": false,
+      "tampered": false,
+      "noEd25519": false,
+      "wrongOrder": false
+    }
+  }
+]
