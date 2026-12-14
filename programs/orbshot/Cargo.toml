@@ -21,9 +21,9 @@ anchor-debug = []
 
 [dependencies]
 anchor-lang = { version = "=1.2.2", features = ["init-if-needed"] }
-# VRF only for now; Step 5 adds `access-control` for the PER lane.
-ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "vrf"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "access-control", "vrf"] }
 pyth-lazer-solana-contract = { version = "=0.10.0", features = ["cpi"] }
+session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
 solana-sha256-hasher = "=3.1.0"
 solana-sdk-ids = "=3.1.0"
 

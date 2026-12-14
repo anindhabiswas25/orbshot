@@ -44,6 +44,7 @@ export const ORBSHOT_ERRORS = [
   "OutstandingLiability",
   "InvalidStep",
   "InvalidRules",
+  "MissingShotRecord",
 ] as const;
 
 export type OrbshotErrorName = (typeof ORBSHOT_ERRORS)[number];

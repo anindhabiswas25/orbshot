@@ -3,9 +3,10 @@
 //! Step 3: the money path (config, rules, lobby, native SOL escrow,
 //! timeouts, claims).
 //! Step 4: VRF pair selection, scheduling and Pyth settlement evidence.
-//! The private shot lane (PER) arrives in Step 5.
+//! Step 5: private shots in the PER, reveal, scoring and finalization.
 
 use anchor_lang::prelude::*;
+use ephemeral_rollups_sdk::anchor::ephemeral;
 
 pub mod errors;
 pub mod events;
@@ -20,6 +21,9 @@ pub use instructions::*;
 
 declare_id!("7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh");
 
+/// `#[ephemeral]` adds the undelegation callback the delegation program
+/// invokes when a ShotRecord is returned to base.
+#[ephemeral]
 #[program]
 pub mod orbshot {
     use super::*;
@@ -83,6 +87,45 @@ pub mod orbshot {
         ed25519_ix_index: u16,
     ) -> Result<()> {
         instructions::oracle::submit_snapshot_handler(ctx, message, kind, ed25519_ix_index)
+    }
+
+    // ---- private shot lane: base setup
+    pub fn init_shot(ctx: Context<InitShot>) -> Result<()> {
+        instructions::shots::init_shot_handler(ctx)
+    }
+
+    pub fn delegate_shot(ctx: Context<DelegateShot>) -> Result<()> {
+        instructions::shots::delegate_shot_handler(ctx)
+    }
+
+    pub fn mark_ready<'info>(ctx: Context<'info, MarkReady<'info>>, seats: Vec<u8>) -> Result<()> {
+        instructions::shots::mark_ready_handler(ctx, seats)
+    }
+
+    // ---- private shot lane: PER only
+    pub fn init_permission(ctx: Context<InitPermission>) -> Result<()> {
+        instructions::shots::init_permission_handler(ctx)
+    }
+
+    pub fn replace_shots(ctx: Context<ReplaceShots>, revision: u32, cells: Vec<u8>) -> Result<()> {
+        instructions::shots::replace_shots_handler(ctx, revision, cells)
+    }
+
+    pub fn seal_and_return_shot(ctx: Context<SealAndReturnShot>) -> Result<()> {
+        instructions::shots::seal_and_return_shot_handler(ctx)
+    }
+
+    // ---- reveal, scoring, finalization (base)
+    pub fn register_reveal(ctx: Context<RegisterReveal>) -> Result<()> {
+        instructions::settle::register_reveal_handler(ctx)
+    }
+
+    pub fn score_entry(ctx: Context<ScoreEntry>) -> Result<()> {
+        instructions::settle::score_entry_handler(ctx)
+    }
+
+    pub fn finalize_round(ctx: Context<RoundTransition>) -> Result<()> {
+        instructions::settle::finalize_round_handler(ctx)
     }
 
     // ---- money out (base)

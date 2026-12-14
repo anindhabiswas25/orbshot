@@ -88,4 +88,6 @@ pub enum OrbshotError {
     InvalidStep,
     #[msg("Rules failed validation")]
     InvalidRules,
+    #[msg("A seat has no blank shot record yet")]
+    MissingShotRecord,
 }

@@ -135,8 +135,14 @@ pub struct Round {
     /// Base clock when the VRF callback chose the pair; 0 = not yet.
     pub pair_selected_at: i64,
 
+    // ---- Step 5 additions, also carved from `reserved`.
+    /// Seats whose blank ShotRecord exists.
+    pub shot_bitmap: u32,
+    /// Seats whose ShotRecord delegation `mark_ready` has verified on base.
+    pub delegated_bitmap: u32,
+
     /// Room for later steps without reallocating live rounds.
-    pub reserved: [u8; 48],
+    pub reserved: [u8; 40],
 }
 
 impl Round {
@@ -144,6 +150,40 @@ impl Round {
     pub fn outstanding(&self) -> u64 {
         self.gross_deposits - self.claimed_total
     }
+}
+
+/// One seat's private prediction `[b"shot", round, wallet]` (PRD §7). Created
+/// blank on base, armed with the frozen schedule and delegated to the TEE
+/// validator before t0, written only inside the PER, and returned sealed after
+/// t_end. Never contains choices while it is readable on base.
+#[account]
+#[derive(InitSpace)]
+pub struct ShotRecord {
+    pub version: u8,
+    pub bump: u8,
+    pub round: Pubkey,
+    pub wallet: Pubkey,
+    pub seat: u8,
+    pub rules_hash: [u8; 32],
+    pub max_shots: u8,
+    /// Set by `delegate_shot` together with the schedule, immediately before
+    /// delegation. Shot instructions refuse an unarmed record, so they can
+    /// never run on a base copy.
+    pub armed: bool,
+    pub t0: i64,
+    pub t_lock: i64,
+    pub t_end: i64,
+    /// Full-replacement counter; each accepted write is exactly +1.
+    pub revision: u32,
+    pub count: u8,
+    /// Ascending; only `cells[..count]` is meaningful.
+    pub cells: [u8; 2],
+    /// PER clock of the last accepted write (0 = none).
+    pub last_accepted_at: i64,
+    pub sealed: bool,
+    pub sealed_at: i64,
+    /// Paid the record and its permission rent.
+    pub rent_payer: Pubkey,
 }
 
 /// Which boundary a settlement snapshot describes. `kind as u8` (0 or 1, the

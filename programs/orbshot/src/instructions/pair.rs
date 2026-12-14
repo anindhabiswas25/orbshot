@@ -122,13 +122,17 @@ pub fn consume_vrf_handler(ctx: Context<ConsumeVrf>, randomness: [u8; 32]) -> Re
 /// Permissionless once the pair is fixed. `t0 = now + start_lead_s`, which
 /// must fall before the preparation deadline; the rest of the schedule
 /// follows from the frozen rules and never moves (PRD §4.2).
-///
-/// Step 5 adds the "every seat has a blank shot record" precondition.
+/// Requires every seat's blank ShotRecord (`init_shot`).
 pub fn schedule_round_handler(ctx: Context<crate::RoundTransition>) -> Result<()> {
     let r = &ctx.accounts.rules.rules;
     let round = &mut ctx.accounts.round;
     require!(round.status == RoundStatus::Preparing, OrbshotError::WrongPhase);
     require!(round.pair_selected, OrbshotError::WrongPhase);
+    // Every seat has its blank private record before the schedule is fixed.
+    require!(
+        round.shot_bitmap == crate::math::low_mask(round.entry_count),
+        OrbshotError::MissingShotRecord
+    );
     let now = now()?;
     let add = |a: i64, b: u32| a.checked_add(b as i64).ok_or(OrbshotError::ArithmeticOverflow);
     let t0 = add(now, r.start_lead_s)?;

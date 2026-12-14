@@ -179,7 +179,7 @@ export async function join(round: PublicKey, wallet: Keypair) {
     .signers([wallet])
     .rpc();
 }
-export const transition = async (round: PublicKey, method: "sealLobby" | "cancelTimeout" | "scheduleRound") => {
+export const transition = async (round: PublicKey, method: "sealLobby" | "cancelTimeout" | "scheduleRound" | "finalizeRound") => {
   const r = await fetchRound(round);
   return m[method]()
     .accountsStrict({ config: configPda, round, rules: rulesPda(r.rulesVersion) })
@@ -207,6 +207,40 @@ export async function claimAll(round: PublicKey, ks: Keypair[], entry: bigint) {
     if (got !== entry) throw new Error(`refund ${got} != ${entry}`);
     log("claim_for", { wallet: k.publicKey.toBase58(), lamports: got, sig });
   }
+}
+
+/** Saves a run's throwaway wallets (gitignored `*-keypair.json`, mode 0600)
+ *  so an interrupted run can still be recovered by hand. */
+export function saveRunKeys(roundId: bigint, ks: Record<string, Keypair>) {
+  const url = new URL("keys/", root);
+  mkdirSync(url, { recursive: true });
+  const body = Object.fromEntries(Object.entries(ks).map(([k, v]) => [k, Array.from(v.secretKey)]));
+  writeFileSync(new URL(`devnet-run-r${roundId}-keypair.json`, url), JSON.stringify(body), { mode: 0o600 });
+}
+
+/** Recovers an abandoned OPEN/PREPARING/SCHEDULED/SETTLING round left by an interrupted
+ *  run: waits for its timeout, cancels, refunds every seat to its own wallet
+ *  and closes the vault. */
+export async function recoverStuckRound() {
+  const config = await accounts.config.fetch(configPda);
+  if (config.activeRound.equals(PublicKey.default)) return;
+  const round: PublicKey = config.activeRound;
+  let r = await fetchRound(round);
+  if ("open" in r.status && r.entryCount === 0) return; // clearEmptyLobby's job
+  let sig: string;
+  if ("open" in r.status) {
+    // Fewer than min_players: sealing at the deadline cancels the lobby.
+    await waitUntil(Number(r.lobbyDeadline), "abandoned lobby deadline");
+    sig = await transition(round, "sealLobby");
+  } else if ("scheduled" in r.status || "settling" in r.status || "preparing" in r.status) {
+    const deadline = "preparing" in r.status ? Number(r.prepDeadline) : r.ready ? Number(r.settleDeadline) : Number(r.t0);
+    await waitUntil(deadline, "abandoned round timeout");
+    sig = await transition(round, "cancelTimeout");
+  } else return;
+  r = await fetchRound(round);
+  const claims = [];
+  for (const w of r.roster.slice(0, r.entryCount) as PublicKey[]) claims.push(await claim(round, w));
+  log("recovered_abandoned_round", { round: round.toBase58(), cancel: sig, cancelReason: r.cancelReason, claims, close: await closeVault(round) });
 }
 
 /** Clears an abandoned, empty lobby left by an interrupted run: waits for its

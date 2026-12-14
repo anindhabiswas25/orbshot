@@ -64,6 +64,14 @@ pub struct RoundReady {
     pub round_id: u64,
 }
 
+/// A seat's private record was delegated (no choices: it is blank).
+#[event]
+pub struct ShotDelegated {
+    pub version: u8,
+    pub round_id: u64,
+    pub seat: u8,
+}
+
 #[event]
 pub struct SnapshotAccepted {
     pub version: u8,

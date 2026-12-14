@@ -1,0 +1,351 @@
+{
+  "at": "2026-12-14T10:27:25.581Z",
+  "evidence": [
+    {
+      "step": "start",
+      "program": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "operator": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL",
+      "balance": 8761257521
+    },
+    {
+      "step": "create_round",
+      "id": "12",
+      "round": "6CMHwy52t3PfZS9Kt3ybAJzBu61ZZoq58KDeQgGWkHyQ",
+      "sig": "iU3uSbTbeHkUWGu4YA2cUbm9FJ88GQtsPD7waA3zDFwf81CufSjjXrzF1KCW9qWR9YJqKZadWKZVXyYE8pgvBi6"
+    },
+    {
+      "step": "wallets",
+      "A": "5mSq1kZH4q1jaxqvG3unrdvDvv2uUcFztk1Mxyjq8ATH",
+      "B": "Bpr2sGG6BynjirQH8woVTAv4PWzyu5fFABQaCe8Vie4u",
+      "C": "2bJi6AX8rHzTBGaBpWBNCFhB8kDpAZbnNYnHiFZN2ytS",
+      "sessionSigner": "BAcXcwLL3tN5MSJHbmrK5pKneeouhZ2Z46hVA2JunLGj",
+      "spectator": "FBSX9E25oNYqMYTNzW9i9uC4uLXjxmz742fdboAR4h6J"
+    },
+    {
+      "step": "join_round",
+      "wallet": "5mSq1kZH4q1jaxqvG3unrdvDvv2uUcFztk1Mxyjq8ATH",
+      "sig": "4a7A2gWsW6zm7bxXrxNC9p7urZVECd2C1c8euMHjFsZuTfCuZmSAyzijL7ncLWqe9JSne9qHNq83K2L2W3Q5vnDR"
+    },
+    {
+      "step": "join_round",
+      "wallet": "Bpr2sGG6BynjirQH8woVTAv4PWzyu5fFABQaCe8Vie4u",
+      "sig": "3NafGpTH75xaYaynJDqkiL6miMCthfccCYPzzeZ2ywGWvaWNNUKCrC7otzZRkDbPabZukuFCs3e3n7fCXNkXWfKE"
+    },
+    {
+      "step": "join_round",
+      "wallet": "2bJi6AX8rHzTBGaBpWBNCFhB8kDpAZbnNYnHiFZN2ytS",
+      "sig": "2mM6gjetdd8XkFaPT6t8hkiSNmfkkCB85nVdHtRqGXPBTyz5noNtBtDCJpFcSLFd83ESCcBzUFdif6kqBDecR6rp"
+    },
+    {
+      "step": "seal_lobby",
+      "sig": "5QMuPDRKwEZKEzYVThBG1dh5poQBXqwvPKAGDhqhaY7QW6QRVyvbKJmjXZ5bks3aEAMP3fagWeb2L6DXbRxshRbq"
+    },
+    {
+      "step": "init_shot",
+      "sigs": [
+        "34KEkaUabiKypHmPdZwPJzVgTsDfHdnQw41f3Sy7rtjuppBbUuz9BeXysG3SCTPAKPY4em4RDRfn3MBzexzZyPZL",
+        "38BHBRmgNCysRTSeb5oWNjihktjk5guRc9ZMqYDgfW1qBLhPrWXNThjrmDJDNioQHhGtgDDE87bD3JjFn3rNDsvp",
+        "2Ee7nJQNCQahJpKTVqBuYMDQCBQdhdWquKFn7QAvhXLaJ1146LVcvybQBNCTyeUShoCbP2qCdoWM8PLGE7kRhbtH"
+      ],
+      "shots": [
+        "GfHFzza47FF41riYWSjpm43uA2MdzRDedXWGTwjqZY77",
+        "DENJLequSX7fBFYmXzDdSsdsAeVrrjaeRJ5MecrPCXSZ",
+        "DraKgTwU1aEpnAmHKQHGyaHfp5yPNvCobcFcNvmHWs7h"
+      ]
+    },
+    {
+      "step": "session_v2_created",
+      "token": "9gj7ewZDNUuE1gxnary24FxP8xhidUbXfTZqSJUmR1PY",
+      "sig": "3SST7j5SKhJ4NGjSDCVWN3xe1BHsaxN9YymGpLSqDxNPUS8oWGr5L97Q6YEzu8u2wmvhvNHsQGnKPCxLop2Wy1hA"
+    },
+    {
+      "step": "vrf_pair",
+      "request": "5wzbt6HDMT62Dq3iJUoh2MB1oBpGPu26JPE6y9xdjx6qiB5JiJY2Dife5bx4RfTbuTWwEHRTHN14vHqnhZ87T9Ei",
+      "pair": [
+        1,
+        3
+      ]
+    },
+    {
+      "step": "schedule_round",
+      "sig": "cFmhza8DveVaAPfptEcuHRVtJgwyzwzm94DAe7zM3Kq9Mp67FCRAdDsnqD2X3WSc7qHMuhfZjwNbCunJAHr8S3f"
+    },
+    {
+      "step": "scheduled",
+      "t0": 1797243953,
+      "tLock": 1797243965,
+      "tEnd": 1797243971,
+      "settleDeadline": 1797244091,
+      "chainTime": 1797243941
+    },
+    {
+      "step": "delegate_shot",
+      "sigs": [
+        "2ExjAeS77nds1dykVAP4HhR4KrYE8ahKAVCZWbkPo8FbLzhyU2kd2vPwphFhMREoEDawd2hDjD8UsUzDGz4KBA33",
+        "3eHArAfpeGDgLw96aBwUDFE49evDYsqMoAtMNnXDFkE4B3NeLcDjRWJ1aXaMDyoruS5xqsFZ8fcfj6ceaWNEeyp8",
+        "5bRrsraZhwo3MyV54KawodVaC6LtjJuDwj64JodzCo3Df8ixWox8QmhXf7bdMLRXWLeh3B2StygK6A92nACZkXU"
+      ]
+    },
+    {
+      "step": "init_permission",
+      "sigs": [
+        "3FgzhGSLxq9j5MFoEmQPxevUSZA7UNn3fEosptd7QuvAtXz29eg1SMxijbLrSVFoAUoDkDECJp3iTUWHraYVArDe",
+        "5JsZFvHVkVhSWNRULhLRTCrecskZEsZ2svzU7YVPVJBX3XfefWKxFP9neZwMTY4gajU8dnGu35xJz9S59LH12HXG",
+        "XbmZrBYvgp8VJ6MXWy56wELtFDcCGnqujcYRU83MEDYfg2CcYdachgs4eVL94F8y83VohAEV9UXLDK3HYcaTiGS"
+      ],
+      "perClock": 1797243949,
+      "t0": 1797243953
+    },
+    {
+      "step": "mark_ready",
+      "sig": "3STNKXbgByPBDfKKjY7yRGt8sKt5eyRAFkb2eL4AmmcerE4JnEC9zArnrwUxLSsmQ9EgSLk2ZyqEmuYCBFhh9Jnp",
+      "ready": true,
+      "delegatedBitmap": 7
+    },
+    {
+      "step": "write_before_t0",
+      "rejected": true,
+      "error": "InputClosed"
+    },
+    {
+      "step": "writes_accepted",
+      "ownerRev1": "27BppVRrnkU6xChx62TtffY28E161wbiMoy5ojJeb6R891Jz18iTsX9VrE9YkU4rpfGEdJzTbapN2XRt299HmJB2",
+      "sessionRev2": "3fgnUXzun552RAL9nZvfRmodRTyEvnBQZwLrL8HHmP1dvk86omTMWFnRBXHyZsoEsCSPnXEtTUZzn5tHsQLcwXRU",
+      "B": "48KLQhsPAevnkwrnNJkfs7kaCtvDfiqG3B2ic1BeZMEr6W6RahaWAoQAVhJjgxKAzKyrtfSoZjBsPh3fgkoTBwn7",
+      "C": "KvgXEDTmpSJibTEJXGtqUQagNqqhQkTkKuvdcyzu6X5ucace96spuo7DXdqAGuVFa57zHfMjw1kvnouYv5Fnkg3",
+      "msAfterPerT0": 2425,
+      "perClock": 1797243955,
+      "tLock": 1797243965
+    },
+    {
+      "step": "duplicate_cells",
+      "rejected": true,
+      "error": "DuplicateCell"
+    },
+    {
+      "step": "third_shot",
+      "rejected": true,
+      "error": "InvalidShotCount"
+    },
+    {
+      "step": "stale_revision",
+      "rejected": true,
+      "error": "InvalidRevision"
+    },
+    {
+      "step": "opponent_write",
+      "rejected": true,
+      "error": "UnauthorizedSession"
+    },
+    {
+      "step": "writes_done",
+      "msSinceT0": 4992,
+      "chainTime": 1797243958
+    },
+    {
+      "step": "owner_reads_own_record",
+      "revision": 2,
+      "count": 1,
+      "cells": [
+        40
+      ]
+    },
+    {
+      "step": "opponent_reads_record",
+      "rejected": true,
+      "error": "account not visible"
+    },
+    {
+      "step": "spectator_reads_record",
+      "rejected": true,
+      "error": "account not visible"
+    },
+    {
+      "step": "no_token_reads_record",
+      "rejected": true,
+      "error": "account not visible"
+    },
+    {
+      "step": "public_base_rpc_reads_record",
+      "rejected": true,
+      "error": "only the blank record is visible"
+    },
+    {
+      "step": "owner_sees_own_tx",
+      "keys": 4,
+      "instructions": 1,
+      "data": [
+        "3130032c15e5cdb201000000020000002833"
+      ],
+      "logs": 4,
+      "balances": 4
+    },
+    {
+      "step": "opponent_reads_write_tx",
+      "rejected": true,
+      "error": "redacted shell only"
+    },
+    {
+      "step": "spectator_reads_write_tx",
+      "rejected": true,
+      "error": "redacted shell only"
+    },
+    {
+      "step": "no_token_reads_write_tx",
+      "rejected": true,
+      "error": "redacted shell only"
+    },
+    {
+      "step": "base_has_write_tx",
+      "rejected": true,
+      "error": "transaction not visible"
+    },
+    {
+      "step": "delegation_record",
+      "shot": "GfHFzza47FF41riYWSjpm43uA2MdzRDedXWGTwjqZY77",
+      "authority": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+      "owner": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "commitFrequencyMs": "4294967295"
+    },
+    {
+      "step": "delegation_record",
+      "shot": "DENJLequSX7fBFYmXzDdSsdsAeVrrjaeRJ5MecrPCXSZ",
+      "authority": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+      "owner": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "commitFrequencyMs": "4294967295"
+    },
+    {
+      "step": "delegation_record",
+      "shot": "DraKgTwU1aEpnAmHKQHGyaHfp5yPNvCobcFcNvmHWs7h",
+      "authority": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+      "owner": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "commitFrequencyMs": "4294967295"
+    },
+    {
+      "step": "permission",
+      "owner": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+      "private": true
+    },
+    {
+      "step": "delegate_to_other_validator",
+      "rejected": true,
+      "error": "InvalidDelegation"
+    },
+    {
+      "step": "early_seal_and_return",
+      "rejected": true,
+      "error": "RevealTooEarly"
+    },
+    {
+      "step": "stranger_direct_commit_undelegate",
+      "rejected": true,
+      "error": "Error Code: {\"InstructionError\":[0,\"InvalidInstructionData\"]}"
+    },
+    {
+      "step": "write_after_t_lock",
+      "rejected": true,
+      "error": "InputClosed"
+    },
+    {
+      "step": "base_reveal_while_delegated",
+      "rejected": true,
+      "error": "AccountOwnedByWrongProgram"
+    },
+    {
+      "step": "sealed_and_returned",
+      "sealSigs": [
+        "59b8Bw9mKmVYYDrM1WQoCcnnWhcV9gEGcLSPuAqphWJwDDjX2aw7Nj4aDAgNcqNVwJ6HjY691E46ew7bbDPh7w25",
+        "5HtsPCgQr5pkMwwsNeG9YsS3rKZ4SZhUdTukxUX3LtyGeoivB8SuqTsLFL6FthhQq2RjeZbvVqyjj2bLaNyvHg5M",
+        "275YoXkifWtwsVmnegGdmXt62KHi6HXKy6yEYP3BXQ4eTCb9mAaYXty9D7UVv3TGpQ89iDKL9Qe8ze2q8QiSrdyq"
+      ],
+      "returnedMs": [
+        4337,
+        5119,
+        5938
+      ]
+    },
+    {
+      "step": "submit_snapshot_open",
+      "sig": "28LC8cYozEM4bChWRvxNcYVqMmpgUe8y6XpV8c2Xq2LpMmQp4SSXJVqvohzj5RaZ4VXvdVbhuwDh1ZveX98jENzh",
+      "txBytes": 762,
+      "computeUnits": 45358
+    },
+    {
+      "step": "register_reveal_seat0_pre_orb",
+      "sig": "59mJtXaPcemKCbD1YLT2GHGiYmGibphdNTBbAUZrVF9yiM6eBCRCGJWgDAKZXc3zEhT3FHWTB3nbcHtoHr2S4mJS"
+    },
+    {
+      "step": "submit_snapshot_close",
+      "sig": "5sbFDZKSxVzNxuVaVZ1tUXin14RQ1LRgtqmSLWuq2NGL3AmXVzx5K9UYwyABgQfZGMWKyXXGiXzWFXVojTBLBzVe",
+      "txBytes": 762,
+      "computeUnits": 46844
+    },
+    {
+      "step": "register_reveal",
+      "wallet": "Bpr2sGG6BynjirQH8woVTAv4PWzyu5fFABQaCe8Vie4u",
+      "sig": "4z6h2hNCS2bFbKvNL8Xqr9Nr94eirBWLJCVuQo6jMSVyD7o51yLopVkYE9uh9vPNWRuHcJxYADsLBwW25pvZLT7q"
+    },
+    {
+      "step": "register_reveal",
+      "wallet": "2bJi6AX8rHzTBGaBpWBNCFhB8kDpAZbnNYnHiFZN2ytS",
+      "sig": "3Q5jidy5ArNoeb9G7pP3q2MRWd1nrwr3rNkuLDvgBhmNr1EJEKkffmHyzmARHRtSntThHwBeYxxqHPdtfYSFnpmp"
+    },
+    {
+      "step": "finalize_with_unscored_seat",
+      "rejected": true,
+      "error": "MissingReveal"
+    },
+    {
+      "step": "score_entry_seat0",
+      "sig": "4rA2paJmFqaXMnSw2wm57sFcqdLySiZe18WyGKshjCHAUm5Y7DPixoBYtY1CXVQkznXq8cV6J1mvptTWjC4bNKsc"
+    },
+    {
+      "step": "finalize_round",
+      "sig": "4tguaoJVZtVdFPgNNPNBuAxpjCXVgjCfRWCwYGMmpm8Ry3U3NEKfpuFG9PzPhzQuer6HxXgrgJKPoFsDoCKupvXj"
+    },
+    {
+      "step": "finalized",
+      "x": "-42404",
+      "y": "-642644",
+      "scores": [
+        "685048",
+        "685048",
+        "7399760"
+      ],
+      "bestScore": "685048",
+      "validBitmap": 7,
+      "winnerBitmap": 3,
+      "winnerCount": 2,
+      "perWinnerFloor": "150000000",
+      "remainder": "0",
+      "multiWinner": true
+    },
+    {
+      "step": "claim_for",
+      "seat": 0,
+      "lamports": "150000000",
+      "sig": "3TsYsu1eSsRUz6WJJx6MckQsXRg46jrmQDvfjHLr5zvEFhaPsgywzomjDHpmecpM2KuyYieD3oVAGrjYCy85ZyTk"
+    },
+    {
+      "step": "claim_for",
+      "seat": 1,
+      "lamports": "150000000",
+      "sig": "3VeAJAWL1pZorWKSvq1M1gpJ8f3UW31nHwNUPUR2FDeXLzDLPfoB9Po5a3AcFJScuaGkXnzBs1eoo7c38TMDSFx"
+    },
+    {
+      "step": "claim_seat2_loser",
+      "rejected": true,
+      "error": "NoEntitlement"
+    },
+    {
+      "step": "close_vault",
+      "sig": "4wLJ3R6fAd3vkPm3BNoaBkLrU4ap7zSyTAm5NHZ2fpmkKTun2K67bcDa5TWcJVVXPhvLDR1huLcGVBeHKMCxqS8Y"
+    },
+    {
+      "step": "done",
+      "pass": true,
+      "balance": 8740955938,
+      "chainTime": 1797244043
+    }
+  ]
+}
