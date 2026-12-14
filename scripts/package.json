@@ -8,7 +8,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "devnet-step4": "tsx --env-file=../.env src/devnet-step4.ts",
     "devnet-step5": "tsx --env-file=../.env src/devnet-step5.ts",
-    "devnet-step6": "tsx --env-file=../.env src/devnet-step6.ts"
+    "devnet-step6": "tsx --env-file=../.env src/devnet-step6.ts",
+    "devnet-step7": "tsx --env-file=../.env src/devnet-step7.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",
@@ -16,7 +17,9 @@
     "@orbshot/sdk": "workspace:*",
     "@solana/kit": "8.6.0",
     "@solana/web3.js": "1.98.4",
-    "tweetnacl": "1.0.3"
+    "tweetnacl": "1.0.3",
+    "@orbshot/contracts": "workspace:*",
+    "ajv": "8.20.0"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -1,0 +1,59 @@
+// API process: devnet preflight, then HTTP + WebSocket.
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { buildApp } from "./app.ts";
+import { SolanaChain } from "./chain.ts";
+import { connect } from "./db.ts";
+
+const root = new URL("../../../", import.meta.url);
+const env = (k: string, d?: string) => {
+  const v = process.env[k] || d;
+  if (v === undefined) throw new Error(`${k} is required`);
+  return v;
+};
+if ((process.env.ORB_NETWORK ?? "devnet") !== "devnet") throw new Error("ORB_NETWORK must be devnet");
+
+/** HMAC secret for API tokens: a file reference, never the value in env. */
+function authSecret(): Buffer {
+  const ref = process.env.API_AUTH_SECRET_REF;
+  const file = ref ? new URL(ref, root) : new URL("var/api-auth.secret", root);
+  if (!existsSync(file)) {
+    if (ref) throw new Error(`API_AUTH_SECRET_REF ${ref} not found`);
+    mkdirSync(new URL("var/", root), { recursive: true });
+    writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600 });
+  }
+  const s = Buffer.from(readFileSync(file, "utf8").trim(), "hex");
+  if (s.length < 32) throw new Error("auth secret must be at least 32 bytes of hex");
+  return s;
+}
+
+const port = Number(env("API_PORT", "8080"));
+const host = env("API_HOST", "127.0.0.1");
+const publicUrl = env("API_PUBLIC_URL", `http://${host}:${port}`);
+const chain = new SolanaChain(env("SOLANA_RPC_URL"));
+const pre = await chain.preflight();
+const db = connect();
+const { app } = await buildApp(db, chain, {
+  auth: { secret: authSecret(), domain: new URL(publicUrl).host, uri: publicUrl, chainId: "solana:devnet" },
+  corsOrigins: (process.env.API_ORIGIN_ALLOWLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+  endpoints: {
+    tee_rpc: env("MAGIC_TEE_RPC_URL", "https://devnet-tee.magicblock.app").replace(/\/$/, ""),
+    er_rpc: env("MAGIC_ER_RPC_URL", "https://devnet.magicblock.app"),
+    stream: publicUrl.replace(/^http/, "ws") + "/v1/stream",
+  },
+  programs: {
+    delegation: env("MAGIC_DELEGATION_PROGRAM_ID", "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"),
+    permission: env("MAGIC_PERMISSION_PROGRAM_ID", "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1"),
+    vrf: env("MAGIC_VRF_PROGRAM_ID", "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"),
+    pyth_verifier: env("PYTH_VERIFIER_PROGRAM_ID", "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt"),
+  },
+  teeValidator: env("MAGIC_TEE_VALIDATOR_ID", "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"),
+});
+await app.listen({ port, host });
+console.log(JSON.stringify({ step: "api_listening", url: publicUrl, ...pre }));
+for (const sig of ["SIGINT", "SIGTERM"] as const)
+  process.on(sig, async () => {
+    await app.close();
+    await db.end();
+    process.exit(0);
+  });

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the CLI from source with the package's own tsx.
+dir="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$dir/node_modules/.bin/tsx" "$dir/src/main.ts" "$@"

@@ -1,0 +1,291 @@
+{
+  "at": "2026-12-14T15:09:49.872Z",
+  "evidence": [
+    {
+      "step": "start",
+      "nextRoundId": "32"
+    },
+    {
+      "step": "service_started",
+      "name": "worker",
+      "env": {
+        "KEEPER_AUTO_CLAIM": "false",
+        "KEEPER_AUTO_CREATE": "true"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "api",
+      "env": {
+        "API_PORT": "18080",
+        "API_PUBLIC_URL": "http://127.0.0.1:18080"
+      }
+    },
+    {
+      "step": "service_started",
+      "name": "gateway",
+      "env": {}
+    },
+    {
+      "step": "lobby",
+      "round": "6ZBqW9XAXoXqoFV5PwaQeBBSydd25Weanwy1C4rMeEcc",
+      "id": "32"
+    },
+    {
+      "step": "cli_join",
+      "sigs": [
+        "3Snt3ueit9DpLfkmdcwFbU3qwDqYVL44YU6utDLULMaLy8yXZkK9teiAU6JcSCjXjZerSGXQE2eGMXNqr7zZPwZa",
+        "22HNwXPwePshGUseRagftb4dQHSuaEwgsrssjWNdmZj6QdJSgaUeu6LtAktECP9FxqBeycXxQdw2PjMQ4xafYu3t",
+        "324vtxi8oYupmNZnK6Q3iUkKSk2twF9xz5m9F68iDG8ADk8DxuUDnMhpE5sNnkX8NBdYTJ4rNckUdPNQddcECFS3"
+      ]
+    },
+    {
+      "step": "cli_shoot",
+      "revisions": [
+        [
+          {
+            "rev": 1,
+            "cells": [
+              40
+            ],
+            "ack_ms": 1136
+          },
+          {
+            "rev": 2,
+            "cells": [
+              31,
+              40
+            ],
+            "ack_ms": 1427
+          }
+        ],
+        [
+          {
+            "rev": 1,
+            "cells": [
+              31
+            ],
+            "ack_ms": 1135
+          },
+          {
+            "rev": 2,
+            "cells": [
+              31,
+              40
+            ],
+            "ack_ms": 1425
+          }
+        ],
+        [
+          {
+            "rev": 1,
+            "cells": [
+              40
+            ],
+            "ack_ms": 1141
+          },
+          {
+            "rev": 2,
+            "cells": [],
+            "ack_ms": 1427
+          },
+          {
+            "rev": 3,
+            "cells": [
+              0,
+              8
+            ],
+            "ack_ms": 1248
+          }
+        ]
+      ]
+    },
+    {
+      "step": "privacy_during_input",
+      "status": "ACTIVE",
+      "own_read": {
+        "revision": 2,
+        "cells": [
+          31,
+          40
+        ]
+      },
+      "foreign_read": "hidden",
+      "api_cells": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "step": "cli_result",
+      "winners": [
+        0,
+        1
+      ],
+      "x": "456092",
+      "y": "970907",
+      "seats": [
+        [
+          [
+            31,
+            40
+          ],
+          "150000000"
+        ],
+        [
+          [
+            31,
+            40
+          ],
+          "150000000"
+        ],
+        [
+          [
+            0,
+            8
+          ],
+          "0"
+        ]
+      ]
+    },
+    {
+      "step": "cli_verify",
+      "ok": true,
+      "incomplete": [],
+      "checks": [
+        "pass schema_version",
+        "pass rules_hash",
+        "pass entry_lamports",
+        "pass roster",
+        "pass vrf_pair",
+        "pass open_payload_hash",
+        "pass close_payload_hash",
+        "pass orb_x",
+        "pass orb_y",
+        "pass seat_0_score",
+        "pass seat_1_score",
+        "pass seat_2_score",
+        "pass valid_bitmap",
+        "pass winner_bitmap",
+        "pass best_score",
+        "pass seat_0_entitlement",
+        "pass seat_1_entitlement",
+        "pass seat_2_entitlement",
+        "pass entitlements_sum_gross",
+        "pass claimed_total"
+      ]
+    },
+    {
+      "step": "cli_claim",
+      "A": {
+        "round": "6ZBqW9XAXoXqoFV5PwaQeBBSydd25Weanwy1C4rMeEcc",
+        "wallet": "9sJGy1PhNyHRV5oRqQ5ZqGbMGrJnA1vNqZt3mu5AYVZi",
+        "signature": "2wNjqqWVoErscJ1QotHDX2yJPeacMxZhnx6D342fCRFwuJydk9ABVohCbKxLRMSGAH6GAvgvSFQmrfYyb6g6mA9i",
+        "balance_delta": "149995000"
+      },
+      "B": {
+        "round": "6ZBqW9XAXoXqoFV5PwaQeBBSydd25Weanwy1C4rMeEcc",
+        "wallet": "E5M9oLRS8xS3CGpz54S6Ks7uqMjifQTpFZuoPZM4fnng",
+        "signature": "37XB2FzZ6dM2wLd6uMmRpuPtxvq3c9wuVongFoU866i8yjjLYwP8axAzjYFdjbhSPcv6RnJFjUqbn6SofKJYEkNa",
+        "balance_delta": "150000000"
+      },
+      "C": {
+        "error": {
+          "code": "NoEntitlement",
+          "message": "POST /v1/tx/claim: NoEntitlement: nothing owed to this wallet"
+        }
+      }
+    },
+    {
+      "step": "stream",
+      "messages": 283,
+      "types": {
+        "round.snapshot": 1,
+        "roster.changed": 2,
+        "round.phase": 7,
+        "pair.selected": 1,
+        "market.quality": 2,
+        "market.tick": 267,
+        "round.finalized": 1,
+        "claim.updated": 2
+      },
+      "schema_valid": true,
+      "shot_fields_before_close": 0
+    },
+    {
+      "step": "t13_live_orb",
+      "mapping": {
+        "x": 1,
+        "y": 3,
+        "round": [
+          1,
+          3
+        ]
+      },
+      "live_ticks": 155,
+      "live_rate_hz": 8.72,
+      "age_ms_p50": 31,
+      "age_ms_p95": 73,
+      "quality": {
+        "LIVE": 155
+      },
+      "baseline_proven_after_t0_ms": 10474,
+      "ended_tick_vs_signed_close": [
+        {
+          "price_diff_ppb": "38645",
+          "coord_diff_microcells": "130138"
+        },
+        {
+          "price_diff_ppb": "-32682",
+          "coord_diff_microcells": "-112731"
+        }
+      ],
+      "source_timestamp_us": "null on every tick (devnet ER publish_time not maintained)"
+    },
+    {
+      "step": "service_started",
+      "name": "worker-observe",
+      "env": {
+        "KEEPER_EXECUTE": "false",
+        "KEEPER_AUTO_CLAIM": "false"
+      }
+    },
+    {
+      "step": "cli_timeout_refund",
+      "round": "33",
+      "join": "3XskUvUJUmLYvsoyEKpEHv168w6k6v54EXEcNmfjcx5rV4HFTnaHd71oCiUwRGLH9BzkNwXuppzKHPkHYuiEmA9i",
+      "cancel": "2QM6oE9kaJ2k3fxMNXYTYeokUaHZvR6UmEdgJXTfHDxTjNcZzRQbQzuhxGkzVr3Wc7En7JUr8m9FxzRQnYBegtgW",
+      "reason": "InsufficientPlayers",
+      "refund": {
+        "round": "3puWnXcY2EcKNY5ZzM5UVyGBK9rV3KsE4scbF4XGAdBP",
+        "wallet": "93qcv3HCZ8Bz6DwvHb5XVF4ePoqBVgCvFgXDBorrK4sN",
+        "signature": "5fb1U7TNw72HUc5eTKrXqhoNSmsk5S18k5fGP8TBeMF7zjVKaS2UcznRRsoZzAxr8KW1jbcscS1cmenzdKbJS91h",
+        "balance_delta": "100000000"
+      }
+    },
+    {
+      "step": "close_vault",
+      "round": "3puWnXcY2EcKNY5ZzM5UVyGBK9rV3KsE4scbF4XGAdBP",
+      "sig": "3awnqPrN5eMyrTiJYSfNSbc1gtzfCWiZhPZboXdPPndyPdRdvhwSJefa8FvEQNZ6MFbd78RaE1xeuJPw1QNbduAF"
+    },
+    {
+      "step": "done",
+      "chain_time": 1797260974,
+      "cli_ack_ms": {
+        "p50": 1248,
+        "max": 1427
+      }
+    },
+    {
+      "step": "swept",
+      "left": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -91,7 +91,8 @@ export const seatKey = (a: Action) => (a.seat === undefined ? "-" : String(a.sea
 const bit = (seat: number) => 1 << seat;
 const has = (bitmap: number, seat: number) => (bitmap & bit(seat)) !== 0;
 
-export function planRound(r: RoundView, now: Clocks): Action[] {
+/** `autoClaim: false` leaves claim_for to the players (the program lets anyone send it). */
+export function planRound(r: RoundView, now: Clocks, opts: { autoClaim: boolean } = { autoClaim: true }): Action[] {
   const out: Action[] = [];
   const t = now.base;
   const perAtLeast = (unix: number) => now.per !== null && now.per >= unix;
@@ -154,7 +155,7 @@ export function planRound(r: RoundView, now: Clocks): Action[] {
     case "cancelled": {
       returnDelegated();
       if (!r.vaultExists) break;
-      for (const s of r.seats) if (!s.claimed && s.entitlement > 0n) out.push({ kind: "claim_for", seat: s.seat });
+      if (opts.autoClaim) for (const s of r.seats) if (!s.claimed && s.entitlement > 0n) out.push({ kind: "claim_for", seat: s.seat });
       if (r.outstanding === 0n) out.push({ kind: "close_vault" });
       break;
     }

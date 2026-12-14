@@ -33,6 +33,8 @@ export interface Config {
   keeper: Keypair;
   sponsor: Keypair;
   autoCreate: boolean;
+  autoClaim: boolean;
+  execute: boolean;
   proofDir: URL;
   cluster: string;
 }
@@ -65,6 +67,8 @@ export function loadConfig(env = process.env): Config {
     keeper: loadKeypair(env.KEEPER_KEYPAIR_SECRET_REF, "keys/keeper-keypair.json"),
     sponsor: loadKeypair(env.SPONSOR_KEYPAIR_SECRET_REF, "keys/sponsor-keypair.json"),
     autoCreate: (env.KEEPER_AUTO_CREATE ?? "true") === "true",
+    autoClaim: (env.KEEPER_AUTO_CLAIM ?? "true") === "true",
+    execute: (env.KEEPER_EXECUTE ?? "true") === "true",
     proofDir: new URL(env.PROOF_DIR ? `${env.PROOF_DIR.replace(/\/$/, "")}/` : "var/proofs/", root),
     cluster: "devnet",
   };

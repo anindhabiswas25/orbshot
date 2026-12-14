@@ -60,16 +60,21 @@ test("fixture rules validate as the RulesConfig wire form", () => {
 
 test("WebSocket envelopes", () => {
   const ev = v("ws.schema.json#/$defs/ServerEvent");
+  const axis = (asset_id: number, mantissa: string, coordinate: string | null) => ({
+    asset_id, mantissa, exponent: -8, coordinate, source_slot: "1327331523", source_timestamp_us: null, received_ms: "1797206401000", age_ms: 40,
+  });
   const tick = {
     version: 1, type: "market.tick", round_id: "42", epoch: "e1", seq: "7", server_time_ms: "1797206401000", commitment: "confirmed",
-    data: {
-      x: { asset_id: 1, source_timestamp_us: "1797206401000000", mantissa: "10000000000000", exponent: -8, coordinate: "-250000" },
-      y: { asset_id: 3, source_timestamp_us: "1797206401000000", mantissa: "15000000000", exponent: -8, coordinate: "1200000" },
-      quality: "LIVE", baseline_proven: true,
-    },
+    data: { x: axis(1, "10000000000000", "-250000"), y: axis(3, "15000000000", "1200000"), quality: "LIVE", baseline_proven: true, phase: "active" },
   };
   assert.ok(ev(tick), JSON.stringify(ev.errors));
   assert.equal(ev({ ...tick, data: { ...tick.data, cells: [40] } }), false, "extra fields such as cells are rejected");
+  const synthesized = { ...tick, data: { ...tick.data, x: { ...tick.data.x, source_timestamp_us: "1797206401000000" } } };
+  assert.equal(ev(synthesized), false, "no synthesized source timestamp");
+  const hb = { ...tick, type: "heartbeat", round_id: null, data: {} };
+  assert.ok(ev(hb), JSON.stringify(ev.errors));
+  assert.equal(ev({ ...hb, data: { shots: 2 } }), false, "heartbeat carries nothing");
+  assert.equal(ev({ ...tick, type: "roster.changed", data: { participant_count: 3, wallets: [], shot_counts: [1, 2, 0] } }), false, "no opponent shot counts");
   assert.ok(v("ws.schema.json#/$defs/ClientMessage")({ type: "subscribe", round_id: "42", after_seq: "0" }));
 });
 

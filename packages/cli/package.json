@@ -1,0 +1,25 @@
+{
+  "name": "@orbshot/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Orbshot client on @orbshot/sdk (PRD §12.4): join, private shots via the TEE, watch, verify, claim",
+  "bin": { "orbshot": "./bin/orbshot" },
+  "scripts": {
+    "orbshot": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@orbshot/sdk": "workspace:*",
+    "@solana/web3.js": "1.98.4",
+    "tweetnacl": "1.0.3",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

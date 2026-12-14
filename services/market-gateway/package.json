@@ -1,0 +1,26 @@
+{
+  "name": "@orbshot/market-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live orb (PRD §11.4): MagicBlock ER price feeds to normalized display ticks. Display only, never settlement.",
+  "scripts": {
+    "start": "tsx --env-file=../../.env src/main.ts",
+    "test": "tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@orbshot/contracts": "workspace:*",
+    "@orbshot/sdk": "workspace:*",
+    "@solana/web3.js": "1.98.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
+    "ajv": "8.20.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

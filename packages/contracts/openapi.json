@@ -3,7 +3,7 @@
   "info": {
     "title": "Orbshot API",
     "version": "0.1.0",
-    "description": "Public read API and unsigned transaction builders. Skeleton (Step 2); handlers arrive in Step 7. Shot cells never pass through this API."
+    "description": "Public read API and unsigned transaction builders (PRD §12). Shot cells never pass through this API: replace_shots is built and signed client-side (@orbshot/sdk/client) and sent to the authenticated TEE. WebSocket: GET /v1/stream (ws.schema.json)."
   },
   "servers": [
     {
@@ -162,7 +162,7 @@
     },
     "/v1/config": {
       "get": {
-        "summary": "Network, program IDs, active rules, assets, IDL version",
+        "summary": "Network, program IDs, active rules, assets, endpoints, IDL hash",
         "operationId": "getV1Config",
         "responses": {
           "200": {
@@ -177,7 +177,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "./schemas/domain.schema.json#/$defs/RulesConfig"
+                      "$ref": "./schemas/domain.schema.json#/$defs/PublicConfig"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -259,6 +259,16 @@
           },
           "400": {
             "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown resource",
             "content": {
               "application/json": {
                 "schema": {
@@ -392,6 +402,16 @@
             "schema": {
               "$ref": "./schemas/common.schema.json#/$defs/RoundStatus"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
           }
         ]
       }
@@ -488,7 +508,7 @@
     },
     "/v1/rounds/{round}/entries": {
       "get": {
-        "summary": "Wallets, seats and deposits; never private picks before end",
+        "summary": "Wallets, seats and deposits; cells only after reveal",
         "operationId": "getV1RoundsRoundEntries",
         "responses": {
           "200": {
@@ -507,7 +527,7 @@
                       "type": "array",
                       "maxItems": 100,
                       "items": {
-                        "type": "object"
+                        "$ref": "./schemas/domain.schema.json#/$defs/PublicEntry"
                       }
                     },
                     "page": {
@@ -601,7 +621,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "./schemas/ws.schema.json#/$defs/MarketTick"
+                      "$ref": "./schemas/domain.schema.json#/$defs/MarketState"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -766,7 +786,7 @@
     },
     "/v1/rounds/{round}/proof": {
       "get": {
-        "summary": "Proof bundle references",
+        "summary": "Proof bundle; 409 if not terminal",
         "operationId": "getV1RoundsRoundProof",
         "responses": {
           "200": {
@@ -781,7 +801,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "type": "object"
+                      "$ref": "./schemas/domain.schema.json#/$defs/ProofBundle"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -875,7 +895,7 @@
                       "type": "array",
                       "maxItems": 100,
                       "items": {
-                        "type": "object"
+                        "$ref": "./schemas/domain.schema.json#/$defs/PublicEntry"
                       }
                     },
                     "page": {
@@ -956,6 +976,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
           }
         ]
       }
@@ -977,7 +1007,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "type": "object"
+                      "$ref": "./schemas/domain.schema.json#/$defs/AuthChallenge"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -1024,6 +1054,16 @@
                 "schema": {
                   "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
                 }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/domain.schema.json#/$defs/AuthChallengeRequest"
               }
             }
           }
@@ -1047,7 +1087,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "type": "object"
+                      "$ref": "./schemas/domain.schema.json#/$defs/AuthToken"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -1059,6 +1099,16 @@
           },
           "400": {
             "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
             "content": {
               "application/json": {
                 "schema": {
@@ -1097,13 +1147,23 @@
               }
             }
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/domain.schema.json#/$defs/AuthVerifyRequest"
+              }
+            }
+          }
         }
       }
     },
-    "/v1/tx/join": {
+    "/v1/auth/logout": {
       "post": {
-        "summary": "Unsigned join transaction template",
-        "operationId": "postV1TxJoin",
+        "summary": "Revoke the presented token",
+        "operationId": "postV1AuthLogout",
         "responses": {
           "200": {
             "description": "OK",
@@ -1117,7 +1177,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "./schemas/domain.schema.json#/$defs/TransactionTemplate"
+                      "type": "object"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"
@@ -1185,6 +1245,111 @@
         ]
       }
     },
+    "/v1/tx/join": {
+      "post": {
+        "summary": "Unsigned join transaction template for the authenticated wallet",
+        "operationId": "postV1TxJoin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/domain.schema.json#/$defs/TransactionTemplate"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/common.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, wrong phase or revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/domain.schema.json#/$defs/TxJoinRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
     "/v1/tx/claim": {
       "post": {
         "summary": "Unsigned claim to the canonical wallet only",
@@ -1222,6 +1387,16 @@
               }
             }
           },
+          "404": {
+            "description": "Unknown resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict, wrong phase or revision",
             "content": {
@@ -1249,6 +1424,16 @@
                 "schema": {
                   "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
                 }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/domain.schema.json#/$defs/TxClaimRequest"
               }
             }
           }
@@ -1292,6 +1477,16 @@
               }
             }
           },
+          "404": {
+            "description": "Unknown resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/common.schema.json#/$defs/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict, wrong phase or revision",
             "content": {
@@ -1322,6 +1517,16 @@
               }
             }
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/domain.schema.json#/$defs/TxCancelRequest"
+              }
+            }
+          }
         }
       }
     },
@@ -1342,7 +1547,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "type": "object"
+                      "$ref": "./schemas/domain.schema.json#/$defs/TxStatus"
                     },
                     "meta": {
                       "$ref": "./schemas/common.schema.json#/$defs/Meta"

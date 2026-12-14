@@ -79,6 +79,8 @@ export class Coordinator {
       }
     }
 
+    // Observe-only (KEEPER_EXECUTE=false): track, plan and index, send nothing.
+    if (!this.chain.cfg.execute) return;
     const jobs = await lease(this.db, this.owner, 16);
     await Promise.all(jobs.map((j) => this.execute(j, clocks)));
   }
@@ -100,7 +102,7 @@ export class Coordinator {
       perms = delegated.map((d) => (d ? (got[j++] ?? null) : null));
     }
     const view = this.chain.toView(roundKey, read, perms);
-    const actions = planRound(view, clocks);
+    const actions = planRound(view, clocks, { autoClaim: this.chain.cfg.autoClaim });
     this.ctx.set(key, { ctx: { round: roundKey, data: read.round, wallets: read.wallets }, view });
     await syncJobs(this.db, key, actions);
     const terminal = phase === "finalized" || phase === "cancelled";

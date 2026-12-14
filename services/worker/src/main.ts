@@ -18,7 +18,7 @@ const cfg = loadConfig();
 const db = connect();
 await migrate(db);
 const chain = new Chain(cfg);
-log({ step: "preflight", ...(await chain.preflight()), autoCreate: cfg.autoCreate });
+log({ step: "preflight", ...(await chain.preflight()), autoCreate: cfg.autoCreate, autoClaim: cfg.autoClaim, execute: cfg.execute });
 
 const owner = `${process.pid}-${randomUUID().slice(0, 8)}`;
 const per = new Per(cfg.teeUrl, cfg.keeper, cfg.permissionProgram);

@@ -143,13 +143,14 @@ export class Indexer {
         `insert into rounds (round_pubkey, round_id, phase, cancel_reason, rules_version, rules_hash, entry_lamports,
            min_players, max_players, entry_count, asset_x, asset_y, lobby_deadline, prep_deadline, t0, t_lock, t_end,
            settle_deadline, ready, x, y, best_score, valid_bitmap, winner_bitmap, vault, vault_closed, gross, claimed,
-           refund_liability, prize_liability, last_slot, commitment, finalized_phase, finalized_slot)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,'confirmed',$32,$33)
+           refund_liability, prize_liability, last_slot, commitment, finalized_phase, finalized_slot, randomness,
+           created_at_s, sealed_at_s)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,'confirmed',$32,$33,$34,$35,$36)
          on conflict (round_pubkey) do update set
            phase=$3, cancel_reason=$4, entry_count=$10, asset_x=$11, asset_y=$12, prep_deadline=$14, t0=$15, t_lock=$16,
            t_end=$17, settle_deadline=$18, ready=$19, x=$20, y=$21, best_score=$22, valid_bitmap=$23, winner_bitmap=$24,
            vault_closed=$26, gross=$27, claimed=$28, refund_liability=$29, prize_liability=$30, last_slot=$31,
-           finalized_phase=$32, finalized_slot=$33, updated_at=now()
+           finalized_phase=$32, finalized_slot=$33, randomness=$34, sealed_at_s=$36, updated_at=now()
          where rounds.last_slot <= $31
          returning round_pubkey`,
         [
@@ -162,6 +163,7 @@ export class Indexer {
           r.hasBestScore ? big(r.bestScore) : null, r.validBitmap, r.winnerBitmap, this.chain.vaultPda(roundKey).toBase58(),
           !read.vault, big(r.grossDeposits), big(r.claimedTotal), big(r.refundLiability), big(r.prizeLiability), read.slot,
           fin ? Object.keys(fin.round.status)[0] : null, fin ? fin.slot : null,
+          r.pairSelected ? hex(r.randomness) : null, big(r.createdAt), Number(r.sealedAt) ? big(r.sealedAt) : null,
         ],
       );
       if (!upd.rowCount) return; // a newer projection already applied

@@ -13,27 +13,30 @@ type Route = {
   params?: string[];
   query?: string[];
   status?: number;
+  /** Error statuses beyond those implied by auth/params (e.g. 404 for a round named in the body). */
+  errors?: number[];
 };
 
 const D = (name: string) => `domain.schema.json#/$defs/${name}`;
 const routes: Route[] = [
   { method: "get", path: "/health/live", summary: "Process alive" },
   { method: "get", path: "/health/ready", summary: "Dependencies and startup checks passed" },
-  { method: "get", path: "/v1/config", summary: "Network, program IDs, active rules, assets, IDL version", data: D("RulesConfig") },
-  { method: "get", path: "/v1/rounds/current", summary: "Current lobby or round", data: D("RoundSummary") },
-  { method: "get", path: "/v1/rounds", summary: "Public round history", data: D("RoundSummary"), list: true, query: ["cursor", "status"] },
+  { method: "get", path: "/v1/config", summary: "Network, program IDs, active rules, assets, endpoints, IDL hash", data: D("PublicConfig") },
+  { method: "get", path: "/v1/rounds/current", summary: "Current lobby or round", data: D("RoundSummary"), errors: [404] },
+  { method: "get", path: "/v1/rounds", summary: "Public round history", data: D("RoundSummary"), list: true, query: ["cursor", "status", "limit"] },
   { method: "get", path: "/v1/rounds/{round}", summary: "Public rules and current state", data: D("RoundSummary"), params: ["round"] },
-  { method: "get", path: "/v1/rounds/{round}/entries", summary: "Wallets, seats and deposits; never private picks before end", params: ["round"], list: true },
-  { method: "get", path: "/v1/rounds/{round}/market", summary: "Latest indicative coordinate and quality", data: "ws.schema.json#/$defs/MarketTick", params: ["round"] },
+  { method: "get", path: "/v1/rounds/{round}/entries", summary: "Wallets, seats and deposits; cells only after reveal", data: D("PublicEntry"), params: ["round"], list: true },
+  { method: "get", path: "/v1/rounds/{round}/market", summary: "Latest indicative coordinate and quality", data: D("MarketState"), params: ["round"] },
   { method: "get", path: "/v1/rounds/{round}/result", summary: "Terminal outcome; 409 if not terminal", data: D("RoundResult"), params: ["round"] },
-  { method: "get", path: "/v1/rounds/{round}/proof", summary: "Proof bundle references", params: ["round"] },
-  { method: "get", path: "/v1/wallets/{wallet}/entries", summary: "A wallet's on-chain history", params: ["wallet"], list: true, query: ["cursor"] },
-  { method: "post", path: "/v1/auth/challenge", summary: "Sign-In with Solana challenge (5 min nonce)" },
-  { method: "post", path: "/v1/auth/verify", summary: "Verify signed challenge; issue 15 min token" },
-  { method: "post", path: "/v1/tx/join", summary: "Unsigned join transaction template", data: D("TransactionTemplate"), auth: true },
-  { method: "post", path: "/v1/tx/claim", summary: "Unsigned claim to the canonical wallet only", data: D("TransactionTemplate") },
-  { method: "post", path: "/v1/tx/cancel-timeout", summary: "Unsigned cancel_timeout if eligible", data: D("TransactionTemplate") },
-  { method: "get", path: "/v1/transactions/{signature}", summary: "Chain status of a base-layer signature", params: ["signature"] },
+  { method: "get", path: "/v1/rounds/{round}/proof", summary: "Proof bundle; 409 if not terminal", data: D("ProofBundle"), params: ["round"] },
+  { method: "get", path: "/v1/wallets/{wallet}/entries", summary: "A wallet's on-chain history", data: D("PublicEntry"), params: ["wallet"], list: true, query: ["cursor", "limit"] },
+  { method: "post", path: "/v1/auth/challenge", summary: "Sign-In with Solana challenge (5 min nonce)", body: D("AuthChallengeRequest"), data: D("AuthChallenge") },
+  { method: "post", path: "/v1/auth/verify", summary: "Verify signed challenge; issue 15 min token", body: D("AuthVerifyRequest"), data: D("AuthToken"), errors: [401] },
+  { method: "post", path: "/v1/auth/logout", summary: "Revoke the presented token", auth: true },
+  { method: "post", path: "/v1/tx/join", summary: "Unsigned join transaction template for the authenticated wallet", body: D("TxJoinRequest"), data: D("TransactionTemplate"), auth: true, errors: [404] },
+  { method: "post", path: "/v1/tx/claim", summary: "Unsigned claim to the canonical wallet only", body: D("TxClaimRequest"), data: D("TransactionTemplate"), errors: [404] },
+  { method: "post", path: "/v1/tx/cancel-timeout", summary: "Unsigned cancel_timeout if eligible", body: D("TxCancelRequest"), data: D("TransactionTemplate"), errors: [404] },
+  { method: "get", path: "/v1/transactions/{signature}", summary: "Chain status of a base-layer signature", data: D("TxStatus"), params: ["signature"] },
 ];
 
 const ref = (r: string) => ({ $ref: `./schemas/${r}` });
@@ -57,6 +60,7 @@ const paramSchema: Record<string, unknown> = {
   signature: ref("common.schema.json#/$defs/Signature"),
   cursor: { type: "string" },
   status: ref("common.schema.json#/$defs/RoundStatus"),
+  limit: { type: "integer", minimum: 1, maximum: 100 },
 };
 
 const paths: Record<string, Record<string, unknown>> = {};
@@ -71,14 +75,15 @@ for (const r of routes) {
     responses: {
       [String(r.status ?? 200)]: { description: "OK", content: { "application/json": { schema: envelope(r) } } },
       "400": errorResponse("Validation error"),
-      ...(r.auth ? { "401": errorResponse("Unauthenticated") } : {}),
-      ...(r.params ? { "404": errorResponse("Unknown resource") } : {}),
+      ...(r.auth || r.errors?.includes(401) ? { "401": errorResponse("Unauthenticated") } : {}),
+      ...(r.params || r.errors?.includes(404) ? { "404": errorResponse("Unknown resource") } : {}),
       "409": errorResponse("Conflict, wrong phase or revision"),
       "429": errorResponse("Rate limited"),
       "503": errorResponse("Dependency unavailable"),
     },
   };
   if (parameters.length) op.parameters = parameters;
+  if (r.body) op.requestBody = { required: true, content: { "application/json": { schema: ref(r.body) } } };
   if (r.auth) op.security = [{ walletToken: [] }];
   (paths[r.path] ??= {})[r.method] = op;
 }
@@ -88,7 +93,8 @@ const doc = {
   info: {
     title: "Orbshot API",
     version: "0.1.0",
-    description: "Public read API and unsigned transaction builders. Skeleton (Step 2); handlers arrive in Step 7. Shot cells never pass through this API.",
+    description:
+      "Public read API and unsigned transaction builders (PRD §12). Shot cells never pass through this API: replace_shots is built and signed client-side (@orbshot/sdk/client) and sent to the authenticated TEE. WebSocket: GET /v1/stream (ws.schema.json).",
   },
   servers: [{ url: "http://localhost:8080" }],
   components: {

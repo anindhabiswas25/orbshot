@@ -134,6 +134,14 @@ test("terminal: claims for owed unclaimed seats, then close the vault", () => {
   assert.deepEqual(kinds(planRound({ ...f, vaultExists: false }, at(T0 + 30))), []);
 });
 
+test("terminal with autoClaim off: players claim; the vault still closes once nothing is owed", () => {
+  const off = { autoClaim: false };
+  const f = view({ phase: "finalized", outstanding: 150n, seats: [seat(0, { entitlement: 150n }), seat(1), seat(2)] });
+  assert.deepEqual(kinds(planRound(f, at(T0 + 30), off)), []);
+  const paid = { ...f, outstanding: 0n, seats: f.seats.map((s) => ({ ...s, claimed: s.entitlement > 0n })) };
+  assert.deepEqual(kinds(planRound(paid, at(T0 + 30), off)), ["close_vault"]);
+});
+
 test("planning is a pure function of state: same input, same plan", () => {
   const v = view({ phase: "preparing", prepDeadline: T0 + 60 });
   assert.deepEqual(planRound(v, at(T0)), planRound(structuredClone(v), at(T0)));

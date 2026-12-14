@@ -1,0 +1,32 @@
+{
+  "name": "@orbshot/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Public REST + WebSocket API (PRD §12): read model, SIWS auth, unsigned transaction templates, proof bundles",
+  "scripts": {
+    "start": "tsx --env-file=../../.env src/main.ts",
+    "test": "tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@fastify/cors": "11.4.3",
+    "@fastify/websocket": "11.3.8",
+    "@orbshot/contracts": "workspace:*",
+    "@orbshot/sdk": "workspace:*",
+    "@solana/web3.js": "1.98.4",
+    "ajv": "8.20.0",
+    "fastify": "5.12.9",
+    "pg": "8.23.1",
+    "tweetnacl": "1.0.3",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

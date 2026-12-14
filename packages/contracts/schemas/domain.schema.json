@@ -1,138 +1,1301 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orbshot.dev/schemas/domain.schema.json",
-  "title": "Orbshot domain types (PRD §2, §9, §12.2)",
+  "title": "Orbshot domain types (PRD \u00a72, \u00a79, \u00a712.2)",
   "$defs": {
     "AssetProfile": {
       "type": "object",
-      "required": ["asset_id", "ticker", "lazer_feed_id", "exponent", "cell_step_ppb", "er_feed", "er_feed_owner", "profile_version"],
+      "required": [
+        "asset_id",
+        "ticker",
+        "lazer_feed_id",
+        "exponent",
+        "cell_step_ppb",
+        "er_feed",
+        "er_feed_owner",
+        "profile_version"
+      ],
       "additionalProperties": false,
       "properties": {
-        "asset_id": { "type": "integer", "minimum": 0, "maximum": 65535 },
-        "ticker": { "type": "string", "pattern": "^[\\x20-\\x7e]{1,8}$" },
-        "lazer_feed_id": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
-        "exponent": { "type": "integer", "minimum": -12, "maximum": 0 },
-        "cell_step_ppb": { "$ref": "common.schema.json#/$defs/U64String" },
-        "er_feed": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "er_feed_owner": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "profile_version": { "type": "integer", "minimum": 0, "maximum": 65535 }
+        "asset_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "ticker": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7e]{1,8}$"
+        },
+        "lazer_feed_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "exponent": {
+          "type": "integer",
+          "minimum": -12,
+          "maximum": 0
+        },
+        "cell_step_ppb": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "er_feed": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "er_feed_owner": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "profile_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
       }
     },
     "RulesConfig": {
       "description": "Wire form of programs/orbshot/src/rules.rs RulesConfig; u64 fields as decimal strings.",
       "type": "object",
-      "required": ["version", "program_version", "entry_lamports", "min_players", "max_players", "lobby_timeout_s", "prep_timeout_s", "start_lead_s", "prediction_s", "suspense_s", "settlement_window_s", "grid_cols", "grid_rows", "max_shots", "fee_bps", "channel", "max_staleness_us", "max_conf_bps", "max_price_mantissa", "max_abs_return_ppb", "assets"],
+      "required": [
+        "version",
+        "program_version",
+        "entry_lamports",
+        "min_players",
+        "max_players",
+        "lobby_timeout_s",
+        "prep_timeout_s",
+        "start_lead_s",
+        "prediction_s",
+        "suspense_s",
+        "settlement_window_s",
+        "grid_cols",
+        "grid_rows",
+        "max_shots",
+        "fee_bps",
+        "channel",
+        "max_staleness_us",
+        "max_conf_bps",
+        "max_price_mantissa",
+        "max_abs_return_ppb",
+        "assets"
+      ],
       "additionalProperties": false,
       "properties": {
-        "version": { "type": "integer", "minimum": 1 },
-        "program_version": { "type": "integer", "minimum": 0 },
-        "entry_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "min_players": { "type": "integer", "minimum": 3, "maximum": 20 },
-        "max_players": { "type": "integer", "minimum": 3, "maximum": 20 },
-        "lobby_timeout_s": { "type": "integer", "minimum": 1 },
-        "prep_timeout_s": { "type": "integer", "minimum": 1 },
-        "start_lead_s": { "type": "integer", "minimum": 0 },
-        "prediction_s": { "type": "integer", "minimum": 1 },
-        "suspense_s": { "type": "integer", "minimum": 0 },
-        "settlement_window_s": { "type": "integer", "minimum": 1 },
-        "grid_cols": { "const": 9 },
-        "grid_rows": { "const": 9 },
-        "max_shots": { "type": "integer", "minimum": 1, "maximum": 2 },
-        "fee_bps": { "const": 0 },
-        "channel": { "const": 1, "description": "1 = fixed_rate@200ms" },
-        "max_staleness_us": { "$ref": "common.schema.json#/$defs/U64String" },
-        "max_conf_bps": { "type": "integer", "minimum": 1, "maximum": 10000 },
-        "max_price_mantissa": { "$ref": "common.schema.json#/$defs/U64String" },
-        "max_abs_return_ppb": { "$ref": "common.schema.json#/$defs/U64String" },
-        "assets": { "type": "array", "minItems": 3, "maxItems": 8, "items": { "$ref": "#/$defs/AssetProfile" } }
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "program_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entry_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "min_players": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 20
+        },
+        "max_players": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 20
+        },
+        "lobby_timeout_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prep_timeout_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_lead_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prediction_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "suspense_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "settlement_window_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grid_cols": {
+          "const": 9
+        },
+        "grid_rows": {
+          "const": 9
+        },
+        "max_shots": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "fee_bps": {
+          "const": 0
+        },
+        "channel": {
+          "const": 1,
+          "description": "1 = fixed_rate@200ms"
+        },
+        "max_staleness_us": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "max_conf_bps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "max_price_mantissa": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "max_abs_return_ppb": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "assets": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/AssetProfile"
+          }
+        }
       }
     },
     "AxisAsset": {
       "type": "object",
-      "required": ["symbol", "cell_step_ppb"],
+      "required": [
+        "symbol",
+        "cell_step_ppb"
+      ],
       "properties": {
-        "asset_id": { "type": "integer" },
-        "symbol": { "type": "string" },
-        "cell_step_ppb": { "$ref": "common.schema.json#/$defs/U64String" }
+        "asset_id": {
+          "type": "integer"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "cell_step_ppb": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        }
       }
     },
     "RoundSummary": {
       "type": "object",
-      "required": ["round_id", "status", "network", "entry_lamports", "gross_lamports", "participant_count", "min_players", "max_players", "grid_size", "max_shots", "platform_fee_bps"],
+      "required": [
+        "round_id",
+        "status",
+        "network",
+        "entry_lamports",
+        "gross_lamports",
+        "participant_count",
+        "min_players",
+        "max_players",
+        "grid_size",
+        "max_shots",
+        "platform_fee_bps"
+      ],
       "properties": {
-        "round_id": { "$ref": "common.schema.json#/$defs/U64String" },
-        "round": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "status": { "$ref": "common.schema.json#/$defs/RoundStatus" },
-        "network": { "$ref": "common.schema.json#/$defs/Network" },
-        "rules_hash": { "$ref": "common.schema.json#/$defs/Hash32Hex" },
-        "entry_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "gross_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "participant_count": { "type": "integer", "minimum": 0, "maximum": 20 },
-        "min_players": { "type": "integer" },
-        "max_players": { "type": "integer" },
-        "grid_size": { "const": 9 },
-        "max_shots": { "type": "integer" },
-        "asset_x": { "$ref": "#/$defs/AxisAsset" },
-        "asset_y": { "$ref": "#/$defs/AxisAsset" },
-        "lobby_deadline_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
-        "t0_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
-        "lock_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
-        "end_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
-        "settle_deadline_unix_s": { "$ref": "common.schema.json#/$defs/UnixSeconds" },
-        "market_quality": { "enum": ["LIVE", "DEGRADED", "STALE", "UNAVAILABLE"] },
-        "platform_fee_bps": { "const": 0 }
+        "round_id": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/RoundStatus"
+        },
+        "network": {
+          "$ref": "common.schema.json#/$defs/Network"
+        },
+        "rules_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "entry_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "gross_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "participant_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "min_players": {
+          "type": "integer"
+        },
+        "max_players": {
+          "type": "integer"
+        },
+        "grid_size": {
+          "const": 9
+        },
+        "max_shots": {
+          "type": "integer"
+        },
+        "asset_x": {
+          "$ref": "#/$defs/AxisAsset"
+        },
+        "asset_y": {
+          "$ref": "#/$defs/AxisAsset"
+        },
+        "lobby_deadline_unix_s": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "t0_unix_s": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "lock_unix_s": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "end_unix_s": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "settle_deadline_unix_s": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "market_quality": {
+          "enum": [
+            "LIVE",
+            "DEGRADED",
+            "STALE",
+            "UNAVAILABLE",
+            "BASELINE_PENDING"
+          ]
+        },
+        "platform_fee_bps": {
+          "const": 0
+        },
+        "phase": {
+          "enum": [
+            "open",
+            "preparing",
+            "scheduled",
+            "settling",
+            "finalized",
+            "cancelled"
+          ]
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "claimed_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        }
       }
     },
     "SeatResult": {
       "type": "object",
-      "required": ["seat", "wallet", "valid", "cells", "best_score", "entitlement_lamports", "claim_status"],
+      "required": [
+        "seat",
+        "wallet",
+        "valid",
+        "cells",
+        "best_score",
+        "entitlement_lamports",
+        "claim_status"
+      ],
       "properties": {
-        "seat": { "$ref": "common.schema.json#/$defs/Seat" },
-        "wallet": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "valid": { "type": "boolean" },
-        "cells": { "type": "array", "maxItems": 2, "items": { "$ref": "common.schema.json#/$defs/Cell" } },
-        "best_score": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "type": "null" }] },
-        "winner": { "type": "boolean" },
-        "entitlement_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "claim_status": { "enum": ["none", "entitled", "pending", "confirmed", "finalized"] },
-        "claim_signature": { "oneOf": [{ "$ref": "common.schema.json#/$defs/Signature" }, { "type": "null" }] }
+        "seat": {
+          "$ref": "common.schema.json#/$defs/Seat"
+        },
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "cells": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Cell"
+          }
+        },
+        "best_score": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "winner": {
+          "type": "boolean"
+        },
+        "entitlement_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "claim_status": {
+          "enum": [
+            "none",
+            "entitled",
+            "pending",
+            "confirmed",
+            "finalized"
+          ]
+        },
+        "claim_signature": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Signature"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       }
     },
     "RoundResult": {
       "type": "object",
-      "required": ["round_id", "status", "cancel_reason", "seats", "gross_lamports", "refund_lamports", "prize_lamports", "claimed_lamports", "outstanding_lamports"],
+      "required": [
+        "round_id",
+        "status",
+        "cancel_reason",
+        "seats",
+        "gross_lamports",
+        "refund_lamports",
+        "prize_lamports",
+        "claimed_lamports",
+        "outstanding_lamports"
+      ],
       "properties": {
-        "round_id": { "$ref": "common.schema.json#/$defs/U64String" },
-        "status": { "enum": ["FINALIZED", "CANCELLED"] },
-        "cancel_reason": { "oneOf": [{ "$ref": "common.schema.json#/$defs/ErrorCode" }, { "type": "null" }] },
-        "return_x_ppb": { "$ref": "common.schema.json#/$defs/I64String" },
-        "return_y_ppb": { "$ref": "common.schema.json#/$defs/I64String" },
-        "x": { "$ref": "common.schema.json#/$defs/I64String" },
-        "y": { "$ref": "common.schema.json#/$defs/I64String" },
-        "valid_count": { "type": "integer" },
-        "winners": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Seat" } },
-        "seats": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/SeatResult" } },
-        "gross_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "refund_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "prize_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "claimed_lamports": { "$ref": "common.schema.json#/$defs/U64String" },
-        "outstanding_lamports": { "$ref": "common.schema.json#/$defs/U64String" }
+        "round_id": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "status": {
+          "enum": [
+            "FINALIZED",
+            "CANCELLED"
+          ]
+        },
+        "cancel_reason": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "return_x_ppb": {
+          "$ref": "common.schema.json#/$defs/I64String"
+        },
+        "return_y_ppb": {
+          "$ref": "common.schema.json#/$defs/I64String"
+        },
+        "x": {
+          "$ref": "common.schema.json#/$defs/I64String"
+        },
+        "y": {
+          "$ref": "common.schema.json#/$defs/I64String"
+        },
+        "valid_count": {
+          "type": "integer"
+        },
+        "winners": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Seat"
+          }
+        },
+        "seats": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/SeatResult"
+          }
+        },
+        "gross_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "refund_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "prize_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "claimed_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "outstanding_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        }
       }
     },
     "TransactionTemplate": {
       "type": "object",
-      "required": ["network", "program_id", "recent_blockhash", "last_valid_block_height", "serialized_message_base64", "required_signers", "expected_round", "expected_rules_hash", "expires_at"],
+      "required": [
+        "network",
+        "program_id",
+        "recent_blockhash",
+        "last_valid_block_height",
+        "serialized_message_base64",
+        "required_signers",
+        "expected_round",
+        "expected_rules_hash",
+        "expires_at"
+      ],
       "additionalProperties": false,
       "properties": {
-        "network": { "$ref": "common.schema.json#/$defs/Network" },
-        "program_id": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "recent_blockhash": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "last_valid_block_height": { "$ref": "common.schema.json#/$defs/U64String" },
-        "serialized_message_base64": { "type": "string", "contentEncoding": "base64" },
-        "required_signers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Pubkey" } },
-        "expected_round": { "$ref": "common.schema.json#/$defs/Pubkey" },
-        "expected_rules_hash": { "$ref": "common.schema.json#/$defs/Hash32Hex" },
-        "expires_at": { "$ref": "common.schema.json#/$defs/UnixSeconds" }
+        "network": {
+          "$ref": "common.schema.json#/$defs/Network"
+        },
+        "program_id": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "recent_blockhash": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "last_valid_block_height": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "serialized_message_base64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "required_signers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Pubkey"
+          }
+        },
+        "expected_round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "expected_rules_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        }
+      }
+    },
+    "PublicConfig": {
+      "type": "object",
+      "required": [
+        "network",
+        "genesis_hash",
+        "program_id",
+        "programs",
+        "tee_validator",
+        "endpoints",
+        "idl_sha256",
+        "rules_version",
+        "rules_hash",
+        "rules",
+        "paused"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "$ref": "common.schema.json#/$defs/Network"
+        },
+        "genesis_hash": {
+          "type": "string"
+        },
+        "program_id": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "programs": {
+          "type": "object",
+          "required": [
+            "delegation",
+            "permission",
+            "vrf",
+            "pyth_verifier"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "delegation": {
+              "$ref": "common.schema.json#/$defs/Pubkey"
+            },
+            "permission": {
+              "$ref": "common.schema.json#/$defs/Pubkey"
+            },
+            "vrf": {
+              "$ref": "common.schema.json#/$defs/Pubkey"
+            },
+            "pyth_verifier": {
+              "$ref": "common.schema.json#/$defs/Pubkey"
+            }
+          }
+        },
+        "tee_validator": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "endpoints": {
+          "type": "object",
+          "required": [
+            "tee_rpc",
+            "er_rpc",
+            "stream"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tee_rpc": {
+              "type": "string"
+            },
+            "er_rpc": {
+              "type": "string"
+            },
+            "stream": {
+              "type": "string"
+            }
+          }
+        },
+        "idl_sha256": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "rules_version": {
+          "type": "integer"
+        },
+        "rules_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "rules": {
+          "$ref": "#/$defs/RulesConfig"
+        },
+        "paused": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PublicEntry": {
+      "type": "object",
+      "required": [
+        "round",
+        "round_id",
+        "seat",
+        "wallet",
+        "deposit_lamports",
+        "cells",
+        "best_score",
+        "entitlement_lamports",
+        "claimed",
+        "claimed_lamports",
+        "claim_signature",
+        "round_status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "round_id": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "seat": {
+          "$ref": "common.schema.json#/$defs/Seat"
+        },
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "deposit_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "cells": {
+          "description": "Revealed cells; null until revealed on base after close. Never PER state.",
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "$ref": "common.schema.json#/$defs/Cell"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "best_score": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entitlement_lamports": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claimed": {
+          "type": "boolean"
+        },
+        "claimed_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "claim_signature": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Signature"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "round_status": {
+          "$ref": "common.schema.json#/$defs/RoundStatus"
+        }
+      }
+    },
+    "SnapshotProof": {
+      "type": "object",
+      "required": [
+        "kind",
+        "timestamp_us",
+        "prices",
+        "exponents",
+        "payload_hash",
+        "message_base64",
+        "artifact_uri",
+        "signature"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "open",
+            "close"
+          ]
+        },
+        "timestamp_us": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "prices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "common.schema.json#/$defs/I64String"
+          }
+        },
+        "exponents": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "payload_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "message_base64": {
+          "oneOf": [
+            {
+              "type": "string",
+              "contentEncoding": "base64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_uri": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signature": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Signature"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ProofBundle": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "network",
+        "genesis_hash",
+        "program_id",
+        "idl_sha256",
+        "round",
+        "round_id",
+        "status",
+        "cancel_reason",
+        "rules_hash",
+        "rules",
+        "entry_lamports",
+        "entry_count",
+        "vrf",
+        "snapshots",
+        "outcome",
+        "seats",
+        "gross_lamports",
+        "claimed_lamports",
+        "incomplete"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "network": {
+          "$ref": "common.schema.json#/$defs/Network"
+        },
+        "genesis_hash": {
+          "type": "string"
+        },
+        "program_id": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "idl_sha256": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "round_id": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "status": {
+          "enum": [
+            "FINALIZED",
+            "CANCELLED"
+          ]
+        },
+        "cancel_reason": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        },
+        "rules": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/RulesConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entry_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "vrf": {
+          "type": "object",
+          "required": [
+            "randomness_hex",
+            "asset_x",
+            "asset_y",
+            "request_signature",
+            "callback_signature"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "randomness_hex": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Hash32Hex"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "asset_x": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "asset_y": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request_signature": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Signature"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "callback_signature": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Signature"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "snapshots": {
+          "type": "object",
+          "required": [
+            "open",
+            "close"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "open": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SnapshotProof"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "close": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SnapshotProof"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "valid_bitmap",
+            "winner_bitmap",
+            "best_score",
+            "finalize_signature"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/I64String"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "y": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/I64String"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "valid_bitmap": {
+              "type": "integer"
+            },
+            "winner_bitmap": {
+              "type": "integer"
+            },
+            "best_score": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/U64String"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "finalize_signature": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Signature"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "seats": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "seat",
+              "wallet",
+              "cells",
+              "best_score",
+              "entitlement_lamports",
+              "claimed",
+              "claimed_lamports",
+              "claim_signature"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "seat": {
+                "$ref": "common.schema.json#/$defs/Seat"
+              },
+              "wallet": {
+                "$ref": "common.schema.json#/$defs/Pubkey"
+              },
+              "cells": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "maxItems": 2,
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/Cell"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "best_score": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/U64String"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entitlement_lamports": {
+                "$ref": "common.schema.json#/$defs/U64String"
+              },
+              "claimed": {
+                "type": "boolean"
+              },
+              "claimed_lamports": {
+                "$ref": "common.schema.json#/$defs/U64String"
+              },
+              "claim_signature": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/Signature"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "gross_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "claimed_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "incomplete": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "TxStatus": {
+      "type": "object",
+      "required": [
+        "signature",
+        "status",
+        "slot",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "signature": {
+          "$ref": "common.schema.json#/$defs/Signature"
+        },
+        "status": {
+          "enum": [
+            "unknown",
+            "processed",
+            "confirmed",
+            "finalized",
+            "failed"
+          ]
+        },
+        "slot": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "AuthChallengeRequest": {
+      "type": "object",
+      "required": [
+        "wallet"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        }
+      }
+    },
+    "AuthChallenge": {
+      "type": "object",
+      "required": [
+        "wallet",
+        "nonce",
+        "domain",
+        "uri",
+        "version",
+        "chain_id",
+        "issued_at",
+        "expiration_time",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "version": {
+          "const": "1"
+        },
+        "chain_id": {
+          "type": "string"
+        },
+        "issued_at": {
+          "type": "string"
+        },
+        "expiration_time": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "description": "Exact Sign-In with Solana text to sign"
+        }
+      }
+    },
+    "AuthVerifyRequest": {
+      "type": "object",
+      "required": [
+        "wallet",
+        "message",
+        "signature_base64"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "signature_base64": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "AuthToken": {
+      "type": "object",
+      "required": [
+        "access_token",
+        "token_type",
+        "expires_at",
+        "wallet"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "token_type": {
+          "const": "Bearer"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/UnixSeconds"
+        },
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        }
+      }
+    },
+    "TxJoinRequest": {
+      "type": "object",
+      "required": [
+        "round",
+        "expected_rules_hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "expected_rules_hash": {
+          "$ref": "common.schema.json#/$defs/Hash32Hex"
+        }
+      }
+    },
+    "TxClaimRequest": {
+      "type": "object",
+      "required": [
+        "round",
+        "wallet",
+        "fee_payer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "fee_payer": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        }
+      }
+    },
+    "TxCancelRequest": {
+      "type": "object",
+      "required": [
+        "round",
+        "fee_payer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "fee_payer": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        }
+      }
+    },
+    "MarketState": {
+      "type": "object",
+      "required": [
+        "round_id",
+        "quality",
+        "baseline_proven",
+        "tick"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "round_id": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "epoch": {
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "LIVE",
+            "DEGRADED",
+            "STALE",
+            "UNAVAILABLE",
+            "BASELINE_PENDING"
+          ]
+        },
+        "baseline_proven": {
+          "type": "boolean"
+        },
+        "tick": {
+          "oneOf": [
+            {
+              "$ref": "ws.schema.json#/$defs/MarketTick"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       }
     }
   }

@@ -4,3 +4,6 @@ export * from "./pda.ts";
 export * from "./rules.ts";
 export * from "./pair.ts";
 export * from "./logs.ts";
+export * from "./market.ts";
+export * from "./proof.ts";
+export * from "./lifecycle.ts";

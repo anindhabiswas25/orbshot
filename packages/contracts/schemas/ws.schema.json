@@ -1,83 +1,516 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orbshot.dev/schemas/ws.schema.json",
-  "title": "Orbshot public WebSocket protocol v1 (PRD §12.3)",
+  "title": "Orbshot public WebSocket protocol v1 (PRD \u00a712.3)",
   "description": "No private predictions or opponent shot counts before close.",
   "$defs": {
     "ClientMessage": {
       "oneOf": [
         {
           "type": "object",
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "additionalProperties": false,
           "properties": {
-            "type": { "const": "subscribe" },
-            "round_id": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "const": "current" }] },
-            "after_seq": { "$ref": "common.schema.json#/$defs/U64String" }
+            "type": {
+              "const": "subscribe"
+            },
+            "round_id": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/U64String"
+                },
+                {
+                  "const": "current"
+                }
+              ]
+            },
+            "after_seq": {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            "epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Epoch of the last event seen; a match plus after_seq allows replay instead of a snapshot"
+            }
           }
         },
         {
           "type": "object",
-          "required": ["type", "round_id"],
+          "required": [
+            "type",
+            "round_id"
+          ],
           "additionalProperties": false,
           "properties": {
-            "type": { "const": "unsubscribe" },
-            "round_id": { "$ref": "common.schema.json#/$defs/U64String" }
+            "type": {
+              "const": "unsubscribe"
+            },
+            "round_id": {
+              "$ref": "common.schema.json#/$defs/U64String"
+            }
           }
         },
         {
           "type": "object",
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "additionalProperties": false,
-          "properties": { "type": { "const": "pong" } }
+          "properties": {
+            "type": {
+              "const": "pong"
+            }
+          }
         }
       ]
     },
     "EventType": {
-      "enum": ["round.snapshot", "round.phase", "roster.changed", "pair.selected", "market.tick", "market.quality", "round.finalized", "round.cancelled", "claim.updated", "heartbeat"]
+      "enum": [
+        "round.snapshot",
+        "round.phase",
+        "roster.changed",
+        "pair.selected",
+        "market.tick",
+        "market.quality",
+        "round.finalized",
+        "round.cancelled",
+        "claim.updated",
+        "heartbeat",
+        "error"
+      ]
     },
     "ServerEvent": {
       "type": "object",
-      "required": ["version", "type", "round_id", "epoch", "seq", "server_time_ms", "commitment", "data"],
+      "required": [
+        "version",
+        "type",
+        "round_id",
+        "epoch",
+        "seq",
+        "server_time_ms",
+        "commitment",
+        "data"
+      ],
       "additionalProperties": false,
       "properties": {
-        "version": { "const": 1 },
-        "type": { "$ref": "#/$defs/EventType" },
-        "round_id": { "oneOf": [{ "$ref": "common.schema.json#/$defs/U64String" }, { "type": "null" }] },
-        "epoch": { "type": "string", "minLength": 1, "description": "Changes on server restart; a change means resync" },
-        "seq": { "$ref": "common.schema.json#/$defs/U64String" },
-        "server_time_ms": { "$ref": "common.schema.json#/$defs/U64String" },
-        "commitment": { "$ref": "common.schema.json#/$defs/Commitment" },
-        "data": { "type": "object" }
+        "version": {
+          "const": 1
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        },
+        "round_id": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "epoch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Changes on server restart; a change means resync"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "server_time_ms": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "commitment": {
+          "$ref": "common.schema.json#/$defs/Commitment"
+        },
+        "data": {
+          "type": "object"
+        }
       },
       "allOf": [
         {
-          "if": { "properties": { "type": { "const": "market.tick" } } },
-          "then": { "properties": { "data": { "$ref": "#/$defs/MarketTick" } } }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "market.tick"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/MarketTick"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "round.snapshot"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "domain.schema.json#/$defs/RoundSummary"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "round.phase"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/RoundPhaseData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "roster.changed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/RosterData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pair.selected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/PairData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "market.quality"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/QualityData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "claim.updated"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/ClaimData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heartbeat"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/HeartbeatData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "round.finalized"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "domain.schema.json#/$defs/RoundResult"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "round.cancelled"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "domain.schema.json#/$defs/RoundResult"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/ErrorData"
+              }
+            }
+          }
         }
       ]
     },
     "AxisTick": {
       "type": "object",
-      "required": ["asset_id", "source_timestamp_us", "mantissa", "exponent", "coordinate"],
+      "required": [
+        "asset_id",
+        "mantissa",
+        "exponent",
+        "coordinate",
+        "source_slot",
+        "source_timestamp_us",
+        "received_ms",
+        "age_ms"
+      ],
       "additionalProperties": false,
       "properties": {
-        "asset_id": { "type": "integer" },
-        "source_timestamp_us": { "$ref": "common.schema.json#/$defs/U64String" },
-        "mantissa": { "$ref": "common.schema.json#/$defs/I64String" },
-        "exponent": { "type": "integer", "minimum": -12, "maximum": 0 },
-        "coordinate": { "$ref": "common.schema.json#/$defs/I64String" }
+        "asset_id": {
+          "type": "integer"
+        },
+        "mantissa": {
+          "$ref": "common.schema.json#/$defs/I64String"
+        },
+        "exponent": {
+          "type": "integer",
+          "minimum": -12,
+          "maximum": 0
+        },
+        "coordinate": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/I64String"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_slot": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "source_timestamp_us": {
+          "type": "null",
+          "description": "The devnet ER feed's publish time is not maintained, so no source timestamp is published (never synthesized). Age is from receipt."
+        },
+        "received_ms": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        },
+        "age_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "MarketTick": {
       "type": "object",
-      "required": ["x", "y", "quality", "baseline_proven"],
+      "required": [
+        "x",
+        "y",
+        "quality",
+        "baseline_proven",
+        "phase"
+      ],
       "additionalProperties": false,
       "properties": {
-        "x": { "$ref": "#/$defs/AxisTick" },
-        "y": { "$ref": "#/$defs/AxisTick" },
-        "quality": { "enum": ["LIVE", "DEGRADED", "STALE", "UNAVAILABLE"] },
-        "baseline_proven": { "type": "boolean", "description": "Opening snapshot accepted on-chain" }
+        "x": {
+          "$ref": "#/$defs/AxisTick"
+        },
+        "y": {
+          "$ref": "#/$defs/AxisTick"
+        },
+        "quality": {
+          "enum": [
+            "LIVE",
+            "DEGRADED",
+            "STALE",
+            "UNAVAILABLE"
+          ]
+        },
+        "baseline_proven": {
+          "type": "boolean",
+          "description": "Opening snapshot accepted on-chain; until then coordinates use a provisional baseline"
+        },
+        "phase": {
+          "enum": [
+            "pre_start",
+            "active",
+            "locked",
+            "ended"
+          ]
+        }
+      }
+    },
+    "RoundPhaseData": {
+      "type": "object",
+      "required": [
+        "status",
+        "phase"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "common.schema.json#/$defs/RoundStatus"
+        },
+        "phase": {
+          "type": "string"
+        }
+      }
+    },
+    "RosterData": {
+      "type": "object",
+      "required": [
+        "participant_count",
+        "wallets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "participant_count": {
+          "type": "integer"
+        },
+        "wallets": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Pubkey"
+          }
+        }
+      }
+    },
+    "PairData": {
+      "type": "object",
+      "required": [
+        "asset_x",
+        "asset_y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "asset_x": {
+          "type": "integer"
+        },
+        "asset_y": {
+          "type": "integer"
+        }
+      }
+    },
+    "QualityData": {
+      "type": "object",
+      "required": [
+        "quality"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "enum": [
+            "LIVE",
+            "DEGRADED",
+            "STALE",
+            "UNAVAILABLE",
+            "BASELINE_PENDING"
+          ]
+        }
+      }
+    },
+    "ClaimData": {
+      "type": "object",
+      "required": [
+        "seat",
+        "wallet",
+        "claimed",
+        "claimed_lamports"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seat": {
+          "$ref": "common.schema.json#/$defs/Seat"
+        },
+        "wallet": {
+          "$ref": "common.schema.json#/$defs/Pubkey"
+        },
+        "claimed": {
+          "type": "boolean"
+        },
+        "claimed_lamports": {
+          "$ref": "common.schema.json#/$defs/U64String"
+        }
+      }
+    },
+    "HeartbeatData": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "ErrorData": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
       }
     }
   }
