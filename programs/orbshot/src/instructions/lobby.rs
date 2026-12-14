@@ -273,7 +273,9 @@ pub fn cancel_timeout_handler(ctx: Context<RoundTransition>) -> Result<()> {
             OrbshotError::InsufficientPlayers
         }
         RoundStatus::Preparing if now >= round.prep_deadline => OrbshotError::PrepExpired,
-        RoundStatus::Scheduled if !round.ready && now >= round.t0 => OrbshotError::NotReady,
+        RoundStatus::Scheduled | RoundStatus::Settling if !round.ready && now >= round.t0 => {
+            OrbshotError::NotReady
+        }
         RoundStatus::Scheduled | RoundStatus::Settling if now >= round.settle_deadline => {
             OrbshotError::SettlementExpired
         }

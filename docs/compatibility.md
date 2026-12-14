@@ -21,7 +21,7 @@ PRD §3.3 makes this a Phase 0 deliverable. Change a pin only with a recorded re
 |---|---|---|
 | `anchor-lang` | `=1.2.2` (features `init-if-needed`) | Upgraded 2026-12-14 for SBPF v3; all Phase 0 spikes re-passed on it with ER SDK 0.18.2 and Pyth 0.10.0 |
 | `anchor-*` sub-crates | resolved to 1.2.2 | The hand-locking needed on 1.0.2 (caret deps pulling 1.2.2 macros) no longer applies. |
-| `ephemeral-rollups-sdk` | `=0.18.2`, features `anchor, access-control, vrf` | 0.18.x works with the public TEE validator (validator 1.1.1). 0.20.x is validator 2.0 only (devnet-us) and needs anchor ≥1.2.2. VRF ships inside this crate (`ephemeral-vrf-sdk` 0.18.2). |
+| `ephemeral-rollups-sdk` | `=0.18.2`, features `anchor, access-control, vrf` (the program uses `anchor, vrf` until Step 5) | 0.18.x works with the public TEE validator (validator 1.1.1). 0.20.x is validator 2.0 only (devnet-us) and needs anchor ≥1.2.2. VRF ships inside this crate (`ephemeral-vrf-sdk` 0.18.2). |
 | `pyth-lazer-solana-contract` | `=0.10.0`, feature `cpi` | 0.10 → anchor ^1.0, solana-program ^3. **0.11 needs anchor ^1.2.1 / solana-program ^4 and won't build with this stack.** Re-exports `pyth-lazer-protocol` 0.46 as `protocol`. |
 | `session-keys` | `=3.1.1`, feature `no-entrypoint` | anchor >=0.28,<2. Use **SessionTokenV2** only (V1 can be revoked by any wallet). |
 | `solana-sha256-hasher` | `=3.1.0` | Anchor 1.0 no longer re-exports `solana_program::hash` |
@@ -71,9 +71,13 @@ From `magicblock-labs/real-time-pricing-oracle/pyth_lazer_list.json` (main, 2026
 | What | Cluster | Program ID | Deploy signature |
 |---|---|---|---|
 | `orbshot-spike` (Phase 0, throwaway) | devnet | `HvgzkmZ3s8XcSGudHHvZeZB1K6ajCqNCr67NcLke4Wjw` | `2nrfRon8UaVtYvYvoAohYFymB5aSoqWzJhprXyiRzwth6b1SoZqazBfgZEE3g8f5q111HZozvNV4A2tSfBxCfkC3` (v3 upgrade) |
-| `orbshot` | not deployed | `7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh` | keypair backed up in gitignored `keys/` |
+| `orbshot` (Step 3) | devnet | `7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh` | `3wGQnZN3ThGxrEkoDtQQTiVQiuGEXVtmsyecdJuXHab9CiSLRVaESHBZVR3oCcrXLfaBi55hbwTuWrQWhGnc6Qby`; keypair backed up in gitignored `keys/` |
+| `orbshot` (Step 4 upgrade) | devnet | same | extend +130,000 bytes, then `5PALTupx5NWUq4VX2p3hAGLhdosErPboBcUdss4f6KNrUEgTAwfdN9bDeMajBTwvmRmyBFsU9LmtvcU4sMq6VtAh`; .so SHA-256 `09eeab59…c483` |
 
 ## Operational notes
+
+- Upgrading a deployed program to a larger binary needs `solana program extend <id> <bytes>` first; the Step 4 binary (481,488 bytes) outgrew the Step 3 allocation (363,840).
+- LiteSVM tests load the real devnet VRF and Pyth verifier binaries from `fixtures/programs` (hashes and refresh steps in its README). LiteSVM needs its `precompiles` feature for the Ed25519 program.
 
 - The public `api.devnet.solana.com` returned HTTP 429 during a 466 KB program deploy and the deploy stalled. **Use a dedicated devnet RPC** (`SOLANA_RPC_URL`) for deploys, the keeper and the indexer, as PRD §14.2 already recommends.
 - `anchor deploy` is deprecated in 1.0.2 in favour of `anchor program deploy`. `solana program deploy --use-rpc --max-sign-attempts 60 --with-compute-unit-price 20000` is more robust on a congested RPC. After a failed deploy, reclaim leftover buffers with `solana program close --buffers`.

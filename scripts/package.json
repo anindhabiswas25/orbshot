@@ -5,7 +5,8 @@
   "description": "Operator and devnet smoke scripts",
   "scripts": {
     "devnet-smoke": "tsx --env-file=../.env src/devnet-smoke.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "devnet-step4": "tsx --env-file=../.env src/devnet-step4.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

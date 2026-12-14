@@ -36,6 +36,7 @@ pub struct LobbySealed {
 pub struct PairRequested {
     pub version: u8,
     pub round_id: u64,
+    pub caller_seed: [u8; 32],
 }
 
 #[event]
@@ -44,6 +45,7 @@ pub struct PairSelected {
     pub round_id: u64,
     pub asset_x: u16,
     pub asset_y: u16,
+    pub randomness: [u8; 32],
 }
 
 #[event]
@@ -71,6 +73,28 @@ pub struct SnapshotAccepted {
     pub timestamp_us: u64,
     pub price_x: i64,
     pub price_y: i64,
+}
+
+/// Incident: a second, validly signed payload for the same round boundary
+/// disagrees with the accepted one. The first proof stays (PRD §5.1); stop new
+/// rounds and investigate.
+#[event]
+pub struct SnapshotConflict {
+    pub version: u8,
+    pub round_id: u64,
+    pub kind: u8,
+    pub timestamp_us: u64,
+    pub accepted_payload_hash: [u8; 32],
+    pub conflicting_payload_hash: [u8; 32],
+}
+
+/// Both snapshots accepted: the orb's final position in micro-cells.
+#[event]
+pub struct OrbSettled {
+    pub version: u8,
+    pub round_id: u64,
+    pub x: i64,
+    pub y: i64,
 }
 
 /// Emitted only after close, when shot cells become public.

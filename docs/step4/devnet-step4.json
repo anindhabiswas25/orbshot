@@ -1,0 +1,215 @@
+{
+  "at": "2026-12-14T09:17:27.212Z",
+  "evidence": [
+    {
+      "step": "start",
+      "program": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "operator": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL",
+      "balance": 9862504941
+    },
+    {
+      "step": "clear_abandoned_lobby",
+      "round": "CaYhJGVWE59P5Zxefa3yuq1fYctBSnuPtLZ8XcdBNPkG",
+      "seal": "5igKWMs8NGzSYsrZUbTR7cVv3hD6k2yqYmGWv7RSjNgXmeR7Dw5h1MSZwRB6Xa4pZmz7pPUd7jqSCCSvjwPF1Ba6",
+      "close": "5RWbphgtASoQJa5QyGDvqcB5URqgYBT1XskPTWYLRfcBYMYB2T8ZxrmKM1BT9tFkgy7CrTf8xKzsgWGcCNoQ5tFX"
+    },
+    {
+      "step": "create_round",
+      "id": "3",
+      "round": "8PxciBVWGpvaeeTw3ndP7ctuQfWLV4roDuXtGzZ3CFk7",
+      "sig": "2FerdJXZ5zwEHhUevHp159ZVkopAQ4b5u7Bteddxb8UBgj4Gkv1eR93hr4opnVKmMdj9ZmQyW8XfHFg19j8iVrUp"
+    },
+    {
+      "step": "join_round",
+      "wallet": "FGFQgeURCfXnDquLQ9qW1WTNaoxTKdUhBM6NCvxEjqFS",
+      "sig": "5hBw3eBhV1KdpK4k8wKsj7eJfC9TuC4t5ns1KtGp46av2k63a1KsBjQUAeGgd8Rm19kn9BTG6xkRGaRvDTKDs79N"
+    },
+    {
+      "step": "join_round",
+      "wallet": "AT1oNTX4BkJUc5nXH99Lhx3HFiqSRjnCA7eqtJ4nFGAu",
+      "sig": "3bTFCexpNQ8iUsSVGT2SD21v45UppAGxTp82ftK9DvwAVWyZBmiPth3gHW665VwUcDDooyfiArWGFds5ZaWoJwjB"
+    },
+    {
+      "step": "join_round",
+      "wallet": "F6kak5bJAxKYxxvWVYVKmVyL3S8QxPwsZ7syg1NE5keK",
+      "sig": "3HkoZDYaF1jBrtZHJFJuuTh56QNHw21nCpJPwyXutbCz1a5fhMgCt5SvoSAERsXz7BX93mCs4jDMMnaCnjhMpDfV"
+    },
+    {
+      "step": "seal_lobby",
+      "sig": "255ckKov8961mdQh7gQS3u99JPNzGam3EjukJcFk9VWLtKDT1vHr8eCFgNUk61Z8p7pKcS6b4gu2vdByiCbfwUNo"
+    },
+    {
+      "step": "request_pair",
+      "sig": "4UWpSGfbRNRnvczMoahLTycZekThAMQgtcLt8BgHqLUAWWUXvJ55k1Cmspix5x6Rg44oDgaAotdwdpM98ACNsSpa",
+      "callerSeed": "385fd3ed5383600fa935e959dc4af8805b9be2654fc3a987d1d9ac22e6fcfacb"
+    },
+    {
+      "step": "vrf_callback",
+      "latencyMs": 4525,
+      "chainLatencyS": 1,
+      "randomnessHex": "96d2661d77ce75a25bfbf2b0623f7dcaf7d122ff1c3fa072b4262b6dc598b08f",
+      "pair": [
+        1,
+        2
+      ],
+      "recomputedPair": [
+        1,
+        2
+      ],
+      "callbackSig": "k3NoP9BvCNzVbUeAqNfZLAWBRYm36FhFGybVsKrQrnmgSXmv1V4B4t7Zr59Rz4GfCxAvLApsbjihfC2XntUpFgB"
+    },
+    {
+      "step": "spoofed_vrf_callback",
+      "rejected": true,
+      "error": "ConstraintAddress"
+    },
+    {
+      "step": "duplicate_request_pair",
+      "rejected": true,
+      "error": "VrfAlreadyRequested"
+    },
+    {
+      "step": "schedule_round",
+      "sig": "2NnRj7kZi3z3HTba4jdRadggmv21onfWyDCbeCdxaa72yQjcjzDfQBma8HuYgm2a2tvt6HwYDAjdzpyPzSFGmfZa"
+    },
+    {
+      "step": "scheduled",
+      "t0": 1797239783,
+      "tLock": 1797239795,
+      "tEnd": 1797239801,
+      "settleDeadline": 1797239921
+    },
+    {
+      "step": "pyth_fetch_open",
+      "timestampUs": "1797239783000000",
+      "bytes": 188,
+      "parsed": {
+        "timestampUs": "1797239783000000",
+        "priceFeeds": [
+          {
+            "priceFeedId": 1,
+            "price": "4697990687514",
+            "exponent": -8,
+            "confidence": 2783712486,
+            "feedUpdateTimestamp": 1797239783000000
+          },
+          {
+            "priceFeedId": 2,
+            "price": "146805367391",
+            "exponent": -8,
+            "confidence": 73518014,
+            "feedUpdateTimestamp": 1797239783000000
+          }
+        ]
+      }
+    },
+    {
+      "step": "forged_payload_tampered_byte",
+      "rejected": true,
+      "error": "0x2"
+    },
+    {
+      "step": "stale_payload_t0_minus_1s",
+      "rejected": true,
+      "error": "WrongTimestamp"
+    },
+    {
+      "step": "wrong_time_payload_t0_plus_200ms",
+      "rejected": true,
+      "error": "WrongTimestamp"
+    },
+    {
+      "step": "wrong_feed_payload",
+      "rejected": true,
+      "error": "WrongFeed"
+    },
+    {
+      "step": "submit_snapshot_open",
+      "sig": "3HMCqBD3GX5GFRuMCv2SrJ7r7qLqSSzHWNK4nQzTyHe8M6oRVQSTE9LPq88g8coSUZBzW1kqsX1meqqChBDAZFGN",
+      "txBytes": 762,
+      "computeUnits": 43751
+    },
+    {
+      "step": "replay_open_is_noop",
+      "sig": "5SYZCUz7anUNUDfot8EquPcj7D2oa9F37L7d2XXVgnRj48bzuarbZA8M8nFnjLMhSZjytxNVNBthzEhecj32qDjC"
+    },
+    {
+      "step": "pyth_fetch_close",
+      "timestampUs": "1797239801000000",
+      "bytes": 188,
+      "parsed": {
+        "timestampUs": "1797239801000000",
+        "priceFeeds": [
+          {
+            "priceFeedId": 1,
+            "price": "4697760779113",
+            "exponent": -8,
+            "confidence": 2825420887,
+            "feedUpdateTimestamp": 1797239801000000
+          },
+          {
+            "priceFeedId": 2,
+            "price": "146823334894",
+            "exponent": -8,
+            "confidence": 74965106,
+            "feedUpdateTimestamp": 1797239801000000
+          }
+        ]
+      }
+    },
+    {
+      "step": "submit_snapshot_close",
+      "sig": "2t9At6DogAkZVVG7Huh2ueXCY4CBcKfSJxhGLXKh84F6HCGm5n1z56GpdCspueh37sV3N71bNpeM1ULE1RDBvC5p",
+      "txBytes": 762,
+      "computeUnits": 49736
+    },
+    {
+      "step": "orb_settled",
+      "open": [
+        "4697990687514",
+        "146805367391"
+      ],
+      "close": [
+        "4697760779113",
+        "146823334894"
+      ],
+      "x": "-164773",
+      "y": "429438",
+      "signer": "9gKEEcFzSd1PDYBKWAKZi4Sq4ZCUaVX5oTr8kEjdwsfR",
+      "openEvidence": "8VTCLafVHewKroqmVGnDGXp6vqBbFZ9VTKwWs9p86Mok",
+      "closeEvidence": "GPaaK2rGDo7L4Mrpa2iAwwyWjDGpY9mHVhMVwkijWnyV"
+    },
+    {
+      "step": "cancel_timeout",
+      "sig": "5Mb1QFjVHgoLJVky2gX1oh3cx6SSWuW7b1vsEc55PyJonEGkregY3k4XXF67kQowTwe6dAPuK4b4G2JVPXTWyQRJ"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "FGFQgeURCfXnDquLQ9qW1WTNaoxTKdUhBM6NCvxEjqFS",
+      "lamports": "100000000",
+      "sig": "m4KCx1yvCNWfJT7oG4mg8omSC2ECWQUzeMhtHAFa5tcsCbNNyUPLJ1iqTo6bgFd2qZ45hY6RuLuLHodith2gbJ6"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "AT1oNTX4BkJUc5nXH99Lhx3HFiqSRjnCA7eqtJ4nFGAu",
+      "lamports": "100000000",
+      "sig": "47h1MP94ypGjMGziYjE6PdJCr4K9ZMsQD7DTyTQsAcGMUWCSdn9ck2QXwxusHbSHQ5QvSs6mGnfvurXTWgMTG1nS"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "F6kak5bJAxKYxxvWVYVKmVyL3S8QxPwsZ7syg1NE5keK",
+      "lamports": "100000000",
+      "sig": "3vQhuw9d3RYKx4KLHTM38ptctRACQFjPDEozYb8bDJWV6kw6GUzjbHou9MwUuTfenLDqtcUx8mFtQ45J5gVQwKwb"
+    },
+    {
+      "step": "close_vault",
+      "sig": "5a2YV2HrgnFaxGh34uEt4sCFdkEb4xDHQpHsxit4j2siZZcBWgat3WmGTTrHYdtve1QCzCQ3s43rrsGCxVF6a1FW"
+    },
+    {
+      "step": "done",
+      "pass": true,
+      "balance": 9854933188,
+      "chainTime": 1797239847
+    }
+  ]
+}

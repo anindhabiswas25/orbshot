@@ -1365,5 +1365,198 @@
       "borsh_hex": "020000000100000080f0fa020000000003143c0000005a0000000f0000000c000000060000007800000009090200000140420f000000000064000080c6a47e8d030000ca9a3b00000000030000000100425443000000000001000000f8400d03000000000059642ec3906a38d1267d4aafac36a5e2a47e6d38ed7e5b5843dd287e5e21ab6505dafc489cb10d3b04b2562a79ca7fc787c7f26220afa33d86fee452530a34e601000200455448000000000002000000f8e093040000000000492876f163efc513083c19ff18162b4539280e6df23b732ee7055fa5530f7db105dafc489cb10d3b04b2562a79ca7fc787c7f26220afa33d86fee452530a34e601000300534f4c000000000006000000f820a1070000000000c6ad3e841d9c0f248adff90cf776f839fd59f1cbd8ffbc8f9402883ea16e842005dafc489cb10d3b04b2562a79ca7fc787c7f26220afa33d86fee452530a34e60100",
       "hash_hex": "558adc9055bd852eda16fd4d6580380ebe2dde0992c4010628547603760ec0bc"
     }
+  ],
+  "pair": [
+    {
+      "round_hex": "94e3f9b2b85fdc6b074a3df8823a5699200bcf9d82c627444e111e521d8b8157",
+      "randomness_hex": "24986ccd3d899486905092a199808d1fbd5d2a5f42486cb6c45e0862a5ac8b89",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "expect": [
+        3,
+        6
+      ]
+    },
+    {
+      "round_hex": "d2b147b3cafd296d10a0b6db7d9afa431082d19698e75a2123fd0a2491275506",
+      "randomness_hex": "cc7809808d0ed22ad21a32e4acb78fad86b81d0a21e2f6174a4c595b51b51ab8",
+      "asset_ids": [
+        1,
+        2,
+        3
+      ],
+      "expect": [
+        2,
+        3
+      ]
+    },
+    {
+      "round_hex": "7746539f6f56ec7a8f9d42aaf20ea639b5f209a5a9d3289850d0a0a1e1a1bd68",
+      "randomness_hex": "4919678cca388d426563550d109e0ab08e3e663fb1a892362ee42baa8fb84b09",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expect": [
+        1,
+        3
+      ]
+    },
+    {
+      "round_hex": "66fcd0801a87e9c12188935eb9b609b6aa28afe047bc716bef1ae924a67715e9",
+      "randomness_hex": "431b70063b22af59a099a2d79d181f2e036bda7d964e388c07a2554b9bb138d5",
+      "asset_ids": [
+        2,
+        7,
+        9,
+        300
+      ],
+      "expect": [
+        7,
+        300
+      ]
+    },
+    {
+      "round_hex": "e8f26545882bed1099176ac5880cf9ce7b72e78402f7b8052c393c5ca9e99447",
+      "randomness_hex": "b460949e59c8d8d3e061294bbe89f976b7b43688a8b1802c91e2b5418481f9f9",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "expect": [
+        2,
+        4
+      ]
+    },
+    {
+      "round_hex": "cd2ea78b11509292bfb0925c6c480d83ad658ace3c86451c33e89d915d519b37",
+      "randomness_hex": "20f0a6ac4a682f1828c206f48a1a910f796a9578b55437792acf6af22ad16e89",
+      "asset_ids": [
+        1,
+        2,
+        3
+      ],
+      "expect": [
+        2,
+        3
+      ]
+    },
+    {
+      "round_hex": "97585ef4b0ae16edca48bfa98d05d91ae757730bd9917ed4cef71badc5aa8cfe",
+      "randomness_hex": "5c8a813cdb7131101c00c1253643eee0ea5ad444b6a8410bb18d8ba63c9c483b",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expect": [
+        1,
+        3
+      ]
+    },
+    {
+      "round_hex": "bb17d47e82bbcf39983788b0f61b5c55ff9dc1a4bc2e0bf604c17ee075dd6a2a",
+      "randomness_hex": "f4fc08d196e0e52322eed9ee6690e141f9f677d32748ea9a7df9f33e75548317",
+      "asset_ids": [
+        2,
+        7,
+        9,
+        300
+      ],
+      "expect": [
+        2,
+        7
+      ]
+    },
+    {
+      "round_hex": "10cedda228600fa54a3094d0464991fa57719ca8beb648b82f9d88c421edbc37",
+      "randomness_hex": "52f45cb135faaa038daa936b9a3d4d74bb94127bff531cc2d3a56dfb4dee6f52",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "expect": [
+        3,
+        5
+      ]
+    },
+    {
+      "round_hex": "cc7605d76e3cd15ee8a125177560e696097ce27c2abbd9d316fc7eca33f08f2a",
+      "randomness_hex": "26e48995af35b02c5e3abe9e9d9d59648d2c98cdc47fa3718f271a99ac8cbde1",
+      "asset_ids": [
+        1,
+        2,
+        3
+      ],
+      "expect": [
+        1,
+        3
+      ]
+    },
+    {
+      "round_hex": "a2b845fe7f8a554827b9a918831570c091f9ea60d759c06769c0e1b6bd2ce7a5",
+      "randomness_hex": "f6fbcd1da04542d8e4c26d7c35842b404461c2051cdb1716ba316286c79fe390",
+      "asset_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expect": [
+        2,
+        4
+      ]
+    },
+    {
+      "round_hex": "56e8402a213fcfbd5773b0412bcf1e0b63072e9d283373bba85679becc497bcf",
+      "randomness_hex": "cee6dfc82e8a15917b04126e462e6edf9437cf8635037195ebf7a59cdd2b7201",
+      "asset_ids": [
+        2,
+        7,
+        9,
+        300
+      ],
+      "expect": [
+        7,
+        300
+      ]
+    },
+    {
+      "round_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "randomness_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "asset_ids": [
+        1
+      ],
+      "expect": null
+    }
+  ],
+  "vrf_caller_seed": [
+    {
+      "round_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "rules_hash_hex": "94234cadc0b7c86a68609ac0c4c21447b6e3d0329bde6b55b78fa047e1ed3706",
+      "expect_hex": "e16f3af321c74191a0eda9ae245bebe651e34518e7001a287f3f8b23634fe9f0"
+    },
+    {
+      "round_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "rules_hash_hex": "558adc9055bd852eda16fd4d6580380ebe2dde0992c4010628547603760ec0bc",
+      "expect_hex": "c951e13176bcfdc0bcc22233f32d04cc4b1df83fda6e42554627ee662d1ae7be"
+    }
   ]
 }

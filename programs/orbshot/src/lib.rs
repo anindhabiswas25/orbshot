@@ -1,8 +1,9 @@
 //! Orbshot on-chain program.
 //!
 //! Step 3: the money path (config, rules, lobby, native SOL escrow,
-//! timeouts, claims). No MagicBlock dependency yet: VRF, oracle evidence and
-//! the private shot lane arrive in Steps 4-5.
+//! timeouts, claims).
+//! Step 4: VRF pair selection, scheduling and Pyth settlement evidence.
+//! The private shot lane (PER) arrives in Step 5.
 
 use anchor_lang::prelude::*;
 
@@ -10,6 +11,7 @@ pub mod errors;
 pub mod events;
 pub mod instructions;
 pub mod math;
+pub mod pair;
 pub mod rules;
 pub mod seeds;
 pub mod state;
@@ -58,6 +60,29 @@ pub mod orbshot {
 
     pub fn cancel_timeout(ctx: Context<RoundTransition>) -> Result<()> {
         instructions::lobby::cancel_timeout_handler(ctx)
+    }
+
+    // ---- randomness, schedule and settlement evidence (base)
+    pub fn request_pair(ctx: Context<RequestPair>) -> Result<()> {
+        instructions::pair::request_pair_handler(ctx)
+    }
+
+    pub fn consume_vrf(ctx: Context<ConsumeVrf>, randomness: [u8; 32]) -> Result<()> {
+        instructions::pair::consume_vrf_handler(ctx, randomness)
+    }
+
+    pub fn schedule_round(ctx: Context<RoundTransition>) -> Result<()> {
+        instructions::pair::schedule_round_handler(ctx)
+    }
+
+    /// `message` must stay the first argument (see `instructions::oracle`).
+    pub fn submit_snapshot(
+        ctx: Context<SubmitSnapshot>,
+        message: Vec<u8>,
+        kind: state::SnapshotKind,
+        ed25519_ix_index: u16,
+    ) -> Result<()> {
+        instructions::oracle::submit_snapshot_handler(ctx, message, kind, ed25519_ix_index)
     }
 
     // ---- money out (base)

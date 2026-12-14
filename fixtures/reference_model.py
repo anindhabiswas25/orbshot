@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Orbshot reference model: the executable spec for scoring, payouts and the
-config hash (PRD §2.1, §9.1, §10.1).
+"""Orbshot reference model: the executable spec for scoring, payouts, the
+config hash and VRF pair selection (PRD §2.1, §6, §9.1, §10.1).
 
 Independent of the Rust program and the TS SDK. It generates
 scoring_vectors.json, which both of those must reproduce exactly.
@@ -28,6 +28,9 @@ MIN_STEP_PPB = 5_000
 MAX_STEP_PPB = 2_000_000
 MAX_SHOTS = 2
 CONFIG_DOMAIN = b"orbshot:config:v1"
+PAIR_DOMAIN = b"orbshot:pair:v1"
+VRF_SEED_DOMAIN = b"orbshot:vrf:v1"
+PAIR_MAX_ATTEMPTS = 32
 
 
 class SpecError(Exception):
@@ -260,6 +263,46 @@ def round_cases() -> list[dict]:
     ]
 
 
+def vrf_caller_seed(round_key: bytes, rules_hash: bytes) -> bytes:
+    """PRD §6 / build plan Step 4: VRF caller seed bound to round and rules."""
+    return hashlib.sha256(VRF_SEED_DOMAIN + round_key + rules_hash).digest()
+
+
+def select_pair(round_key: bytes, randomness: bytes, asset_ids: list[int]):
+    """PRD §6: uniform unordered pair by SHA-256 rejection sampling.
+    Returns (x, y) with the lower asset ID on X, or None if exhausted."""
+    n = len(asset_ids)
+    if n < 2:
+        return None
+    m = n * (n - 1) // 2
+    limit = ((1 << 64) // m) * m
+    for counter in range(PAIR_MAX_ATTEMPTS):
+        h = hashlib.sha256(PAIR_DOMAIN + round_key + randomness + struct.pack("<I", counter)).digest()
+        word = int.from_bytes(h[:8], "little")
+        if word >= limit:
+            continue
+        idx = word % m
+        for i in range(n):
+            row = n - 1 - i
+            if idx < row:
+                return [asset_ids[i], asset_ids[i + 1 + idx]]
+            idx -= row
+    return None
+
+
+def pair_cases() -> list[dict]:
+    cases = []
+    ids6 = [1, 2, 3, 4, 5, 6]
+    for k in range(12):
+        round_key = hashlib.sha256(b"round" + bytes([k])).digest()
+        randomness = hashlib.sha256(b"vrf" + bytes([k])).digest()
+        ids = [ids6, [1, 2, 3], [1, 2, 3, 4], [2, 7, 9, 300]][k % 4]
+        cases.append({"round_hex": round_key.hex(), "randomness_hex": randomness.hex(), "asset_ids": ids,
+                      "expect": select_pair(round_key, randomness, ids)})
+    cases.append({"round_hex": "00" * 32, "randomness_hex": "00" * 32, "asset_ids": [1], "expect": None})
+    return cases
+
+
 def try_call(fn, *args):
     try:
         res = fn(*args)
@@ -351,6 +394,12 @@ def build() -> dict:
         "config_hash": [
             {"rules": r, "borsh_hex": borsh_rules(r).hex(), "hash_hex": config_hash(r).hex()}
             for r in (rules, rules_v2)
+        ],
+        "pair": pair_cases(),
+        "vrf_caller_seed": [
+            {"round_hex": rk.hex(), "rules_hash_hex": config_hash(r).hex(),
+             "expect_hex": vrf_caller_seed(rk, config_hash(r)).hex()}
+            for (rk, r) in ((bytes(range(32)), rules), (bytes([255] * 32), rules_v2))
         ],
     }
 

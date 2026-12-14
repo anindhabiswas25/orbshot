@@ -128,8 +128,15 @@ pub struct Round {
     pub per_winner_floor: u64,
     pub remainder: u64,
 
+    // ---- Step 4 additions, carved from `reserved` so the byte layout (and
+    // rounds already on chain) is unchanged.
+    /// Base clock when `request_pair` ran; 0 = never.
+    pub vrf_requested_at: i64,
+    /// Base clock when the VRF callback chose the pair; 0 = not yet.
+    pub pair_selected_at: i64,
+
     /// Room for later steps without reallocating live rounds.
-    pub reserved: [u8; 64],
+    pub reserved: [u8; 48],
 }
 
 impl Round {
@@ -137,6 +144,45 @@ impl Round {
     pub fn outstanding(&self) -> u64 {
         self.gross_deposits - self.claimed_total
     }
+}
+
+/// Which boundary a settlement snapshot describes. `kind as u8` (0 or 1, the
+/// Borsh variant index) is the `kind_u8` in the Evidence seeds.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq, InitSpace)]
+pub enum SnapshotKind {
+    /// Exactly `t0 * 1_000_000` µs.
+    Open,
+    /// Exactly `t_end * 1_000_000` µs.
+    Close,
+}
+
+/// Write-once settlement evidence `[b"evidence", round, kind_u8]` (PRD §5.1).
+/// Everything here came out of a Pyth payload verified on chain; index 0 is
+/// the X asset and index 1 the Y asset.
+#[account]
+#[derive(InitSpace)]
+pub struct Evidence {
+    pub version: u8,
+    pub bump: u8,
+    pub round: Pubkey,
+    pub kind: SnapshotKind,
+    pub timestamp_us: u64,
+    /// Signed channel ID (Pyth `ChannelId`; 3 = fixed_rate@200ms).
+    pub channel_id: u8,
+    pub feed_ids: [u32; 2],
+    pub prices: [i64; 2],
+    pub exponents: [i16; 2],
+    pub confidences: [i64; 2],
+    pub feed_update_us: [u64; 2],
+    /// SHA-256 of the signed payload (the bytes the Ed25519 signature covers).
+    pub payload_hash: [u8; 32],
+    /// Trusted Pyth signer that signed the payload.
+    pub signer: Pubkey,
+    /// Verifier program that checked it.
+    pub verifier: Pubkey,
+    pub submitter: Pubkey,
+    pub submitted_at: i64,
+    pub submitted_slot: u64,
 }
 
 /// Native SOL escrow `[b"vault", round]`. Program-owned, never delegated.

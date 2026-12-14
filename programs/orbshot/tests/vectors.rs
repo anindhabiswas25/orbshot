@@ -256,3 +256,30 @@ fn pda_vectors() {
         assert_eq!(bump as u64, u(&row["bump"]), "{row}");
     }
 }
+
+fn hex32(v: &Value) -> [u8; 32] {
+    let s = v.as_str().unwrap();
+    let mut out = [0u8; 32];
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap();
+    }
+    out
+}
+
+#[test]
+fn pair_selection_matches_reference() {
+    for c in vectors()["pair"].as_array().unwrap() {
+        let ids: Vec<u16> = c["asset_ids"].as_array().unwrap().iter().map(|v| u(v) as u16).collect();
+        let got = orbshot::pair::select_pair(&hex32(&c["round_hex"]), &hex32(&c["randomness_hex"]), &ids);
+        let want = c["expect"].as_array().map(|p| (u(&p[0]) as u16, u(&p[1]) as u16));
+        assert_eq!(got, want, "{c}");
+    }
+}
+
+#[test]
+fn vrf_caller_seed_matches_reference() {
+    for c in vectors()["vrf_caller_seed"].as_array().unwrap() {
+        let got = orbshot::pair::vrf_caller_seed(&hex32(&c["round_hex"]), &hex32(&c["rules_hash_hex"]));
+        assert_eq!(got, hex32(&c["expect_hex"]), "{c}");
+    }
+}
