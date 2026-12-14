@@ -13,10 +13,10 @@ import { build, type RoundCtx } from "./actions.ts";
 import type { Per } from "./per.ts";
 import { planGlobal, planRound, type Clocks, type RoundView } from "./plan.ts";
 import { Sender, SendError, type Net } from "./tx.ts";
+import { logLine } from "./redact.ts";
 
 export const GLOBAL = "global";
-const log = (o: Record<string, unknown>) =>
-  console.log(JSON.stringify({ t: new Date().toISOString(), ...o }, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
+const log = (o: Record<string, unknown>) => console.log(logLine(o));
 
 /** A confirmed transaction whose effect still isn't visible after this long may be retried. */
 const CONFIRMED_GRACE_MS = 20_000;

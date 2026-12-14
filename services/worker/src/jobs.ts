@@ -4,6 +4,7 @@
 import type { Db } from "./db.ts";
 import { json } from "./db.ts";
 import { seatKey, type Action } from "./plan.ts";
+import { redact } from "./redact.ts";
 
 export interface Job {
   id: string;
@@ -77,7 +78,7 @@ export async function release(
             run_after = now() + ($4 || ' milliseconds')::interval,
             last_error = coalesce($5, last_error), updated_at = now()
      where id = $1 and lease_owner = $2 and state = 'running'`,
-    [job.id, owner, next.state, String(next.delayMs ?? 0), next.error ?? null],
+    [job.id, owner, next.state, String(next.delayMs ?? 0), next.error == null ? null : redact(next.error)],
   );
 }
 

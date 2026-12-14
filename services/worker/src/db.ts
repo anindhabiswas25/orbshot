@@ -2,6 +2,7 @@
 // (numeric) and become BigInt in code; never JS numbers.
 import pg from "pg";
 import { readFileSync, readdirSync } from "node:fs";
+import { redact } from "./redact.ts";
 
 export type Db = pg.Pool;
 export type Tx = pg.PoolClient;
@@ -63,9 +64,9 @@ export async function alert(
   const r = await db.query(
     `insert into alerts (kind, severity, round_pubkey, message, data) values ($1,$2,$3,$4,$5)
      on conflict do nothing returning id`,
-    [kind, severity, round, message, json(data)],
+    [kind, severity, round, redact(message), redact(json(data))],
   );
-  if (r.rowCount) console.error(JSON.stringify({ alert: kind, severity, round, message }));
+  if (r.rowCount) console.error(redact(JSON.stringify({ alert: kind, severity, round, message })));
 }
 
 export async function resolveAlert(db: Db, kind: string, round: string | null = null) {
@@ -80,7 +81,7 @@ export async function setPause(db: Db, reason: string | null) {
   await db.query(
     `insert into system_state (key, value) values ('pause_new_rounds', $1)
      on conflict (key) do update set value = excluded.value, updated_at = now()`,
-    [json({ paused: reason !== null, reason })],
+    [json({ paused: reason !== null, reason: reason === null ? null : redact(reason) })],
   );
 }
 

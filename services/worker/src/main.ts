@@ -9,8 +9,9 @@ import { connect, migrate } from "./db.ts";
 import { Indexer } from "./indexer.ts";
 import { Per } from "./per.ts";
 import { Reconciler } from "./reconciler.ts";
+import { logLine } from "./redact.ts";
 
-const log = (o: Record<string, unknown>) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }));
+const log = (o: Record<string, unknown>) => console.log(logLine(o));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const cfg = loadConfig();

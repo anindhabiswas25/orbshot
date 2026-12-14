@@ -11,6 +11,7 @@ import { type Connection, type Keypair, Transaction, type TransactionInstruction
 import anchor from "@coral-xyz/anchor";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import type { Db } from "./db.ts";
+import { redact } from "./redact.ts";
 
 const bs58 = anchor.utils.bytes.bs58;
 
@@ -42,7 +43,7 @@ export function errorCode(e: unknown, names?: (code: number) => string | undefin
   if (hex) return names?.(parseInt(hex, 16)) ?? `0x${hex}`;
   const custom = text.match(/"Custom":\s*(\d+)/)?.[1];
   if (custom) return names?.(Number(custom)) ?? `Custom(${custom})`;
-  return text.slice(0, 160);
+  return redact(text).slice(0, 160);
 }
 
 /** Test/chaos hook: SIGKILL ourselves right after sending `action` once. */
