@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: dtolnay/rust-toolchain@1.97.1
       - uses: Swatinem/rust-cache@v2
       - name: Install Solana CLI
         run: |
@@ -34,8 +34,9 @@ jobs:
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Install Anchor CLI
         run: cargo install --git https://github.com/solana-foundation/anchor --tag v${ANCHOR_VERSION} anchor-cli --locked
-      - run: cargo test -p orbshot --locked
       - run: anchor build
+      # LiteSVM tests load target/deploy/orbshot.so, so build first.
+      - run: cargo test -p orbshot --locked
       - name: Devnet build must be SBPF v3 (SIMD-0500)
         run: readelf -h target/deploy/orbshot.so | grep -q 'Flags:.*0x3'
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,21 @@
+{
+  "name": "@orbshot/scripts",
+  "private": true,
+  "type": "module",
+  "description": "Operator and devnet smoke scripts",
+  "scripts": {
+    "devnet-smoke": "tsx --env-file=../.env src/devnet-smoke.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@orbshot/sdk": "workspace:*",
+    "@solana/kit": "8.6.0",
+    "@solana/web3.js": "1.98.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,4 +1,4 @@
 # Host toolchain for tests and IDL builds. SBF builds use platform-tools (v1.57, Rust 1.95).
 [toolchain]
-channel = "1.95.0"
+channel = "1.97.1"
 components = ["rustfmt", "clippy"]

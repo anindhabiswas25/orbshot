@@ -14,6 +14,9 @@ pub const CONFIG_DOMAIN: &[u8] = b"orbshot:config:v1";
 pub const MAX_ASSETS: usize = 8;
 pub const MIN_ASSETS: usize = 3; // disclosed reduced pool; full product wants >= 4
 pub const MIN_PLAYERS: u8 = 3;
+/// Keeps every refund and prize above the rent-exempt minimum of an empty
+/// wallet (890,880 lamports), so a claim to a drained wallet cannot fail on rent.
+pub const MIN_ENTRY_LAMPORTS: u64 = 1_000_000;
 
 /// Price channel the settlement evidence must come from.
 pub const CHANNEL_FIXED_RATE_200MS: u8 = 1;
@@ -73,7 +76,7 @@ impl RulesConfig {
     pub fn validate(&self) -> core::result::Result<(), OrbshotError> {
         use OrbshotError::{InvalidRules, InvalidStep};
         let ok = self.version >= 1
-            && self.entry_lamports > 0
+            && self.entry_lamports >= MIN_ENTRY_LAMPORTS
             && MIN_PLAYERS <= self.min_players
             && self.min_players <= self.max_players
             && self.max_players <= MAX_SEATS

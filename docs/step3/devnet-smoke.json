@@ -1,0 +1,130 @@
+{
+  "at": "2026-12-14T06:04:42.929Z",
+  "evidence": [
+    {
+      "step": "start",
+      "program": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+      "operator": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL",
+      "balance": 10515198335
+    },
+    {
+      "step": "initialize_config",
+      "sig": "2AKe8yW9wCCRW7rmZ5Eu1WWwrbF9rBwDJbV3Xt6KoXxS2NnCtDvKnATXp1en53B3W74oDajoK55tXmv4BP4hr3dL"
+    },
+    {
+      "step": "publish_rules",
+      "sig": "hgSuVNHnS3mDfbFgdRsAmBXo4fCv4tBtPDJr3vvVLwnRjMABetfDRR5PCWdbSSLGLs8zxmuYnao2AB7Z5hqfvRu",
+      "version": 1
+    },
+    {
+      "step": "rules_hash_matches_sdk",
+      "hash": "dd6811a83f6739af1e1fd6fae7c73d5ba2face1c678abc0738a590fecd81444d"
+    },
+    {
+      "step": "create_round",
+      "id": "0",
+      "round": "DN8sRNL7g6vhrUNS7EmguS2W5zz81kofbqEsTQihQwGR",
+      "sig": "5HgjhvPd2Xz28S8oFgNKZZ66mPhfo5SRVBPje2r2vQjGUPbcHx9cdBjbwL6bZt5kY2WGe7FTegJ2JXsJ4Ges1sRA"
+    },
+    {
+      "step": "join_round",
+      "wallet": "6FMcNohrjvB1cWhDe4Z35FFdnYvYydXYswG6vaFYShHm",
+      "sig": "2DPpYkL4Te4mMxQy44ajxrGnJsF9oCGpqKGiSP3hhKDYBgqZUm54gxW9qXekQDPNAbMdRrFLSRNeBkuU77BDpwCQ"
+    },
+    {
+      "step": "join_round",
+      "wallet": "EJo7EQsTqEDbNXE6Gwgjd3kFPKMzNWWbrRftAs9jeSJd",
+      "sig": "cMDqmg6HCxZdjieyFyyg2cQhF1pLvA4nsvzToKhqbkwprQYSvpdVXuasUJ8Hyveanrf2czGfzCH3tBGVrtfxMvT"
+    },
+    {
+      "step": "donation_to_vault",
+      "lamports": "7000000",
+      "sig": "2sSco3UXZqCz6c78Hi1KakqvZc1CnrL59zLASojG8C1UDd7H3EwdhTufGSKJ6QHDYgY78iEaBFDrGh1WCtcCNvLr"
+    },
+    {
+      "step": "seal_lobby",
+      "sig": "224m8Z6uvSxox8yFaUGapkYHVFLJVSwvD1C8bpjTgn9mRwi2SxbTS9kzDZrEUYGUX7kMLdkXPUHV8siMxV6Sscco"
+    },
+    {
+      "step": "cancelled",
+      "reason": "InsufficientPlayers"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "6FMcNohrjvB1cWhDe4Z35FFdnYvYydXYswG6vaFYShHm",
+      "lamports": "100000000",
+      "sig": "2QiXgw6E5djxaa4jnxTaeQDfnfbnQ7PJG6sbtWTu8rBh5uhJqtvHqz43Ksj8n1xGYm2JD9NnthTCwuN1d5Bse4Bh"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "EJo7EQsTqEDbNXE6Gwgjd3kFPKMzNWWbrRftAs9jeSJd",
+      "lamports": "100000000",
+      "sig": "4LM47VNdDSkVEkBhJFznou6zY1gb5vhbbdMjem3UBnio4vzhsmhhHz5oBa5RnfMuhU6RQxgD7ZzZGsHfVcUApfUB"
+    },
+    {
+      "step": "close_vault",
+      "returned": "7520150",
+      "sig": "3o92FF5v4pShuCg2ihqWW3WhDRHeHXzBuCWYinbyTS979XSwZvU9w7Y7oMmgGCTfWA8nAbaSyjHdaUp6d5q5ri2c"
+    },
+    {
+      "step": "create_round",
+      "id": "1",
+      "round": "9eABaauTMaFe7ggaTVQNiT7ftfLm5xvdaueT9TtpQhGt",
+      "sig": "QkCJswxVLZYYAeUwJWNvYubzTLSuvPdWYhLu3hXfdM5jkVRCXW7bNoZmvA7WPveE7PPYnVLA5syJ36SHiLEuApB"
+    },
+    {
+      "step": "join_round",
+      "wallet": "FcsTjCF1u1FhJjq6jDv4keSy3oKtCQnRrNCEdaEV1Smk",
+      "sig": "3MsCSNZM8UyR6NKCZJDrV7ismZmtasZW5ct91wgNTTUPhosbvDxYMiPDMargWbUT4GHwnmi99KPXH1mfFn1YdWEm"
+    },
+    {
+      "step": "join_round",
+      "wallet": "6jLXkDw1PE5umMcWyoeVYVoosNjt1BKddCqgjKsUuvUu",
+      "sig": "38Bka3hDgb2Y7xJtgv2c6e5Gh2nsdLcuuAUwPnTSWvHqNCcKcmv4JkebN1Qx25mnWH24wbZwJnh5R6XTHDByuvWV"
+    },
+    {
+      "step": "join_round",
+      "wallet": "6o4dRi6DcnzHzyCsMBsxVJeSHpo92v3rLXLPkEtCBhnF",
+      "sig": "2iqec2XhUvXM4gofzm6ybcp9zu2RvgW36DxbhjHpn2nZRUnAwFgXsb93KSietQydgEfLpHRtarMwubieBDn7aeKS"
+    },
+    {
+      "step": "seal_lobby",
+      "sig": "24q9kPKjk6tNob2jz5iFC3ZFJ2afz27snWsuRphLJu1knTbNL8ntvCLoMtNkfUdMpCzjHYDNoQQKcGjkTrbkssv2"
+    },
+    {
+      "step": "thief_claim_rejected",
+      "error": "ConstraintSeeds"
+    },
+    {
+      "step": "cancel_timeout",
+      "sig": "2cmiYwGcrXA2eBD2wvmwpVFiRVMeCuLsvToNyYVDDGYjJfaE5gr4AJ3DLLsgoPgAAcp5BB5EAorEZSbzTFExgLdG"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "FcsTjCF1u1FhJjq6jDv4keSy3oKtCQnRrNCEdaEV1Smk",
+      "lamports": "100000000",
+      "sig": "5MvZZDGJtrQKcs4GEwa1e3TUGPCa254PYrSUmYBPb8Je5kW65GTwMum73jRVTpW47yMayBnhxVC3Sp9XnnnUCqXv"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "6jLXkDw1PE5umMcWyoeVYVoosNjt1BKddCqgjKsUuvUu",
+      "lamports": "100000000",
+      "sig": "tNYtDGS8ykoQUgvyk3szJJVYLxhdCTt3kQq9uqjYcv8S2cfSuoRup8z1veaZQuoFuTh5weUFFQErMVtAHXAmsdh"
+    },
+    {
+      "step": "claim_for",
+      "wallet": "6o4dRi6DcnzHzyCsMBsxVJeSHpo92v3rLXLPkEtCBhnF",
+      "lamports": "100000000",
+      "sig": "3izBhwscTr4B1VfcJstoy8v7JESJPDGBd3dkSYt2VYinsgpeojwqpp96xkYWhVHKsEYmWAsTPYXN9agZBPuMoQnb"
+    },
+    {
+      "step": "close_vault",
+      "sig": "p5bpSJC9BWnyLR8M6koM5cCJDdb6asNeCX3cidHNua6jKLyk5hDjz7BfYYk1yPPbD7RpFwxHmsb996d8p9ruvKF"
+    },
+    {
+      "step": "done",
+      "pass": true,
+      "balance": 10501659085
+    }
+  ]
+}
