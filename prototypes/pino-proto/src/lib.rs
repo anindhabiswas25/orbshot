@@ -358,6 +358,17 @@ fn ore_setup_cost(miner: &AccountView, authority: &Address) -> Result<u64, Progr
     Ok(if u64::from_le_bytes(read(&d, MINER_CHECKPOINT_FEE)?) == 0 { ORE_CHECKPOINT_FEE } else { 0 })
 }
 
+/// The authority passed must be the entry's own `["ore-auth", wallet]` PDA
+/// (stored bump) and system-owned. Every mining handler checks this before
+/// reading balances or mutating state.
+fn check_auth(ore_auth: &AccountView, wallet: &[u8; 32], bump: u8) -> ProgramResult {
+    let k = Address::create_program_address(&[SEED_ORE_AUTH, wallet, &[bump]], &ID).map_err(|_| E::BadSeeds)?;
+    if ore_auth.address() != &k || !ore_auth.owned_by(&SYSTEM) {
+        return Err(E::BadSeeds.into());
+    }
+    Ok(())
+}
+
 // ------------------------------------------------------------------ 2 set_selection
 
 #[inline(never)]
@@ -535,7 +546,7 @@ fn request_mapping(accounts: &mut [AccountView]) -> ProgramResult {
     let [payer, round, queue, identity, vrf, slot_hashes, system, ..] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
-    if vrf.address() != &er::vrf::consts::VRF_PROGRAM_ID {
+    if vrf.address() != &er::vrf::consts::VRF_PROGRAM_ID || queue.address() != &er::vrf::consts::DEFAULT_QUEUE {
         return Err(E::BadAccount.into());
     }
     let round_key = *round.address();
@@ -615,6 +626,11 @@ fn delegate_entry(accounts: &mut [AccountView]) -> ProgramResult {
     };
     if accounts[7].address() != &er::consts::DELEGATION_PROGRAM_ID {
         return Err(E::BadAccount.into());
+    }
+    // Only the entry's wallet may delegate it (a third party could otherwise
+    // freeze the entry's claim by handing it to the delegation program).
+    if !accounts[0].is_signer() || accounts[0].address().as_array() != &wallet {
+        return Err(E::Unauthorized.into());
     }
     // [payer, entry, owner_program, buffer, record, metadata, system]
     er::instruction::delegate::delegate_account(
@@ -736,6 +752,7 @@ fn ore_deploy(accounts: &mut [AccountView]) -> ProgramResult {
     }
     let wallet = e.wallet;
     let abump = e.auth_bump;
+    check_auth(ore_auth, &wallet, abump)?;
     let before = miner_sol(miner, official)?;
     let auth_before = ore_auth.lamports();
 
@@ -814,6 +831,13 @@ fn ore_settle_sol(accounts: &mut [AccountView]) -> ProgramResult {
     if e.round != round_key.to_bytes() || wallet.address().as_array() != &e.wallet || e.flags & F_SOL_SETTLED != 0 {
         return Err(E::WrongPhase.into());
     }
+    check_auth(ore_auth, &e.wallet, e.auth_bump)?;
+    // A market-only entry owns no part of the authority's balance (which may
+    // belong to the same wallet's mining entry in another round).
+    if e.mining_slots == 0 {
+        e.flags |= F_DEPLOYED | F_SOL_SETTLED;
+        return Ok(());
+    }
     // Never deployed: the reserve is released once the official round it was
     // drawn for can no longer accept a deployment.
     if e.flags & F_DEPLOYED == 0 {
@@ -877,6 +901,7 @@ fn ore_claim_ore(accounts: &mut [AccountView]) -> ProgramResult {
     }
     let e: &mut EntryAcct = load(entry, ENTRY_LEN, TAG_ENTRY)?;
     let (wallet_b, abump) = (e.wallet, e.auth_bump);
+    check_auth(ore_auth, &wallet_b, abump)?;
     // Destination must be a token account owned by the entry wallet.
     {
         let w = wallet_ata.try_borrow()?;

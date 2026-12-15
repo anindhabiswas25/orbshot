@@ -505,7 +505,7 @@ impl H {
         self.ix(d, vec![AccountMeta::new_readonly(identity, true), AccountMeta::new(*round, false)])
     }
 
-    fn delegate_entry(&self, round: &Pubkey, w: &Pubkey) -> Instruction {
+    fn delegate_entry(&self, payer: &Pubkey, round: &Pubkey, w: &Pubkey) -> Instruction {
         let entry = self.entry_pda(round, w);
         let id = self.p.id();
         let buffer = pda(&[b"buffer", entry.as_ref()], &id);
@@ -515,7 +515,7 @@ impl H {
             P::Pino => self.ix(
                 vec![6],
                 vec![
-                    AccountMeta::new(self.keeper.pubkey(), true),
+                    AccountMeta::new(*payer, true),
                     AccountMeta::new(entry, false),
                     AccountMeta::new_readonly(id, false),
                     AccountMeta::new(buffer, false),
@@ -528,7 +528,7 @@ impl H {
             P::Anchor => self.ix(
                 anchor_proto::instruction::DelegateEntry {}.data(),
                 anchor_proto::accounts::DelegateEntry {
-                    payer: self.keeper.pubkey(),
+                    payer: *payer,
                     wallet: *w,
                     round: *round,
                     buffer_entry: buffer,
@@ -843,7 +843,8 @@ fn run(p: P) -> Value {
     ev.insert("session_negative_cases".into(), json!("token for another owner and token outliving the round both refused"));
 
     // Delegation of D's entry to the TEE validator (real delegation program).
-    h.step("delegate_entry", h.delegate_entry(&round, &d.pubkey()), &keeper, &[]).expect("delegate");
+    assert!(!h.tx(&[h.delegate_entry(&keeper.pubkey(), &round, &d.pubkey())], &keeper, &[]).ok(), "third-party delegation must fail");
+    h.step("delegate_entry", h.delegate_entry(&d.pubkey(), &round, &d.pubkey()), &d, &[]).expect("delegate");
     assert_eq!(h.svm.get_account(&h.entry_pda(&round, &d.pubkey())).unwrap().owner, DELEGATION_PROGRAM_ID);
 
     // Mapping randomness only after t18.
@@ -969,6 +970,24 @@ fn run(p: P) -> Value {
     assert!(!o.ok(), "settle before official checkpoint must fail");
     let o = h.tx(&[h.ore_settle(&cranker.pubkey(), &round, &b.pubkey(), Some(Pubkey::new_unique()))], &cranker, &[]);
     assert!(!o.ok(), "settle with a substituted empty miner must fail");
+    // Substituted authority (empty account + its empty miner) must be refused,
+    // or settlement would mark the entry settled and strand the real reserve.
+    {
+        let fake = Pubkey::new_unique();
+        let mut ix = h.ore_settle(&cranker.pubkey(), &round, &b.pubkey(), Some(miner_of(&fake)));
+        ix.accounts[4] = AccountMeta::new(fake, false);
+        assert!(!h.tx(&[ix], &cranker, &[]).ok(), "settle with a substituted authority must fail");
+    }
+    // A market-only entry of B (other round) must not sweep B's mining authority.
+    {
+        let rx = h.round_pda(3);
+        h.tx(&[h.init_round(3, k + 1, t_end + 260, t_end + 278)], &keeper, &[]).expect("round 3");
+        h.tx(&[h.join(&rx, &b.pubkey(), 0)], &b, &[]).expect("b market-only join");
+        let auth = h.auth_pda(&b.pubkey());
+        let held = h.lamports(&auth);
+        h.tx(&[h.ore_settle(&cranker.pubkey(), &rx, &b.pubkey(), None)], &cranker, &[]).expect("market-only settle");
+        assert_eq!(h.lamports(&auth), held, "market-only settle leaves the authority untouched");
+    }
     // One open mining position per wallet: B cannot start round 2 mining yet.
     let round2 = h.round_pda(2);
     h.set_clock(end + 62, t_end + 201);

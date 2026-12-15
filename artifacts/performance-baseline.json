@@ -1,7 +1,7 @@
 {
  "schema": "orbshot.m00.performance-baseline/1",
  "generated_by": "prototypes/scripts/m00-artifacts.py",
- "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
  "program_source_modified_vs_commit": false,
  "baseline_program": {
   "path": "target/deploy/orbshot.so",
@@ -245,8 +245,8 @@
  "prototype_comparison": {
   "binaries_bytes": {
    "baseline": 735592,
-   "pinocchio_proto": 55344,
-   "anchor_proto": 418288,
+   "pinocchio_proto": 56400,
+   "anchor_proto": 418712,
    "anchor_proto_cdylib_only_lto": 451432
   },
   "sections": {
@@ -277,11 +277,11 @@
       "tx_bytes_max": 332
      },
      "delegate_entry": {
-      "cu_max": 64722,
-      "cu_median": 57222,
-      "cu_min": 37722,
+      "cu_max": 61540,
+      "cu_median": 45040,
+      "cu_min": 37540,
       "samples": 5,
-      "tx_bytes_max": 436
+      "tx_bytes_max": 404
      },
      "init_round": {
       "cu_max": 8913,
@@ -291,43 +291,43 @@
       "tx_bytes_max": 285
      },
      "join(market)": {
-      "cu_max": 19473,
-      "cu_median": 11973,
+      "cu_max": 17973,
+      "cu_median": 12723,
       "cu_min": 10473,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining)": {
-      "cu_max": 20095,
-      "cu_median": 18595,
+      "cu_max": 32095,
+      "cu_median": 17095,
       "cu_min": 14095,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining,repeat)": {
-      "cu_max": 22738,
-      "cu_median": 18238,
-      "cu_min": 16738,
+      "cu_max": 30238,
+      "cu_median": 16738,
+      "cu_min": 15238,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "ore_checkpoint(official,permissionless)": {
-      "cu_max": 13817,
-      "cu_median": 12317,
-      "cu_min": 10244,
+      "cu_max": 22817,
+      "cu_median": 12780,
+      "cu_min": 11744,
       "samples": 5,
       "tx_bytes_max": 402
      },
      "ore_claim_ore(cpi)": {
       "cu_max": 69350,
-      "cu_median": 58850,
+      "cu_median": 63350,
       "cu_min": 57350,
       "samples": 5,
       "tx_bytes_max": 600
      },
      "ore_deploy(cpi)": {
-      "cu_max": 53137,
-      "cu_median": 43980,
+      "cu_max": 62137,
+      "cu_median": 46230,
       "cu_min": 39323,
       "samples": 5,
       "tx_bytes_max": 600
@@ -340,16 +340,16 @@
       "tx_bytes_max": 600
      },
      "ore_settle_sol(cpi)": {
-      "cu_max": 24085,
-      "cu_median": 18085,
-      "cu_min": 18085,
+      "cu_max": 30087,
+      "cu_median": 19587,
+      "cu_min": 18087,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "ore_settle_sol(no-mining)": {
-      "cu_max": 18616,
-      "cu_median": 9616,
-      "cu_min": 6616,
+      "cu_max": 4972,
+      "cu_median": 4972,
+      "cu_min": 4972,
       "samples": 5,
       "tx_bytes_max": 435
      },
@@ -368,7 +368,7 @@
       "tx_bytes_max": 247
      },
      "set_selection(session)": {
-      "cu_max": 10049,
+      "cu_max": 5549,
       "cu_median": 5549,
       "cu_min": 4049,
       "samples": 5,
@@ -405,9 +405,9 @@
       "tx_bytes_max": 332
      },
      "delegate_entry": {
-      "cu_max": 29762,
-      "cu_median": 23762,
-      "cu_min": 19262,
+      "cu_max": 35779,
+      "cu_median": 29779,
+      "cu_min": 22279,
       "samples": 5,
       "tx_bytes_max": 370
      },
@@ -419,44 +419,44 @@
       "tx_bytes_max": 285
      },
      "join(market)": {
-      "cu_max": 14995,
-      "cu_median": 9745,
+      "cu_max": 17995,
+      "cu_median": 8995,
       "cu_min": 5995,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining)": {
-      "cu_max": 29830,
-      "cu_median": 11080,
+      "cu_max": 20830,
+      "cu_median": 13330,
       "cu_min": 8830,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining,repeat)": {
-      "cu_max": 28232,
-      "cu_median": 17732,
-      "cu_min": 13232,
+      "cu_max": 19232,
+      "cu_median": 10232,
+      "cu_min": 8732,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "ore_checkpoint(official,permissionless)": {
-      "cu_max": 18026,
-      "cu_median": 12026,
+      "cu_max": 27024,
+      "cu_median": 13526,
       "cu_min": 10524,
       "samples": 5,
       "tx_bytes_max": 402
      },
      "ore_claim_ore(cpi)": {
-      "cu_max": 58010,
-      "cu_median": 52010,
-      "cu_min": 49010,
+      "cu_max": 59571,
+      "cu_median": 50571,
+      "cu_min": 50571,
       "samples": 5,
       "tx_bytes_max": 600
      },
      "ore_deploy(cpi)": {
-      "cu_max": 54663,
-      "cu_median": 36663,
-      "cu_min": 31842,
+      "cu_max": 66767,
+      "cu_median": 39767,
+      "cu_min": 33446,
       "samples": 5,
       "tx_bytes_max": 600
      },
@@ -468,23 +468,23 @@
       "tx_bytes_max": 600
      },
      "ore_settle_sol(cpi)": {
-      "cu_max": 24546,
-      "cu_median": 14046,
-      "cu_min": 12546,
+      "cu_max": 32104,
+      "cu_median": 15604,
+      "cu_min": 14104,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "ore_settle_sol(no-mining)": {
-      "cu_max": 4899,
-      "cu_median": 1899,
-      "cu_min": 1899,
+      "cu_max": 1869,
+      "cu_median": 1869,
+      "cu_min": 1869,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "request_mapping(vrf)": {
-      "cu_max": 10313,
-      "cu_median": 10313,
-      "cu_min": 10313,
+      "cu_max": 10338,
+      "cu_median": 10338,
+      "cu_min": 10338,
       "samples": 5,
       "tx_bytes_max": 369
      },
@@ -496,8 +496,8 @@
       "tx_bytes_max": 247
      },
      "set_selection(session)": {
-      "cu_max": 5147,
-      "cu_median": 3647,
+      "cu_max": 3647,
+      "cu_median": 2147,
       "cu_min": 2147,
       "samples": 5,
       "tx_bytes_max": 279
@@ -535,11 +535,11 @@
       "tx_bytes_max": 332
      },
      "delegate_entry": {
-      "cu_max": 63222,
-      "cu_median": 48222,
-      "cu_min": 37722,
+      "cu_max": 76540,
+      "cu_median": 46540,
+      "cu_min": 42040,
       "samples": 5,
-      "tx_bytes_max": 436
+      "tx_bytes_max": 404
      },
      "init_round": {
       "cu_max": 8913,
@@ -549,43 +549,43 @@
       "tx_bytes_max": 285
      },
      "join(market)": {
-      "cu_max": 20973,
-      "cu_median": 11973,
+      "cu_max": 17973,
+      "cu_median": 13473,
       "cu_min": 10473,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining)": {
       "cu_max": 26095,
-      "cu_median": 20095,
-      "cu_min": 14095,
+      "cu_median": 17095,
+      "cu_min": 15595,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining,repeat)": {
-      "cu_max": 27238,
-      "cu_median": 19738,
-      "cu_min": 16738,
+      "cu_max": 24238,
+      "cu_median": 16738,
+      "cu_min": 13738,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "ore_checkpoint(official,permissionless)": {
-      "cu_max": 21538,
+      "cu_max": 20038,
       "cu_median": 12905,
-      "cu_min": 11038,
+      "cu_min": 9538,
       "samples": 5,
       "tx_bytes_max": 402
      },
      "ore_claim_ore(cpi)": {
-      "cu_max": 61250,
-      "cu_median": 59750,
-      "cu_min": 56750,
+      "cu_max": 58250,
+      "cu_median": 55250,
+      "cu_min": 53750,
       "samples": 5,
       "tx_bytes_max": 600
      },
      "ore_deploy(cpi)": {
-      "cu_max": 63871,
-      "cu_median": 46621,
+      "cu_max": 54871,
+      "cu_median": 41364,
       "cu_min": 36858,
       "samples": 5,
       "tx_bytes_max": 600
@@ -598,16 +598,16 @@
       "tx_bytes_max": 600
      },
      "ore_settle_sol(cpi)": {
-      "cu_max": 32429,
-      "cu_median": 20429,
-      "cu_min": 17429,
+      "cu_max": 20431,
+      "cu_median": 18931,
+      "cu_min": 17431,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "ore_settle_sol(no-mining)": {
-      "cu_max": 8116,
-      "cu_median": 6616,
-      "cu_min": 6616,
+      "cu_max": 4972,
+      "cu_median": 4972,
+      "cu_min": 4972,
       "samples": 5,
       "tx_bytes_max": 435
      },
@@ -626,7 +626,7 @@
       "tx_bytes_max": 247
      },
      "set_selection(session)": {
-      "cu_max": 7049,
+      "cu_max": 5549,
       "cu_median": 5549,
       "cu_min": 4049,
       "samples": 5,
@@ -663,9 +663,9 @@
       "tx_bytes_max": 332
      },
      "delegate_entry": {
-      "cu_max": 28262,
-      "cu_median": 22262,
-      "cu_min": 19262,
+      "cu_max": 41779,
+      "cu_median": 25279,
+      "cu_min": 22279,
       "samples": 5,
       "tx_bytes_max": 370
      },
@@ -677,44 +677,44 @@
       "tx_bytes_max": 285
      },
      "join(market)": {
-      "cu_max": 13495,
-      "cu_median": 9745,
+      "cu_max": 19495,
+      "cu_median": 10495,
       "cu_min": 5995,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining)": {
-      "cu_max": 16330,
+      "cu_max": 17830,
       "cu_median": 10330,
       "cu_min": 8830,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "join(mining,repeat)": {
-      "cu_max": 17732,
-      "cu_median": 11732,
+      "cu_max": 20732,
+      "cu_median": 8732,
       "cu_min": 8732,
       "samples": 5,
       "tx_bytes_max": 337
      },
      "ore_checkpoint(official,permissionless)": {
-      "cu_max": 15694,
-      "cu_median": 11194,
+      "cu_max": 17194,
+      "cu_median": 11217,
       "cu_min": 9740,
       "samples": 5,
       "tx_bytes_max": 402
      },
      "ore_claim_ore(cpi)": {
-      "cu_max": 54410,
-      "cu_median": 48410,
-      "cu_min": 45410,
+      "cu_max": 55971,
+      "cu_median": 46971,
+      "cu_min": 46971,
       "samples": 5,
       "tx_bytes_max": 600
      },
      "ore_deploy(cpi)": {
-      "cu_max": 47397,
-      "cu_median": 33887,
-      "cu_min": 29377,
+      "cu_max": 53501,
+      "cu_median": 34741,
+      "cu_min": 30981,
       "samples": 5,
       "tx_bytes_max": 600
      },
@@ -726,23 +726,23 @@
       "tx_bytes_max": 600
      },
      "ore_settle_sol(cpi)": {
-      "cu_max": 20890,
-      "cu_median": 11890,
-      "cu_min": 11890,
+      "cu_max": 25448,
+      "cu_median": 13448,
+      "cu_min": 13448,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "ore_settle_sol(no-mining)": {
-      "cu_max": 3399,
-      "cu_median": 3399,
-      "cu_min": 1899,
+      "cu_max": 1869,
+      "cu_median": 1869,
+      "cu_min": 1869,
       "samples": 5,
       "tx_bytes_max": 435
      },
      "request_mapping(vrf)": {
-      "cu_max": 10313,
-      "cu_median": 10313,
-      "cu_min": 10313,
+      "cu_max": 10338,
+      "cu_median": 10338,
+      "cu_min": 10338,
       "samples": 5,
       "tx_bytes_max": 369
      },
@@ -754,9 +754,9 @@
       "tx_bytes_max": 247
      },
      "set_selection(session)": {
-      "cu_max": 11147,
-      "cu_median": 6647,
-      "cu_min": 3647,
+      "cu_max": 9647,
+      "cu_median": 5147,
+      "cu_min": 2147,
       "samples": 5,
       "tx_bytes_max": 279
      },

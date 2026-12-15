@@ -312,6 +312,8 @@ pub mod anchor_proto {
         require_keys_eq!(*ctx.accounts.entry.owner, crate::ID, E::BadAccount);
         require_keys_eq!(wallet, ctx.accounts.wallet.key(), E::BadAccount);
         require_keys_eq!(round, ctx.accounts.round.key(), E::BadAccount);
+        // Only the entry's wallet may delegate it.
+        require_keys_eq!(ctx.accounts.payer.key(), wallet, E::Unauthorized);
         ctx.accounts.delegate_entry(
             &ctx.accounts.payer,
             &[SEED_ENTRY, round.as_ref(), wallet.as_ref()],
@@ -436,6 +438,11 @@ pub mod anchor_proto {
             let e = &mut ctx.accounts.entry.load_mut()?;
             require_keys_eq!(e.round, ctx.accounts.round.key(), E::WrongPhase);
             require!(e.flags & F_SOL_SETTLED == 0, E::WrongPhase);
+            // A market-only entry owns no part of the authority's balance.
+            if e.mining_slots == 0 {
+                e.flags |= F_DEPLOYED | F_SOL_SETTLED;
+                return Ok(());
+            }
             if e.flags & F_DEPLOYED == 0 {
                 require!(board_round > official, E::WrongPhase);
                 e.flags |= F_DEPLOYED;

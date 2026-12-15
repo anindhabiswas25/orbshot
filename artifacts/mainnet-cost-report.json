@@ -1,7 +1,7 @@
 {
  "schema": "orbshot.m00.mainnet-cost-report/1",
  "generated_by": "prototypes/scripts/m00-artifacts.py",
- "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
  "rent_model": {
   "formula": "(bytes + 128) * 2575 lamports",
   "observed": "solana rent -um, 2026-12-16",
@@ -25,27 +25,27 @@
    "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
   },
   "pinocchio_prototype_measured": {
-   "elf_bytes": 55344,
-   "programdata_rent_locked_sol": 0.142956275,
+   "elf_bytes": 56400,
+   "programdata_rent_locked_sol": 0.145675475,
    "program_account_rent_locked_sol": 0.0004223,
-   "buffer_rent_temporary_sol": 0.142935675,
-   "write_transactions": 56,
-   "base_fees_sol": 0.000295,
-   "peak_wallet_requirement_sol": 0.28660925,
-   "locked_after_deploy_sol": 0.143378575,
-   "upgrade_same_size_peak_sol": 0.143230675,
+   "buffer_rent_temporary_sol": 0.145654875,
+   "write_transactions": 57,
+   "base_fees_sol": 0.0003,
+   "peak_wallet_requirement_sol": 0.29205265,
+   "locked_after_deploy_sol": 0.146097775,
+   "upgrade_same_size_peak_sol": 0.145954875,
    "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
   },
   "anchor_prototype_measured": {
-   "elf_bytes": 418288,
-   "programdata_rent_locked_sol": 1.077537075,
+   "elf_bytes": 418712,
+   "programdata_rent_locked_sol": 1.078628875,
    "program_account_rent_locked_sol": 0.0004223,
-   "buffer_rent_temporary_sol": 1.077516475,
+   "buffer_rent_temporary_sol": 1.078608275,
    "write_transactions": 419,
    "base_fees_sol": 0.00211,
-   "peak_wallet_requirement_sol": 2.15758585,
-   "locked_after_deploy_sol": 1.077959375,
-   "upgrade_same_size_peak_sol": 1.079626475,
+   "peak_wallet_requirement_sol": 2.15976945,
+   "locked_after_deploy_sol": 1.079051175,
+   "upgrade_same_size_peak_sol": 1.080718275,
    "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
   },
   "pinocchio_full_market_plus_mining_estimate": {
@@ -53,7 +53,7 @@
     120000,
     200000
    ],
-   "basis": "measured 55,344 B prototype (12 instruction shapes incl. all external integrations) + ~14 remaining production handlers, PER permission CPI, scoring; ESTIMATE, not measured",
+   "basis": "measured 56,400 B prototype (12 instruction shapes incl. all external integrations) + ~14 remaining production handlers, PER permission CPI, scoring; ESTIMATE, not measured",
    "low": {
     "elf_bytes": 120000,
     "programdata_rent_locked_sol": 0.309445475,
@@ -84,13 +84,13 @@
     760000,
     900000
    ],
-   "basis": "baseline 735,592 B (market only) + mining handlers/CPI adapters; the 418,288 B prototype already exceeds the 300 KiB target with half the surface; ESTIMATE"
+   "basis": "baseline 735,592 B (market only) + mining handlers/CPI adapters; the 418,712 B prototype already exceeds the 300 KiB target with half the surface; ESTIMATE"
   }
  },
  "size_targets": {
   "target_bytes_300KiB": 307200,
   "target_bytes_50pct_of_baseline": 367796,
-  "pinocchio_prototype_vs_baseline_pct": 7.5,
+  "pinocchio_prototype_vs_baseline_pct": 7.7,
   "anchor_prototype_vs_baseline_pct": 56.9,
   "pinocchio_full_estimate_meets_both": true,
   "anchor_full_estimate_meets_target": false

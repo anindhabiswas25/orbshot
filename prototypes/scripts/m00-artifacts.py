@@ -169,13 +169,13 @@ def main():
             "anchor_prototype_measured": deploy_quote(sizes["anchor_proto"]),
             "pinocchio_full_market_plus_mining_estimate": {
                 "elf_bytes_range": [full_pino_low, full_pino_high],
-                "basis": "measured 55,344 B prototype (12 instruction shapes incl. all external integrations) + ~14 remaining production handlers, PER permission CPI, scoring; ESTIMATE, not measured",
+                "basis": "measured 56,400 B prototype (12 instruction shapes incl. all external integrations) + ~14 remaining production handlers, PER permission CPI, scoring; ESTIMATE, not measured",
                 "low": deploy_quote(full_pino_low),
                 "high": deploy_quote(full_pino_high),
             },
             "anchor_full_market_plus_mining_estimate": {
                 "elf_bytes_range": [760_000, 900_000],
-                "basis": "baseline 735,592 B (market only) + mining handlers/CPI adapters; the 418,288 B prototype already exceeds the 300 KiB target with half the surface; ESTIMATE",
+                "basis": "baseline 735,592 B (market only) + mining handlers/CPI adapters; the 418,712 B prototype already exceeds the 300 KiB target with half the surface; ESTIMATE",
             },
         },
         "size_targets": {

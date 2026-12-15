@@ -1,7 +1,7 @@
 {
  "schema": "orbshot.m00.compatibility/1",
  "generated_by": "prototypes/scripts/m00-artifacts.py",
- "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
  "environment": {
   "litesvm": "0.18.4",
   "cargo_build_sbf": "4.5.0",
@@ -20,8 +20,8 @@
    "dependency_crates": 58,
    "binary": {
     "path": "prototypes/target/deploy/pino_proto.so",
-    "bytes": 55344,
-    "sha256": "53320c108df6dee08fb4cbd9206c9555e95aacbe349b9c1f62d2bd0624999fb8"
+    "bytes": 56400,
+    "sha256": "647981f5720acd48a9f63347deb66ea503063a81bf3428e25f8a7e42839e9541"
    }
   },
   "anchor_stable": {
@@ -34,8 +34,8 @@
    "dependency_crates": 455,
    "binary": {
     "path": "prototypes/anchor-proto/target/deploy/anchor_proto.so",
-    "bytes": 418288,
-    "sha256": "8dcb2f4f651b2cda45842bd8f8552ebc278bf481cc8f068c0d730ff6c80cd3fe"
+    "bytes": 418712,
+    "sha256": "6bdab8bc4e7f9188112a629e95f386c89615f1450b492730e1de3f67720669f0"
    }
   },
   "anchor_v2_alpha": {

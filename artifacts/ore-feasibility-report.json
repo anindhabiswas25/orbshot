@@ -1,7 +1,7 @@
 {
  "schema": "orbshot.m00.ore-feasibility/1",
  "generated_by": "prototypes/scripts/m00-artifacts.py",
- "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
  "method": {
   "binaries": [
    "ORE pinned source build (0dcb5c7, unchanged)",
@@ -30,18 +30,18 @@
    "evidence": "ORE Miner.authority == Orbshot PDA [\"ore-auth\", wallet]; the PDA signs Deploy via invoke_signed and pays from its own lamports (it must be system-owned with no data)",
    "positions": {
     "B": {
-     "authority_pda": "BYMF78M3qvbUa86tUodMQpXVdX2NNSheeLnCYdUZR2Rx",
+     "authority_pda": "6zUqPsQfoNxk6jVPb4rwM9wSE8nqehmYi9NEH86dwHGv",
      "deployed": 20000000,
      "mask": 1064960,
-     "miner": "9c7BwJvgS7WkUezCLzDLvkxqdKSPsqoUy87d26XR71zg",
+     "miner": "A2J3NSjMh5SpXzUkKCjRnCaYF3hDFb6Hk4qAcA5RXBGW",
      "reserve": 32276000,
      "setup": 2276000
     },
     "C": {
-     "authority_pda": "3Vp7GN45S34gorVemjhe6f5bcnDb8ATRQvBqtSsJW8b3",
+     "authority_pda": "C7wLNEy2sXYkbUUAjwqwyYwMrQpfwTd56itxTs6YtGX4",
      "deployed": 30000000,
      "mask": 1179656,
-     "miner": "6PG2g4qnyjBFYqjTm8Vtj8C7zHHgEWWwDsmMz5UNogTx",
+     "miner": "6yRbg1DDHHhnPHdXhP5g6MhWrTRFy8oncw2ih3wcdoBP",
      "reserve": 52276000,
      "setup": 2276000
     }
@@ -52,7 +52,7 @@
    "status": "PROVEN_LOCALLY",
    "evidence": {
     "deploy_first_of_round_with_entropy_cpi": {
-     "cu": 45663,
+     "cu": 38267,
      "entropy_next_cpi_executed": true
     },
     "reset": {
@@ -62,8 +62,8 @@
      "executed": true,
      "round_ore_reward": 100000000000,
      "split": false,
-     "top_miner_account": "9c7BwJvgS7WkUezCLzDLvkxqdKSPsqoUy87d26XR71zg",
-     "winner": "BYMF78M3qvbUa86tUodMQpXVdX2NNSheeLnCYdUZR2Rx",
+     "top_miner_account": "A2J3NSjMh5SpXzUkKCjRnCaYF3hDFb6Hk4qAcA5RXBGW",
+     "winner": "6zUqPsQfoNxk6jVPb4rwM9wSE8nqehmYi9NEH86dwHGv",
      "winning_square": 20
     },
     "sol": {
@@ -103,7 +103,7 @@
     "ore": {
      "B": {
       "cranker_net_lamports": -5000,
-      "cu": 52010,
+      "cu": 53571,
       "ore_unrefined_before": 100000000000,
       "received_in_wallet_ata": 90000000000,
       "refining_fee": 10000000000
@@ -187,7 +187,7 @@
     "ore": {
      "B": {
       "cranker_net_lamports": -5000,
-      "cu": 52010,
+      "cu": 53571,
       "ore_unrefined_before": 100000000000,
       "received_in_wallet_ata": 90000000000,
       "refining_fee": 10000000000
@@ -223,8 +223,8 @@
      "start_slot": 490000120
     },
     "deploy_cu_range": {
-     "cu_max": 45663,
-     "cu_min": 37842,
+     "cu_max": 38267,
+     "cu_min": 33446,
      "n": 2,
      "tx_bytes_max": 600
     }

@@ -47,7 +47,7 @@ mainnet-deployed ORE binary.
 
 | | Pinocchio | Anchor 1.2.2 (zero-copy) | Baseline |
 |---|---|---|---|
-| ELF bytes | **55,344** | 418,288 (cdylib-only LTO: 451,432) | 735,592 |
+| ELF bytes | **56,400** | 418,712 (cdylib-only LTO, earlier build: 451,432) | 735,592 |
 | `.text` | 53,192 | 393,864 | 703,440 |
 | Dependency crates | 58 | 455 | 454 |
 | `init_round` CU | 3,066 | 8,913 | (create_round 25,768) |
@@ -84,11 +84,11 @@ Integration status (`artifacts/compatibility.json`):
 
 | Criterion | Pinocchio | Optimized stable Anchor |
 |---|---|---|
-| Size target (< 300 KiB and ≤ 50% of baseline) | Prototype 7.5% of baseline; full program estimated 120–200 KB | Prototype already 57% of baseline at half the surface; full program estimated 760–900 KB |
+| Size target (< 300 KiB and ≤ 50% of baseline) | Prototype 7.7% of baseline; full program estimated 120–200 KB | Prototype already 57% of baseline at half the surface; full program estimated 760–900 KB |
 | Compute | Lower median on 16 of 18 instructions (1.2–17×); the other two are within PDA-retry noise | Higher; Anchor validation and Borsh |
 | Compatibility | All local integrations pass; MagicBlock ships `ephemeral-rollups-pinocchio` (ER, VRF, ACL) | All pass; same SDK as production |
 | Maintainability | Manual account checks; no generated IDL (Codama schema needed) | Macros, generated IDL and clients |
-| Security | Every check is explicit and must be reviewed. The prototype had two bugs that Anchor's typed accounts would have prevented (session seed, unchecked miner address), both caught by the harness | Constraints are declarative; less code to audit per handler |
+| Security | Every check is explicit and must be reviewed. The prototype had six bugs: the session seed and unchecked miner address (caught by the harness); and, caught by security review after the first commit, an unchecked authority PDA in settlement, a market-only entry able to sweep a mining reserve, an unpinned VRF queue, and permissionless delegation. Anchor's seeds and address constraints had prevented three of them. All six are fixed with regression tests | Constraints are declarative; less code to audit per handler |
 
 Pinocchio is selected because it is the only option that meets the size and
 cost targets without removing checks. Its maintainability and security cost

@@ -17,7 +17,7 @@ even proposed.
 | # | Gate | Evidence required | M00 state |
 |---|---|---|---|
 | G1 | Full program (market + mining) on the selected framework passes the complete existing suite plus the new mining suite | `cargo test` logs, reproducible build SHA | Not started (M02) |
-| G2 | Binary under 300 KiB and ≤ 50% of the 735,592 B baseline, no removed checks | `artifacts/mainnet-cost-report.json` regenerated | Prototype 55,344 B; full program unbuilt |
+| G2 | Binary under 300 KiB and ≤ 50% of the 735,592 B baseline, no removed checks | `artifacts/mainnet-cost-report.json` regenerated | Prototype 56,400 B; full program unbuilt |
 | G3 | Devnet proof of every provider path with the new binary: VRF fulfilment, delegation, PER permission, commit+undelegate, Pyth, session keys | transaction signatures in `artifacts/compatibility.json` | Localnet only; ER commit/PER not executable locally |
 | G4 | ORE flow on a mainnet fork or live ORE with real timing: map after t18, deploy before `board.end_slot`, checkpoint, claims | timing histogram, signatures | Mechanism proven locally on both ORE binaries; timing not proven |
 | G5 | ORE program hash pinned and monitored (section 4) | monitor config, alert test | Hash recorded: `d8e7977e…c8c1` |
@@ -38,7 +38,7 @@ From `artifacts/mainnet-cost-report.json`. Mainnet rent observed on
 | Program | ELF bytes | Peak wallet need | Locked after deploy |
 |---|---|---|---|
 | Current Anchor program (market only) | 735,592 | 3.793 SOL | 1.895 SOL |
-| Pinocchio prototype (measured) | 55,344 | 0.287 SOL | 0.143 SOL |
+| Pinocchio prototype (measured) | 56,400 | 0.292 SOL | 0.146 SOL |
 | Pinocchio full program (estimate 120–200 KB) | — | 0.62–1.03 SOL | 0.31–0.52 SOL |
 
 The deploy buffer is temporary: its rent comes back when the deploy or
