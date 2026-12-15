@@ -78,15 +78,21 @@ test("finished rounds: scoped alerts resolved, leftover jobs retired; others unt
   const { finishRounds } = await import("../src/db.ts");
   await db.query(
     `insert into alerts (kind, severity, round_pubkey, message) values
-       ('stuck_submit_open', 'warning', 'done-round', 'x'), ('stuck_delegation', 'warning', 'live-round', 'x')`,
+       ('stuck_submit_open', 'warning', 'done-round', 'x'), ('stuck_delegation', 'warning', 'live-round', 'x'),
+       ('vault_missing', 'critical', 'done-round', 'x'), ('liability_mismatch', 'critical', 'done-round', 'x')`,
   );
   await db.query(
     `insert into jobs (round_pubkey, action, seat_key, payload, state) values
        ('done-round', 'close_vault', '-', '{}', 'pending'), ('live-round', 'close_vault', '-', '{}', 'pending')`,
   );
   await finishRounds(db, ["done-round"]);
-  const open = (await db.query("select round_pubkey from alerts where resolved_at is null and round_pubkey is not null")).rows;
-  assert.deepEqual(open.map((r) => r.round_pubkey), ["live-round"]);
+  const open = (await db.query("select kind, round_pubkey from alerts where resolved_at is null and round_pubkey is not null order by kind")).rows;
+  // Accounting alerts on the finished round are never auto-resolved.
+  assert.deepEqual(open.map((r) => [r.kind, r.round_pubkey]), [
+    ["liability_mismatch", "done-round"],
+    ["stuck_delegation", "live-round"],
+    ["vault_missing", "done-round"],
+  ]);
   const jobs = (await db.query("select round_pubkey, state from jobs where action = 'close_vault' order by round_pubkey")).rows;
   assert.deepEqual(jobs.map((j) => [j.round_pubkey, j.state]), [["done-round", "done"], ["live-round", "pending"]]);
 });

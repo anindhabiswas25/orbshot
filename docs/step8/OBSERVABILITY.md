@@ -58,7 +58,7 @@ The worker, API and gateway were run against devnet with Prometheus:
 - Keeper and sponsor balances, and an index staleness of about 1 s.
 
 The check found and fixed three bugs:
-- Round-scoped alerts (`stuck_*`, `stuck_delegation`) never resolved after their round finished, which would have kept `RoundPastDeadline` firing. `finishRounds` now resolves them when the worker is done with a round, including at startup.
+- Round-scoped alerts (`stuck_*`, `stuck_delegation`) never resolved after their round finished, which would have kept `RoundPastDeadline` firing. `finishRounds` now resolves them when the worker is done with a round, including at startup. It resolves operational kinds only (`stuck_*`, `round_past_deadline`, `market_stale`); accounting alerts (`vault_missing`, `vault_shortfall`, `liability_mismatch`) are never auto-resolved, since a finished round is exactly when a missing vault would otherwise go unnoticed.
 - A `close_vault` job stayed `pending` forever for a round that finished as its worker stopped. `finishRounds` now retires it.
 - Index lag measured in slots grew without bound while the chain was idle. It was replaced by the indexer heartbeat.
 

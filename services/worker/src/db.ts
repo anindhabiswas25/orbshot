@@ -81,7 +81,15 @@ export async function resolveAlert(db: Db, kind: string, round: string | null = 
  *  and retire jobs left open by a worker that stopped before re-planning. */
 export async function finishRounds(db: Db, rounds: string[]) {
   if (!rounds.length) return;
-  await db.query("update alerts set resolved_at = now() where round_pubkey = any($1) and resolved_at is null", [rounds]);
+  // Operational kinds only. Accounting alerts (vault_missing, vault_shortfall,
+  // liability_mismatch, vault_surplus) stay open until a human resolves them:
+  // a round being "done" is exactly when a missing vault would go unnoticed.
+  await db.query(
+    `update alerts set resolved_at = now()
+     where round_pubkey = any($1) and resolved_at is null
+       and (kind like 'stuck\\_%' or kind in ('round_past_deadline', 'market_stale'))`,
+    [rounds],
+  );
   await db.query(
     `update jobs set state = 'done', lease_owner = null, lease_until = null, updated_at = now()
      where round_pubkey = any($1) and state in ('pending','running','sent')`,
