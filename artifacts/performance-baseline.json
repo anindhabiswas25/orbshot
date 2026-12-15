@@ -1,0 +1,782 @@
+{
+ "schema": "orbshot.m00.performance-baseline/1",
+ "generated_by": "prototypes/scripts/m00-artifacts.py",
+ "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "program_source_modified_vs_commit": false,
+ "baseline_program": {
+  "path": "target/deploy/orbshot.so",
+  "sha256": "3b77bba8413b370ad53ec00f6fc1fb1136d7b20a1a6fab19f814d0b06d4d9428",
+  "elf_bytes": 735592,
+  "sections": {
+   ".text": 703440,
+   ".rodata": 31632
+  },
+  "deployed_devnet_sha256_matches": true,
+  "toolchain": "anchor-lang 1.2.2, cargo-build-sbf 4.5.0, platform-tools v1.57, SBPF v3",
+  "text_attribution_bytes": {
+   "orbshot: anchor Accounts validation (try_accounts)": 192344,
+   "magicblock ER SDK (delegate/commit/intent)": 88720,
+   "orbshot: handlers": 85400,
+   "core::fmt / Debug / float formatting": 73256,
+   "orbshot: other (state/math/events/entry)": 58656,
+   "borsh/anchor (de)serialization": 56608,
+   "core/alloc/compiler builtins": 48872,
+   "error name/message tables": 34424,
+   "bincode instruction builders": 21784,
+   "other: hashbrown": 13664,
+   "pyth lazer": 10928,
+   "anchor_lang runtime": 6352,
+   "other: ephemeral_vrf_sdk": 3408,
+   "other: anyhow": 2888,
+   "other: solana_system_interface": 2808,
+   "other: solana_program_entrypoint": 2496,
+   "other: char>": 2304,
+   "other: solana_cpi": 1424,
+   "other: solana_account_info": 1184,
+   "other: entrypoint": 1176,
+   "other: solana_program": 1136,
+   "other: solana_invoke": 944,
+   "session-keys": 896,
+   "other: usize>": 648,
+   "other: u64>": 648,
+   "other: dlp_api": 544,
+   "other: std": 520,
+   "other: solana_clock": 208,
+   "other: solana_rent": 176,
+   "other: custom_panic": 120,
+   "other: memcmp": 64,
+   "other: memmove": 32,
+   "other: solana_address": 16,
+   "other: abort": 8
+  },
+  "dependency_crates_normal_edges": 454,
+  "direct_dependencies": [
+   "anchor-lang 1.2.2",
+   "ephemeral-rollups-sdk 0.18.2",
+   "pyth-lazer-solana-contract 0.10.0",
+   "session-keys 3.1.1",
+   "solana-sdk-ids 3.1.0",
+   "solana-sha256-hasher 3.1.0"
+  ],
+  "instructions": 26
+ },
+ "baseline_compute_units_20_seat_round": {
+  "source": "cargo test -p orbshot --test m00_baseline (LiteSVM 0.18.4, real devnet delegation/VRF/Pyth binaries)",
+  "instructions": {
+   "claim_for": {
+    "cu_max": 15441,
+    "cu_min": 15441,
+    "n": 1,
+    "tx_bytes_max": 309
+   },
+   "close_shot": {
+    "cu_max": 7405,
+    "cu_min": 7405,
+    "n": 20,
+    "tx_bytes_max": 244
+   },
+   "close_vault": {
+    "cu_max": 7157,
+    "cu_min": 7157,
+    "n": 1,
+    "tx_bytes_max": 244
+   },
+   "consume_vrf": {
+    "cu_max": 10322,
+    "cu_min": 10322,
+    "n": 1,
+    "tx_bytes_max": 372
+   },
+   "create_round": {
+    "cu_max": 25768,
+    "cu_min": 25768,
+    "n": 1,
+    "tx_bytes_max": 351
+   },
+   "delegate_shot": {
+    "cu_max": 74159,
+    "cu_min": 39659,
+    "n": 20,
+    "tx_bytes_max": 476
+   },
+   "finalize_round": {
+    "cu_max": 14354,
+    "cu_min": 14354,
+    "n": 1,
+    "tx_bytes_max": 276
+   },
+   "init_shot": {
+    "cu_max": 31928,
+    "cu_min": 21428,
+    "n": 20,
+    "tx_bytes_max": 343
+   },
+   "join_round": {
+    "cu_max": 31693,
+    "cu_min": 22693,
+    "n": 20,
+    "tx_bytes_max": 384
+   },
+   "mark_ready_x10": {
+    "cu_max": 71952,
+    "cu_min": 71683,
+    "n": 2,
+    "tx_bytes_max": 884
+   },
+   "register_reveal": {
+    "cu_max": 14455,
+    "cu_min": 14445,
+    "n": 20,
+    "tx_bytes_max": 276
+   },
+   "replace_shots_session": {
+    "cu_max": 16742,
+    "cu_min": 9242,
+    "n": 10,
+    "tx_bytes_max": 287
+   },
+   "replace_shots_wallet": {
+    "cu_max": 11608,
+    "cu_min": 7108,
+    "n": 10,
+    "tx_bytes_max": 255
+   },
+   "request_pair": {
+    "cu_max": 24355,
+    "cu_min": 24355,
+    "n": 1,
+    "tx_bytes_max": 376
+   },
+   "schedule_round": {
+    "cu_max": 14204,
+    "cu_min": 14204,
+    "n": 1,
+    "tx_bytes_max": 276
+   },
+   "seal_lobby": {
+    "cu_max": 14132,
+    "cu_min": 14132,
+    "n": 1,
+    "tx_bytes_max": 276
+   },
+   "submit_snapshot_close(ed25519+verify_cpi)": {
+    "cu_max": 45181,
+    "cu_min": 45181,
+    "n": 1,
+    "tx_bytes_max": 722
+   },
+   "submit_snapshot_open(ed25519+verify_cpi)": {
+    "cu_max": 43699,
+    "cu_min": 43699,
+    "n": 1,
+    "tx_bytes_max": 722
+   }
+  },
+  "not_measurable_on_litesvm": [
+   "init_permission (PER permission program)",
+   "seal_and_return_shot (magic program commit+undelegate)"
+  ]
+ },
+ "baseline_rent": {
+  "accounts": {
+   "entry": {
+    "bytes": 177,
+    "closable": false,
+    "lamports": 785375,
+    "payer": "player"
+   },
+   "evidence": {
+    "bytes": 256,
+    "closable": false,
+    "count_per_round": 2,
+    "lamports": 988800
+   },
+   "round": {
+    "bytes": 1081,
+    "closable": false,
+    "lamports": 3113175
+   },
+   "shot": {
+    "bytes": 189,
+    "closable": true,
+    "lamports": 821427,
+    "payer": "keeper"
+   },
+   "vault": {
+    "bytes": 74,
+    "closable": true,
+    "lamports_rent_min": 520150
+   }
+  },
+  "rent_left_after_all_closes_per_20_seat_round_lamports": 20798275,
+  "breakdown": {
+   "entries_total": 15707500,
+   "evidence_x2": 1977600,
+   "round": 3113175
+  },
+  "leaks": [
+   "Entry (177 B, 785,375 lamports) paid by the player and never closed",
+   "Round (1,081 B) and 2x Evidence (256 B) never closed: sponsor burn per round, including empty lobbies"
+  ]
+ },
+ "baseline_latency_devnet": {
+  "source": "docs/audit/2026-12-15-engineering-audit.md section 7 (DB rounds 44-66, evidence files)",
+  "lobby_s": "62-63 (26-31 when 20 players fill it)",
+  "seal_to_t0_s": "34-38 (fixed 30 s lead + 4-8 s preparation work)",
+  "play_s": 18,
+  "finalize_after_t_end_s": "7-13",
+  "cycle_s": "125-130 (about 14% play)",
+  "orb_first_coordinate_after_t0_ms": 4231,
+  "per_ack_ms": {
+   "p50": 281,
+   "p95": 296,
+   "max": 316,
+   "n": 80,
+   "cold_first_write": 527
+  }
+ },
+ "ci": {
+  "latest_main_run": 49585423106,
+  "result": "failure",
+  "cause": "gitleaks generic-api-key false positive: docs/verification/current-baseline.json \"openapi\" SHA-256 (commit 14ae851, line 86)",
+  "fix_in_working_tree": ".gitleaks.toml allowlist for exactly that key with a 64-hex digest; verified locally with gitleaks 8.24.3 over 14ae851^..HEAD (old config: 1 finding, new: 0)"
+ },
+ "security_issues": "docs/audit/2026-12-15-engineering-audit.md section 6 (F-1..F-5, theoretical risks, untested assumptions)",
+ "prototype_comparison": {
+  "binaries_bytes": {
+   "baseline": 735592,
+   "pinocchio_proto": 55344,
+   "anchor_proto": 418288,
+   "anchor_proto_cdylib_only_lto": 451432
+  },
+  "sections": {
+   "pinocchio_proto": {
+    ".text": 53192,
+    ".rodata": 1632
+   },
+   "anchor_proto": {
+    ".text": 393864,
+    ".rodata": 23904
+   }
+  },
+  "compute_units": {
+   "mainnet-deployed": {
+    "anchor": {
+     "claim_market": {
+      "cu_max": 2305,
+      "cu_median": 2305,
+      "cu_min": 2305,
+      "samples": 5,
+      "tx_bytes_max": 270
+     },
+     "consume_mapping(vrf_callback)": {
+      "cu_max": 3091,
+      "cu_median": 3091,
+      "cu_min": 3091,
+      "samples": 5,
+      "tx_bytes_max": 332
+     },
+     "delegate_entry": {
+      "cu_max": 64722,
+      "cu_median": 57222,
+      "cu_min": 37722,
+      "samples": 5,
+      "tx_bytes_max": 436
+     },
+     "init_round": {
+      "cu_max": 8913,
+      "cu_median": 8913,
+      "cu_min": 8913,
+      "samples": 5,
+      "tx_bytes_max": 285
+     },
+     "join(market)": {
+      "cu_max": 19473,
+      "cu_median": 11973,
+      "cu_min": 10473,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining)": {
+      "cu_max": 20095,
+      "cu_median": 18595,
+      "cu_min": 14095,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining,repeat)": {
+      "cu_max": 22738,
+      "cu_median": 18238,
+      "cu_min": 16738,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "ore_checkpoint(official,permissionless)": {
+      "cu_max": 13817,
+      "cu_median": 12317,
+      "cu_min": 10244,
+      "samples": 5,
+      "tx_bytes_max": 402
+     },
+     "ore_claim_ore(cpi)": {
+      "cu_max": 69350,
+      "cu_median": 58850,
+      "cu_min": 57350,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(cpi)": {
+      "cu_max": 53137,
+      "cu_median": 43980,
+      "cu_min": 39323,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(no-mining)": {
+      "cu_max": 6372,
+      "cu_median": 6372,
+      "cu_min": 6372,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_settle_sol(cpi)": {
+      "cu_max": 24085,
+      "cu_median": 18085,
+      "cu_min": 18085,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "ore_settle_sol(no-mining)": {
+      "cu_max": 18616,
+      "cu_median": 9616,
+      "cu_min": 6616,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "request_mapping(vrf)": {
+      "cu_max": 16901,
+      "cu_median": 16901,
+      "cu_min": 16901,
+      "samples": 5,
+      "tx_bytes_max": 369
+     },
+     "set_selection(owner)": {
+      "cu_max": 2249,
+      "cu_median": 2230,
+      "cu_min": 2211,
+      "samples": 5,
+      "tx_bytes_max": 247
+     },
+     "set_selection(session)": {
+      "cu_max": 10049,
+      "cu_median": 5549,
+      "cu_min": 4049,
+      "samples": 5,
+      "tx_bytes_max": 279
+     },
+     "verify_price(close)": {
+      "cu_max": 19262,
+      "cu_median": 19262,
+      "cu_min": 19262,
+      "samples": 5,
+      "tx_bytes_max": 580
+     },
+     "verify_price(open)": {
+      "cu_max": 19260,
+      "cu_median": 19260,
+      "cu_min": 19260,
+      "samples": 5,
+      "tx_bytes_max": 580
+     }
+    },
+    "pinocchio": {
+     "claim_market": {
+      "cu_max": 387,
+      "cu_median": 387,
+      "cu_min": 387,
+      "samples": 5,
+      "tx_bytes_max": 270
+     },
+     "consume_mapping(vrf_callback)": {
+      "cu_max": 2150,
+      "cu_median": 2150,
+      "cu_min": 2150,
+      "samples": 5,
+      "tx_bytes_max": 332
+     },
+     "delegate_entry": {
+      "cu_max": 29762,
+      "cu_median": 23762,
+      "cu_min": 19262,
+      "samples": 5,
+      "tx_bytes_max": 370
+     },
+     "init_round": {
+      "cu_max": 3066,
+      "cu_median": 3066,
+      "cu_min": 3066,
+      "samples": 5,
+      "tx_bytes_max": 285
+     },
+     "join(market)": {
+      "cu_max": 14995,
+      "cu_median": 9745,
+      "cu_min": 5995,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining)": {
+      "cu_max": 29830,
+      "cu_median": 11080,
+      "cu_min": 8830,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining,repeat)": {
+      "cu_max": 28232,
+      "cu_median": 17732,
+      "cu_min": 13232,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "ore_checkpoint(official,permissionless)": {
+      "cu_max": 18026,
+      "cu_median": 12026,
+      "cu_min": 10524,
+      "samples": 5,
+      "tx_bytes_max": 402
+     },
+     "ore_claim_ore(cpi)": {
+      "cu_max": 58010,
+      "cu_median": 52010,
+      "cu_min": 49010,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(cpi)": {
+      "cu_max": 54663,
+      "cu_median": 36663,
+      "cu_min": 31842,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(no-mining)": {
+      "cu_max": 359,
+      "cu_median": 359,
+      "cu_min": 359,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_settle_sol(cpi)": {
+      "cu_max": 24546,
+      "cu_median": 14046,
+      "cu_min": 12546,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "ore_settle_sol(no-mining)": {
+      "cu_max": 4899,
+      "cu_median": 1899,
+      "cu_min": 1899,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "request_mapping(vrf)": {
+      "cu_max": 10313,
+      "cu_median": 10313,
+      "cu_min": 10313,
+      "samples": 5,
+      "tx_bytes_max": 369
+     },
+     "set_selection(owner)": {
+      "cu_max": 556,
+      "cu_median": 536,
+      "cu_min": 517,
+      "samples": 5,
+      "tx_bytes_max": 247
+     },
+     "set_selection(session)": {
+      "cu_max": 5147,
+      "cu_median": 3647,
+      "cu_min": 2147,
+      "samples": 5,
+      "tx_bytes_max": 279
+     },
+     "verify_price(close)": {
+      "cu_max": 14414,
+      "cu_median": 14414,
+      "cu_min": 14414,
+      "samples": 5,
+      "tx_bytes_max": 578
+     },
+     "verify_price(open)": {
+      "cu_max": 14412,
+      "cu_median": 14412,
+      "cu_min": 14412,
+      "samples": 5,
+      "tx_bytes_max": 578
+     }
+    }
+   },
+   "source-0dcb5c7": {
+    "anchor": {
+     "claim_market": {
+      "cu_max": 2305,
+      "cu_median": 2305,
+      "cu_min": 2305,
+      "samples": 5,
+      "tx_bytes_max": 270
+     },
+     "consume_mapping(vrf_callback)": {
+      "cu_max": 3091,
+      "cu_median": 3091,
+      "cu_min": 3091,
+      "samples": 5,
+      "tx_bytes_max": 332
+     },
+     "delegate_entry": {
+      "cu_max": 63222,
+      "cu_median": 48222,
+      "cu_min": 37722,
+      "samples": 5,
+      "tx_bytes_max": 436
+     },
+     "init_round": {
+      "cu_max": 8913,
+      "cu_median": 8913,
+      "cu_min": 8913,
+      "samples": 5,
+      "tx_bytes_max": 285
+     },
+     "join(market)": {
+      "cu_max": 20973,
+      "cu_median": 11973,
+      "cu_min": 10473,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining)": {
+      "cu_max": 26095,
+      "cu_median": 20095,
+      "cu_min": 14095,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining,repeat)": {
+      "cu_max": 27238,
+      "cu_median": 19738,
+      "cu_min": 16738,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "ore_checkpoint(official,permissionless)": {
+      "cu_max": 21538,
+      "cu_median": 12905,
+      "cu_min": 11038,
+      "samples": 5,
+      "tx_bytes_max": 402
+     },
+     "ore_claim_ore(cpi)": {
+      "cu_max": 61250,
+      "cu_median": 59750,
+      "cu_min": 56750,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(cpi)": {
+      "cu_max": 63871,
+      "cu_median": 46621,
+      "cu_min": 36858,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(no-mining)": {
+      "cu_max": 6372,
+      "cu_median": 6372,
+      "cu_min": 6372,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_settle_sol(cpi)": {
+      "cu_max": 32429,
+      "cu_median": 20429,
+      "cu_min": 17429,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "ore_settle_sol(no-mining)": {
+      "cu_max": 8116,
+      "cu_median": 6616,
+      "cu_min": 6616,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "request_mapping(vrf)": {
+      "cu_max": 16901,
+      "cu_median": 16901,
+      "cu_min": 16901,
+      "samples": 5,
+      "tx_bytes_max": 369
+     },
+     "set_selection(owner)": {
+      "cu_max": 2249,
+      "cu_median": 2230,
+      "cu_min": 2211,
+      "samples": 5,
+      "tx_bytes_max": 247
+     },
+     "set_selection(session)": {
+      "cu_max": 7049,
+      "cu_median": 5549,
+      "cu_min": 4049,
+      "samples": 5,
+      "tx_bytes_max": 279
+     },
+     "verify_price(close)": {
+      "cu_max": 19262,
+      "cu_median": 19262,
+      "cu_min": 19262,
+      "samples": 5,
+      "tx_bytes_max": 580
+     },
+     "verify_price(open)": {
+      "cu_max": 19260,
+      "cu_median": 19260,
+      "cu_min": 19260,
+      "samples": 5,
+      "tx_bytes_max": 580
+     }
+    },
+    "pinocchio": {
+     "claim_market": {
+      "cu_max": 387,
+      "cu_median": 387,
+      "cu_min": 387,
+      "samples": 5,
+      "tx_bytes_max": 270
+     },
+     "consume_mapping(vrf_callback)": {
+      "cu_max": 2150,
+      "cu_median": 2150,
+      "cu_min": 2150,
+      "samples": 5,
+      "tx_bytes_max": 332
+     },
+     "delegate_entry": {
+      "cu_max": 28262,
+      "cu_median": 22262,
+      "cu_min": 19262,
+      "samples": 5,
+      "tx_bytes_max": 370
+     },
+     "init_round": {
+      "cu_max": 3066,
+      "cu_median": 3066,
+      "cu_min": 3066,
+      "samples": 5,
+      "tx_bytes_max": 285
+     },
+     "join(market)": {
+      "cu_max": 13495,
+      "cu_median": 9745,
+      "cu_min": 5995,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining)": {
+      "cu_max": 16330,
+      "cu_median": 10330,
+      "cu_min": 8830,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "join(mining,repeat)": {
+      "cu_max": 17732,
+      "cu_median": 11732,
+      "cu_min": 8732,
+      "samples": 5,
+      "tx_bytes_max": 337
+     },
+     "ore_checkpoint(official,permissionless)": {
+      "cu_max": 15694,
+      "cu_median": 11194,
+      "cu_min": 9740,
+      "samples": 5,
+      "tx_bytes_max": 402
+     },
+     "ore_claim_ore(cpi)": {
+      "cu_max": 54410,
+      "cu_median": 48410,
+      "cu_min": 45410,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(cpi)": {
+      "cu_max": 47397,
+      "cu_median": 33887,
+      "cu_min": 29377,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_deploy(no-mining)": {
+      "cu_max": 359,
+      "cu_median": 359,
+      "cu_min": 359,
+      "samples": 5,
+      "tx_bytes_max": 600
+     },
+     "ore_settle_sol(cpi)": {
+      "cu_max": 20890,
+      "cu_median": 11890,
+      "cu_min": 11890,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "ore_settle_sol(no-mining)": {
+      "cu_max": 3399,
+      "cu_median": 3399,
+      "cu_min": 1899,
+      "samples": 5,
+      "tx_bytes_max": 435
+     },
+     "request_mapping(vrf)": {
+      "cu_max": 10313,
+      "cu_median": 10313,
+      "cu_min": 10313,
+      "samples": 5,
+      "tx_bytes_max": 369
+     },
+     "set_selection(owner)": {
+      "cu_max": 556,
+      "cu_median": 536,
+      "cu_min": 517,
+      "samples": 5,
+      "tx_bytes_max": 247
+     },
+     "set_selection(session)": {
+      "cu_max": 11147,
+      "cu_median": 6647,
+      "cu_min": 3647,
+      "samples": 5,
+      "tx_bytes_max": 279
+     },
+     "verify_price(close)": {
+      "cu_max": 14414,
+      "cu_median": 14414,
+      "cu_min": 14414,
+      "samples": 5,
+      "tx_bytes_max": 578
+     },
+     "verify_price(open)": {
+      "cu_max": 14412,
+      "cu_median": 14412,
+      "cu_min": 14412,
+      "samples": 5,
+      "tx_bytes_max": 578
+     }
+    }
+   }
+  },
+  "cu_variance_note": "Ranges come from random keypairs: each extra find_program_address bump iteration costs ~1,500 CU. Storing canonical bumps removes most of the spread."
+ }
+}

@@ -1,0 +1,200 @@
+{
+ "schema": "orbshot.m00.compatibility/1",
+ "generated_by": "prototypes/scripts/m00-artifacts.py",
+ "repository_commit": "8891e10e4747c6eea94d9b74f8e5696b37eeb43c",
+ "environment": {
+  "litesvm": "0.18.4",
+  "cargo_build_sbf": "4.5.0",
+  "platform_tools": "v1.57",
+  "sbpf": "v3",
+  "rust_host": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+ },
+ "frameworks": {
+  "pinocchio": {
+   "crates": {
+    "pinocchio": "0.11.2",
+    "pinocchio-system": "0.6.1",
+    "ephemeral-rollups-pinocchio": "0.20.1",
+    "solana-address": "2.9.1"
+   },
+   "dependency_crates": 58,
+   "binary": {
+    "path": "prototypes/target/deploy/pino_proto.so",
+    "bytes": 55344,
+    "sha256": "53320c108df6dee08fb4cbd9206c9555e95aacbe349b9c1f62d2bd0624999fb8"
+   }
+  },
+  "anchor_stable": {
+   "crates": {
+    "anchor-lang": "1.2.2",
+    "ephemeral-rollups-sdk": "0.18.2",
+    "pyth-lazer-solana-contract": "0.10.0",
+    "session-keys": "3.1.1"
+   },
+   "dependency_crates": 455,
+   "binary": {
+    "path": "prototypes/anchor-proto/target/deploy/anchor_proto.so",
+    "bytes": 418288,
+    "sha256": "8dcb2f4f651b2cda45842bd8f8552ebc278bf481cc8f068c0d730ff6c80cd3fe"
+   }
+  },
+  "anchor_v2_alpha": {
+   "status": "NOT EVALUATED",
+   "reason": "PRD 0.1: alpha, not for mainnet; no stable SDK/IDL compatibility to test against"
+  }
+ },
+ "external_programs_under_test": {
+  "magicblock_delegation": {
+   "path": "fixtures/programs/magicblock_delegation.so",
+   "sha256": "8ec3eb6ada13b8796710f30c180bc732bbfc6283454469b8e16c7422155fb467",
+   "origin": "devnet snapshot (repo fixture)"
+  },
+  "magicblock_vrf": {
+   "path": "fixtures/programs/magicblock_vrf.so",
+   "sha256": "6a0408b5d5f25955b799f53bbff3af70caa53c3f4807095ee292144a5e4017ad",
+   "origin": "devnet snapshot (repo fixture)"
+  },
+  "pyth_lazer_verifier": {
+   "path": "fixtures/programs/pyth_lazer_verifier.so",
+   "sha256": "a23441843d485a8bbae0f0b2e561e3453691c2843b506b63f02adc1bca6fb6bb",
+   "origin": "devnet snapshot (repo fixture)"
+  },
+  "ore_source_build": {
+   "path": "prototypes/fixtures/ore/ore-0dcb5c7.so",
+   "sha256": "bf4e47d9d529a98bf2847e375efa96c79ae443c7599487e45cb750928fdfde41",
+   "bytes": 303392,
+   "origin": "regolith-labs/ore @ 0dcb5c73efff8aecffccbcdfbc04d59faafb671c, built unchanged"
+  },
+  "ore_mainnet_deployed": {
+   "path": "prototypes/fixtures/ore/mainnet-programs/oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv.so",
+   "sha256": "d8e7977e41b1822fdcf2fff8b972cd9d5378983c93c1d51a93dcf78250e6c8c1",
+   "bytes": 418528,
+   "origin": "solana program dump -um (read-only)",
+   "upgrade_authority": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
+   "last_deployed_slot": 477546227,
+   "matches_source_build": false
+  },
+  "ore_entropy": {
+   "path": "prototypes/fixtures/ore/mainnet-programs/3jSkUuYBoJzQPMEzTvkDFXCZUBksPamrVhrnHR9igu2X.so",
+   "sha256": "5fda18eec2df5b367a110b4d6782752a61ff01aeb3b8d65de5ce25ef6e3ed0d9",
+   "origin": "mainnet dump (read-only)"
+  },
+  "ore_mint": {
+   "path": "prototypes/fixtures/ore/mainnet-programs/mintzxW6Kckmeyh1h6Zfdj9QcYgCzhPSGiC8ChZ6fCx.so",
+   "sha256": "63bba27559b5316c9d1e71a320e8dbb288f7e67c6a783c4b41982060a961d7a8",
+   "origin": "mainnet dump (read-only)"
+  }
+ },
+ "integrations": {
+  "sol_escrow_and_settlement": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes join/claim_market: separate market escrow and mining reserve, double claim refused, entry rent returned"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "compact_account_serialization": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "fixed-layout align-1 POD, Round 184 B, Entry 160 B"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "zero_copy AccountLoader, Round 184 B, Entry 168 B"
+   }
+  },
+  "session_key_authorization": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes set_selection(session) + 2 negative cases",
+    "defect_found_and_fixed": "PDA seed used \"session_token\" instead of \"session_token_v2\""
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "pyth_lazer_verification": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes verify_price open/close: Ed25519 precompile + verifier CPI + exact-timestamp payload"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "magicblock_vrf_request": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes request_mapping CPI into the real VRF program"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "magicblock_vrf_callback": {
+   "pinocchio": {
+    "status": "PASS (identity check)",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes consume_mapping: scoped identity accepted, foreign signer refused; signer simulated with sigverify off as in the production tests"
+   },
+   "anchor": {
+    "status": "PASS (identity check)",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   },
+   "live_oracle_fulfilment": "NOT TESTED in M00 (needs a devnet deployment of the prototype)"
+  },
+  "er_delegation": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes delegate_entry: real delegation program, owner becomes the delegation program"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "er_commit_and_undelegate": {
+   "pinocchio": {
+    "status": "NOT TESTED",
+    "evidence": "compiled (ephemeral-rollups-pinocchio commit_and_undelegate + undelegate callback); the magic program only exists inside an ER validator"
+   },
+   "anchor": {
+    "status": "NOT TESTED",
+    "evidence": "compiled (#[commit], #[ephemeral])"
+   }
+  },
+  "per_permission_program": {
+   "pinocchio": {
+    "status": "NOT TESTED",
+    "evidence": "API present: ephemeral_rollups_pinocchio::acl::create_ephemeral_permission; PER-only, same limitation as the baseline's init_permission"
+   },
+   "anchor": {
+    "status": "NOT TESTED",
+    "evidence": "production uses it on devnet today"
+   }
+  },
+  "official_ore_cpi": {
+   "pinocchio": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes ore_deploy/checkpoint/ore_claim_ore/ore_settle_sol against both the pinned source build and the mainnet-deployed binary"
+   },
+   "anchor": {
+    "status": "PASS",
+    "evidence": "prototypes/harness/tests/m00.rs::m00_prototypes"
+   }
+  },
+  "ore_map_parity": {
+   "status": "PASS",
+   "evidence": "cargo test -p ore-map (8 tests incl. 24 golden vectors vs prototypes/reference/mapping_reference.py, 10,000 randomized cases); on-chain SBF map == host map in the harness for both frameworks"
+  }
+ },
+ "proof_signatures": {
+  "status": "NONE",
+  "reason": "M00 is localnet-only by instruction; devnet proofs of the prototypes are a release gate (see docs/mainnet-runbook.md)"
+ }
+}
