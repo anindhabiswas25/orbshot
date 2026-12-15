@@ -1,0 +1,38 @@
+# ORB-ENG-003 M00 LiteSVM harness: drives pino-proto and anchor-proto
+# against the pinned official ORE binary, the mainnet entropy and ORE-mint
+# binaries (read-only dumps) and the devnet MagicBlock/Pyth fixtures.
+# Own workspace (Anchor 1.2.2 dependency set, like the production tests).
+[package]
+name = "m00-harness"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+anchor-lang = { version = "=1.2.2" }
+anchor-proto = { path = "../anchor-proto", features = ["no-entrypoint"] }
+ore-map = { path = "../ore-map", features = ["host-sha"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "vrf"] }
+pyth-lazer-solana-contract = { version = "=0.10.0" }
+session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
+litesvm = { version = "=0.18.4", features = ["precompiles"] }
+solana-keypair = "3"
+solana-signer = "3"
+solana-transaction = { version = "4", features = ["wincode"] }
+solana-message = "4"
+solana-account = "4"
+solana-clock = "3"
+solana-instruction = "3"
+solana-sdk-ids = "=3.1.0"
+ed25519-dalek = "=2.2.0"
+base64 = "0.22"
+byteorder = "1"
+serde_json = "1"
+sha3 = "0.10"
+
+[workspace]

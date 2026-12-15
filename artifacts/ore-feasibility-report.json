@@ -1,0 +1,244 @@
+{
+ "schema": "orbshot.m00.ore-feasibility/1",
+ "generated_by": "prototypes/scripts/m00-artifacts.py",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
+ "method": {
+  "binaries": [
+   "ORE pinned source build (0dcb5c7, unchanged)",
+   "ORE mainnet-deployed binary (read-only dump)",
+   "entropy + ORE-mint mainnet binaries"
+  ],
+  "state": "mainnet snapshot of ORE config, treasury, mint, mint authority, treasury token account, entropy var; fresh board/round for official round K",
+  "test_controlled_inputs": [
+   "VRF output (selected so both mining players hit mapped tiles)",
+   "entropy provider reveal written to the Var (selected so a test position wins)"
+  ],
+  "everything_else": "executed by the real programs; Orbshot never writes ORE state",
+  "harness": "prototypes/harness/tests/m00.rs, run via prototypes/scripts/m00-run.sh"
+ },
+ "binary_identity": {
+  "source_build_sha256": "bf4e47d9d529a98bf2847e375efa96c79ae443c7599487e45cb750928fdfde41",
+  "mainnet_sha256": "d8e7977e41b1822fdcf2fff8b972cd9d5378983c93c1d51a93dcf78250e6c8c1",
+  "identical": false,
+  "both_pass_full_flow": true,
+  "consequence": "the deployed code is not reproducible from the pinned commit; pin the mainnet hash and halt mining admissions if it changes (upgrade authority J5K5tWj3...)"
+ },
+ "questions": {
+  "pda_as_authorized_miner": {
+   "answer": "YES",
+   "status": "PROVEN_LOCALLY",
+   "evidence": "ORE Miner.authority == Orbshot PDA [\"ore-auth\", wallet]; the PDA signs Deploy via invoke_signed and pays from its own lamports (it must be system-owned with no data)",
+   "positions": {
+    "B": {
+     "authority_pda": "6zUqPsQfoNxk6jVPb4rwM9wSE8nqehmYi9NEH86dwHGv",
+     "deployed": 20000000,
+     "mask": 1064960,
+     "miner": "A2J3NSjMh5SpXzUkKCjRnCaYF3hDFb6Hk4qAcA5RXBGW",
+     "reserve": 32276000,
+     "setup": 2276000
+    },
+    "C": {
+     "authority_pda": "C7wLNEy2sXYkbUUAjwqwyYwMrQpfwTd56itxTs6YtGX4",
+     "deployed": 30000000,
+     "mask": 1179656,
+     "miner": "6yRbg1DDHHhnPHdXhP5g6MhWrTRFy8oncw2ih3wcdoBP",
+     "reserve": 52276000,
+     "setup": 2276000
+    }
+   }
+  },
+  "deploy_checkpoint_claim_sol_claim_ore": {
+   "answer": "YES",
+   "status": "PROVEN_LOCALLY",
+   "evidence": {
+    "deploy_first_of_round_with_entropy_cpi": {
+     "cu": 38267,
+     "entropy_next_cpi_executed": true
+    },
+    "reset": {
+     "closes_at": 490288481,
+     "cu": 96960,
+     "entropy_reveal": "test-controlled value written to the entropy Var (provider reveal is off-chain)",
+     "executed": true,
+     "round_ore_reward": 100000000000,
+     "split": false,
+     "top_miner_account": "A2J3NSjMh5SpXzUkKCjRnCaYF3hDFb6Hk4qAcA5RXBGW",
+     "winner": "6zUqPsQfoNxk6jVPb4rwM9wSE8nqehmYi9NEH86dwHGv",
+     "winning_square": 20
+    },
+    "sol": {
+     "B": {
+      "checkpoint_id": 509207,
+      "independent_formula": 18810000,
+      "ledger": {
+       "A_reserve": 32276000,
+       "D_deployed": 20000000,
+       "U_unused": 10000000,
+       "X_recovered": 18810000,
+       "identity_A_eq_U_plus_D_plus_setup": true,
+       "paid_to_wallet": 28810000,
+       "setup_nonrecoverable": 2276000
+      },
+      "ore_unrefined": 100000000000,
+      "sol_returned_by_ore": 18810000,
+      "sol_returned_field": 0
+     },
+     "C": {
+      "checkpoint_id": 509207,
+      "independent_formula": 27720000,
+      "ledger": {
+       "A_reserve": 52276000,
+       "D_deployed": 30000000,
+       "U_unused": 20000000,
+       "X_recovered": 27720000,
+       "identity_A_eq_U_plus_D_plus_setup": true,
+       "paid_to_wallet": 47720000,
+       "setup_nonrecoverable": 2276000
+      },
+      "ore_unrefined": 0,
+      "sol_returned_by_ore": 27720000,
+      "sol_returned_field": 0
+     }
+    },
+    "ore": {
+     "B": {
+      "cranker_net_lamports": -5000,
+      "cu": 53571,
+      "ore_unrefined_before": 100000000000,
+      "received_in_wallet_ata": 90000000000,
+      "refining_fee": 10000000000
+     },
+     "C": {
+      "claimed": 0,
+      "ore_unrefined": 0
+     }
+    }
+   },
+   "note": "auto_return=1 sends SOL to the authority at Checkpoint; ClaimSOL then moves 0. ClaimORE makes the authority pay for its token account (the cranker fronts it and gets it back)."
+  },
+  "independent_attribution": {
+   "answer": "YES, with one authority PDA per wallet",
+   "status": "PROVEN_LOCALLY",
+   "evidence": "two players on the same winning tile hold separate Miner accounts; SOL computed per miner, ORE top-miner reward went to one of them by ORE's own sampling",
+   "constraint": "one open mining position per wallet (enforced at join: authority balance 0 and miner checkpointed); a per-round authority would leak a Miner rent per round"
+  },
+  "recovery_without_backend": {
+   "answer": "YES",
+   "status": "PROVEN_LOCALLY",
+   "evidence": "ORE Checkpoint is permissionless (unrelated bot key in the test); Orbshot ore_settle_sol / ore_claim_ore / claim_market accept any signer and pay only the entry wallet; undeployed reserve is releasable once the board moves past the mapped official round",
+   "caveat": "the release of an undeployed reserve depends on someone advancing ORE's board (Reset is permissionless; mainnet ORE is active)"
+  },
+  "automation_fallback": {
+   "answer": "NOT RECOMMENDED",
+   "status": "ANALYZED_FROM_SOURCE_NOT_EXECUTED",
+   "reason": "ORE Automate fixes the mask at setup (Preferred/Random) or lets the executor choose it (Discretionary); Orbshot's mask exists only after t18, so automation would move trust to the executor key and park funds in ORE's automation account. The permissionless CPI path already lets any cranker deploy."
+  },
+  "duplicate_tile_deployments": {
+   "answer": "ORE silently skips tiles a miner already holds and charges only new tiles",
+   "status": "PROVEN_LOCALLY",
+   "evidence": {
+    "charged_lamports": 10005000,
+    "finding": "ORE silently skips tiles the miner already holds; only new tiles are charged. Orbshot must read the actual position delta (implemented).",
+    "second_mask": "0b110 over existing 0b011",
+    "tile1_amount": 10000000,
+    "tile2_amount": 10000000
+   },
+   "orbshot_rule": "one deploy per entry (refused on repeat) and ledger from the actual position delta"
+  },
+  "returned_sol_and_ore": {
+   "answer": "Bit-exact with the official formula",
+   "status": "PROVEN_LOCALLY",
+   "formula": "per tile: admin=max(1,T/100); winning tile returns T-admin, losing tiles return T-admin-max(1,(T-admin)/10); miner share = sol_i*returned/T (floor). ORE: top-miner or split reward, plus motherlode; 10% refining fee at claim",
+   "evidence": {
+    "sol": {
+     "B": {
+      "checkpoint_id": 509207,
+      "independent_formula": 18810000,
+      "ledger": {
+       "A_reserve": 32276000,
+       "D_deployed": 20000000,
+       "U_unused": 10000000,
+       "X_recovered": 18810000,
+       "identity_A_eq_U_plus_D_plus_setup": true,
+       "paid_to_wallet": 28810000,
+       "setup_nonrecoverable": 2276000
+      },
+      "ore_unrefined": 100000000000,
+      "sol_returned_by_ore": 18810000,
+      "sol_returned_field": 0
+     },
+     "C": {
+      "checkpoint_id": 509207,
+      "independent_formula": 27720000,
+      "ledger": {
+       "A_reserve": 52276000,
+       "D_deployed": 30000000,
+       "U_unused": 20000000,
+       "X_recovered": 27720000,
+       "identity_A_eq_U_plus_D_plus_setup": true,
+       "paid_to_wallet": 47720000,
+       "setup_nonrecoverable": 2276000
+      },
+      "ore_unrefined": 0,
+      "sol_returned_by_ore": 27720000,
+      "sol_returned_field": 0
+     }
+    },
+    "ore": {
+     "B": {
+      "cranker_net_lamports": -5000,
+      "cu": 53571,
+      "ore_unrefined_before": 100000000000,
+      "received_in_wallet_ata": 90000000000,
+      "refining_fee": 10000000000
+     },
+     "C": {
+      "claimed": 0,
+      "ore_unrefined": 0
+     }
+    }
+   }
+  },
+  "checkpoint_expiry": {
+   "answer": "A checkpoint after round.closes_at forfeits all SOL and ORE of that position",
+   "status": "PROVEN_LOCALLY",
+   "evidence": {
+    "checkpoint_id_advanced": true,
+    "closes_at_minus_end_slot": 288061,
+    "one_day_slots": 288000,
+    "ore_unrefined": 0,
+    "returned_after_closes_at": 0,
+    "would_have_returned": 26730000
+   },
+   "window": "closes_at = max(end_slot + 1 day, reset_slot + 1 day) slots (~24 h); a bot checkpointing in the last 12 h takes the 10,000-lamport checkpoint fee",
+   "orbshot_rule": "keeper checkpoints every Orbshot miner right after Reset; alert at 6 h before closes_at; anyone can checkpoint"
+  },
+  "post_t18_deadline": {
+   "answer": "Mechanism fits; live timing NOT proven",
+   "status": "PARTIAL",
+   "evidence": {
+    "official_window": {
+     "end_slot": 490000420,
+     "round_slots": 300,
+     "start_slot": 490000120
+    },
+    "deploy_cu_range": {
+     "cu_max": 38267,
+     "cu_min": 33446,
+     "n": 2,
+     "tx_bytes_max": 600
+    }
+   },
+   "analysis": "Official round = 300 slots (~120 s) + 60-slot intermission; the window opens on the first deploy by anyone. Orbshot needs t18 + VRF fulfilment (production devnet: ~1-3 s) + one deploy tx per mining entry (parallel, ~30-55k CU each) before board.end_slot. Admit a mining-enabled Orbshot round only when the board shows enough remaining slots; otherwise the round is market-only. Out-of-window entries are refused by Orbshot (board round != mapped round) and their reserve is released.",
+   "blocker": "needs a mainnet-fork / live ORE timing run with real VRF latency before enabling mining"
+  }
+ },
+ "orbshot_requirements_found": [
+  "Reserve must include ORE one-time setup (Miner rent 2,266,000 + checkpoint fee 10,000 lamports); non-recoverable",
+  "Per-wallet authority PDA, one open mining position per wallet",
+  "Ledger from actual lamport and position deltas, never from the requested mask",
+  "Settlement must verify the canonical Miner PDA (a substituted empty account would skip the checkpoint gate)",
+  "Authority balance is 0 or >= 329,600 lamports (rent-exempt minimum) at every step",
+  "Halt new mining admissions if the ORE program hash, config layout or round_slots change"
+ ]
+}

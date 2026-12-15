@@ -2,12 +2,18 @@
 # narrow allowlist for known false positives:
 #  - the redaction test's deliberately fake token;
 #  - JSON fields named token/sessionToken that hold public Solana account
-#    addresses (session-token PDAs in devnet evidence), never credentials.
+#    addresses (session-token PDAs in devnet evidence), never credentials;
+#  - the verification baseline's "openapi" field, which is the SHA-256 of the
+#    OpenAPI spec (scripts/src/baseline.ts); `generic-api-key` matches the
+#    "api" in the key name. Only that key with a 64-hex digest is allowed.
 [extend]
 useDefault = true
 
 [allowlist]
-description = "redaction test fixture; public session-token addresses in devnet evidence"
+description = "redaction test fixture; public session-token addresses in devnet evidence; openapi spec digest"
 paths = ['''^services/worker/test/redact\.test\.ts$''']
 regexTarget = "line"
-regexes = ['''"(session)?[tT]oken":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"''']
+regexes = [
+  '''"(session)?[tT]oken":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"''',
+  '''^\s*"openapi":\s*"[0-9a-f]{64}",?\s*$''',
+]

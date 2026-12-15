@@ -1,0 +1,23 @@
+[package]
+name = "pino-proto"
+version = "0.0.1"
+edition = "2021"
+description = "ORB-ENG-003 M00 Pinocchio compatibility/perf prototype. Never deployed."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = []
+no-entrypoint = []
+
+[dependencies]
+pinocchio = { version = "=0.11.2", default-features = false, features = ["cpi", "copy"] }
+pinocchio-system = { version = "=0.6.1", default-features = false }
+ephemeral-rollups-pinocchio = { version = "=0.20.1" }
+solana-address = { version = "2.9", default-features = false, features = ["decode"] }
+ore-map = { path = "../ore-map" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

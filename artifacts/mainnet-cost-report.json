@@ -1,0 +1,154 @@
+{
+ "schema": "orbshot.m00.mainnet-cost-report/1",
+ "generated_by": "prototypes/scripts/m00-artifacts.py",
+ "repository_commit": "38c035a6894c1448db0d76b6011603414aca8fcd",
+ "rent_model": {
+  "formula": "(bytes + 128) * 2575 lamports",
+  "observed": "solana rent -um, 2026-12-16",
+  "samples": {
+   "0": 329600,
+   "752": 2266000,
+   "735637": 1894594875
+  }
+ },
+ "programs": {
+  "baseline_anchor_market_only": {
+   "elf_bytes": 735592,
+   "programdata_rent_locked_sol": 1.894594875,
+   "program_account_rent_locked_sol": 0.0004223,
+   "buffer_rent_temporary_sol": 1.894574275,
+   "write_transactions": 736,
+   "base_fees_sol": 0.003695,
+   "peak_wallet_requirement_sol": 3.79328645,
+   "locked_after_deploy_sol": 1.895017175,
+   "upgrade_same_size_peak_sol": 1.898269275,
+   "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
+  },
+  "pinocchio_prototype_measured": {
+   "elf_bytes": 56400,
+   "programdata_rent_locked_sol": 0.145675475,
+   "program_account_rent_locked_sol": 0.0004223,
+   "buffer_rent_temporary_sol": 0.145654875,
+   "write_transactions": 57,
+   "base_fees_sol": 0.0003,
+   "peak_wallet_requirement_sol": 0.29205265,
+   "locked_after_deploy_sol": 0.146097775,
+   "upgrade_same_size_peak_sol": 0.145954875,
+   "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
+  },
+  "anchor_prototype_measured": {
+   "elf_bytes": 418712,
+   "programdata_rent_locked_sol": 1.078628875,
+   "program_account_rent_locked_sol": 0.0004223,
+   "buffer_rent_temporary_sol": 1.078608275,
+   "write_transactions": 419,
+   "base_fees_sol": 0.00211,
+   "peak_wallet_requirement_sol": 2.15976945,
+   "locked_after_deploy_sol": 1.079051175,
+   "upgrade_same_size_peak_sol": 1.080718275,
+   "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
+  },
+  "pinocchio_full_market_plus_mining_estimate": {
+   "elf_bytes_range": [
+    120000,
+    200000
+   ],
+   "basis": "measured 56,400 B prototype (12 instruction shapes incl. all external integrations) + ~14 remaining production handlers, PER permission CPI, scoring; ESTIMATE, not measured",
+   "low": {
+    "elf_bytes": 120000,
+    "programdata_rent_locked_sol": 0.309445475,
+    "program_account_rent_locked_sol": 0.0004223,
+    "buffer_rent_temporary_sol": 0.309424875,
+    "write_transactions": 120,
+    "base_fees_sol": 0.000615,
+    "peak_wallet_requirement_sol": 0.61990765,
+    "locked_after_deploy_sol": 0.309867775,
+    "upgrade_same_size_peak_sol": 0.310039875,
+    "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
+   },
+   "high": {
+    "elf_bytes": 200000,
+    "programdata_rent_locked_sol": 0.515445475,
+    "program_account_rent_locked_sol": 0.0004223,
+    "buffer_rent_temporary_sol": 0.515424875,
+    "write_transactions": 200,
+    "base_fees_sol": 0.001015,
+    "peak_wallet_requirement_sol": 1.03230765,
+    "locked_after_deploy_sol": 0.515867775,
+    "upgrade_same_size_peak_sol": 0.516439875,
+    "note": "priority fees excluded; buffer rent is returned when the deploy/upgrade completes"
+   }
+  },
+  "anchor_full_market_plus_mining_estimate": {
+   "elf_bytes_range": [
+    760000,
+    900000
+   ],
+   "basis": "baseline 735,592 B (market only) + mining handlers/CPI adapters; the 418,712 B prototype already exceeds the 300 KiB target with half the surface; ESTIMATE"
+  }
+ },
+ "size_targets": {
+  "target_bytes_300KiB": 307200,
+  "target_bytes_50pct_of_baseline": 367796,
+  "pinocchio_prototype_vs_baseline_pct": 7.7,
+  "anchor_prototype_vs_baseline_pct": 56.9,
+  "pinocchio_full_estimate_meets_both": true,
+  "anchor_full_estimate_meets_target": false
+ },
+ "accounts": {
+  "prototype_round": {
+   "bytes": 184,
+   "rent_lamports": 803400,
+   "closable": "not in prototype; required in production"
+  },
+  "prototype_entry": {
+   "bytes_pinocchio": 160,
+   "bytes_anchor": 168,
+   "rent_lamports": 741600,
+   "closed_at_claim": true,
+   "rent_returned_to": "recorded rent payer"
+  },
+  "baseline_round": {
+   "bytes": 1081,
+   "rent_lamports": 3113175,
+   "closed": false
+  },
+  "baseline_entry": {
+   "bytes": 177,
+   "rent_lamports": 785375,
+   "closed": false
+  },
+  "ore_mining_authority_pda": {
+   "bytes": 0,
+   "rent_lamports": 0,
+   "note": "system-owned, swept to 0 at settlement; any non-zero balance must be >= 329,600 lamports, so per-tile amounts and leftovers must respect that"
+  }
+ },
+ "per_mining_wallet": {
+  "ore_miner_setup_one_time_lamports": 2276000,
+  "breakdown": {
+   "ore_miner_rent_752B": 2266000,
+   "ore_checkpoint_fee": 10000
+  },
+  "recoverable": false,
+  "why": "ORE (source 0dcb5c7 and the mainnet binary) has no instruction that closes a Miner; the checkpoint fee only moves to a bot that checkpoints in the last 12 h before expiry",
+  "re_charged_when": "checkpoint fee only, if a bot consumed it",
+  "ore_token_account_rent": {
+   "lamports": 754475,
+   "who_pays": "the cranker of ore_claim_ore, refunded in the same instruction (account closed)"
+  }
+ },
+ "fees_assumed": {
+  "orbshot_market_fee": 0,
+  "orbshot_mining_fee": 0,
+  "solana_base_fee_per_signature_lamports": 5000,
+  "priority_fees": "not included",
+  "ore_protocol_observed": {
+   "admin": "max(1, tile_total/100) on every deployed tile",
+   "protocol": "max(1, (tile_total-admin)/10) on non-winning tiles",
+   "refining_fee_on_claim": "10% of unrefined ORE (observed 0.1 of 1.0 ORE)",
+   "source": "executed by the ORE binaries in the harness; bit-exact with the harness's independent formula"
+  }
+ },
+ "baseline_rent_leak_per_20_seat_round_lamports": 20798275
+}

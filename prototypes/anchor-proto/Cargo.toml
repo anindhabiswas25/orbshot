@@ -1,0 +1,49 @@
+# ORB-ENG-003 M00 stable-Anchor compatibility/perf prototype. Never deployed.
+# Own workspace: it shares the production program's dependency set (Anchor
+# 1.2.2, ephemeral-rollups-sdk 0.18.2, Pyth Lazer 0.10.0, session-keys 3.1.1)
+# and must not perturb the Pinocchio workspace's lockfile.
+[package]
+name = "anchor-proto"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "anchor_proto"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.2" }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "vrf"] }
+pyth-lazer-solana-contract = { version = "=0.10.0", features = ["cpi"] }
+session-keys = { version = "=3.1.1", features = ["no-entrypoint"] }
+ore-map = { path = "../ore-map" }
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+solana-sha256-hasher = "=3.1.0"
+solana-sdk-ids = "=3.1.0"
+
+[workspace]
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
