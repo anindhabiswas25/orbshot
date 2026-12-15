@@ -1,7 +1,5 @@
 // Oracle evidence (PRD §5.1): exact-time signed Pyth payloads and archive.
 // The parsed JSON is informational; only the signed bytes reach the chain.
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import {
   ComputeBudgetProgram,
   Ed25519Program,
@@ -12,6 +10,7 @@ import {
 } from "@solana/web3.js";
 import type { Chain } from "./chain.ts";
 import { evidenceFetch } from "./metrics.ts";
+import { messagePayloadHash, ProofArchive } from "./archive.ts";
 
 /** 401/403: credentials broken. Alert and stop new rounds (PRD §5.1). */
 export class PythAuthError extends Error {}
@@ -25,11 +24,12 @@ export interface Signed {
 }
 
 /** SHA-256 of the signed payload inside a Solana-format message (what the program stores). */
-export function payloadHash(message: Buffer): string {
-  // magic(4) | signature(64) | pubkey(32) | size u16 | payload
-  const size = message.readUInt16LE(100);
-  return createHash("sha256").update(message.subarray(102, 102 + size)).digest("hex");
-}
+export const payloadHash = (message: Buffer): string => messagePayloadHash(message);
+
+/** Retry interval while the exact-time update is still being aggregated. */
+export const FAST_RETRY_MS = 150;
+/** Fast retries for this long after the boundary, then exponential backoff. */
+export const FAST_WINDOW_MS = 6_000;
 
 export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: number[], deadlineMs: number): Promise<Signed> {
   const started = Date.now();
@@ -68,8 +68,11 @@ export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: numb
       done("auth");
       throw new PythAuthError(`Pyth HTTP ${res.status}`);
     }
-    // 404/429/503/network: backoff with jitter, bounded by the deadline.
-    const wait = Math.min(8000, 400 * 2 ** Math.min(attempt, 5)) + Math.random() * 250;
+    // 404 right after the boundary: the exact-time update is not aggregated
+    // yet, so retry quickly. 429/503/network, or later: backoff with jitter.
+    // Always bounded by the deadline.
+    const fresh = res.status === 404 && Date.now() < Number(timestampUs / 1000n) + FAST_WINDOW_MS;
+    const wait = fresh ? FAST_RETRY_MS : Math.min(8000, 400 * 2 ** Math.min(attempt, 5)) + Math.random() * 250;
     if (Date.now() + wait > deadlineMs) {
       done("unavailable");
       throw new Error(`signed price unavailable (last HTTP ${res.status})`);
@@ -78,19 +81,12 @@ export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: numb
   }
 }
 
-/** Archive the raw signed bytes, named by the on-chain payload hash. */
-export function archive(chain: Chain, round: PublicKey, kind: "open" | "close", s: Signed, timestampUs: bigint): string {
-  const dir = new URL(`${round.toBase58()}/`, chain.cfg.proofDir);
-  mkdirSync(dir, { recursive: true });
-  const file = new URL(`${kind}-${s.payloadHash}.bin`, dir);
-  if (!existsSync(file)) {
-    writeFileSync(file, s.message);
-    writeFileSync(
-      new URL(`${kind}-${s.payloadHash}.json`, dir),
-      JSON.stringify({ round: round.toBase58(), kind, timestamp_us: timestampUs.toString(), parsed: s.parsed }, null, 2),
-    );
-  }
-  return file.pathname;
+/** Archive the raw signed bytes, content-addressed (see archive.ts). Returns the object path. */
+export function archive(chain: Chain, round: PublicKey, kind: "open" | "close", s: Signed, timestampUs: bigint, feeds: number[]): string {
+  const a = new ProofArchive(chain.cfg.proofDir);
+  const e = a.put(round.toBase58(), { kind, timestamp_us: timestampUs.toString(), lazer_feed_ids: feeds, channel: "fixed_rate@200ms", parsed: s.parsed }, s.message);
+  if (e.payload_hash !== s.payloadHash) throw new Error("archive: payload hash mismatch");
+  return a.objectPath(e.object_sha256);
 }
 
 /** Port of pyth_lazer_solana_contract::ed25519_program_args (one signature). */
@@ -133,4 +129,73 @@ export async function snapshotIxs(chain: Chain, round: PublicKey, rules: PublicK
     })
     .instruction();
   return [ed25519Ix(message, 1), ix, ComputeBudgetProgram.setComputeUnitLimit({ units: 120_000 })];
+}
+
+/**
+ * Starts the exact-time fetch as soon as the boundary passes on the wall
+ * clock, ahead of the base Clock (which trails it by ~1-2 s on devnet), so
+ * the payload is ready when the program will accept it. One fetch per
+ * (round, kind); a failure is dropped so the job's own fetch retries.
+ */
+export class Prefetcher {
+  private inflight = new Map<string, Promise<Signed>>();
+  private timers = new Map<string, NodeJS.Timeout>();
+  /** When each fetch started and finished, ms after its boundary (for logs and metrics). */
+  readonly timing = new Map<string, { startedMs: number; doneMs?: number }>();
+
+  constructor(
+    private chain: Chain,
+    /** Called with the round when a payload arrives, so it is submitted at once. */
+    private onReady: (round: string) => void = () => {},
+  ) {}
+
+  private key(round: string, kind: "open" | "close", timestampUs: bigint) {
+    return `${round}:${kind}:${timestampUs}`;
+  }
+
+  /**
+   * Arms a timer for the exact boundary (wall clock), so the fetch starts on
+   * time no matter how long a coordinator tick takes; starts now if due.
+   */
+  schedule(round: string, kind: "open" | "close", timestampUs: bigint, feeds: number[], deadlineMs: number) {
+    const k = this.key(round, kind, timestampUs);
+    if (this.inflight.has(k) || this.timers.has(k)) return;
+    const delay = Number(timestampUs / 1000n) - Date.now();
+    if (delay <= 0) return this.want(round, kind, timestampUs, feeds, deadlineMs);
+    this.timers.set(
+      k,
+      setTimeout(() => {
+        this.timers.delete(k);
+        this.want(round, kind, timestampUs, feeds, deadlineMs);
+      }, delay),
+    );
+  }
+
+  want(round: string, kind: "open" | "close", timestampUs: bigint, feeds: number[], deadlineMs: number) {
+    const k = this.key(round, kind, timestampUs);
+    const boundaryMs = Number(timestampUs / 1000n);
+    if (this.inflight.has(k) || Date.now() < boundaryMs) return;
+    const t = { startedMs: Date.now() - boundaryMs } as { startedMs: number; doneMs?: number };
+    this.timing.set(k, t);
+    const p = fetchSigned(this.chain, timestampUs, feeds, deadlineMs);
+    p.then(() => {
+      t.doneMs = Date.now() - boundaryMs;
+      this.onReady(round);
+    }).catch(() => this.inflight.delete(k));
+    this.inflight.set(k, p);
+  }
+
+  /** The prefetched payload, if one was started (awaits it). */
+  take(round: string, kind: "open" | "close", timestampUs: bigint): Promise<Signed> | null {
+    return this.inflight.get(this.key(round, kind, timestampUs)) ?? null;
+  }
+
+  timingOf(round: string, kind: "open" | "close", timestampUs: bigint) {
+    return this.timing.get(this.key(round, kind, timestampUs)) ?? null;
+  }
+
+  forget(round: string) {
+    for (const m of [this.inflight, this.timing] as Map<string, unknown>[]) for (const k of m.keys()) if (k.startsWith(`${round}:`)) m.delete(k);
+    for (const [k, t] of this.timers) if (k.startsWith(`${round}:`)) (clearTimeout(t), this.timers.delete(k));
+  }
 }

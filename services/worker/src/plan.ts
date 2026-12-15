@@ -54,6 +54,18 @@ export interface RoundView {
 export interface Clocks {
   /** Base cluster unix time (latest block time). */
   base: number;
+  /**
+   * Base Clock sysvar at processed commitment: what the next transaction's
+   * Clock is about to read. Used only to send snapshot evidence as soon as
+   * the program would accept it (its own `clock >= boundary` guard decides).
+   */
+  baseProcessed?: number;
+  /**
+   * Wall clock (unix s). Snapshot jobs are planned from it so they are leased
+   * at the boundary; the job itself waits until the base Clock has reached
+   * the boundary before sending.
+   */
+  wall?: number;
   /** PER clock, or null if the TEE is unreachable. */
   per: number | null;
 }
@@ -149,8 +161,9 @@ export function planRound(r: RoundView, now: Clocks, opts: { autoClaim: boolean 
       if (now.per === null || now.per < r.tLock) {
         for (const s of r.seats) if (s.shot === "delegated" && s.permission === false) out.push({ kind: "init_permission", seat: s.seat });
       }
-      if (t >= r.t0 && !r.openSnapshot) out.push({ kind: "submit_open" });
-      if (t >= r.tEnd && !r.closeSnapshot) out.push({ kind: "submit_close" });
+      const te = Math.max(t, now.baseProcessed ?? t, Math.floor(now.wall ?? t));
+      if (te >= r.t0 && !r.openSnapshot) out.push({ kind: "submit_open" });
+      if (te >= r.tEnd && !r.closeSnapshot) out.push({ kind: "submit_close" });
       returnDelegated();
       if (t >= r.tEnd && r.ready) {
         for (const s of r.seats) {

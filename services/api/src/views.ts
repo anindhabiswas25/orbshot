@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // Read model: Postgres projection (written by the worker's indexer) to the
 // contract shapes in packages/contracts. Pure functions of rows + clock.
 //
@@ -234,9 +235,14 @@ export function proofBundle(args: {
   const snap = (kind: "open" | "close") => {
     const s = snaps.find((x) => x.kind === kind);
     if (!s) return null;
+    // Re-hashed on every read: bytes that do not match the payload hash the
+    // program accepted are reported missing, never served (ORB-ENG-002 §6.4).
     let message: string | null = null;
-    if (s.artifact_uri && existsSync(s.artifact_uri)) message = readFileSync(s.artifact_uri).toString("base64");
-    else incomplete.push(`${kind}_signed_message`);
+    if (s.artifact_uri && existsSync(s.artifact_uri)) {
+      const bytes = readFileSync(s.artifact_uri);
+      if (signedPayloadHash(bytes) === s.payload_hash) message = bytes.toString("base64");
+      else incomplete.push(`${kind}_signed_message_mismatch`);
+    } else incomplete.push(`${kind}_signed_message`);
     return {
       kind,
       timestamp_us: s.timestamp_us,
@@ -297,6 +303,15 @@ export function proofBundle(args: {
     })),
     gross_lamports: r.gross,
     claimed_lamports: r.claimed,
+    proof_status: incomplete.length ? "PROOF_INCOMPLETE" : "COMPLETE",
     incomplete,
   };
+}
+
+/** SHA-256 of the signed payload of a Solana-format Lazer message, or null if malformed. */
+export function signedPayloadHash(m: Buffer): string | null {
+  if (m.length < 102) return null;
+  const size = m.readUInt16LE(100);
+  if (m.length < 102 + size) return null;
+  return createHash("sha256").update(m.subarray(102, 102 + size)).digest("hex");
 }

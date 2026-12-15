@@ -13,7 +13,9 @@
     "publish-rules": "tsx --env-file=../.env src/publish-rules.ts",
     "devnet-step8": "tsx --env-file=../.env src/devnet-step8.ts",
     "t23": "tsx --env-file=../.env src/t23.ts",
-    "upgrade-check": "tsx --env-file=../.env src/upgrade-check.ts"
+    "upgrade-check": "tsx --env-file=../.env src/upgrade-check.ts",
+    "certify-assets": "tsx --env-file=../.env src/certify-assets.ts",
+    "baseline": "tsx --env-file=../.env src/baseline.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

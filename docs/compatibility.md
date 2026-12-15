@@ -87,6 +87,7 @@ From `magicblock-labs/real-time-pricing-oracle/pyth_lazer_list.json` (main, 2026
 | `orbshot` (Step 4 upgrade) | devnet | same | extend +130,000 bytes, then `5PALTupx5NWUq4VX2p3hAGLhdosErPboBcUdss4f6KNrUEgTAwfdN9bDeMajBTwvmRmyBFsU9LmtvcU4sMq6VtAh`; .so SHA-256 `09eeab59…c483` |
 | `orbshot` (Step 5 upgrade) | devnet | same | extend +264,800 bytes, deploy `3XLQcvhj…hP`; then (CLI auto-extend +376) upgrade `CePPzTmnCrqLtKSXm3YLHT2GGhD9PyRtHSoetvR8Uwb56KPNvk2ZrBdxXCVFpydqDJKm8LoZzh25qJvJED8vYfH`; .so SHA-256 `54f9c540…c2c1` |
 | `orbshot` (Step 8 upgrade: `close_shot`) | devnet | same | CLI auto-extend to 735,432 bytes, upgrade `3X9aDt8GkaVRRautB5wTzg4L5pLVrzfT6dPWG33gHYH1YfFfY9ZDS1FUSPDhaDcAWdTQwCDTawqikcvQjXs4wd3g`; .so SHA-256 `368b96b5…731d` |
+| `orbshot` (ORB-ENG-002: round-scoped session tokens) | devnet | same | CLI auto-extend to 735,592 bytes, upgrade `4Fe2g9q9x7U6tHQUUR6xmcbMfzRUoSBwi8CPeh7uNJUm8aNf1F3JAdPBu9NY2Dm3Xo5BkHUtAAR3vbLdW5g6P2Az` (slot 533382321); .so SHA-256 `3b77bba8…9428`; rules v3 published `5GsVgbka9huGdKp4bWwXo4BedZY2kaCPiZ2VEuytiT9ajt963iy9ynfTUbY5Wed5MXQRSc7GHzAh2oNcVgvPjzn1` |
 
 ## Operational notes
 

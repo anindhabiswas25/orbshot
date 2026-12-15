@@ -14,6 +14,14 @@
 //           withheld. Expect an alert and the soft pause on new rounds, a
 //           stream stuck at BASELINE_PENDING, and the worker's own
 //           SettlementExpired cancel with refunds.
+// live      ORB-ENG-002 live checks, 3 wallets on the active rules: opening
+//           baseline latency vs t0, stream quality (LIVE with source ages,
+//           BASELINE_PENDING without coordinates, VERIFYING_RESULT then
+//           VERIFIED_CLOSE equal to the program's coordinate), PER ack via
+//           the SDK record-read path, and on the live TEE: a session token
+//           outliving the round is refused, a round-scoped one works, and a
+//           revoked one cannot write again. GATE_EXTERNAL=1 runs it against
+//           an already running stack (docker compose) at GATE_API_URL.
 // load      20 CLI wallets with rapid replacements (4 revisions each), 100
 //           WebSocket spectators, two workers at once (duplicate jobs), API
 //           and gateway restarted mid-round. Reports latency, error rates,
@@ -24,7 +32,14 @@ import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { Keypair, PublicKey, type Transaction } from "@solana/web3.js";
 import WebSocket from "ws";
 import { cancelTimeoutReason, decodeProgramEvents, publicStatus } from "@orbshot/sdk";
-import { buildCancelTimeout, buildClaimFor, getShotPda, getVaultPda, inspectTemplate, signTemplate } from "@orbshot/sdk/client";
+import {
+  buildCancelTimeout, buildClaimFor, buildReplaceShots, getEvidencePda, getMyShot, getShotPda, getVaultPda, inspectTemplate, perConnection,
+  sendShotAndAck, signTemplate,
+} from "@orbshot/sdk/client";
+import { createHash } from "node:crypto";
+import nacl from "tweetnacl";
+import { Connection, SystemProgram, Transaction as Tx, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { errorName } from "@orbshot/sdk";
 import { connect as workerDb, setPause } from "../../services/worker/src/db.ts";
 import {
   accounts, assert, assertDevnet, balance, chainTime, clearEmptyLobby, configPda, conn, evidence, fetchRound, log, players as fundPlayers, program,
@@ -75,8 +90,12 @@ const phaseOf = (r: any) => Object.keys(r.status)[0]!;
 
 async function prologue() {
   await assertDevnet();
-  await recoverStuckRound();
-  await clearEmptyLobby();
+  // With an already running stack its worker owns lobby housekeeping;
+  // doing it here too would race it (WrongPhase).
+  if (!h.external) {
+    await recoverStuckRound();
+    await clearEmptyLobby();
+  }
   // Refunds of an interrupted run land after its sweep: sweep its wallets again.
   for (const dir of readdirSync(new URL("var/", root)).filter((d) => d.startsWith("step8-"))) {
     for (const f of readdirSync(new URL(`var/${dir}/`, root)).filter((f) => /^p\d+-keypair\.json$/.test(f))) {
@@ -443,11 +462,210 @@ async function load() {
   await h.stopAll();
 }
 
+
+// ------------------------------------------------------------ live (E02-E07)
+
+const SESSION_PROGRAM = new PublicKey("KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5");
+const disc = (name: string) => createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
+const sessionPda = (signer: PublicKey, owner: PublicKey) =>
+  PublicKey.findProgramAddressSync([Buffer.from("session_token_v2"), program.programId.toBuffer(), signer.toBuffer(), owner.toBuffer()], SESSION_PROGRAM)[0];
+
+async function createSession(owner: Keypair, signer: Keypair, validUntil: bigint) {
+  const token = sessionPda(signer.publicKey, owner.publicKey);
+  const until = Buffer.alloc(8);
+  until.writeBigInt64LE(validUntil);
+  const data = Buffer.concat([disc("create_session_v2"), Buffer.from([1, 0]), Buffer.from([1]), until, Buffer.from([0])]);
+  const sig = await sendAndConfirmTransaction(conn, new Tx().add(new TransactionInstruction({
+    programId: SESSION_PROGRAM,
+    keys: [
+      { pubkey: token, isSigner: false, isWritable: true },
+      { pubkey: signer.publicKey, isSigner: true, isWritable: true },
+      { pubkey: owner.publicKey, isSigner: true, isWritable: true },
+      { pubkey: owner.publicKey, isSigner: true, isWritable: false },
+      { pubkey: program.programId, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+    data,
+  })), [owner, signer], { commitment: "confirmed" });
+  return { token, sig };
+}
+
+async function revokeSession(owner: Keypair, token: PublicKey) {
+  return sendAndConfirmTransaction(conn, new Tx().add(new TransactionInstruction({
+    programId: SESSION_PROGRAM,
+    keys: [
+      { pubkey: token, isSigner: false, isWritable: true },
+      { pubkey: owner.publicKey, isSigner: false, isWritable: true }, // fee_payer (rent back)
+      { pubkey: owner.publicKey, isSigner: true, isWritable: false }, // authority
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+    data: disc("revoke_session_v2"),
+  })), [owner], { commitment: "confirmed" });
+}
+
+const perAs = (k: Keypair) =>
+  perConnection({ publicKey: k.publicKey, signMessage: async (m) => nacl.sign.detached(m, k.secretKey) }, process.env.MAGIC_TEE_RPC_URL ?? "https://devnet-tee.magicblock.app");
+
+/** A session-signed write through the signer's own TEE connection; the result is read back by the owner. */
+async function sessionWrite(erS: Connection, erOwner: Connection, round: PublicKey, owner: Keypair, s: Keypair, token: PublicKey, cells: number[]) {
+  const rec = await getMyShot(erOwner, round, owner.publicKey);
+  if (!rec) throw new Error("record not visible to its owner");
+  const revision = rec.revision + 1;
+  const t = await buildReplaceShots({ per: erS, round, owner: owner.publicKey, signer: s.publicKey, revision, cells, sessionToken: token, network: "devnet" } as any);
+  const sig = await erS.sendRawTransaction(signTemplate(t, [s]).serialize(), { skipPreflight: true });
+  for (let i = 0; i < 100; i++) {
+    const st = (await erS.getSignatureStatuses([sig])).value[0];
+    if (st?.err) {
+      const code = Number(JSON.stringify(st.err).match(/"Custom":(\d+)/)?.[1] ?? NaN);
+      return { accepted: false, sig, error: Number.isNaN(code) ? JSON.stringify(st.err) : errorName(code) ?? `Custom ${code}` };
+    }
+    const after = await getMyShot(erOwner, round, owner.publicKey);
+    if (after && after.revision === revision && after.cells.join() === [...cells].sort((a, b) => a - b).join()) return { accepted: true, sig, revision };
+    await sleep(80);
+  }
+  return { accepted: false, sig, error: "no outcome within 8 s" };
+}
+
+async function live() {
+  const start = await prologue();
+  const ks = await players(3);
+  const [A, B, C] = ks as [Keypair, Keypair, Keypair];
+  const sOk = Keypair.generate();
+  const sLong = Keypair.generate();
+  await (await import("./devnet.ts")).transfer(A.publicKey, 20_000_000); // session token rent
+  if (!h.external) {
+    h.worker("worker", { KEEPER_AUTO_CREATE: "true" });
+    h.apiService();
+    h.gateway();
+  }
+  await h.apiReady();
+  const ready = await h.get("/health/ready");
+  log("health_ready", ready.data);
+  const { round, id } = await lobbyFrom(start);
+  const spec = spectator(h.api, id);
+  const files = ks.map((k, i) => h.keyFile(`p${i}`, k));
+  for (const f of files) await h.ok(["join", id, "--keypair", f]);
+  const r0 = await until("scheduled", async () => {
+    const r = await fetchRound(round);
+    return ("scheduled" in r.status || "cancelled" in r.status) && r;
+  }, 400_000, 1000);
+  assert("scheduled" in r0.status, `round scheduled (got ${phaseOf(r0)} ${r0.cancelReason})`);
+  const t0 = Number(r0.t0), tLock = Number(r0.tLock), tEnd = Number(r0.tEnd);
+  const rules = await accounts.rules.fetch(r0.rules);
+  const sym = (id: number) => {
+    const a = rules.rules.assets.find((x: any) => x.assetId === id);
+    return String.fromCharCode(...a.ticker.filter((c: number) => c));
+  };
+  log("scheduled", { round: id, rules_version: r0.rulesVersion, pair: [sym(r0.assetX), sym(r0.assetY)], t0, tLock, tEnd });
+
+  // Round-scoped session (valid_until = t_end) and one that would outlive the round.
+  const okTok = await createSession(A, sOk, BigInt(tEnd));
+  const longTok = await createSession(A, sLong, BigInt(tEnd + 30));
+  log("sessions", { round_scoped: okTok.sig, outliving: longTok.sig });
+  const [erA, erOk, erLong] = await Promise.all([perAs(A), perAs(sOk), perAs(sLong)]);
+
+  // B and C through the CLI (two revisions each: ack measured per revision).
+  const cliShots = Promise.all([
+    h.cli(["shoot", id, "--keypair", files[1]!, "--wait", "--cells", "30,50", "--cells", "40"]),
+    h.cli(["shoot", id, "--keypair", files[2]!, "--wait", "--cells", "10", "--cells", "11,70"]),
+  ]);
+  // A: session checks on the live TEE inside the window.
+  await waitUntil(t0, "t0");
+  await until("A armed", async () => (await getMyShot(erA, round, A.publicKey))?.armed && "armed", 10_000, 200);
+  // Owner write first (the window is 12 s), acknowledged by the SDK record-read path.
+  const rec = (await getMyShot(erA, round, A.publicKey))!;
+  const tpl = await buildReplaceShots({ per: erA, round, owner: A.publicKey, signer: A.publicKey, revision: rec.revision + 1, cells: [31, 49], network: "devnet" } as any);
+  const ownerAck = await sendShotAndAck(erA, signTemplate(tpl, [A]), { round, owner: A.publicKey, revision: rec.revision + 1, cells: [31, 49] });
+  log("owner_ack", { ack_ms: ownerAck.ackMs, send_ms: ownerAck.sendMs, revision: ownerAck.state.revision });
+  // Then the session checks on the live TEE, still inside the window.
+  const outliving = await sessionWrite(erLong, erA, round, A, sLong, longTok.token, [40]);
+  log("session_outliving_round", outliving);
+  const scoped = await sessionWrite(erOk, erA, round, A, sOk, okTok.token, [40, 41]);
+  log("session_round_scoped", scoped);
+  const revokeSig = await revokeSession(A, okTok.token);
+  await sleep(1500);
+  const revoked = await sessionWrite(erOk, erA, round, A, sOk, okTok.token, [42]);
+  log("session_after_revoke", { revoke: revokeSig, ...revoked });
+  const shots = await cliShots;
+
+  const r = await until("terminal", async () => {
+    const x = await fetchRound(round);
+    return ("finalized" in x.status || "cancelled" in x.status) && x;
+  }, 600_000, 2000);
+  await waitVaultAndShotsClosed(round, ks.map((k) => k.publicKey), 600_000).catch((e) => log("cleanup_wait", { error: String(e) }));
+  await until("spectator done", async () => spec.done && "ok", 60_000, 1000).catch(() => null);
+  await sleep(2000);
+  spec.close();
+
+  // ---- measurements
+  const msgs = spec.msgs.map((x) => x.m);
+  const ticks = msgs.filter((m) => m.type === "market.tick");
+  const invalid = msgs.filter((m) => !serverEvent(m)).length;
+  const firstProven = ticks.find((m) => m.data.baseline_proven);
+  const openEv = await accounts.evidence.fetch(getEvidencePda(round, 0));
+  const closeEv = await accounts.evidence.fetchNullable(getEvidencePda(round, 1));
+  const qualities: Record<string, number> = {};
+  for (const t of ticks) qualities[t.data.quality] = (qualities[t.data.quality] ?? 0) + 1;
+  const inWindow = ticks.filter((m) => m.data.phase === "active" || m.data.phase === "locked");
+  const coordsBeforeProven = ticks.filter((m) => !m.data.baseline_proven && (m.data.x.coordinate !== null || m.data.y.coordinate !== null)).length;
+  const liveTicks = ticks.filter((m) => m.data.quality === "LIVE");
+  const srcAges = liveTicks.flatMap((m) => [m.data.x.source_age_ms, m.data.y.source_age_ms]).filter((v: any) => typeof v === "number");
+  const verified = ticks.find((m) => m.data.quality === "VERIFIED_CLOSE");
+  const spanS = inWindow.length > 1 ? (Number(inWindow[inWindow.length - 1].server_time_ms) - Number(inWindow[0].server_time_ms)) / 1000 : 0;
+  const leaks = (() => {
+    const fin = msgs.findIndex((m) => m.type === "round.finalized" || m.type === "round.cancelled");
+    return msgs.slice(0, fin < 0 ? msgs.length : fin).filter((m) => /"(cells|revision|shots|shot_count|shot_counts)"/.test(JSON.stringify(m))).length;
+  })();
+  const cliAcks = shots.flatMap((s) => s.out.filter((x: any) => x.ack_ms !== undefined).map((x: any) => x.ack_ms as number));
+  const acks = [...cliAcks, ownerAck.ackMs];
+  const verify = (await h.ok(["verify", id]))[0];
+  const tx = await roundTransactions(round);
+  const report = {
+    round: id,
+    rules_version: r0.rulesVersion,
+    pair: [sym(r0.assetX), sym(r0.assetY)],
+    status: phaseOf(r),
+    cancel_reason: r.cancelReason,
+    opening: {
+      evidence_submitted_at_minus_t0_s: Number(openEv.submittedAt) - t0,
+      first_proven_tick_after_t0_ms: firstProven ? Number(firstProven.server_time_ms) - t0 * 1000 : null,
+    },
+    close: { evidence_submitted_at_minus_t_end_s: closeEv ? Number(closeEv.submittedAt) - tEnd : null },
+    stream: {
+      messages: msgs.length,
+      schema_invalid: invalid,
+      ticks: ticks.length,
+      qualities,
+      sources: [...new Set(ticks.map((m) => m.data.source))],
+      coordinates_before_verified_baseline: coordsBeforeProven,
+      live_source_age_ms: srcAges.length ? { n: srcAges.length, p50: pct(srcAges, 0.5), p95: pct(srcAges, 0.95), max: Math.max(...srcAges) } : null,
+      window_tick_rate_hz: spanS ? +(inWindow.length / spanS).toFixed(2) : 0,
+      verified_close: verified ? { x: verified.data.x.coordinate, y: verified.data.y.coordinate, chain_x: r.x.toString(), chain_y: r.y.toString() } : null,
+      shot_fields_before_close: leaks,
+    },
+    per_ack_ms: { n: acks.length, values: acks, p50: pct(acks, 0.5), p95: pct(acks, 0.95), max: Math.max(...acks) },
+    sessions: { outliving_round: outliving, round_scoped: scoped, after_revoke: revoked },
+    cli_shot_exit_codes: shots.map((s) => s.code),
+    events: tx.events,
+    verify: { ok: verify.ok, incomplete: verify.incomplete },
+  };
+  log("live_report", report);
+  assert("finalized" in r.status, `finalized (got ${phaseOf(r)} ${r.cancelReason})`);
+  assert(invalid === 0 && leaks === 0, "stream schema-valid, nothing about shots before close");
+  assert(coordsBeforeProven === 0, "no coordinate before the verified opening");
+  assert(!!verified && verified.data.x.coordinate === r.x.toString() && verified.data.y.coordinate === r.y.toString(), "VERIFIED_CLOSE equals the program's coordinate");
+  assert(!outliving.accepted && outliving.error === "UnauthorizedSession", "a session outliving the round is refused on the live TEE");
+  assert(scoped.accepted, "a round-scoped session writes");
+  assert(!revoked.accepted, "a revoked session cannot write again");
+  assert(shots.every((s) => s.code === 0), "CLI shots accepted");
+  assert(verify.ok && verify.incomplete.length === 0, "proof bundle verifies");
+}
+
 // ------------------------------------------------------------------ main
 
-const run: Record<string, () => Promise<void>> = { recovery, prep, oracle, load };
+const run: Record<string, () => Promise<void>> = { recovery, prep, oracle, load, live };
 if (!run[scenario]) {
-  console.error("usage: devnet-step8 <recovery|prep|oracle|load>");
+  console.error("usage: devnet-step8 <recovery|prep|oracle|load|live>");
   process.exit(2);
 }
 try {

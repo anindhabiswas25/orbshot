@@ -167,6 +167,8 @@ export interface ProofBundle {
   seats: SeatProof[];
   gross_lamports: string;
   claimed_lamports: string;
+  /** COMPLETE, or PROOF_INCOMPLETE when anything in `incomplete` is missing. */
+  proof_status?: "COMPLETE" | "PROOF_INCOMPLETE";
   /** Inputs the server could not provide (e.g. archive missing). */
   incomplete: string[];
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orbshot.dev/schemas/ws.schema.json",
-  "title": "Orbshot public WebSocket protocol v1 (PRD \u00a712.3)",
+  "title": "Orbshot public WebSocket protocol v1 (PRD \u00a712.3); MarketTick schema_version 2 (ORB-ENG-002 \u00a76.2, \u00a710)",
   "description": "No private predictions or opponent shot counts before close.",
   "$defs": {
     "ClientMessage": {
@@ -313,11 +313,15 @@
       "type": "object",
       "required": [
         "asset_id",
+        "symbol",
         "mantissa",
         "exponent",
         "coordinate",
+        "return_ppb",
+        "cell_step_ppb",
         "source_slot",
         "source_timestamp_us",
+        "source_age_ms",
         "received_ms",
         "age_ms"
       ],
@@ -325,6 +329,10 @@
       "properties": {
         "asset_id": {
           "type": "integer"
+        },
+        "symbol": {
+          "type": "string",
+          "maxLength": 8
         },
         "mantissa": {
           "$ref": "common.schema.json#/$defs/I64String"
@@ -342,35 +350,83 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Micro-cells against the verified opening; null before t0, until the baseline is verified, or outside the v1 domain"
         },
-        "source_slot": {
+        "return_ppb": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/I64String"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "trunc((price - open) * 1e9 / open) against the verified opening, else null"
+        },
+        "cell_step_ppb": {
           "$ref": "common.schema.json#/$defs/U64String"
         },
+        "source_slot": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ER slot of the write (MagicBlock source only)"
+        },
         "source_timestamp_us": {
-          "type": "null",
-          "description": "The devnet ER feed's publish time is not maintained, so no source timestamp is published (never synthesized). Age is from receipt."
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/U64String"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Source update time (Pyth feedUpdateTimestamp). Null when the source has none (MagicBlock ER): never synthesized from receipt time."
+        },
+        "source_age_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "now - source time on the gateway's synced clock; null when unknown. Distinct from age_ms."
         },
         "received_ms": {
           "$ref": "common.schema.json#/$defs/U64String"
         },
         "age_ms": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Receipt age at publish"
         }
       }
     },
     "MarketTick": {
       "type": "object",
       "required": [
+        "schema_version",
         "x",
         "y",
         "quality",
+        "quality_reasons",
+        "source",
         "baseline_proven",
+        "baseline_evidence_hash",
+        "coordinate_status",
+        "pair_skew_ms",
+        "observed_at_ms",
         "phase"
       ],
       "additionalProperties": false,
       "properties": {
+        "schema_version": {
+          "const": 2
+        },
         "x": {
           "$ref": "#/$defs/AxisTick"
         },
@@ -378,16 +434,66 @@
           "$ref": "#/$defs/AxisTick"
         },
         "quality": {
+          "$ref": "common.schema.json#/$defs/MarketQuality"
+        },
+        "quality_reasons": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "axis_missing",
+              "receipt_stale",
+              "source_stale",
+              "no_source_timestamp",
+              "clock_skew",
+              "pair_skew",
+              "mixed_sources",
+              "baseline_not_verified",
+              "awaiting_close_evidence",
+              "round_cancelled"
+            ]
+          }
+        },
+        "source": {
           "enum": [
-            "LIVE",
-            "DEGRADED",
-            "STALE",
-            "UNAVAILABLE"
-          ]
+            "pyth_pro",
+            "magicblock_er",
+            "signed_close"
+          ],
+          "description": "Where both axes of this tick come from (never mixed)"
         },
         "baseline_proven": {
           "type": "boolean",
-          "description": "Opening snapshot accepted on-chain; until then coordinates use a provisional baseline"
+          "description": "Opening snapshot accepted on-chain. Until then there is no coordinate (no provisional baseline)."
+        },
+        "baseline_evidence_hash": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Hash32Hex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "payload_hash of the accepted opening evidence"
+        },
+        "coordinate_status": {
+          "enum": [
+            "indicative",
+            "verified_close",
+            "unavailable"
+          ],
+          "description": "verified_close only after the signed close is accepted on-chain"
+        },
+        "pair_skew_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "|source time x - source time y|; null when unknown"
+        },
+        "observed_at_ms": {
+          "$ref": "common.schema.json#/$defs/U64String"
         },
         "phase": {
           "enum": [
@@ -397,7 +503,190 @@
             "ended"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "An ER tick has no source time and no source age (never synthesized)",
+          "if": {
+            "properties": {
+              "source": {
+                "const": "magicblock_er"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "x": {
+                "properties": {
+                  "source_timestamp_us": {
+                    "type": "null"
+                  },
+                  "source_age_ms": {
+                    "type": "null"
+                  }
+                },
+                "type": "object"
+              },
+              "y": {
+                "properties": {
+                  "source_timestamp_us": {
+                    "type": "null"
+                  },
+                  "source_age_ms": {
+                    "type": "null"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "description": "LIVE only from the Pyth Pro stream with known source times",
+          "if": {
+            "properties": {
+              "quality": {
+                "const": "LIVE"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "x": {
+                "properties": {
+                  "source_timestamp_us": {
+                    "type": "string"
+                  },
+                  "source_age_ms": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "y": {
+                "properties": {
+                  "source_timestamp_us": {
+                    "type": "string"
+                  },
+                  "source_age_ms": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "description": "No coordinate until the opening is verified",
+          "if": {
+            "properties": {
+              "baseline_proven": {
+                "const": false
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "x": {
+                "properties": {
+                  "coordinate": {
+                    "type": "null"
+                  },
+                  "return_ppb": {
+                    "type": "null"
+                  }
+                },
+                "type": "object"
+              },
+              "y": {
+                "properties": {
+                  "coordinate": {
+                    "type": "null"
+                  },
+                  "return_ppb": {
+                    "type": "null"
+                  }
+                },
+                "type": "object"
+              },
+              "coordinate_status": {
+                "const": "unavailable"
+              },
+              "baseline_evidence_hash": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "description": "BASELINE_PENDING carries no coordinate",
+          "if": {
+            "properties": {
+              "quality": {
+                "const": "BASELINE_PENDING"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "coordinate_status": {
+                "const": "unavailable"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "description": "verified_close if and only if VERIFIED_CLOSE, from the signed close",
+          "if": {
+            "properties": {
+              "quality": {
+                "const": "VERIFIED_CLOSE"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "coordinate_status": {
+                "const": "verified_close"
+              },
+              "source": {
+                "const": "signed_close"
+              },
+              "baseline_proven": {
+                "const": true
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "coordinate_status": {
+                "enum": [
+                  "indicative",
+                  "unavailable"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "pyth_pro",
+                  "magicblock_er"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
     },
     "RoundPhaseData": {
       "type": "object",
@@ -457,13 +746,7 @@
       "additionalProperties": false,
       "properties": {
         "quality": {
-          "enum": [
-            "LIVE",
-            "DEGRADED",
-            "STALE",
-            "UNAVAILABLE",
-            "BASELINE_PENDING"
-          ]
+          "$ref": "common.schema.json#/$defs/MarketQuality"
         }
       }
     },

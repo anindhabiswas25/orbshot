@@ -1,0 +1,155 @@
+{
+  "schema": "orbshot.baseline.v1",
+  "at": "2026-12-15T16:04:10.269Z",
+  "git": {
+    "commit": "309349711781f5f15eabd2a747c830c1df17d3de",
+    "branch": "main",
+    "dirty": true,
+    "changed_paths": [
+      "gitignore",
+      "docs/step8/load.json",
+      "infra/compose/docker-compose.yml",
+      "infra/prometheus/alerts.yml",
+      "packages/cli/src/main.ts",
+      "packages/contracts/schemas/common.schema.json",
+      "packages/contracts/schemas/domain.schema.json",
+      "packages/contracts/schemas/ws.schema.json",
+      "packages/contracts/test/contracts.test.ts",
+      "packages/sdk/src/client/index.ts",
+      "packages/sdk/src/market.ts",
+      "packages/sdk/src/proof.ts",
+      "packages/sdk/test/market.test.ts",
+      "pnpm-lock.yaml",
+      "programs/orbshot/src/instructions/shots.rs",
+      "programs/orbshot/tests/step5.rs",
+      "scripts/package.json",
+      "scripts/src/devnet-step8.ts",
+      "scripts/src/harness.ts",
+      "services/api/src/app.ts",
+      "services/api/src/stream.ts",
+      "services/api/src/views.ts",
+      "services/api/test/api.test.ts",
+      "services/api/test/stream.test.ts",
+      "services/market-gateway/package.json",
+      "services/market-gateway/src/main.ts",
+      "services/market-gateway/src/metrics.ts",
+      "services/market-gateway/src/orb.ts",
+      "services/market-gateway/test/orb.test.ts",
+      "services/market-gateway/test/publish.test.ts",
+      "services/worker/package.json",
+      "services/worker/src/chain.ts",
+      "services/worker/src/coordinator.ts",
+      "services/worker/src/evidence.ts",
+      "services/worker/src/indexer.ts",
+      "services/worker/src/main.ts",
+      "services/worker/src/metrics.ts",
+      "services/worker/src/plan.ts",
+      "services/worker/src/tx.ts",
+      "services/worker/test/plan.test.ts",
+      "services/worker/test/recovery.test.ts",
+      ".dockerignore",
+      "Orbshot_Backend_Blockchain_Completion_PRD.md",
+      "deployments/rules-v3.devnet.json",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/OPERATIONS.md",
+      "docs/calibration/manifest-v2-pyth.json",
+      "docs/step8/live.json",
+      "docs/verification/",
+      "infra/docker/",
+      "infra/ops/",
+      "migrations/0003_rebroadcast.sql",
+      "scripts/calibrate_pyth.py",
+      "scripts/src/baseline.ts",
+      "scripts/src/certify-assets.ts",
+      "services/market-gateway/src/pyth.ts",
+      "services/worker/src/archive.ts",
+      "services/worker/src/pause.ts",
+      "services/worker/src/verify-archive.ts",
+      "services/worker/test/archive.test.ts"
+    ]
+  },
+  "toolchain": {
+    "node": "v24.21.0",
+    "pnpm": "11.17.0",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "anchor": "anchor-cli 1.2.2",
+    "solana": "solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)",
+    "python": "Python 3.12.3",
+    "docker": "Docker version 29.5.2, build 79eb04c"
+  },
+  "hashes": {
+    "pnpm-lock.yaml": "2117559bf28f6ce81b0fd47d2b9e18223e33bc72104cd00ae7ece5e007eff5e6",
+    "Cargo.lock": "d14edf5cfdf0bbb5fc028cb7443d95cd8cb33ae54e0a20fa8833ecd405be0e14",
+    "idl": "e6885782fa8479d26f0596cf2e5ee6dddd666bdaf58c347e38598fc1f60c99f6",
+    "target/idl/orbshot.json": "e6885782fa8479d26f0596cf2e5ee6dddd666bdaf58c347e38598fc1f60c99f6",
+    "openapi": "da586cbbf9ff74f561946b3d27ba91cf8571626e8b3f598719c716599d844d59",
+    "scoring_vectors": "db0a380d94419ace97b77409951dc1fd944584ad74020d245f2ed6447331abc6"
+  },
+  "network": {
+    "cluster": "devnet",
+    "genesis_hash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+  },
+  "program": {
+    "id": "7sLK3cgx5uFiBTUzpba3jAbnw73JnADz2xJ1iKKLhZFh",
+    "program_data": "BwPCCTJbJf4bzCCedb3xVTniGtARuaQhhQ1vnXsru9zk",
+    "upgrade_authority": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL",
+    "last_deployed_slot": "533382321",
+    "data_len": 735592,
+    "local_build_sha256": "3b77bba8413b370ad53ec00f6fc1fb1136d7b20a1a6fab19f814d0b06d4d9428",
+    "local_build_bytes": 735592,
+    "deployed_sha256": "3b77bba8413b370ad53ec00f6fc1fb1136d7b20a1a6fab19f814d0b06d4d9428",
+    "deployed_tail_zero": true,
+    "build_equals_deployed": true
+  },
+  "config": {
+    "pda": "CHPXdnEm3i7sofcPJ9DdADj9aT4ofud8sTJQTvDUFWuV",
+    "admin": "EEbBPM1ZujtZ2CybpcFewVg3nW2zinfH3TYCQCZ1V8oL",
+    "pending_admin": "11111111111111111111111111111111",
+    "paused": false,
+    "active_rules_version": 3,
+    "active_round": "8tLvMk7Fq2sFP55ytKQQo5eraUtaoMT75kySeadZ5jWg",
+    "next_round_id": "68"
+  },
+  "rules": [
+    {
+      "version": 1,
+      "pda": "7N7tm1m3ou6eFdA2bdqwDMVrqhj7kPR8BdXEKeXyGS9i",
+      "config_hash": "dd6811a83f6739af1e1fd6fae7c73d5ba2face1c678abc0738a590fecd81444d",
+      "assets": [
+        "BTC(1):297000",
+        "ETH(2):285000",
+        "SOL(6):290000"
+      ],
+      "manifest": "deployments/rules-v1.devnet.json",
+      "manifest_sha256": "b86c98ef931239ac3688289a0e8633499959d79ca417f2d0f4fb941788c4187c"
+    },
+    {
+      "version": 2,
+      "pda": "6sConhzucZsNeh4cNX4bLidoQqmx5CvS3XMHTmE2iUDb",
+      "config_hash": "ef255412c5157e78e8e3052cd71921b2eee1fdb3a0ea9c83de19e040b88a0719",
+      "assets": [
+        "BTC(1):297000",
+        "ETH(2):285000",
+        "SOL(6):290000"
+      ],
+      "manifest": "deployments/rules-v2.devnet.json",
+      "manifest_sha256": "5bb3672787a9523684084b9c330fc1f7fff00c526768d153148927ed536dcd0d"
+    },
+    {
+      "version": 3,
+      "pda": "7fojoFd14JjHeHKP8VFuDRNgxaX6UVwubD6UB6jArgE2",
+      "config_hash": "70055152f3319f0fec9b48b8cbe3b438651cb4f96a56b068c5a4ddf2ab441cb7",
+      "assets": [
+        "BTC(1):242000",
+        "ETH(2):234000",
+        "SOL(6):234000",
+        "DOGE(13):232000",
+        "XRP(14):221000",
+        "BNB(15):207000"
+      ],
+      "manifest": "deployments/rules-v3.devnet.json",
+      "manifest_sha256": "0bc12489f2637a4b049db990b266245ec0ed4b7e8663988f149028b6532dcb37"
+    }
+  ]
+}

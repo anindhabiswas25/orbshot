@@ -87,11 +87,19 @@ class Peer {
   }
 }
 
+/** A gateway MarketTick v2: BASELINE_PENDING (no coordinate) until the opening is proven. */
 const tick = (baseline_proven: boolean, mantissa = "10000000000000") => {
   const axis = (asset_id: number) => ({
-    asset_id, mantissa, exponent: -8, coordinate: "0", source_slot: "5", source_timestamp_us: null, received_ms: "1800000105000", age_ms: 10,
+    asset_id, symbol: asset_id === 1 ? "BTC" : "SOL", mantissa, exponent: -8, coordinate: baseline_proven ? "0" : null,
+    return_ppb: baseline_proven ? "0" : null, cell_step_ppb: "200000", source_slot: null, source_timestamp_us: "1800000104900000",
+    source_age_ms: 100, received_ms: "1800000105000", age_ms: 10,
   });
-  return { x: axis(1), y: axis(3), quality: "LIVE", baseline_proven, phase: "active" };
+  return {
+    schema_version: 2, x: axis(1), y: axis(3), quality: baseline_proven ? "LIVE" : "BASELINE_PENDING",
+    quality_reasons: baseline_proven ? [] : ["baseline_not_verified"], source: "pyth_pro", baseline_proven,
+    baseline_evidence_hash: baseline_proven ? "ab".repeat(32) : null, coordinate_status: baseline_proven ? "indicative" : "unavailable",
+    pair_skew_ms: 0, observed_at_ms: "1800000105000", phase: "active",
+  };
 };
 const notify = (t: unknown) => db.query("select pg_notify('orb_market', $1)", [JSON.stringify({ round_id: "10", tick: t })]);
 const seqs = (ms: Envelope[]) => ms.filter((m) => m.round_id !== null && m.type !== "error").map((m) => BigInt(m.seq));

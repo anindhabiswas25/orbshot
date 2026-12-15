@@ -2,7 +2,7 @@
 
 Status: **in progress.** This file covers `close_shot`, rules v2 and the T17/T24 devnet gates. T23 is below. See also [SECURITY.md](SECURITY.md) and [OBSERVABILITY.md](OBSERVABILITY.md). The release bundle (manifest, test report, public proof bundle, known limitations, T25, G1–G7 sign-off) is still open.
 
-Run any gate with `pnpm --filter @orbshot/scripts devnet-step8 -- <recovery|prep|oracle|load>`. Each one writes `docs/step8/<scenario>.json`.
+Run any gate with `pnpm --filter @orbshot/scripts devnet-step8 -- <recovery|prep|oracle|load|live>`. Each one writes `docs/step8/<scenario>.json`. `live` (ORB-ENG-002) and the follow-up work are summarised in [`../verification/closure-matrix.md`](../verification/closure-matrix.md); `load.json` and `live.json` were re-run on 2026-12-15 against rules v3.
 
 ## Program upgrade: `close_shot`
 

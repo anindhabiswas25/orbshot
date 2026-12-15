@@ -107,6 +107,15 @@ test("ready round: open evidence at t0, seal by the PER clock, close evidence at
     "seal_and_return:2",
     "submit_close",
   ]);
+  // The processed Clock reaches t0 before the confirmed block time does:
+  // evidence goes out on it (the program's own clock guard is the authority).
+  assert.deepEqual(kinds(planRound(s, { ...at(T0 - 2), baseProcessed: T0 })), ["submit_open"]);
+  assert.deepEqual(kinds(planRound(s, { ...at(T0 - 2), baseProcessed: T0 - 1 })), []);
+  // It never delays anything the confirmed time already allows.
+  assert.deepEqual(kinds(planRound(s, { ...at(T0), baseProcessed: T0 - 3 })), ["submit_open"]);
+  // Planned at the wall-clock boundary (the job waits for the base Clock itself).
+  assert.deepEqual(kinds(planRound(s, { ...at(T0 - 2), wall: T0 + 0.2 })), ["submit_open"]);
+  assert.deepEqual(kinds(planRound(s, { ...at(T0 - 2), wall: T0 - 0.2 })), []);
 });
 
 test("settling: reveal returned records, score once the orb exists, then finalize", () => {

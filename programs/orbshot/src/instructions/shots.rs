@@ -328,11 +328,18 @@ pub struct ReplaceShots<'info> {
 
 /// PRD §7.3: the owning wallet, or a SessionTokenV2 scoped to this program,
 /// this wallet and this signer, unexpired and short-lived.
+///
+/// Round scope (ORB-ENG-002 §7): the token must expire no later than this
+/// round's `t_end`. Rounds never overlap (one active round; the next round's
+/// t0 is after this round's t_end), so a token usable here is expired before
+/// any other round accepts input: a leaked or reused session key cannot write
+/// a later round's record.
 pub fn authorize_owner_or_session(
     signer: &Pubkey,
     owner: Pubkey,
     token: Option<&Account<SessionTokenV2>>,
     now: i64,
+    round_end: i64,
 ) -> Result<()> {
     if *signer == owner {
         return Ok(());
@@ -348,6 +355,7 @@ pub fn authorize_owner_or_session(
     require_keys_eq!(token.session_signer, *signer, OrbshotError::UnauthorizedSession);
     require!(now < token.valid_until, OrbshotError::UnauthorizedSession);
     require!(token.valid_until - now <= MAX_SESSION_SECONDS, OrbshotError::UnauthorizedSession);
+    require!(token.valid_until <= round_end, OrbshotError::UnauthorizedSession);
     Ok(())
 }
 
@@ -375,6 +383,7 @@ pub fn replace_shots_handler(ctx: Context<ReplaceShots>, revision: u32, cells: V
         shot.wallet,
         ctx.accounts.session_token.as_ref(),
         clock.unix_timestamp,
+        shot.t_end,
     )?;
     require!(
         shot.t0 <= clock.unix_timestamp && clock.unix_timestamp < shot.t_lock,

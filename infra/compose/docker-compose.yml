@@ -1,10 +1,43 @@
-# Local dependencies for the services (PRD §14.3 step 4). Bound to localhost.
-# The password comes from the gitignored repo-root .env:
+# Orbshot devnet deployment (PRD §14.3, ORB-ENG-002 §11). Bound to localhost.
+#
+# Dependencies only (local development):
 #   docker compose --env-file .env -f infra/compose/docker-compose.yml up -d
+# Full stack (migration job, worker, API, market gateway):
+#   docker compose --env-file .env -f infra/compose/docker-compose.yml --profile app up -d --build
+# Prometheus (host networking, scrapes the loopback /metrics ports):
+#   ... --profile observability up -d
+#
+# Secrets are files mounted read-only at /run/secrets (never in an image or
+# an env var): the keeper and sponsor keypairs and the API token key. Every
+# service refuses to start off devnet (genesis pinned).
 name: orbshot
+
+x-app: &app
+  restart: unless-stopped
+  init: false
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 30s
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+  environment: &app-env
+    ORB_NETWORK: devnet
+    SOLANA_RPC_URL: ${SOLANA_RPC_URL:?set SOLANA_RPC_URL in .env}
+    DATABASE_URL: postgres://orbshot:${ORB_PG_PASSWORD}@postgres:5432/orbshot
+    MAGIC_ER_RPC_URL: ${MAGIC_ER_RPC_URL:-https://devnet.magicblock.app}
+    MAGIC_ER_WS_URL: ${MAGIC_ER_WS_URL:-wss://devnet.magicblock.app}
+    MAGIC_TEE_RPC_URL: ${MAGIC_TEE_RPC_URL:-https://devnet-tee.magicblock.app/}
+  depends_on:
+    postgres: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: orbshot
       POSTGRES_USER: orbshot
@@ -17,6 +50,97 @@ services:
       test: ["CMD-SHELL", "pg_isready -U orbshot -d orbshot"]
       interval: 5s
       retries: 10
+
+  # One-shot: apply pending migrations, then exit 0 (the services wait for it).
+  migrate:
+    profiles: [app]
+    image: orbshot-worker:${ORB_IMAGE_TAG:-local}
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: worker } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/migrate.ts"]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgres://orbshot:${ORB_PG_PASSWORD}@postgres:5432/orbshot
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  worker:
+    <<: *app
+    profiles: [app]
+    image: orbshot-worker:${ORB_IMAGE_TAG:-local}
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: worker } }
+    environment:
+      <<: *app-env
+      PYTH_API_KEY: ${PYTH_API_KEY:-}
+      KEEPER_KEYPAIR_SECRET_REF: /run/secrets/keeper_keypair
+      SPONSOR_KEYPAIR_SECRET_REF: /run/secrets/sponsor_keypair
+      KEEPER_AUTO_CREATE: ${KEEPER_AUTO_CREATE:-true}
+      KEEPER_AUTO_CLAIM: ${KEEPER_AUTO_CLAIM:-true}
+      KEEPER_EXECUTE: ${KEEPER_EXECUTE:-true}
+      PROOF_DIR: /app/var/proofs
+      WORKER_METRICS_HOST: 0.0.0.0
+    secrets: [keeper_keypair, sponsor_keypair]
+    volumes:
+      - proofs:/app/var/proofs
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9464/metrics').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    deploy:
+      resources: { limits: { cpus: "1.0", memory: 768M } }
+
+  api:
+    <<: *app
+    profiles: [app]
+    image: orbshot-api:${ORB_IMAGE_TAG:-local}
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: api } }
+    environment:
+      <<: *app-env
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://127.0.0.1:8080}
+      API_ORIGIN_ALLOWLIST: ${API_ORIGIN_ALLOWLIST:-}
+      API_AUTH_SECRET_REF: /run/secrets/api_auth_secret
+      API_METRICS_HOST: 0.0.0.0
+      PROOF_DIR: /app/var/proofs
+    secrets: [api_auth_secret]
+    volumes:
+      - proofs:/app/var/proofs:ro
+    ports:
+      # Put TLS termination (and the origin allowlist) in front of this.
+      - "127.0.0.1:${API_PUBLISH_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources: { limits: { cpus: "1.0", memory: 512M } }
+
+  market-gateway:
+    <<: *app
+    profiles: [app]
+    image: orbshot-market-gateway:${ORB_IMAGE_TAG:-local}
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: market-gateway } }
+    environment:
+      <<: *app-env
+      PYTH_API_KEY: ${PYTH_API_KEY:-}
+      GATEWAY_METRICS_HOST: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9466/metrics').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources: { limits: { cpus: "0.5", memory: 384M } }
+
   # Optional: `--profile observability up -d`. Host networking so it can reach
   # the services' loopback-only /metrics ports; UI on 127.0.0.1:9090.
   prometheus:
@@ -27,5 +151,12 @@ services:
     volumes:
       - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ../prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+secrets:
+  keeper_keypair: { file: "${ORB_SECRETS_DIR:-../../keys}/keeper-keypair.json" }
+  sponsor_keypair: { file: "${ORB_SECRETS_DIR:-../../keys}/sponsor-keypair.json" }
+  api_auth_secret: { file: "${ORB_SECRETS_DIR:-../../keys}/api-auth.secret" }
+
 volumes:
   pgdata:
+  proofs:

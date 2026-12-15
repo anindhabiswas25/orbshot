@@ -54,6 +54,32 @@ groups:
         annotations:
           summary: "Market stream stale for more than 2 s during an active round."
 
+      - alert: BaselineLate
+        # ORB-ENG-002 §6.3: no coordinate until the signed t0 opening is
+        # accepted on base. Target <= 1 s after t0; measured ~1-2 s (devnet
+        # Clock trails wall time). Sustained pending means evidence trouble.
+        expr: max(orbshot_market_quality{quality="BASELINE_PENDING"}) == 1 and max(orbshot_market_phase{phase="active"}) == 1
+        for: 3s
+        labels: { severity: warning }
+        annotations:
+          summary: "Opening baseline still unverified 3 s into the input window (no orb shown)."
+
+      - alert: MarketNotLive
+        # Fell back to the MagicBlock ER feed (no source timestamps): the
+        # stream is labeled INDICATIVE. Usually the Pyth Pro stream is down.
+        expr: max(orbshot_market_quality{quality="INDICATIVE"}) == 1 and max(orbshot_market_phase{phase=~"pre_start|active|locked"}) == 1
+        for: 10s
+        labels: { severity: warning }
+        annotations:
+          summary: "Live market is INDICATIVE (no verified source age) for over 10 s."
+
+      - alert: SourceAgeHigh
+        expr: max(orbshot_market_source_age_ms) > 1000
+        for: 5s
+        labels: { severity: warning }
+        annotations:
+          summary: "Published tick source age above 1 s (publisher age, not receipt age)."
+
       - alert: IndexLag
         expr: orbshot_index_staleness_seconds > 60
         for: 1m

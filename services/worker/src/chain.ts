@@ -1,6 +1,6 @@
 // Chain access: config validation, keys, PDAs and the RoundView read.
 import anchor from "@coral-xyz/anchor";
-import { Connection, Keypair, PublicKey, type AccountInfo, type Commitment } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBKEY, type AccountInfo, type Commitment } from "@solana/web3.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { decodeProgramEvents, cancelledEntitlement, finalizedEntitlement } from "@orbshot/sdk";
@@ -166,6 +166,12 @@ export class Chain {
   async baseTime(): Promise<number> {
     const slot = await this.conn.getSlot("confirmed");
     return (await this.conn.getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
+  }
+
+  /** Clock sysvar unix_timestamp at processed commitment (null if unreadable). */
+  async baseClockProcessed(): Promise<number | null> {
+    const a = await this.conn.getAccountInfo(SYSVAR_CLOCK_PUBKEY, "processed").catch(() => null);
+    return a && a.data.length >= 40 ? Number(a.data.readBigInt64LE(32)) : null;
   }
 
   /**

@@ -7,6 +7,10 @@
 //      is read first. Only a signature that failed, or whose blockhash
 //      expired (block height > lastValidBlockHeight, so it can never land),
 //      allows a new attempt, and only after chain state was re-read.
+//   4. while a signature is still pending inside its blockhash window, the
+//      identical signed bytes are re-broadcast (`rebroadcast`). Same
+//      signature, so it executes at most once; this only recovers packets
+//      the network dropped, which otherwise cost a full blockhash lifetime.
 import { type Connection, type Keypair, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import anchor from "@coral-xyz/anchor";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -58,13 +62,30 @@ function crashHook(action: string) {
   process.kill(process.pid, "SIGKILL");
 }
 
+/** A base blockhash younger than this is reused (it stays valid ~60 s). */
+const BLOCKHASH_REUSE_MS = 5_000;
+
 export class Sender {
+  private bh: { blockhash: string; lastValidBlockHeight: number; at: number } | null = null;
+
   constructor(
     private db: Db,
     private net: Net,
     readonly layer: Layer,
     private names?: (code: number) => string | undefined,
   ) {}
+
+  /**
+   * Recent blockhash with its real lastValidBlockHeight. Base reuses one for
+   * a few seconds (saves a round trip per send; validity is still tracked per
+   * attempt). ER slots are ~10 ms, so ER always fetches fresh.
+   */
+  private async blockhash() {
+    if (this.layer === "base" && this.bh && Date.now() - this.bh.at < BLOCKHASH_REUSE_MS) return this.bh;
+    const b = await this.net.getLatestBlockhash("confirmed");
+    this.bh = { ...b, at: Date.now() };
+    return b;
+  }
 
   async send(opts: {
     jobId: string | null;
@@ -73,21 +94,28 @@ export class Sender {
     ixs: TransactionInstruction[];
     payer: Keypair;
     signers?: Keypair[];
+    /** Base preflight bank (default: the connection's, confirmed). */
+    preflightCommitment?: "processed" | "confirmed";
   }): Promise<string> {
-    const { blockhash, lastValidBlockHeight } = await this.net.getLatestBlockhash("confirmed");
+    const { blockhash, lastValidBlockHeight } = await this.blockhash();
     const tx = new Transaction({ feePayer: opts.payer.publicKey, blockhash, lastValidBlockHeight }).add(...opts.ixs);
     tx.sign(opts.payer, ...(opts.signers ?? []));
     const signature = bs58.encode(tx.signature!);
     // (1) durable record before the network sees it
+    const raw = tx.serialize();
     await this.db.query(
-      `insert into tx_attempts (signature, job_id, round_pubkey, action, layer, blockhash, last_valid_height, status)
-       values ($1,$2,$3,$4,$5,$6,$7,'sent')`,
-      [signature, opts.jobId, opts.round, opts.action, this.layer, blockhash, lastValidBlockHeight],
+      `insert into tx_attempts (signature, job_id, round_pubkey, action, layer, blockhash, last_valid_height, status, raw_tx)
+       values ($1,$2,$3,$4,$5,$6,$7,'sent',$8)`,
+      [signature, opts.jobId, opts.round, opts.action, this.layer, blockhash, lastValidBlockHeight, raw],
     );
     if (opts.jobId) await this.db.query("update jobs set tx_sig = $2, updated_at = now() where id = $1", [opts.jobId, signature]);
     // (2) send; preflight on base surfaces program errors without landing
     try {
-      await this.net.sendRawTransaction(tx.serialize(), { skipPreflight: this.layer === "er", maxRetries: 0 });
+      await this.net.sendRawTransaction(raw, {
+        skipPreflight: this.layer === "er",
+        maxRetries: 0,
+        ...(opts.preflightCommitment ? { preflightCommitment: opts.preflightCommitment } : {}),
+      });
     } catch (e) {
       const code = errorCode(e, this.names);
       await this.mark(signature, "failed", code);
@@ -117,10 +145,29 @@ export class Sender {
     }
     const height = await this.net.getBlockHeight("confirmed");
     if (height > Number(row.last_valid_height)) {
+      this.bh = null; // never build a retry on a blockhash from before an expiry
       await this.mark(signature, "expired", null);
       return "expired";
     }
     return "pending";
+  }
+
+  /**
+   * Re-sends the exact signed bytes of a still-pending attempt whose
+   * blockhash has not expired. Never builds or signs anything new. Returns
+   * whether it was re-broadcast.
+   */
+  async rebroadcast(signature: string): Promise<boolean> {
+    const row = (await this.db.query("select raw_tx, last_valid_height, status from tx_attempts where signature = $1", [signature])).rows[0];
+    if (!row?.raw_tx || row.status !== "sent") return false;
+    if ((await this.net.getBlockHeight("confirmed")) > Number(row.last_valid_height)) return false;
+    try {
+      await this.net.sendRawTransaction(row.raw_tx, { skipPreflight: true, maxRetries: 0 });
+    } catch {
+      return false; // e.g. already processed: status decides on the next check
+    }
+    await this.db.query("update tx_attempts set broadcasts = broadcasts + 1, updated_at = now() where signature = $1", [signature]);
+    return true;
   }
 
   /** Waits for a signature to resolve (used for one-shot sends outside jobs). */

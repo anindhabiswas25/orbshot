@@ -7,8 +7,8 @@ import { PublicKey as PK } from "@solana/web3.js";
 import { errorName as sdkErrorName } from "@orbshot/sdk";
 import type { Chain } from "./chain.ts";
 import { alert, finishRounds, isPaused, resolveAlert, setPause, type Db } from "./db.ts";
-import { actionFailures, perClockSkew, txSent } from "./metrics.ts";
-import { archive, fetchSigned, PythAuthError, snapshotIxs } from "./evidence.ts";
+import { actionFailures, perClockSkew, rebroadcasts, txSent } from "./metrics.ts";
+import { archive, fetchSigned, Prefetcher, PythAuthError, snapshotIxs } from "./evidence.ts";
 import { backoff, lease, release, syncJobs, type Job } from "./jobs.ts";
 import { build, type RoundCtx } from "./actions.ts";
 import type { Per } from "./per.ts";
@@ -21,6 +21,8 @@ const log = (o: Record<string, unknown>) => console.log(logLine(o));
 
 /** A confirmed transaction whose effect still isn't visible after this long may be retried. */
 const CONFIRMED_GRACE_MS = 20_000;
+/** A signature still pending after this long is re-broadcast verbatim (dropped packets). */
+const REBROADCAST_AFTER_MS = 2_000;
 
 export class Coordinator {
   readonly tracked = new Set<string>();
@@ -29,6 +31,9 @@ export class Coordinator {
   readonly base: Sender;
   readonly er: Sender;
   lastClocks: Clocks = { base: 0, per: null };
+  private prefetch: Prefetcher;
+  /** Wall-clock ms of the next snapshot boundary that still needs evidence. */
+  private boundaries = new Map<string, number[]>();
 
   constructor(
     private db: Db,
@@ -45,6 +50,51 @@ export class Coordinator {
       getBlockHeight: async (c?: any) => (await per.connection()).getBlockHeight(c),
     } as Net;
     this.er = new Sender(db, erNet, "er", sdkErrorName);
+    this.prefetch = new Prefetcher(chain, (round) => {
+      this.wake();
+      void this.fastLane(round).catch((e) => log({ step: "fast_lane_error", round, error: String((e as Error).message ?? e).slice(0, 200) }));
+    });
+  }
+
+  /**
+   * Evidence just arrived for `round`: lease and run that round's due jobs
+   * now (the submit job among them, if planned) instead of after the next
+   * full tick. Leases are exclusive, so this never runs a job twice.
+   */
+  private async fastLane(round: string) {
+    if (!this.chain.cfg.execute || !this.ctx.has(round)) return;
+    const jobs = await lease(this.db, this.owner, 4, round);
+    await Promise.all(jobs.map((j) => this.execute(j, this.lastClocks)));
+  }
+
+  private waker: (() => void) | null = null;
+  /** Ends the current `sleep` early (evidence arrived: submit it now). */
+  wake() {
+    this.waker?.();
+  }
+  /** Loop sleep that `wake` can cut short. */
+  sleep(ms: number, stop: Promise<void>): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const t = setTimeout(done, ms);
+      function done() {
+        clearTimeout(t);
+        resolve();
+      }
+      this.waker = done;
+      void stop.then(done);
+    }).finally(() => (this.waker = null));
+  }
+
+  /**
+   * Loop delay: fast (KEEPER_FAST_TICK_MS) from just before a snapshot
+   * boundary until its evidence is on chain, so the opening lands within
+   * ~1-2 s of t0 instead of waiting for the next regular tick.
+   */
+  nextDelayMs(regularMs: number, fastMs = Number(process.env.KEEPER_FAST_TICK_MS ?? 200)): number {
+    const now = Date.now();
+    for (const list of this.boundaries.values())
+      for (const b of list) if (now >= b - 1_500 && now <= b + 30_000) return Math.min(regularMs, fastMs);
+    return regularMs;
   }
 
   /** Rebuild the tracked set from chain: rounds that still need anything. */
@@ -79,13 +129,14 @@ export class Coordinator {
   }
 
   async tick() {
-    const [baseNow, perNow, config, paused] = await Promise.all([
+    const [baseNow, baseProcessed, perNow, config, paused] = await Promise.all([
       this.chain.baseTime(),
+      this.chain.baseClockProcessed(),
       this.per.clock(),
       this.chain.fetchConfig(),
       isPaused(this.db),
     ]);
-    const clocks: Clocks = { base: baseNow, per: perNow };
+    const clocks: Clocks = { base: baseNow, per: perNow, wall: Date.now() / 1000, ...(baseProcessed !== null ? { baseProcessed } : {}) };
     if (perNow === null) perClockSkew.reset();
     else perClockSkew.set(perNow - baseNow);
     this.lastClocks = clocks;
@@ -125,10 +176,15 @@ export class Coordinator {
       perms = delegated.map((d) => (d ? (got[j++] ?? null) : null));
     }
     const view = this.chain.toView(roundKey, read, perms);
+    this.watchBoundaries(key, read.round, view);
     const actions = planRound(view, clocks, { autoClaim: this.chain.cfg.autoClaim });
     this.ctx.set(key, { ctx: { round: roundKey, data: read.round, wallets: read.wallets }, view });
     await syncJobs(this.db, key, actions);
     const terminal = phase === "finalized" || phase === "cancelled";
+    if (terminal) {
+      this.boundaries.delete(key);
+      this.prefetch.forget(key);
+    }
     if (terminal && !view.vaultExists && !view.seats.some((s) => s.shot !== "missing")) {
       this.tracked.delete(key);
       await finishRounds(this.db, [key]);
@@ -153,6 +209,10 @@ export class Coordinator {
         const sender = meta?.layer === "er" ? this.er : this.base;
         const st = await sender.status(job.tx_sig);
         if (st === "pending" || (st === "confirmed" && (meta?.ageMs ?? 0) < CONFIRMED_GRACE_MS)) {
+          // Still pending after a couple of seconds: the packet may have been
+          // dropped. Re-broadcast the same signed bytes (lands at most once).
+          if (st === "pending" && (meta?.ageMs ?? 0) > REBROADCAST_AFTER_MS && (await sender.rebroadcast(job.tx_sig)))
+            rebroadcasts.inc({ action: a.kind, layer: meta?.layer ?? "base" });
           await release(this.db, job, this.owner, { state: "sent", delayMs: 1000 });
           return;
         }
@@ -171,12 +231,17 @@ export class Coordinator {
         built = await build(this.chain, a, entry?.ctx ?? null);
       }
       const sender = built.layer === "er" ? this.er : this.base;
+      const snapshotAction = a.kind === "submit_open" || a.kind === "submit_close";
       const sig = await sender.send({
         jobId: job.id,
         round: job.round_pubkey,
         action: a.kind,
         ixs: built.ixs,
         payer: built.payer,
+        // Simulate against the newest bank: the confirmed one's Clock trails
+        // and would refuse on-time evidence as SnapshotTooEarly. The program's
+        // own `clock >= boundary` check still decides on chain.
+        ...(snapshotAction ? { preflightCommitment: "processed" as const } : {}),
       });
       txSent.inc({ action: a.kind, layer: built.layer });
       log({ step: "sent", round: job.round_pubkey, action: a.kind, seat: a.seat, seats: a.seats, layer: built.layer, sig });
@@ -189,26 +254,93 @@ export class Coordinator {
       const code = e instanceof SendError ? e.code : String((e as Error).message ?? e).slice(0, 200);
       actionFailures.inc({ action: a.kind });
       log({ step: "action_failed", round: job.round_pubkey, action: a.kind, seat: a.seat, attempts: job.attempts, error: code });
-      if (job.attempts >= 12) await alert(this.db, `stuck_${a.kind}`, "warning", `${a.kind} failing: ${code}`, job.round_pubkey);
-      await release(this.db, job, this.owner, { state: "pending", delayMs: backoff(job.attempts), error: code });
+      if (job.attempts >= 12 && code !== "SnapshotTooEarly")
+        await alert(this.db, `stuck_${a.kind}`, "warning", `${a.kind} failing: ${code}`, job.round_pubkey);
+      // Evidence a moment early for the base Clock: retry shortly, not with backoff.
+      const delayMs = code === "SnapshotTooEarly" ? 250 : backoff(job.attempts);
+      await release(this.db, job, this.owner, { state: "pending", delayMs, error: code });
     }
     void clocks;
   }
 
-  private async snapshot(ctx: RoundCtx, kind: "open" | "close", view: RoundView) {
-    const r = ctx.data;
+  private async rulesOf(r: any) {
     let rules = this.rules.get(r.rulesVersion);
     if (!rules) {
       rules = (await (this.chain.program.account as any).rules.fetch(r.rules)).rules;
       this.rules.set(r.rulesVersion, rules);
     }
+    return rules;
+  }
+
+  private async feedsOf(r: any): Promise<number[]> {
+    const rules = await this.rulesOf(r);
     const feed = (id: number) => rules.assets.find((x: any) => x.assetId === id).lazerFeedId as number;
+    return [feed(r.assetX), feed(r.assetY)];
+  }
+
+  /** Records the round's pending snapshot boundaries and prefetches due evidence. */
+  private watchBoundaries(key: string, r: any, view: RoundView) {
+    const pending: number[] = [];
+    // Evidence is only useful for a ready, scheduled round (else it cancels).
+    if (view.phase === "scheduled" && view.ready && view.pairSelected) {
+      if (!view.openSnapshot) pending.push(view.t0 * 1000);
+      if (!view.closeSnapshot) pending.push(view.tEnd * 1000);
+    }
+    if (!pending.length) {
+      this.boundaries.delete(key);
+      return;
+    }
+    this.boundaries.set(key, pending);
+    if (!this.chain.cfg.execute) return;
+    void this.feedsOf(r)
+      .then((feeds) => {
+        const deadline = view.settleDeadline * 1000;
+        if (!view.openSnapshot) this.prefetch.schedule(key, "open", BigInt(view.t0) * 1_000_000n, feeds, deadline);
+        if (!view.closeSnapshot) this.prefetch.schedule(key, "close", BigInt(view.tEnd) * 1_000_000n, feeds, deadline);
+      })
+      .catch(() => {});
+  }
+
+  /** Polls the processed Clock until >= `boundary` (or `maxMs`); returns wall ms after the boundary when reached, else null. */
+  private async untilBaseClock(boundary: number, maxMs: number): Promise<number | null> {
+    const end = Date.now() + maxMs;
+    for (;;) {
+      const c = await this.chain.baseClockProcessed();
+      if (c !== null && c >= boundary) return Date.now() - boundary * 1000;
+      if (Date.now() > end) return null; // send anyway: the program decides, the job retries
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+
+  private async snapshot(ctx: RoundCtx, kind: "open" | "close", view: RoundView) {
+    const r = ctx.data;
+    const feeds = await this.feedsOf(r);
     const boundary = kind === "open" ? view.t0 : view.tEnd;
     const tsUs = BigInt(boundary) * 1_000_000n;
-    const signed = await fetchSigned(this.chain, tsUs, [feed(r.assetX), feed(r.assetY)], view.settleDeadline * 1000);
+    const key = ctx.round.toBase58();
+    const pre = this.prefetch.take(key, kind, tsUs);
+    const signed = await (pre ?? fetchSigned(this.chain, tsUs, feeds, view.settleDeadline * 1000)).catch((e) => {
+      this.prefetch.forget(key); // the next attempt fetches afresh
+      throw e;
+    });
     await resolveAlert(this.db, "pyth_auth");
-    const uri = archive(this.chain, ctx.round, kind, signed, tsUs);
-    log({ step: "evidence_fetched", round: ctx.round.toBase58(), kind, payloadHash: signed.payloadHash, uri });
+    // The program refuses evidence until the base Clock reaches the boundary
+    // (it trails wall time ~1-2 s on devnet). Wait for it here instead of
+    // failing and re-planning: the send then goes out on the first slot that
+    // can accept it.
+    const clockMs = await this.untilBaseClock(boundary, 10_000);
+    const uri = archive(this.chain, ctx.round, kind, signed, tsUs, feeds);
+    const timing = this.prefetch.timingOf(key, kind, tsUs);
+    log({
+      step: "evidence_fetched", round: key, kind, payloadHash: signed.payloadHash, uri,
+      // ms after the boundary: prefetch start, payload ready, and now (about to send)
+      after_boundary_ms: {
+        fetch_started: timing?.startedMs ?? null,
+        fetched: timing?.doneMs ?? null,
+        base_clock_reached: clockMs,
+        sending: Date.now() - boundary * 1000,
+      },
+    });
     return { layer: "base" as const, ixs: await snapshotIxs(this.chain, ctx.round, r.rules, kind, signed.message), payer: this.chain.cfg.keeper };
   }
 }

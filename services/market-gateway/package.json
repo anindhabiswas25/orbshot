@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Live orb (PRD §11.4): MagicBlock ER price feeds to normalized display ticks. Display only, never settlement.",
+  "description": "Live orb (PRD \u00a711.4): Pyth Pro stream (LIVE) and MagicBlock ER price feeds (INDICATIVE) to normalized display ticks. Display only, never settlement.",
   "scripts": {
     "start": "tsx --env-file=../../.env src/main.ts",
     "test": "tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts",
@@ -15,13 +15,15 @@
     "@orbshot/sdk": "workspace:*",
     "@solana/web3.js": "1.98.4",
     "pg": "8.23.1",
-    "prom-client": "15.1.3"
+    "prom-client": "15.1.3",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/pg": "8.23.1",
     "ajv": "8.20.0",
     "tsx": "4.23.16",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/ws": "8.18.2"
   }
 }

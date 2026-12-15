@@ -98,9 +98,34 @@ test("crash after send, transaction dropped: resend only after expiry", { skip: 
   assert.equal(await s.status(sig), "expired");
   const sig2 = await s.send({ jobId: job.id, round: "R-drop", action: "seal_lobby", ixs: [ix()], payer });
   assert.notEqual(sig2, sig);
+  const heights = (await db.query("select last_valid_height from tx_attempts where round_pubkey = 'R-drop' order by created_at")).rows;
+  assert.ok(Number(heights[1].last_valid_height) > Number(heights[0].last_valid_height), "the retry uses a fresh blockhash, not the cached one");
   assert.equal(net.sent.length, 2, "exactly one resend, after expiry");
   const attempts = (await db.query("select status from tx_attempts where round_pubkey = 'R-drop' order by created_at")).rows;
   assert.deepEqual(attempts.map((r) => r.status), ["expired", "sent"]);
+});
+
+test("dropped but still valid: the same signed bytes are re-broadcast, never a new transaction", { skip: !hasDb && "no DATABASE_URL" }, async () => {
+  const net = new FakeNet();
+  const s = new Sender(db, net as unknown as Net, "base");
+  const job = await oneJob("R-rebroadcast");
+  const sig = await s.send({ jobId: job.id, round: "R-rebroadcast", action: "delegate_shot", ixs: [ix()], payer });
+  assert.equal(await s.status(sig), "pending");
+  assert.equal(await s.rebroadcast(sig), true);
+  assert.equal(await s.rebroadcast(sig), true);
+  assert.deepEqual(net.sent, [sig, sig, sig], "identical signature every time: it can land at most once");
+  // Lands: nothing more is re-broadcast.
+  net.landed.set(sig, { err: null });
+  assert.equal(await s.status(sig), "confirmed");
+  assert.equal(await s.rebroadcast(sig), false);
+  // A second attempt that never lands: no re-broadcast once its blockhash expired.
+  const job2 = await oneJob("R-rebroadcast-2");
+  const sig2 = await s.send({ jobId: job2.id, round: "R-rebroadcast-2", action: "delegate_shot", ixs: [ix()], payer });
+  net.height += 151;
+  assert.equal(await s.rebroadcast(sig2), false);
+  assert.equal(net.sent.filter((x) => x === sig2).length, 1);
+  const row = (await db.query("select broadcasts from tx_attempts where signature = $1", [sig])).rows[0];
+  assert.equal(row.broadcasts, 3);
 });
 
 test("jobs: planned opens, unplanned closes, concurrent leases are disjoint", { skip: !hasDb && "no DATABASE_URL" }, async () => {

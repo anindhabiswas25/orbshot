@@ -143,6 +143,18 @@
     "Hex": {
       "type": "string",
       "pattern": "^([0-9a-f]{2})*$"
+    },
+    "MarketQuality": {
+      "description": "ORB-ENG-002 \u00a76.2. BASELINE_PENDING: the exact t0 opening is not verified on-chain yet, no coordinate. LIVE: Pyth Pro stream on the settlement's feeds and channel, source age known and fresh, axes in step. INDICATIVE: real updates whose source time is unknown (MagicBlock ER) or not in bounds; never labeled live. STALE: no fresh update; the last point is frozen. VERIFYING_RESULT: t_end passed, awaiting the signed close on-chain; no winner yet. VERIFIED_CLOSE: the signed close is accepted; the coordinate is the program's. UNAVAILABLE: no usable data, or the round was cancelled.",
+      "enum": [
+        "BASELINE_PENDING",
+        "LIVE",
+        "INDICATIVE",
+        "STALE",
+        "VERIFYING_RESULT",
+        "VERIFIED_CLOSE",
+        "UNAVAILABLE"
+      ]
     }
   }
 }

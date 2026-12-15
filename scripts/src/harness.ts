@@ -29,13 +29,23 @@ export class Harness {
   readonly runDir: URL;
   readonly api: string;
 
+  /**
+   * GATE_EXTERNAL=1: the services already run (e.g. the docker compose
+   * stack); `start` spawns nothing and the gate talks to GATE_API_URL.
+   */
+  readonly external = process.env.GATE_EXTERNAL === "1";
+
   constructor(name: string, readonly apiPort = 18080) {
     this.runDir = new URL(`var/${name}/`, root);
     mkdirSync(this.runDir, { recursive: true });
-    this.api = `http://127.0.0.1:${apiPort}`;
+    this.api = this.external ? (process.env.GATE_API_URL ?? "http://127.0.0.1:8080") : `http://127.0.0.1:${apiPort}`;
   }
 
   start(name: string, dir: string, env: Record<string, string> = {}): Service {
+    if (this.external) {
+      log("service_external", { name });
+      return { name, child: { pid: undefined } as any, lines: [], exited: Promise.resolve() };
+    }
     const out = createWriteStream(new URL(`${name}.log`, this.runDir), { flags: "a" });
     const child = spawn("npx", ["tsx", "--env-file=../../.env", "src/main.ts"], {
       cwd: new URL(dir, root),
@@ -75,6 +85,7 @@ export class Harness {
   }
 
   async stop(s: Service, signal: NodeJS.Signals = "SIGTERM") {
+    if (this.external) return;
     try {
       process.kill(-s.child.pid!, signal);
     } catch {

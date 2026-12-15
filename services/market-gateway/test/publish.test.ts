@@ -27,9 +27,13 @@ before(async () => {
 after(async () => db?.end());
 
 const axis = (asset_id: number, mantissa: string) => ({
-  asset_id, mantissa, exponent: -8, coordinate: "0", source_slot: "1", source_timestamp_us: null, received_ms: "1", age_ms: 0,
+  asset_id, symbol: "BTC", mantissa, exponent: -8, coordinate: "0", return_ppb: "0", cell_step_ppb: "200000",
+  source_slot: null, source_timestamp_us: "1000", source_age_ms: 0, received_ms: "1", age_ms: 0,
 });
-const tick = (m: string): MarketTick => ({ x: axis(1, m), y: axis(3, "100"), quality: "LIVE", baseline_proven: true, phase: "active" });
+const tick = (m: string): MarketTick => ({
+  schema_version: 2, x: axis(1, m), y: axis(3, "100"), quality: "LIVE", quality_reasons: [], source: "pyth_pro", baseline_proven: true,
+  baseline_evidence_hash: null, coordinate_status: "indicative", pair_skew_ms: 0, observed_at_ms: "1", phase: "active",
+});
 
 test("publish: latest row, NOTIFY payload and per-round seq", { skip }, async () => {
   const listener = await db.connect();

@@ -1,0 +1,46 @@
+{
+    "rounds": {
+        "live": "eeedc42f46151be5a039af8113631242:46",
+        "restored": "eeedc42f46151be5a039af8113631242:46",
+        "match": true
+    },
+    "entries": {
+        "live": "c54aeca77f11550b06be0c5eb04278aa:130",
+        "restored": "c54aeca77f11550b06be0c5eb04278aa:130",
+        "match": true
+    },
+    "snapshots": {
+        "live": "900f39008527aa348e9281f9784372b4:20",
+        "restored": "900f39008527aa348e9281f9784372b4:20",
+        "match": true
+    },
+    "chain_events": {
+        "live": "31b03737f0d062a51c1bae2015450aab:802",
+        "restored": "31b03737f0d062a51c1bae2015450aab:802",
+        "match": true
+    },
+    "jobs": {
+        "live": "456f4192a10149c7984206476e8fac8b:680",
+        "restored": "456f4192a10149c7984206476e8fac8b:680",
+        "match": true
+    },
+    "tx_attempts": {
+        "live": "fe62aea65d490143418abc9a9cb218d7:838",
+        "restored": "fe62aea65d490143418abc9a9cb218d7:838",
+        "match": true
+    },
+    "alerts": {
+        "live": "0115f86c59790b9d43d0139553013a31:7",
+        "restored": "0115f86c59790b9d43d0139553013a31:7",
+        "match": true
+    },
+    "archive_from_backup": {
+        "objects": 14,
+        "by_status": {
+            "ok": 14
+        }
+    },
+    "at": "2026-12-15T15:13:37Z",
+    "git": "3093497",
+    "ok": true
+}

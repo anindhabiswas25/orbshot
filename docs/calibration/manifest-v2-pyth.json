@@ -1,0 +1,707 @@
+{
+  "schema": "orbshot.calibration.v2",
+  "status": "PROPOSED: certified-feed calibration for a future rules version; engineering evidence, not a performance claim",
+  "source": {
+    "provider": "Pyth Pro (Lazer) exact-time price API",
+    "url": "https://pyth-lazer.dourolabs.app/v1/price",
+    "channel": "fixed_rate@200ms",
+    "properties": [
+      "price",
+      "exponent",
+      "feedUpdateTimestamp"
+    ],
+    "freshness_bound_us": 1000000
+  },
+  "period_unix": [
+    1796739606,
+    1797344406
+  ],
+  "days": 7,
+  "sampling": {
+    "window_s": 18,
+    "run_windows": 10,
+    "runs": 620,
+    "stride_s": 972,
+    "non_overlapping": true,
+    "aligned": "window start divisible by 18 s"
+  },
+  "split": {
+    "method": "chronological",
+    "fit_fraction": 0.7,
+    "holdout_starts_unix": 1797161454
+  },
+  "method": "step = clamp(ceil(p95_fit(|return_ppb|)/4/1000)*1000, 5000, 2000000); holdout metrics on the shipped 9x9 and on 7x7/11x11 for design evidence",
+  "requests": {
+    "timestamps": 6820,
+    "failed_after_retries": 0
+  },
+  "dataset_sha256": "9d5da84f01e699fa40725a31be8417f666ade1dcae65f3a612a38a485b86d8c3",
+  "script_sha256": "2980384a293c85c3b977682bde79c51c100101d95be35408ded8aeb231402d03",
+  "targets": {
+    "center_cell_occupancy_max": 0.4,
+    "overflow_combined": [
+      0.05,
+      0.15
+    ],
+    "note": "exploratory; not tuned to favour any player or distribution"
+  },
+  "not_inferable": "participant tie rates (need real participation, not market replay)",
+  "assets": [
+    {
+      "ticker": "BTC",
+      "lazer_feed_id": 1,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 215015,
+      "p95_abs_return_ppb_fit": 967895,
+      "p95_abs_return_ppb_holdout": 885367,
+      "cell_step_ppb": 242000
+    },
+    {
+      "ticker": "ETH",
+      "lazer_feed_id": 2,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 206985,
+      "p95_abs_return_ppb_fit": 935405,
+      "p95_abs_return_ppb_holdout": 829116,
+      "cell_step_ppb": 234000
+    },
+    {
+      "ticker": "SOL",
+      "lazer_feed_id": 6,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 218833,
+      "p95_abs_return_ppb_fit": 935413,
+      "p95_abs_return_ppb_holdout": 904804,
+      "cell_step_ppb": 234000
+    },
+    {
+      "ticker": "DOGE",
+      "lazer_feed_id": 13,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 208916,
+      "p95_abs_return_ppb_fit": 926083,
+      "p95_abs_return_ppb_holdout": 856909,
+      "cell_step_ppb": 232000
+    },
+    {
+      "ticker": "XRP",
+      "lazer_feed_id": 14,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 210654,
+      "p95_abs_return_ppb_fit": 881085,
+      "p95_abs_return_ppb_holdout": 779412,
+      "cell_step_ppb": 221000
+    },
+    {
+      "ticker": "BNB",
+      "lazer_feed_id": 15,
+      "windows_attempted": 6200,
+      "windows_valid": 6200,
+      "missing_fraction": 0.0,
+      "enough_samples": true,
+      "fit_samples": 4340,
+      "holdout_samples": 1860,
+      "p50_abs_return_ppb_fit": 185279,
+      "p95_abs_return_ppb_fit": 827278,
+      "p95_abs_return_ppb_holdout": 750605,
+      "cell_step_ppb": 207000
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "BTC/ETH",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8902,
+      "final_coordinate_cells": {
+        "x_p50": 0.879,
+        "x_p95": 3.659,
+        "y_p50": 0.929,
+        "y_p95": 3.543
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1962,
+          "overflow_x": 0.0543,
+          "overflow_y": 0.0538,
+          "overflow_combined": 0.0737,
+          "reachable_cells": 34,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1962,
+          "overflow_x": 0.0269,
+          "overflow_y": 0.029,
+          "overflow_combined": 0.0366,
+          "reachable_cells": 48,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1962,
+          "overflow_x": 0.0161,
+          "overflow_y": 0.0172,
+          "overflow_combined": 0.0226,
+          "reachable_cells": 58,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "BTC/SOL",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.7995,
+      "final_coordinate_cells": {
+        "x_p50": 0.879,
+        "x_p95": 3.659,
+        "y_p50": 0.992,
+        "y_p95": 3.867
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0543,
+          "overflow_y": 0.0672,
+          "overflow_combined": 0.0866,
+          "reachable_cells": 40,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0269,
+          "overflow_y": 0.0349,
+          "overflow_combined": 0.0435,
+          "reachable_cells": 57,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0161,
+          "overflow_y": 0.0204,
+          "overflow_combined": 0.0263,
+          "reachable_cells": 73,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "BTC/DOGE",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.7824,
+      "final_coordinate_cells": {
+        "x_p50": 0.879,
+        "x_p95": 3.659,
+        "y_p50": 0.905,
+        "y_p95": 3.694
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1478,
+          "overflow_x": 0.0543,
+          "overflow_y": 0.0591,
+          "overflow_combined": 0.0855,
+          "reachable_cells": 43,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1478,
+          "overflow_x": 0.0269,
+          "overflow_y": 0.0333,
+          "overflow_combined": 0.0452,
+          "reachable_cells": 60,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1478,
+          "overflow_x": 0.0161,
+          "overflow_y": 0.0172,
+          "overflow_combined": 0.0247,
+          "reachable_cells": 74,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "BTC/XRP",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.7753,
+      "final_coordinate_cells": {
+        "x_p50": 0.879,
+        "x_p95": 3.659,
+        "y_p50": 0.851,
+        "y_p95": 3.527
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1575,
+          "overflow_x": 0.0543,
+          "overflow_y": 0.0505,
+          "overflow_combined": 0.0785,
+          "reachable_cells": 42,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1575,
+          "overflow_x": 0.0269,
+          "overflow_y": 0.0226,
+          "overflow_combined": 0.0355,
+          "reachable_cells": 61,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1575,
+          "overflow_x": 0.0161,
+          "overflow_y": 0.0134,
+          "overflow_combined": 0.022,
+          "reachable_cells": 75,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "BTC/BNB",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.895,
+      "final_coordinate_cells": {
+        "x_p50": 0.879,
+        "x_p95": 3.659,
+        "y_p50": 0.872,
+        "y_p95": 3.626
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.2011,
+          "overflow_x": 0.0543,
+          "overflow_y": 0.0527,
+          "overflow_combined": 0.071,
+          "reachable_cells": 40,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.2011,
+          "overflow_x": 0.0269,
+          "overflow_y": 0.0258,
+          "overflow_combined": 0.0339,
+          "reachable_cells": 50,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.2011,
+          "overflow_x": 0.0161,
+          "overflow_y": 0.0145,
+          "overflow_combined": 0.0199,
+          "reachable_cells": 63,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "ETH/SOL",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8539,
+      "final_coordinate_cells": {
+        "x_p50": 0.929,
+        "x_p95": 3.543,
+        "y_p50": 0.992,
+        "y_p95": 3.867
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1414,
+          "overflow_x": 0.0538,
+          "overflow_y": 0.0672,
+          "overflow_combined": 0.0839,
+          "reachable_cells": 36,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1414,
+          "overflow_x": 0.029,
+          "overflow_y": 0.0349,
+          "overflow_combined": 0.043,
+          "reachable_cells": 49,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1414,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0204,
+          "overflow_combined": 0.0263,
+          "reachable_cells": 63,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "ETH/DOGE",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8254,
+      "final_coordinate_cells": {
+        "x_p50": 0.929,
+        "x_p95": 3.543,
+        "y_p50": 0.905,
+        "y_p95": 3.694
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1409,
+          "overflow_x": 0.0538,
+          "overflow_y": 0.0591,
+          "overflow_combined": 0.0817,
+          "reachable_cells": 40,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1409,
+          "overflow_x": 0.029,
+          "overflow_y": 0.0333,
+          "overflow_combined": 0.0457,
+          "reachable_cells": 53,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1409,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0172,
+          "overflow_combined": 0.0242,
+          "reachable_cells": 66,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "ETH/XRP",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8101,
+      "final_coordinate_cells": {
+        "x_p50": 0.929,
+        "x_p95": 3.543,
+        "y_p50": 0.851,
+        "y_p95": 3.527
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1495,
+          "overflow_x": 0.0538,
+          "overflow_y": 0.0505,
+          "overflow_combined": 0.079,
+          "reachable_cells": 42,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1495,
+          "overflow_x": 0.029,
+          "overflow_y": 0.0226,
+          "overflow_combined": 0.0382,
+          "reachable_cells": 57,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1495,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0134,
+          "overflow_combined": 0.0226,
+          "reachable_cells": 73,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "ETH/BNB",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8919,
+      "final_coordinate_cells": {
+        "x_p50": 0.929,
+        "x_p95": 3.543,
+        "y_p50": 0.872,
+        "y_p95": 3.626
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1946,
+          "overflow_x": 0.0538,
+          "overflow_y": 0.0527,
+          "overflow_combined": 0.0731,
+          "reachable_cells": 37,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1946,
+          "overflow_x": 0.029,
+          "overflow_y": 0.0258,
+          "overflow_combined": 0.0376,
+          "reachable_cells": 47,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1946,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0145,
+          "overflow_combined": 0.022,
+          "reachable_cells": 59,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "SOL/DOGE",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8303,
+      "final_coordinate_cells": {
+        "x_p50": 0.992,
+        "x_p95": 3.867,
+        "y_p50": 0.905,
+        "y_p95": 3.694
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0672,
+          "overflow_y": 0.0591,
+          "overflow_combined": 0.0855,
+          "reachable_cells": 41,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0349,
+          "overflow_y": 0.0333,
+          "overflow_combined": 0.05,
+          "reachable_cells": 55,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1323,
+          "overflow_x": 0.0204,
+          "overflow_y": 0.0172,
+          "overflow_combined": 0.0263,
+          "reachable_cells": 72,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "SOL/XRP",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8206,
+      "final_coordinate_cells": {
+        "x_p50": 0.992,
+        "x_p95": 3.867,
+        "y_p50": 0.851,
+        "y_p95": 3.527
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1344,
+          "overflow_x": 0.0672,
+          "overflow_y": 0.0505,
+          "overflow_combined": 0.086,
+          "reachable_cells": 41,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1344,
+          "overflow_x": 0.0349,
+          "overflow_y": 0.0226,
+          "overflow_combined": 0.0419,
+          "reachable_cells": 57,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1344,
+          "overflow_x": 0.0204,
+          "overflow_y": 0.0134,
+          "overflow_combined": 0.0247,
+          "reachable_cells": 69,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "SOL/BNB",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8136,
+      "final_coordinate_cells": {
+        "x_p50": 0.992,
+        "x_p95": 3.867,
+        "y_p50": 0.872,
+        "y_p95": 3.626
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0672,
+          "overflow_y": 0.0527,
+          "overflow_combined": 0.0871,
+          "reachable_cells": 42,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0349,
+          "overflow_y": 0.0258,
+          "overflow_combined": 0.0446,
+          "reachable_cells": 56,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0204,
+          "overflow_y": 0.0145,
+          "overflow_combined": 0.0258,
+          "reachable_cells": 71,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "DOGE/XRP",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8103,
+      "final_coordinate_cells": {
+        "x_p50": 0.905,
+        "x_p95": 3.694,
+        "y_p50": 0.851,
+        "y_p95": 3.527
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0591,
+          "overflow_y": 0.0505,
+          "overflow_combined": 0.0801,
+          "reachable_cells": 38,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0333,
+          "overflow_y": 0.0226,
+          "overflow_combined": 0.0403,
+          "reachable_cells": 53,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1457,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0134,
+          "overflow_combined": 0.0215,
+          "reachable_cells": 66,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "DOGE/BNB",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.8151,
+      "final_coordinate_cells": {
+        "x_p50": 0.905,
+        "x_p95": 3.694,
+        "y_p50": 0.872,
+        "y_p95": 3.626
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1591,
+          "overflow_x": 0.0591,
+          "overflow_y": 0.0527,
+          "overflow_combined": 0.0823,
+          "reachable_cells": 38,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1591,
+          "overflow_x": 0.0333,
+          "overflow_y": 0.0258,
+          "overflow_combined": 0.0446,
+          "reachable_cells": 52,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1591,
+          "overflow_x": 0.0172,
+          "overflow_y": 0.0145,
+          "overflow_combined": 0.0242,
+          "reachable_cells": 66,
+          "cells": 121
+        }
+      }
+    },
+    {
+      "pair": "XRP/BNB",
+      "holdout_windows": 1860,
+      "denominator": "holdout windows valid on both axes",
+      "return_correlation": 0.7912,
+      "final_coordinate_cells": {
+        "x_p50": 0.851,
+        "x_p95": 3.527,
+        "y_p50": 0.872,
+        "y_p95": 3.626
+      },
+      "grids": {
+        "7x7": {
+          "center_cell_occupancy": 0.1629,
+          "overflow_x": 0.0505,
+          "overflow_y": 0.0527,
+          "overflow_combined": 0.078,
+          "reachable_cells": 43,
+          "cells": 49
+        },
+        "9x9": {
+          "center_cell_occupancy": 0.1629,
+          "overflow_x": 0.0226,
+          "overflow_y": 0.0258,
+          "overflow_combined": 0.036,
+          "reachable_cells": 56,
+          "cells": 81
+        },
+        "11x11": {
+          "center_cell_occupancy": 0.1629,
+          "overflow_x": 0.0134,
+          "overflow_y": 0.0145,
+          "overflow_combined": 0.0215,
+          "reachable_cells": 73,
+          "cells": 121
+        }
+      }
+    }
+  ]
+}

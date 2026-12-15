@@ -43,9 +43,19 @@ jobs:
         with: { name: idl, path: target/idl/orbshot.json }
 
   ts:
-    name: SDK + contracts (TypeScript)
+    name: SDK, contracts and services (TypeScript)
     needs: rust
     runs-on: ubuntu-24.04
+    # The worker, API and gateway tests skip without a database: give them one.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_DB: orbshot, POSTGRES_USER: orbshot, POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U orbshot -d orbshot" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://orbshot:ci-only@127.0.0.1:5432/orbshot
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -56,3 +66,24 @@ jobs:
         with: { name: idl, path: target/idl }
       - run: pnpm -r typecheck
       - run: pnpm -r test
+
+  deploy:
+    name: images, compose, alerts, secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Build service images (frozen lockfile, typecheck, non-root)
+        run: |
+          for s in api worker market-gateway; do
+            docker build -f infra/docker/Dockerfile --build-arg SERVICE=$s -t orbshot-$s:ci .
+          done
+      - name: Compose file is valid
+        run: |
+          mkdir -p keys && touch keys/keeper-keypair.json keys/sponsor-keypair.json keys/api-auth.secret
+          SOLANA_RPC_URL=https://api.devnet.solana.com ORB_PG_PASSWORD=ci docker compose -f infra/compose/docker-compose.yml --profile app config -q
+      - name: Prometheus alert rules
+        run: docker run --rm --entrypoint promtool -v "$PWD/infra/prometheus:/p:ro" prom/prometheus:v3.5.0 check rules /p/alerts.yml
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

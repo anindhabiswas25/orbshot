@@ -23,7 +23,9 @@ import { PublicKey, type Keypair } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import WebSocket from "ws";
 import { CELLS, verifyResult } from "@orbshot/sdk";
-import { buildReplaceShots, getMyShot, inspectTemplate, perConnection, sendPer, signTemplate, type TransactionTemplate } from "@orbshot/sdk/client";
+import {
+  buildReplaceShots, getMyShot, inspectTemplate, perConnection, sendShotAndAck, ShotNotAccepted, signTemplate, type TransactionTemplate,
+} from "@orbshot/sdk/client";
 import { Api, CliError, environment, loadKeypair, programError, resolveRound, sendBase, sleep, sol, type Env } from "./lib.ts";
 
 const { values: o, positionals } = parseArgs({
@@ -136,16 +138,21 @@ async function shootOne(conn: Awaited<ReturnType<typeof per>>, k: Keypair, r: an
     }
     const revision = rec.revision + 1;
     const t = await buildReplaceShots({ per: conn, round: roundKey, owner: k.publicKey, signer: k.publicKey, revision, cells, rulesHashHex: r.rules_hash, network: "devnet" });
-    const t0 = Date.now();
     try {
-      const sig = await sendPer(conn, signTemplate(t, [k]));
       // Owner acknowledgment = the authorized record read, not the stream.
-      const after = await getMyShot(conn, roundKey, k.publicKey);
-      if (!after || after.revision !== revision || after.cells.join() !== cells.join()) throw new CliError("NotAccepted", "record does not show this revision");
-      print(`accepted revision ${revision}: [${cells.join(",")}] in ${Date.now() - t0} ms (${sig})`, { round, revision, cells, signature: sig, ack_ms: Date.now() - t0 });
+      const ack = await sendShotAndAck(conn, signTemplate(t, [k]), { round: roundKey, owner: k.publicKey, revision, cells });
+      print(`accepted revision ${revision}: [${cells.join(",")}] in ${ack.ackMs} ms (${ack.signature})`, {
+        round, revision, cells, signature: ack.signature, ack_ms: ack.ackMs, send_ms: ack.sendMs,
+      });
       return;
     } catch (err: any) {
       if (err instanceof CliError) throw err;
+      if (err instanceof ShotNotAccepted && err.reason !== "failed") {
+        // conflict or unknown: never resend blindly; the next loop re-reads the record.
+        if (!(o.wait && Date.now() < tLockMs - 500)) throw new CliError("NotAccepted", err.message);
+        await sleep(100);
+        continue;
+      }
       const name = programError(err?.message ?? err) ?? String(err?.message ?? err);
       // Before t0 the PER answers InputClosed; a concurrent writer bumps the revision.
       const retry = o.wait && Date.now() < tLockMs - 500 && ["InputClosed", "InvalidDelegation", "InvalidRevision"].includes(name);

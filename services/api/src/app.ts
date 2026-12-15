@@ -180,20 +180,39 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
 
   // ------------------------------------------------------------- health
 
-  let ready = false;
+  /**
+   * Admission (new rounds and joins) is separate from recovery: claims,
+   * refunds and cancellations never depend on it (ORB-ENG-002 §11).
+   */
+  const ADMISSION_BLOCKING_ALERTS = ["pyth_auth", "vault_missing", "vault_shortfall", "liability_mismatch"];
+  async function admission(paused: boolean) {
+    const reasons: string[] = [];
+    if (paused) reasons.push("onchain_paused");
+    const soft = (await db.query("select value from system_state where key = 'pause_new_rounds'").catch(() => ({ rows: [] as any[] }))).rows[0]?.value;
+    if (soft?.paused) reasons.push("operator_paused");
+    const alerts = await db
+      .query("select distinct kind from alerts where resolved_at is null and kind = any($1)", [ADMISSION_BLOCKING_ALERTS])
+      .catch(() => ({ rows: [] as any[] }));
+    for (const a of alerts.rows) reasons.push(`alert:${a.kind}`);
+    return { open: reasons.length === 0, reasons };
+  }
+
   app.get("/health/live", async (req) => ok(req, { status: "ok" }));
   app.get("/health/ready", async (req, reply: FastifyReply) => {
     try {
       await db.query("select 1");
       await chain.slot();
-      ready = true;
-      return ok(req, { status: "ready" });
     } catch {
-      ready = false;
       return reply.status(503).send({ error: { code: "Unavailable", message: "dependencies not ready", retryable: true, request_id: req.id } });
     }
+    const active = await chain.active();
+    return ok(req, {
+      status: "ready",
+      admission: await admission(active.paused),
+      // Needs only a base RPC and the program; not this service.
+      recovery: { claims: "available", cancel_timeout: "available" },
+    });
   });
-  void ready;
 
   // ------------------------------------------------------------- reads
 
@@ -212,6 +231,14 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
       rules_hash: rules.hashHex,
       rules: rules.wire,
       paused: active.paused,
+      admission: await admission(active.paused),
+      session_policy: {
+        signer: "owner wallet, or a SessionTokenV2 for this program, wallet and signer",
+        max_seconds: 300,
+        round_scoped: true,
+        rule: "valid_until <= the round's t_end, so a token cannot outlive the round it was used in",
+        allowed_instructions: ["replace_shots"],
+      },
     }, [{ last_slot: String(await chain.slot()) }]);
   });
 
@@ -262,14 +289,31 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
     return ok(req, es.map((e) => publicEntry(r, e, now, sigs.claims.get(e.seat) ?? null)), [r], { page: { next_cursor: null } });
   });
 
+  /** A mid-round market row older than this is reported STALE (ORB-ENG-002 §6.2). */
+  const MARKET_STALE_MS = 2_000;
   app.get("/v1/rounds/:round/market", async (req) => {
     const r = await roundBy((req.params as any).round);
-    const m = (await db.query("select * from market_latest where round_pubkey = $1", [r.round_pubkey])).rows[0];
+    const m = (
+      await db.query("select *, (extract(epoch from now() - updated_at) * 1000)::bigint as age_ms from market_latest where round_pubkey = $1", [
+        r.round_pubkey,
+      ])
+    ).rows[0];
     const tick = m?.tick ?? null;
-    const quality = !tick ? "UNAVAILABLE" : tick.baseline_proven === false && tick.quality === "LIVE" ? "BASELINE_PENDING" : tick.quality;
+    const publishedAgeMs = m ? Number(m.age_ms) : null;
+    // The gateway's quality, unless its last publish is itself stale mid-round
+    // (gateway down or lagging): then the stored tick is not current.
+    const midRound = tick && tick.phase !== "ended";
+    const quality = !tick ? "UNAVAILABLE" : midRound && publishedAgeMs! > MARKET_STALE_MS ? "STALE" : tick.quality;
     return ok(
       req,
-      { round_id: r.round_id, ...(m ? { seq: String(m.seq), epoch: m.epoch } : {}), quality, baseline_proven: tick?.baseline_proven ?? false, tick },
+      {
+        round_id: r.round_id,
+        ...(m ? { seq: String(m.seq), epoch: m.epoch } : {}),
+        quality,
+        baseline_proven: tick?.baseline_proven ?? false,
+        published_age_ms: publishedAgeMs,
+        tick,
+      },
       [r],
     );
   });

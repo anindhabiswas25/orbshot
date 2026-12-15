@@ -290,7 +290,7 @@ export class Hub {
     } catch {
       return;
     }
-    const q = m.tick?.baseline_proven === false && m.tick?.quality === "LIVE" ? "BASELINE_PENDING" : m.tick?.quality;
+    const q = m.tick?.quality as string | undefined;
     if (q && this.lastQuality.get(m.round_id) !== q) {
       this.lastQuality.set(m.round_id, q);
       this.emit(m.round_id, "market.quality", { quality: q });

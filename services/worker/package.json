@@ -2,12 +2,14 @@
   "name": "@orbshot/worker",
   "private": true,
   "type": "module",
-  "description": "Coordinator/keeper, oracle evidence, indexer and reconciler (PRD §11)",
+  "description": "Coordinator/keeper, oracle evidence, indexer and reconciler (PRD \u00a711)",
   "scripts": {
     "start": "tsx --env-file=../../.env src/main.ts",
     "migrate": "tsx --env-file=../../.env src/migrate.ts",
     "test": "tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "verify-archive": "tsx --env-file=../../.env src/verify-archive.ts",
+    "ops-pause": "tsx --env-file=../../.env src/pause.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

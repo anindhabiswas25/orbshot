@@ -1,10 +1,13 @@
-// market-gateway process (PRD §11.4): follows the active round on base,
-// subscribes to its two ER price accounts, and publishes contract MarketTicks
-// to Postgres (market_latest for REST/resync) and NOTIFY orb_market (the API
-// fans out to WebSocket clients). It never determines a winner.
+// market-gateway process (PRD §11.4, ORB-ENG-002 §6): follows the active
+// round on base, takes its two assets from the Pyth Pro stream (LIVE, with
+// source timestamps) and from the two ER price accounts (INDICATIVE
+// fallback), and publishes contract MarketTicks to Postgres (market_latest
+// for REST/resync) and NOTIFY orb_market (the API fans out to WebSocket
+// clients). It never determines a winner.
 import { Connection, PublicKey } from "@solana/web3.js";
 import type { ChainPhase } from "@orbshot/sdk";
-import { getConfigPda, getRoundPda, getRulesPda, orbshotProgram } from "@orbshot/sdk/client";
+import { getConfigPda, getEvidencePda, getRoundPda, getRulesPda, orbshotProgram } from "@orbshot/sdk/client";
+import { PythStream } from "./pyth.ts";
 import { connect } from "./db.ts";
 import { ChainClock } from "./clock.ts";
 import { Orb, type AxisConfig, type RoundView } from "./orb.ts";
@@ -48,15 +51,40 @@ async function rulesFor(version: number) {
   return r;
 }
 
+const ticker = (b: number[]) => String.fromCharCode(...b.filter((c) => c !== 0));
+
 function axisConfig(rules: any, assetId: number): AxisConfig {
   const a = rules.assets.find((x: any) => x.assetId === assetId);
   if (!a) throw new Error(`asset ${assetId} not in rules v${rules.version}`);
   return {
     assetId,
+    symbol: ticker(a.ticker),
+    lazerFeedId: a.lazerFeedId,
     exponent: a.exponent,
     cellStepPpb: BigInt(a.cellStepPpb.toString()),
     erFeed: a.erFeed.toBase58(),
     erFeedOwner: a.erFeedOwner.toBase58(),
+  };
+}
+
+/** RoundView from a decoded Round account (no RPC). */
+function viewOf(active: PublicKey, r: any, openHash: string | null): RoundView {
+  const proven = BigInt(r.openTimestampUs.toString()) > 0n;
+  const closed = BigInt(r.closeTimestampUs.toString()) > 0n;
+  const pair = (v: any[]): [bigint, bigint] => [BigInt(v[0].toString()), BigInt(v[1].toString())];
+  return {
+    pubkey: active.toBase58(),
+    roundId: BigInt(r.roundId.toString()),
+    status: statusName(r.status),
+    assetX: r.assetX,
+    assetY: r.assetY,
+    t0: Number(r.t0),
+    tLock: Number(r.tLock),
+    tEnd: Number(r.tEnd),
+    openPrices: proven ? pair(r.openPrices) : null,
+    openEvidenceHash: proven ? openHash : null,
+    closePrices: proven && closed ? pair(r.closePrices) : null,
+    finalXY: proven && closed ? [BigInt(r.x.toString()), BigInt(r.y.toString())] : null,
   };
 }
 
@@ -69,20 +97,19 @@ async function activeRound(): Promise<{ view: RoundView; rulesVersion: number } 
   if (!r.pairSelected) return null;
   if (!getRoundPda(BigInt(r.roundId.toString())).equals(active)) throw new Error("active round is not a canonical round PDA");
   const proven = BigInt(r.openTimestampUs.toString()) > 0n;
-  return {
-    rulesVersion: r.rulesVersion,
-    view: {
-      pubkey: active.toBase58(),
-      roundId: BigInt(r.roundId.toString()),
-      status: statusName(r.status),
-      assetX: r.assetX,
-      assetY: r.assetY,
-      t0: Number(r.t0),
-      tLock: Number(r.tLock),
-      tEnd: Number(r.tEnd),
-      openPrices: proven ? [BigInt(r.openPrices[0].toString()), BigInt(r.openPrices[1].toString())] : null,
-    },
-  };
+  return { rulesVersion: r.rulesVersion, view: viewOf(active, r, proven ? await openEvidenceHash(active) : null) };
+}
+
+const evidenceHashes = new Map<string, string>();
+async function openEvidenceHash(round: PublicKey): Promise<string | null> {
+  const k = round.toBase58();
+  const cached = evidenceHashes.get(k);
+  if (cached) return cached;
+  const ev = await program.account.evidence.fetchNullable(getEvidencePda(round, 0));
+  if (!ev) return null;
+  const h = Buffer.from(ev.payloadHash as number[]).toString("hex");
+  evidenceHashes.set(k, h); // write-once on chain
+  return h;
 }
 
 // ---------------------------------------------------------------- feeds
@@ -91,6 +118,52 @@ let orb: Orb | null = null;
 let er: Connection | null = null;
 let subs: number[] = [];
 let lastUpdateMs = 0;
+
+// Pyth Pro stream: one shared connection; feeds follow the round being shown.
+const pythKey = process.env.PYTH_API_KEY ?? "";
+const pythUrls = (process.env.PYTH_STREAM_URLS ?? "wss://pyth-lazer-0.dourolabs.app/v1/stream,wss://pyth-lazer-1.dourolabs.app/v1/stream,wss://pyth-lazer-2.dourolabs.app/v1/stream")
+  .split(",").map((u) => u.trim()).filter(Boolean);
+const pyth =
+  pythKey && process.env.GATEWAY_PYTH_STREAM !== "off"
+    ? new PythStream({
+        urls: pythUrls,
+        apiKey: pythKey,
+        onFeeds: (feeds, receivedMs) => {
+          const o = orb;
+          if (!o) return;
+          metrics.pythMessages.inc();
+          const before = o.accepted;
+          o.onPyth(feeds, receivedMs, clock.nowMs());
+          if (o.accepted > before) lastUpdateMs = receivedMs;
+        },
+        onEvent: (e) => log(e),
+      })
+    : null;
+if (!pyth) log({ step: "pyth_stream_off", reason: pythKey ? "GATEWAY_PYTH_STREAM=off" : "no PYTH_API_KEY", effect: "INDICATIVE at best" });
+
+// Base round account: refresh the moment the opening or closing evidence lands.
+let roundSub: { conn: Connection; id: number } | null = null;
+async function watchRound(pubkey: string | null) {
+  if (roundSub) await roundSub.conn.removeAccountChangeListener(roundSub.id).catch(() => {});
+  roundSub = null;
+  if (!pubkey) return;
+  const key = new PublicKey(pubkey);
+  const onChange = (info: { owner: PublicKey; data: Buffer }) => {
+    // Apply the notified state at once (no refetch round trip): the orb gets
+    // the verified opening the moment it is confirmed. The full refresh then
+    // fills in the evidence hash.
+    try {
+      if (orb && orb.round.pubkey === pubkey && info.owner.equals(program.programId)) {
+        const r = program.coder.accounts.decode("round", info.data);
+        orb.update(viewOf(key, r, evidenceHashes.get(pubkey) ?? null));
+      }
+    } catch (e: any) {
+      log({ step: "round_notification_ignored", error: String(e?.message ?? e).slice(0, 120) });
+    }
+    void followRound().catch(() => {});
+  };
+  roundSub = { conn: base, id: base.onAccountChange(key, onChange, { commitment: "confirmed" }) };
+}
 
 async function unsubscribe() {
   const c = er;
@@ -125,6 +198,8 @@ async function followRound() {
       log({ step: "round_done", round: orb.round.roundId.toString(), accepted: orb.accepted, rejected: orb.rejected });
       orb = null;
       metrics.status(null);
+      pyth?.setFeeds([]);
+      await watchRound(null);
       await unsubscribe();
     }
     return;
@@ -136,6 +211,8 @@ async function followRound() {
   const rules = await rulesFor(next.rulesVersion);
   if (orb) log({ step: "round_done", round: orb.round.roundId.toString(), accepted: orb.accepted, rejected: orb.rejected });
   orb = new Orb(next.view, [axisConfig(rules, next.view.assetX), axisConfig(rules, next.view.assetY)]);
+  pyth?.setFeeds(orb.cfg.map((c) => c.lazerFeedId));
+  await watchRound(next.view.pubkey);
   await subscribe(orb);
   log({ step: "following", round: next.view.roundId.toString(), x: orb.cfg[0].erFeed, y: orb.cfg[1].erFeed });
 }
@@ -158,8 +235,8 @@ async function publishTick() {
     await pub.health(o.round.pubkey, st, now);
     if (!t) return;
     await pub.publish(o.round.pubkey, o.round.roundId.toString(), t.tick);
-    o.published(t.key, now);
-    metrics.published(t.tick.x.age_ms, t.tick.y.age_ms, now);
+    o.published(t.key, now, t.tick);
+    metrics.published(t.tick, now);
   } catch (e: any) {
     metrics.publishFailures.inc();
     log({ step: "publish_failed", error: String(e?.message ?? e) });
@@ -187,10 +264,12 @@ await clock.sync();
 const metricsPort = Number(process.env.GATEWAY_METRICS_PORT ?? 9466);
 const metricsServer = metricsPort ? metrics.serveMetrics(metricsPort, process.env.GATEWAY_METRICS_HOST || "127.0.0.1") : null;
 const stops = [loop(() => clock.sync(), 5000, "clock"), loop(followRound, ROUND_POLL_MS, "round"), loop(publishTick, PUBLISH_MS, "publish")];
-log({ step: "gateway_started", epoch: pub.epoch, er: erHttp });
+log({ step: "gateway_started", epoch: pub.epoch, er: erHttp, pyth_stream: pyth ? "on" : "off" });
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, async () => {
     stops.forEach((s) => s());
+    pyth?.stop();
+    await watchRound(null);
     metricsServer?.close();
     await unsubscribe();
     await db.end();

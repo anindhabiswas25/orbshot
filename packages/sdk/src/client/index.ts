@@ -50,6 +50,9 @@ export const getEntryPda = (round: PublicKey, wallet: PublicKey, p = PROGRAM_ID)
   pda(p, Buffer.from("entry"), round.toBuffer(), wallet.toBuffer());
 export const getShotPda = (round: PublicKey, wallet: PublicKey, p = PROGRAM_ID) =>
   pda(p, Buffer.from("shot"), round.toBuffer(), wallet.toBuffer());
+/** Snapshot evidence; kind 0 = open, 1 = close. */
+export const getEvidencePda = (round: PublicKey, kind: 0 | 1, p = PROGRAM_ID) =>
+  pda(p, Buffer.from("evidence"), round.toBuffer(), Buffer.from([kind]));
 
 // ---------------------------------------------------------------- program
 
@@ -375,6 +378,57 @@ export async function getMyShot(per: Connection, round: PublicKey, owner: Public
     sealed: s.sealed,
     lastAcceptedAt: Number(s.lastAcceptedAt),
   };
+}
+
+export interface ShotAck {
+  signature: string;
+  /** Time to hand the transaction to the PER (send RPC returned). */
+  sendMs: number;
+  /** Time until the owner's authorized record showed exactly this revision and these cells. */
+  ackMs: number;
+  state: ShotState;
+}
+
+/** Why a shot update is not acknowledged. `unknown`: read the record before trying again. */
+export class ShotNotAccepted extends Error {
+  constructor(readonly reason: "failed" | "conflict" | "unknown", message: string, readonly detail?: unknown) {
+    super(message);
+  }
+}
+
+/**
+ * Sends a signed `replace_shots` and returns once the owner's own record,
+ * read through their authenticated PER connection, shows exactly `revision`
+ * and `cells` (ORB-ENG-002 §7, §9). The record read is the acknowledgment;
+ * the signature status is polled alongside only so a rejection fails fast.
+ * Nothing is marked accepted on send alone, and no confirmation is skipped:
+ * the program's own checks decided acceptance before the record changed.
+ */
+export async function sendShotAndAck(
+  per: Connection,
+  tx: Transaction,
+  expect: { round: PublicKey; owner: PublicKey; revision: number; cells: number[]; programId?: PublicKey },
+  opts: { pollMs?: number; timeoutMs?: number } = {},
+): Promise<ShotAck> {
+  const pollMs = opts.pollMs ?? 40;
+  const deadline = Date.now() + (opts.timeoutMs ?? 8_000);
+  const start = performance.now();
+  const signature = await per.sendRawTransaction(tx.serialize(), { skipPreflight: true, maxRetries: 0 });
+  const sendMs = performance.now() - start;
+  const want = [...expect.cells].sort((a, b) => a - b).join(",");
+  for (;;) {
+    const [st, rec] = await Promise.all([
+      per.getSignatureStatuses([signature]).then((r) => r.value[0]).catch(() => null),
+      getMyShot(per, expect.round, expect.owner, expect.programId).catch(() => null),
+    ]);
+    if (rec && rec.revision === expect.revision && rec.cells.join(",") === want)
+      return { signature, sendMs: Math.round(sendMs), ackMs: Math.round(performance.now() - start), state: rec };
+    if (rec && rec.revision >= expect.revision)
+      throw new ShotNotAccepted("conflict", `record is at revision ${rec.revision} with other cells`, rec);
+    if (st?.err) throw new ShotNotAccepted("failed", `PER transaction failed: ${JSON.stringify(st.err)}`, st.err);
+    if (Date.now() > deadline) throw new ShotNotAccepted("unknown", "no acknowledgment before the timeout; read the record before retrying");
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
 }
 
 /** Sends a signed PER transaction and waits for confirmation. */

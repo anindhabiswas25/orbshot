@@ -343,16 +343,20 @@ fn shots_only_from_owner_or_session_inside_the_window() {
         fee_payer: a.pubkey(),
         valid_until,
     };
-    set_session(&mut env, token, t(r.t0 + 120, a.pubkey()));
+    set_session(&mut env, token, t(r.t_end, a.pubkey()));
     replace(&mut env, &round, &s, &a.pubkey(), Some(token), 2, &[42]).unwrap();
     expect_err(replace(&mut env, &round, &s, &a.pubkey(), None, 3, &[43]), OrbshotError::UnauthorizedSession);
     set_session(&mut env, token, t(r.t0 + 301, a.pubkey())); // too long-lived
     expect_err(replace(&mut env, &round, &s, &a.pubkey(), Some(token), 3, &[43]), OrbshotError::UnauthorizedSession);
     set_session(&mut env, token, t(r.t0, a.pubkey())); // expired
     expect_err(replace(&mut env, &round, &s, &a.pubkey(), Some(token), 3, &[43]), OrbshotError::UnauthorizedSession);
+    // Round scope: a token outliving this round's t_end (one that could still
+    // be valid when a later round opens) is refused, even though it is short.
+    set_session(&mut env, token, t(r.t_end + 1, a.pubkey()));
+    expect_err(replace(&mut env, &round, &s, &a.pubkey(), Some(token), 3, &[43]), OrbshotError::UnauthorizedSession);
     // A token minted for B cannot write A's record.
     let tb = session_pda(&s.pubkey(), &b.pubkey());
-    set_session(&mut env, tb, SessionTokenV2 { authority: b.pubkey(), ..t(r.t0 + 120, b.pubkey()) });
+    set_session(&mut env, tb, SessionTokenV2 { authority: b.pubkey(), ..t(r.t_end, b.pubkey()) });
     expect_err(replace(&mut env, &round, &s, &a.pubkey(), Some(tb), 3, &[43]), OrbshotError::UnauthorizedSession);
 
     // Clearing is allowed; the window closes at t_lock.

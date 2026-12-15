@@ -49,7 +49,12 @@ for (const sig of ["SIGINT", "SIGTERM"] as const)
 /** Sleep that ends early on shutdown. */
 const pause = (ms: number) => Promise.race([sleep(ms), stopped]);
 
-async function loop(name: string, everyMs: number, fn: () => Promise<unknown>) {
+async function loop(
+  name: string,
+  everyMs: number | (() => number),
+  fn: () => Promise<unknown>,
+  sleepFor: (ms: number) => Promise<unknown> = pause,
+) {
   while (!stopping) {
     const start = Date.now();
     try {
@@ -57,16 +62,22 @@ async function loop(name: string, everyMs: number, fn: () => Promise<unknown>) {
     } catch (e) {
       log({ step: "loop_error", loop: name, error: String((e as Error).message ?? e).slice(0, 300) });
     }
-    await pause(Math.max(0, everyMs - (Date.now() - start)));
+    const ms = typeof everyMs === "function" ? everyMs() : everyMs;
+    await sleepFor(Math.max(0, ms - (Date.now() - start)));
   }
 }
 
 let ticks = 0;
 await Promise.all([
-  loop("coordinator", Number(process.env.KEEPER_TICK_MS ?? 750), async () => {
-    await coordinator.tick();
-    if (++ticks % 80 === 0) await coordinator.rescan();
-  }),
+  loop(
+    "coordinator",
+    () => coordinator.nextDelayMs(Number(process.env.KEEPER_TICK_MS ?? 750)),
+    async () => {
+      await coordinator.tick();
+      if (++ticks % 80 === 0) await coordinator.rescan();
+    },
+    (ms) => coordinator.sleep(ms, stopped),
+  ),
   loop("indexer", 3000, async () => {
     const n = await indexer.backfill();
     const projected = await indexer.projectTouched(coordinator.tracked);

@@ -1,0 +1,13 @@
+# Secret-scan configuration (CI: gitleaks, git history). Default rules, plus a
+# narrow allowlist for known false positives:
+#  - the redaction test's deliberately fake token;
+#  - JSON fields named token/sessionToken that hold public Solana account
+#    addresses (session-token PDAs in devnet evidence), never credentials.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "redaction test fixture; public session-token addresses in devnet evidence"
+paths = ['''^services/worker/test/redact\.test\.ts$''']
+regexTarget = "line"
+regexes = ['''"(session)?[tT]oken":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"''']

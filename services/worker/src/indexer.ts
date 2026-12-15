@@ -7,7 +7,7 @@
 //    be truncated), applied only if the read is not older than what we have.
 import { type ConfirmedSignatureInfo, PublicKey } from "@solana/web3.js";
 import { cancelledEntitlement, finalizedEntitlement } from "@orbshot/sdk";
-import { existsSync } from "node:fs";
+import { ProofArchive } from "./archive.ts";
 import type { Chain } from "./chain.ts";
 import { inTx, json, type Db } from "./db.ts";
 
@@ -202,15 +202,15 @@ export class Indexer {
       if (!a) continue;
       const ev = this.chain.decode("evidence", a.data);
       const hash = hex(ev.payloadHash);
-      const file = new URL(`${roundKey.toBase58()}/${kind}-${hash}.bin`, this.chain.cfg.proofDir);
+      const found = new ProofArchive(this.chain.cfg.proofDir).locate(roundKey.toBase58(), kind, hash);
       const s = (x: any[]) => x.map((v) => v.toString());
       await this.db.query(
         `insert into snapshots (round_pubkey, kind, timestamp_us, payload_hash, artifact_uri, feed_ids, prices, exponents,
            confidences, updated_us, signer)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-         on conflict (round_pubkey, kind) do update set artifact_uri = coalesce(snapshots.artifact_uri, excluded.artifact_uri)`,
+         on conflict (round_pubkey, kind) do update set artifact_uri = coalesce(excluded.artifact_uri, snapshots.artifact_uri)`,
         [
-          roundKey.toBase58(), kind, ev.timestampUs.toString(), hash, existsSync(file) ? file.pathname : null,
+          roundKey.toBase58(), kind, ev.timestampUs.toString(), hash, found?.path ?? null,
           ev.feedIds, s(ev.prices), ev.exponents, s(ev.confidences), s(ev.feedUpdateUs), new PublicKey(ev.signer).toBase58(),
         ],
       );

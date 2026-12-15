@@ -1,0 +1,23 @@
+# Build context for infra/docker/Dockerfile: sources and lockfiles only.
+# Secrets, keys, local state and build outputs never enter an image.
+.git
+.env
+.env.*
+!.env.example
+keys/
+**/*-keypair.json
+id.json
+var/
+.cache/
+.claude/
+node_modules/
+**/node_modules/
+target/
+spikes/
+test-ledger/
+programs/
+fixtures/__pycache__/
+docs/
+reports/
+*.md
+!packages/**/*.md

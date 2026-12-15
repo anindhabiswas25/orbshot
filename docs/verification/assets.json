@@ -1,0 +1,203 @@
+{
+  "at": "2026-12-15T15:07:35.254Z",
+  "network": "devnet",
+  "assets": {
+    "BTC": {
+      "lazer_feed_id": 1,
+      "er_feed": "71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "4489291430861",
+        "slot_advance_2s": "215",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "4485043368999",
+        "exponent": -8,
+        "confidence": "3415016362",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 7,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 9,
+      "verifier_signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF"
+    },
+    "ETH": {
+      "lazer_feed_id": 2,
+      "er_feed": "5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "138118854225",
+        "slot_advance_2s": "214",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "137951364640",
+        "exponent": -8,
+        "confidence": "115895566",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 8,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 12,
+      "verifier_signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF"
+    },
+    "SOL": {
+      "lazer_feed_id": 6,
+      "er_feed": "ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "5530009250",
+        "slot_advance_2s": "215",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "5524734999",
+        "exponent": -8,
+        "confidence": "3008651",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 5,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 9,
+      "verifier_signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo"
+    },
+    "DOGE": {
+      "lazer_feed_id": 13,
+      "er_feed": "Gi5NTTpv9bzBQTgjKyqczJPtSbH1ojebLFgRrP3JKZYZ",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "4466203",
+        "slot_advance_2s": "221",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "4457226",
+        "exponent": -8,
+        "confidence": "1547",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 3,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 20,
+      "verifier_signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo"
+    },
+    "XRP": {
+      "lazer_feed_id": 14,
+      "er_feed": "6ghNHfjf5YP1aKtpAfdHK1KrtKEm5Ww6SaDffDTxf5xX",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "74487780",
+        "slot_advance_2s": "219",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "74397969",
+        "exponent": -8,
+        "confidence": "21457",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 2,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 12,
+      "verifier_signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H"
+    },
+    "BNB": {
+      "lazer_feed_id": 15,
+      "er_feed": "BYcDWZKZcGo8y3252xkK9ZrLoRoeMFaixWD6SoeW12fs",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "certified": true,
+      "er": {
+        "price": "43066770785",
+        "slot_advance_2s": "200",
+        "price_changed": true
+      },
+      "pyth": {
+        "price": "42970500000",
+        "exponent": -8,
+        "confidence": "36000000",
+        "feed_update_us": "1797347196000000",
+        "conf_bps": 8,
+        "staleness_us": "0"
+      },
+      "live_vs_settlement_bps": 22,
+      "verifier_signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H"
+    }
+  },
+  "verifier_txs": [
+    {
+      "feeds": [
+        1,
+        2
+      ],
+      "signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF",
+      "compute_units": 12007,
+      "tx_bytes": 597
+    },
+    {
+      "feeds": [
+        6,
+        13
+      ],
+      "signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo",
+      "compute_units": 12007,
+      "tx_bytes": 597
+    },
+    {
+      "feeds": [
+        14,
+        15
+      ],
+      "signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H",
+      "compute_units": 12007,
+      "tx_bytes": 597
+    }
+  ],
+  "negative": [
+    {
+      "case": "tampered_payload",
+      "rejected": true,
+      "err": "{\"InstructionError\":[0,{\"Custom\":2}]}"
+    }
+  ],
+  "pyth": {
+    "verifier": "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt",
+    "storage": "3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL",
+    "treasury": "opsLibxVY7Vz5eYMmSfX8cLFCFVYTtH6fr6MiifMpA7",
+    "fee_lamports": "1",
+    "trusted_signers": [
+      {
+        "pubkey": "HaXscpSUcbCLSnPQB8Z7H6idyANxp1mZAXTbHeYpfrJJ",
+        "expiresAt": 2047227624
+      },
+      {
+        "pubkey": "9gKEEcFzSd1PDYBKWAKZi4Sq4ZCUaVX5oTr8kEjdwsfR",
+        "expiresAt": 2065607418
+      }
+    ]
+  },
+  "signed_snapshot": {
+    "timestamp_us": "1797347196000000",
+    "payload_sha256": "360998b06fb55dd81890e68b7e220209933c1415c38830bd7dfc611bad16d44f",
+    "bytes": 332,
+    "signer": "9gKEEcFzSd1PDYBKWAKZi4Sq4ZCUaVX5oTr8kEjdwsfR",
+    "ed25519_valid": true,
+    "signer_trusted": true
+  },
+  "summary": {
+    "certified": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "DOGE",
+      "XRP",
+      "BNB"
+    ],
+    "not_certified": []
+  }
+}

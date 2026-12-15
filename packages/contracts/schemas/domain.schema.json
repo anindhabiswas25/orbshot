@@ -261,13 +261,7 @@
           "$ref": "common.schema.json#/$defs/UnixSeconds"
         },
         "market_quality": {
-          "enum": [
-            "LIVE",
-            "DEGRADED",
-            "STALE",
-            "UNAVAILABLE",
-            "BASELINE_PENDING"
-          ]
+          "$ref": "common.schema.json#/$defs/MarketQuality"
         },
         "platform_fee_bps": {
           "const": 0
@@ -568,6 +562,42 @@
         },
         "paused": {
           "type": "boolean"
+        },
+        "admission": {
+          "type": "object",
+          "required": [
+            "open",
+            "reasons"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "open": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Whether new rounds and joins are being admitted. Claims and refunds never depend on it."
+        },
+        "session_policy": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "max_seconds",
+            "round_scoped"
+          ],
+          "properties": {
+            "max_seconds": {
+              "type": "integer"
+            },
+            "round_scoped": {
+              "type": "boolean"
+            }
+          }
         }
       }
     },
@@ -757,7 +787,8 @@
         "seats",
         "gross_lamports",
         "claimed_lamports",
-        "incomplete"
+        "incomplete",
+        "proof_status"
       ],
       "additionalProperties": false,
       "properties": {
@@ -1047,6 +1078,13 @@
         "claimed_lamports": {
           "$ref": "common.schema.json#/$defs/U64String"
         },
+        "proof_status": {
+          "enum": [
+            "COMPLETE",
+            "PROOF_INCOMPLETE"
+          ],
+          "description": "PROOF_INCOMPLETE when any input in `incomplete` is missing or failed its integrity check; nothing is fabricated to fill it"
+        },
         "incomplete": {
           "type": "array",
           "items": {
@@ -1275,16 +1313,17 @@
           "type": "string"
         },
         "quality": {
-          "enum": [
-            "LIVE",
-            "DEGRADED",
-            "STALE",
-            "UNAVAILABLE",
-            "BASELINE_PENDING"
-          ]
+          "$ref": "common.schema.json#/$defs/MarketQuality"
         },
         "baseline_proven": {
           "type": "boolean"
+        },
+        "published_age_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Milliseconds since the gateway stored this tick; a mid-round tick older than 2 s is reported STALE"
         },
         "tick": {
           "oneOf": [

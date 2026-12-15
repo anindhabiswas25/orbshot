@@ -1,4 +1,8 @@
 // T22 (REST part): every route in openapi.json answers with a body that
+import { createHash } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 // matches its declared schema, errors use the shared envelope, and no shot
 // cells leave the API before a round is past t_end. Templates are checked with
 // the same inspectTemplate a wallet runs before signing.
@@ -74,7 +78,24 @@ after(async () => {
 
 test("health: live, ready, and 503 when the chain is unreachable", { skip }, async () => {
   assert.equal((await call("GET", "/health/live")).status, 200);
-  assert.equal((await call("GET", "/health/ready")).status, 200);
+  const ready = await call("GET", "/health/ready");
+  assert.equal(ready.status, 200);
+  assert.deepEqual(ready.body.data.admission, { open: true, reasons: [] });
+  assert.deepEqual(ready.body.data.recovery, { claims: "available", cancel_timeout: "available" });
+
+  // Admission closes on an operator pause or an accounting alert; recovery never does.
+  await db.query(`insert into system_state (key, value) values ('pause_new_rounds', '{"paused":true,"reason":"drill"}')
+                  on conflict (key) do update set value = excluded.value`);
+  await db.query("insert into alerts (kind, severity, round_pubkey, message) values ('vault_shortfall', 'critical', 'R', 'x')");
+  try {
+    const paused = (await call("GET", "/health/ready")).body.data;
+    assert.deepEqual(paused.admission, { open: false, reasons: ["operator_paused", "alert:vault_shortfall"] });
+    assert.equal(paused.recovery.claims, "available");
+    assert.equal((await call("GET", "/v1/config")).body.data.admission.open, false);
+  } finally {
+    await db.query("delete from system_state where key = 'pause_new_rounds'");
+    await db.query("delete from alerts where kind = 'vault_shortfall'");
+  }
   chain.down = true;
   try {
     const r = await call("GET", "/health/ready");
@@ -87,6 +108,8 @@ test("health: live, ready, and 503 when the chain is unreachable", { skip }, asy
 
 test("config: network, programs, rules and their hash", { skip }, async () => {
   const { body } = await call("GET", "/v1/config");
+  assert.equal(body.data.session_policy.round_scoped, true);
+  assert.equal(body.data.session_policy.max_seconds, 300);
   assert.equal(body.data.network, "devnet");
   assert.equal(body.data.rules_hash, RULES_HASH);
   assert.equal(body.data.rules.assets.length, 3);
@@ -175,27 +198,70 @@ test("result and proof: terminal outcome, payouts and incomplete evidence listed
   assert.equal(b.outcome.finalize_signature, "5".repeat(87));
   // No archived signed payloads in this fixture: reported, never invented.
   assert.deepEqual(b.incomplete, ["open_signed_message", "close_signed_message"]);
+  assert.equal(b.proof_status, "PROOF_INCOMPLETE");
   assert.equal(b.snapshots.open.message_base64, null);
+
+  // Archived bytes are served only if they hash to the payload hash the program accepted.
+  const dir = mkdtempSync(join(tmpdir(), "orb-proof-"));
+  const msg = (payload: string) => {
+    const p = Buffer.from(payload);
+    const m = Buffer.alloc(102 + p.length);
+    m.writeUInt16LE(p.length, 100);
+    p.copy(m, 102);
+    return m;
+  };
+  for (const kind of ["open", "close"]) {
+    const m = msg(`signed-${kind}`);
+    const file = join(dir, `${kind}.bin`);
+    writeFileSync(file, m);
+    const hash = createHash("sha256").update(m.subarray(102)).digest("hex");
+    await db.query("update snapshots set artifact_uri = $3, payload_hash = $4 where round_pubkey = $1 and kind = $2", [R(1n), kind, file, hash]);
+  }
+  const full = (await call("GET", `/v1/rounds/${R(1n)}/proof`)).body.data;
+  assert.deepEqual(full.incomplete, []);
+  assert.equal(full.proof_status, "COMPLETE");
+  assert.equal(Buffer.from(full.snapshots.open.message_base64, "base64").subarray(102).toString(), "signed-open");
+  writeFileSync(join(dir, "close.bin"), msg("tampered"));
+  const tampered = (await call("GET", `/v1/rounds/${R(1n)}/proof`)).body.data;
+  assert.deepEqual(tampered.incomplete, ["close_signed_message_mismatch"]);
+  assert.equal(tampered.snapshots.close.message_base64, null, "substituted bytes are never served");
+  assert.equal(tampered.proof_status, "PROOF_INCOMPLETE");
+  await db.query("update snapshots set artifact_uri = null, payload_hash = $2 where round_pubkey = $1", [R(1n), "ab".repeat(32)]);
 
   const c = await call("GET", `/v1/rounds/${R(2n)}/result`);
   assert.equal(c.body.data.status, "CANCELLED");
   assert.equal(c.body.data.cancel_reason, "InsufficientPlayers");
 });
 
-test("market: unavailable without a tick, BASELINE_PENDING until the opening is proven", { skip }, async () => {
+test("market: unavailable without a tick; gateway quality as published; STALE when the row stops updating", { skip }, async () => {
   const none = await call("GET", `/v1/rounds/${R(4n)}/market`);
   assert.equal(none.body.data.quality, "UNAVAILABLE");
   assert.equal(none.body.data.tick, null);
+  assert.equal(none.body.data.published_age_ms, null);
 
   const axis = (asset_id: number) => ({
-    asset_id, mantissa: "10000000000000", exponent: -8, coordinate: "0", source_slot: "5", source_timestamp_us: null, received_ms: "1800000105000", age_ms: 12,
+    asset_id, symbol: asset_id === 1 ? "BTC" : "SOL", mantissa: "10000000000000", exponent: -8, coordinate: null, return_ppb: null,
+    cell_step_ppb: "200000", source_slot: null, source_timestamp_us: "1800000104900000", source_age_ms: 100, received_ms: "1800000105000", age_ms: 12,
   });
-  const tick = { x: axis(1), y: axis(3), quality: "LIVE", baseline_proven: false, phase: "active" };
+  const tick = {
+    schema_version: 2, x: axis(1), y: axis(3), quality: "BASELINE_PENDING", quality_reasons: ["baseline_not_verified"], source: "pyth_pro",
+    baseline_proven: false, baseline_evidence_hash: null, coordinate_status: "unavailable", pair_skew_ms: 0, observed_at_ms: "1800000105000", phase: "active",
+  };
   await db.query("insert into market_latest (round_pubkey, epoch, seq, tick) values ($1, 'e1', 9, $2)", [R(3n), JSON.stringify(tick)]);
   const m = await call("GET", `/v1/rounds/${R(3n)}/market`);
   assert.equal(m.body.data.quality, "BASELINE_PENDING");
   assert.equal(m.body.data.seq, "9");
-  assert.equal((await call("GET", `/v1/rounds/${R(3n)}`)).body.data.market_quality, "LIVE");
+  assert.ok(m.body.data.published_age_ms >= 0 && m.body.data.published_age_ms < 2000);
+  assert.equal((await call("GET", `/v1/rounds/${R(3n)}`)).body.data.market_quality, "BASELINE_PENDING");
+
+  // The gateway stopped publishing mid-round: the stored tick is not current.
+  await db.query("update market_latest set updated_at = now() - interval '5 seconds' where round_pubkey = $1", [R(3n)]);
+  const stale = await call("GET", `/v1/rounds/${R(3n)}/market`);
+  assert.equal(stale.body.data.quality, "STALE");
+  assert.equal(stale.body.data.tick.quality, "BASELINE_PENDING", "the tick itself is returned unchanged");
+  // An ended tick does not go stale.
+  await db.query("update market_latest set tick = jsonb_set(jsonb_set(tick, '{phase}', '\"ended\"'), '{quality}', '\"VERIFYING_RESULT\"') where round_pubkey = $1", [R(3n)]);
+  assert.equal((await call("GET", `/v1/rounds/${R(3n)}/market`)).body.data.quality, "VERIFYING_RESULT");
 });
 
 test("transactions: base-layer status lookup", { skip }, async () => {

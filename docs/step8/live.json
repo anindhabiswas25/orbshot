@@ -1,0 +1,171 @@
+{
+  "at": "2026-12-15T15:59:08.109Z",
+  "evidence": [
+    {
+      "step": "start",
+      "scenario": "live",
+      "nextRoundId": "64",
+      "rulesVersion": 3
+    },
+    {
+      "step": "health_ready",
+      "status": "ready",
+      "admission": {
+        "open": true,
+        "reasons": []
+      },
+      "recovery": {
+        "claims": "available",
+        "cancel_timeout": "available"
+      }
+    },
+    {
+      "step": "scheduled",
+      "round": "64",
+      "rules_version": 3,
+      "pair": [
+        "ETH",
+        "XRP"
+      ],
+      "t0": 1797350310,
+      "tLock": 1797350322,
+      "tEnd": 1797350328
+    },
+    {
+      "step": "sessions",
+      "round_scoped": "5ua2yttigbXALGYupbVmv7xHfipo9KLpUdVvFYuZvnzbfiTwHRdgBJprE642VChAzcVCj75Fcq2KXb241eM6Aa9Q",
+      "outliving": "5WMZuZvjaCAebSGsKiv2jnVJ6uHzKvaXof4oDHGnYW3tdm8wnz3rzCYmkRYmXedjyHGgUsEx1Cox5EX64hJANM6T"
+    },
+    {
+      "step": "owner_ack",
+      "ack_ms": 527,
+      "send_ms": 158,
+      "revision": 1
+    },
+    {
+      "step": "session_outliving_round",
+      "accepted": false,
+      "sig": "3KZHbZ8jxGukQwP5qq8gGsFs9s9jpUZpC7fNxjHjcbXA1K4J9sKd1dyv1pidffpUSJRV8rKL8r72x6Z4eCVhWCb3",
+      "error": "UnauthorizedSession"
+    },
+    {
+      "step": "session_round_scoped",
+      "accepted": true,
+      "sig": "2rx2TrD47HSYKeMz9wcfDDPfxqXADN3rTGLkBoqhTcJxbvkZxurQfzSxLX9N8qgPr8YCa33pRdUH8QsBN5Vx97eQ",
+      "revision": 2
+    },
+    {
+      "step": "session_after_revoke",
+      "revoke": "4LwHNg4H9BZ83YPRtcMmbcASPZsi49gCpjerBfV1pUVW2LfDoj5DAmNpSbW5Sg3o6uy2qf4EiGewtGJitDBoyCvU",
+      "accepted": false,
+      "sig": "5m5F56KYatfaiWv5pxvo1FN6GghgyRq1Q6Lmwrp63VddZfnaixLE14rshV3Rx8CmCYEbS5sc31gvmTnQDwfE5XYY",
+      "error": "Custom 3012"
+    },
+    {
+      "step": "live_report",
+      "round": "64",
+      "rules_version": 3,
+      "pair": [
+        "ETH",
+        "XRP"
+      ],
+      "status": "finalized",
+      "cancel_reason": 0,
+      "opening": {
+        "evidence_submitted_at_minus_t0_s": 3,
+        "first_proven_tick_after_t0_ms": 4231
+      },
+      "close": {
+        "evidence_submitted_at_minus_t_end_s": 3
+      },
+      "stream": {
+        "messages": 273,
+        "schema_invalid": 0,
+        "ticks": 244,
+        "qualities": {
+          "INDICATIVE": 2,
+          "LIVE": 226,
+          "BASELINE_PENDING": 14,
+          "VERIFYING_RESULT": 1,
+          "VERIFIED_CLOSE": 1
+        },
+        "sources": [
+          "magicblock_er",
+          "pyth_pro",
+          "signed_close"
+        ],
+        "coordinates_before_verified_baseline": 0,
+        "live_source_age_ms": {
+          "n": 452,
+          "p50": 128,
+          "p95": 176,
+          "max": 310
+        },
+        "window_tick_rate_hz": 5.18,
+        "verified_close": {
+          "x": "1259794",
+          "y": "1049294",
+          "chain_x": "1259794",
+          "chain_y": "1049294"
+        },
+        "shot_fields_before_close": 0
+      },
+      "per_ack_ms": {
+        "n": 5,
+        "values": [
+          274,
+          262,
+          276,
+          280,
+          527
+        ],
+        "p50": 276,
+        "p95": 527,
+        "max": 527
+      },
+      "sessions": {
+        "outliving_round": {
+          "accepted": false,
+          "sig": "3KZHbZ8jxGukQwP5qq8gGsFs9s9jpUZpC7fNxjHjcbXA1K4J9sKd1dyv1pidffpUSJRV8rKL8r72x6Z4eCVhWCb3",
+          "error": "UnauthorizedSession"
+        },
+        "round_scoped": {
+          "accepted": true,
+          "sig": "2rx2TrD47HSYKeMz9wcfDDPfxqXADN3rTGLkBoqhTcJxbvkZxurQfzSxLX9N8qgPr8YCa33pRdUH8QsBN5Vx97eQ",
+          "revision": 2
+        },
+        "after_revoke": {
+          "accepted": false,
+          "sig": "5m5F56KYatfaiWv5pxvo1FN6GghgyRq1Q6Lmwrp63VddZfnaixLE14rshV3Rx8CmCYEbS5sc31gvmTnQDwfE5XYY",
+          "error": "Custom 3012"
+        }
+      },
+      "cli_shot_exit_codes": [
+        0,
+        0
+      ],
+      "events": {
+        "vaultClosed": 1,
+        "shotClosed": 3,
+        "claimPaid": 1,
+        "roundFinalized": 1,
+        "revealRegistered": 3,
+        "entryScored": 3,
+        "snapshotAccepted": 2,
+        "orbSettled": 1,
+        "roundReady": 1,
+        "shotDelegated": 3,
+        "roundScheduled": 1,
+        "pairSelected": 1,
+        "pairRequested": 1,
+        "lobbySealed": 1,
+        "playerJoined": 3,
+        "roundCreated": 1
+      },
+      "verify": {
+        "ok": true,
+        "incomplete": []
+      }
+    }
+  ]
+}

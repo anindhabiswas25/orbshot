@@ -61,16 +61,50 @@ test("fixture rules validate as the RulesConfig wire form", () => {
 test("WebSocket envelopes", () => {
   const ev = v("ws.schema.json#/$defs/ServerEvent");
   const axis = (asset_id: number, mantissa: string, coordinate: string | null) => ({
-    asset_id, mantissa, exponent: -8, coordinate, source_slot: "1327331523", source_timestamp_us: null, received_ms: "1797206401000", age_ms: 40,
+    asset_id, symbol: asset_id === 1 ? "BTC" : "SOL", mantissa, exponent: -8, coordinate, return_ppb: coordinate === null ? null : "-50000",
+    cell_step_ppb: "200000", source_slot: null, source_timestamp_us: "1797206400800000", source_age_ms: 200, received_ms: "1797206401000", age_ms: 40,
   });
-  const tick = {
-    version: 1, type: "market.tick", round_id: "42", epoch: "e1", seq: "7", server_time_ms: "1797206401000", commitment: "confirmed",
-    data: { x: axis(1, "10000000000000", "-250000"), y: axis(3, "15000000000", "1200000"), quality: "LIVE", baseline_proven: true, phase: "active" },
+  const live = {
+    schema_version: 2, x: axis(1, "10000000000000", "-250000"), y: axis(3, "15000000000", "1200000"), quality: "LIVE", quality_reasons: [],
+    source: "pyth_pro", baseline_proven: true, baseline_evidence_hash: "ab".repeat(32), coordinate_status: "indicative", pair_skew_ms: 0,
+    observed_at_ms: "1797206401000", phase: "active",
   };
-  assert.ok(ev(tick), JSON.stringify(ev.errors));
-  assert.equal(ev({ ...tick, data: { ...tick.data, cells: [40] } }), false, "extra fields such as cells are rejected");
-  const synthesized = { ...tick, data: { ...tick.data, x: { ...tick.data.x, source_timestamp_us: "1797206401000000" } } };
-  assert.equal(ev(synthesized), false, "no synthesized source timestamp");
+  const tick = {
+    version: 1, type: "market.tick", round_id: "42", epoch: "e1", seq: "7", server_time_ms: "1797206401000", commitment: "confirmed", data: live,
+  };
+  const ok = (data: object, why: string) => assert.ok(ev({ ...tick, data }), `${why}: ${JSON.stringify(ev.errors)}`);
+  const bad = (data: object, why: string) => assert.equal(ev({ ...tick, data }), false, why);
+  ok(live, "LIVE tick");
+  bad({ ...live, cells: [40] }, "extra fields such as cells are rejected");
+
+  // ER source: no source time, never LIVE.
+  const erAxis = (a: any) => ({ ...a, source_slot: "1327331523", source_timestamp_us: null, source_age_ms: null });
+  const er = { ...live, source: "magicblock_er", quality: "INDICATIVE", quality_reasons: ["no_source_timestamp"], x: erAxis(live.x), y: erAxis(live.y), pair_skew_ms: null };
+  ok(er, "INDICATIVE ER tick");
+  bad({ ...er, x: { ...er.x, source_timestamp_us: "1797206401000000" } }, "no synthesized source timestamp on an ER tick");
+  bad({ ...er, quality: "LIVE", quality_reasons: [] }, "ER data is never LIVE");
+  bad({ ...live, x: { ...live.x, source_timestamp_us: null, source_age_ms: null } }, "LIVE needs a source time");
+
+  // No coordinate until the opening is verified.
+  const pendingAxis = (a: any) => ({ ...a, coordinate: null, return_ppb: null });
+  const pending = {
+    ...live, quality: "BASELINE_PENDING", quality_reasons: ["baseline_not_verified"], baseline_proven: false, baseline_evidence_hash: null,
+    coordinate_status: "unavailable", x: pendingAxis(live.x), y: pendingAxis(live.y),
+  };
+  ok(pending, "BASELINE_PENDING tick");
+  bad({ ...pending, x: live.x }, "no provisional coordinate");
+  bad({ ...pending, coordinate_status: "indicative" }, "pending is never an indicative coordinate");
+
+  // verified_close only with VERIFIED_CLOSE from the signed close.
+  const closeAxis = (a: any) => ({ ...a, source_timestamp_us: "1797206418000000", source_age_ms: null });
+  const closed = {
+    ...live, quality: "VERIFIED_CLOSE", source: "signed_close", coordinate_status: "verified_close", phase: "ended",
+    x: closeAxis(live.x), y: closeAxis(live.y),
+  };
+  ok(closed, "VERIFIED_CLOSE tick");
+  bad({ ...live, coordinate_status: "verified_close" }, "a live value is never a verified close");
+  bad({ ...closed, quality: "VERIFYING_RESULT", quality_reasons: ["awaiting_close_evidence"] }, "VERIFYING_RESULT is not verified_close");
+  ok({ ...live, quality: "VERIFYING_RESULT", quality_reasons: ["awaiting_close_evidence"], phase: "ended" }, "frozen indicative while verifying");
   const hb = { ...tick, type: "heartbeat", round_id: null, data: {} };
   assert.ok(ev(hb), JSON.stringify(ev.errors));
   assert.equal(ev({ ...hb, data: { shots: 2 } }), false, "heartbeat carries nothing");

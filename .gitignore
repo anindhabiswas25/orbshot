@@ -9,6 +9,7 @@ test-ledger/
 .env.*
 !.env.example
 *-keypair.json
+keys/
 id.json
 
 # runtime: worker logs, local proof archive, chaos markers

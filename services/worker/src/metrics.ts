@@ -14,6 +14,12 @@ collectDefaultMetrics({ register: registry, prefix: "orbshot_worker_" });
 const registers = [registry];
 
 export const txSent = new Counter({ name: "orbshot_tx_sent_total", help: "Transactions sent", labelNames: ["action", "layer"], registers });
+export const rebroadcasts = new Counter({
+  name: "orbshot_tx_rebroadcasts_total",
+  help: "Pending transactions re-sent verbatim (same signature) inside their blockhash window",
+  labelNames: ["action", "layer"],
+  registers,
+});
 export const actionFailures = new Counter({
   name: "orbshot_action_failures_total",
   help: "Keeper actions that failed (retried with backoff)",

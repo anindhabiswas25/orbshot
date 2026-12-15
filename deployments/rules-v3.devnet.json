@@ -1,0 +1,85 @@
+{
+  "_comment": "Devnet rules v3 (ORB-ENG-002 E01): six certified assets (docs/verification/assets.json: ER feed, exact-time signed snapshot, trusted signer, devnet verifier tx per feed) and cell steps from the Pyth Pro calibration on the settlement feeds (docs/calibration/manifest-v2-pyth.json, dataset 9d5da84f01e699fa, period 1796739606..1797344406). program_version 3 = build with round-scoped session tokens. All other values unchanged from v2.",
+  "version": 3,
+  "program_version": 3,
+  "entry_lamports": "100000000",
+  "min_players": 3,
+  "max_players": 20,
+  "lobby_timeout_s": 60,
+  "prep_timeout_s": 90,
+  "start_lead_s": 30,
+  "prediction_s": 12,
+  "suspense_s": 6,
+  "settlement_window_s": 120,
+  "grid_cols": 9,
+  "grid_rows": 9,
+  "max_shots": 2,
+  "fee_bps": 0,
+  "channel": 1,
+  "max_staleness_us": "1000000",
+  "max_conf_bps": 100,
+  "max_price_mantissa": "1000000000000000",
+  "max_abs_return_ppb": "1000000000",
+  "assets": [
+    {
+      "asset_id": 1,
+      "ticker": "BTC",
+      "lazer_feed_id": 1,
+      "exponent": -8,
+      "cell_step_ppb": "242000",
+      "er_feed": "71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    },
+    {
+      "asset_id": 2,
+      "ticker": "ETH",
+      "lazer_feed_id": 2,
+      "exponent": -8,
+      "cell_step_ppb": "234000",
+      "er_feed": "5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    },
+    {
+      "asset_id": 3,
+      "ticker": "SOL",
+      "lazer_feed_id": 6,
+      "exponent": -8,
+      "cell_step_ppb": "234000",
+      "er_feed": "ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    },
+    {
+      "asset_id": 4,
+      "ticker": "DOGE",
+      "lazer_feed_id": 13,
+      "exponent": -8,
+      "cell_step_ppb": "232000",
+      "er_feed": "Gi5NTTpv9bzBQTgjKyqczJPtSbH1ojebLFgRrP3JKZYZ",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    },
+    {
+      "asset_id": 5,
+      "ticker": "XRP",
+      "lazer_feed_id": 14,
+      "exponent": -8,
+      "cell_step_ppb": "221000",
+      "er_feed": "6ghNHfjf5YP1aKtpAfdHK1KrtKEm5Ww6SaDffDTxf5xX",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    },
+    {
+      "asset_id": 6,
+      "ticker": "BNB",
+      "lazer_feed_id": 15,
+      "exponent": -8,
+      "cell_step_ppb": "207000",
+      "er_feed": "BYcDWZKZcGo8y3252xkK9ZrLoRoeMFaixWD6SoeW12fs",
+      "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "profile_version": 2
+    }
+  ]
+}

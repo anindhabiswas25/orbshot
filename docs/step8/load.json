@@ -1,17 +1,17 @@
 {
-  "at": "2026-12-14T16:18:23.725Z",
+  "at": "2026-12-15T16:02:49.775Z",
   "evidence": [
     {
       "step": "clear_abandoned_lobby",
-      "round": "CDnMCNAKFzbia3h1E9zPeSwizQfe3k7kcq6PgJQwSB6Y",
-      "seal": "5T8SfXotRkETrrujQcxWCiVGVp17zWB2TKBPSySsrTGmby9423DjVRC8ddXoRYPr3E69ACcPSEv5kn4XNrBRMj7V",
-      "close": "2MeLjU1AsAaUxo4acUPoTZvbPUEpd9p5mFCBYxEgghZg5gHJABNCFfvimnai9RvRZqApBVkFpSEZktAVf7MXMYMV"
+      "round": "Ch8ocnA8y3AsxxwKqTzSM9dFaxVgPo41VwbuvBeJ6cWU",
+      "seal": "3WziG5a5AXd3nkTobywrhY1e2vdV93unhTr1qLuqRRr4t9y5SwpRN8UUywJrDXiGgsi2tZfYZKK3cD5XQQfZFxmY",
+      "close": "5h244PB3UXJet7RuYfiyr5VSih2MMDSJxuLmAZy6JfuwDYfJwArgGa1spagbBkvcwEs9QQ7eN9yQjSxy5A8sQ5cj"
     },
     {
       "step": "start",
       "scenario": "load",
-      "nextRoundId": "44",
-      "rulesVersion": 2
+      "nextRoundId": "66",
+      "rulesVersion": 3
     },
     {
       "step": "service_started",
@@ -75,20 +75,20 @@
       "step": "chaos",
       "api": "restarted",
       "gateway": "restarted",
-      "at": 1797265065
+      "at": 1797350529
     },
     {
       "step": "t24_report",
-      "round": "44",
+      "round": "66",
       "status": "FINALIZED",
       "cancel_reason": 0,
       "players": 20,
       "winners": 1,
       "per_ack_ms": {
         "n": 80,
-        "p50": 794,
-        "p95": 886,
-        "max": 926
+        "p50": 281,
+        "p95": 296,
+        "max": 316
       },
       "revisions_accepted": [
         4,
@@ -115,23 +115,23 @@
       "shot_errors": [],
       "spectators": {
         "n": 100,
-        "messages": 37500,
+        "messages": 22100,
         "schema_invalid": 0,
         "reconnected": 100,
         "saw_epoch_change": 100,
         "got_terminal": 100,
         "stuck": [],
         "shot_fields_before_close": 0,
-        "tick_rate_hz_one_client": 4.67,
+        "tick_rate_hz_one_client": 5.13,
         "tick_age_ms": {
-          "p50": 24,
-          "p95": 53
+          "p50": 50,
+          "p95": 94
         }
       },
-      "terminal_after_t_end_s": 13,
+      "terminal_after_t_end_s": 7,
       "workers": {
-        "a_sent": 91,
-        "b_sent": 75
+        "a_sent": 75,
+        "b_sent": 78
       },
       "events": {
         "vaultClosed": 1,
@@ -170,42 +170,42 @@
         },
         "FinalizeRound": {
           "n": 1,
-          "maxCu": 14354,
+          "maxCu": 14972,
           "maxBytes": 276
         },
         "RegisterReveal": {
           "n": 20,
-          "maxCu": 14456,
+          "maxCu": 14458,
           "maxBytes": 276
         },
         "SubmitSnapshot": {
           "n": 2,
-          "maxCu": 45342,
+          "maxCu": 45969,
           "maxBytes": 762
         },
         "MarkReady": {
           "n": 3,
-          "maxCu": 68204,
+          "maxCu": 78435,
           "maxBytes": 750
         },
         "DelegateShot": {
           "n": 20,
-          "maxCu": 72659,
+          "maxCu": 90659,
           "maxBytes": 476
         },
         "ScheduleRound": {
           "n": 1,
-          "maxCu": 14204,
+          "maxCu": 14822,
           "maxBytes": 276
         },
         "InitShot": {
           "n": 20,
-          "maxCu": 27427,
+          "maxCu": 31045,
           "maxBytes": 343
         },
         "ConsumeVrf": {
           "n": 1,
-          "maxCu": 39922,
+          "maxCu": 40881,
           "maxBytes": 589
         },
         "RequestPair": {
@@ -215,7 +215,7 @@
         },
         "SealLobby": {
           "n": 1,
-          "maxCu": 14132,
+          "maxCu": 14750,
           "maxBytes": 276
         },
         "JoinRound": {
@@ -225,7 +225,7 @@
         },
         "CreateRound": {
           "n": 1,
-          "maxCu": 31768,
+          "maxCu": 26386,
           "maxBytes": 351
         }
       },
