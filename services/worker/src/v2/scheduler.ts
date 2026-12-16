@@ -9,7 +9,7 @@ import type { Db } from "../db.ts";
 import { alert } from "../db.ts";
 import { admissionWindow, requiredSlots, type StageBudget } from "./allocator.ts";
 import {
-  abandonRound, acquireLease, arenaState, expireOffers, Fenced, openSigning, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
+  abandonRound, acquireLease, arenaState, expireOffers, Fenced, openSigning, QueueError, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
 } from "./arena.ts";
 import type { Keeper } from "./keeper.ts";
 
@@ -23,6 +23,7 @@ export interface SchedulerDeps {
   keeper: Keeper;
   admission: Keypair;
   budget: StageBudget;
+  /** Optional operator cap; never above the active rules' max_players. */
   seats?: number;
   leaseMs?: number;
 }
@@ -81,8 +82,9 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
       await alert(d.db, "ore_pin_drift", "critical", `ORE ProgramData slot ${pin.slot} != pinned ${g.config.oreProgramSlot}`);
       return idle(d, epoch, "PROVIDER_CHANGED");
     }
+    const rules = await d.reader.activeRules();
     const totals = await queueTotals(d.db, d.key);
-    if (totals.waiting < 3) return idle(d, epoch, "INSUFFICIENT_DEMAND");
+    if (totals.waiting < rules.minPlayers) return idle(d, epoch, "INSUFFICIENT_DEMAND");
     if (!g.board) return idle(d, epoch, "BOARD_UNSET");
     if (g.board.roundId <= g.arena.bindingHighWater) return idle(d, epoch, "ORE_ROUND_ALREADY_BOUND");
     const need = requiredSlots(d.budget);
@@ -92,8 +94,14 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
     const roundId = g.config.nextRoundId;
     const opened = await openSigning(d.db, d.key, epoch, {
       roundId, officialRound: g.board.roundId, rulesHash: hex(g.config.activeRules), deployBeforeSlot: g.board.endSlot - d.budget.guardSlots,
-      seats: d.seats ?? 20,
+      seats: Math.min(d.seats ?? rules.maxPlayers, rules.maxPlayers),
+      minPlayers: rules.minPlayers,
+      allowlisted: (wallets) => d.reader.allowlisted(wallets),
+    }).catch((e) => {
+      if (e instanceof QueueError && e.code === "INSUFFICIENT_DEMAND") return null;
+      throw e;
     });
+    if (!opened) return idle(d, epoch, "INSUFFICIENT_DEMAND");
     const ix = d.reader.ix.createRound({ admissionSigner: d.admission.publicKey, payer: d.keeper.opts.payer.publicKey, roundId, rulesHash: g.config.activeRules });
     try {
       const sig = await d.keeper.sender.send({ jobId: null, round: null, action: "create_round", ixs: [ix], payer: d.keeper.opts.payer, signers: [d.admission], actionKey: `${d.key.cluster}:${d.key.programId}:${roundId}:create_round:-:${g.board.roundId}` });

@@ -123,14 +123,26 @@ export function decodeRules(b: Uint8Array): RulesV2 {
 
 export const rulesHash = (r: RulesV2 | Uint8Array) => hashv(utf8("orbshot:rules:v2"), r instanceof Uint8Array ? r : encodeRules(r));
 
+/** Private-beta rules version (2-5 seats, allowlist, ordered pair). */
+export const RULES_VERSION_BETA = 3;
+/** One reserved waiting seat under contention (replaces the 5-seat reservation). */
+export const QUEUE_POLICY_V2 = 2;
+/** Seats enforced on every beta admission path; internal capacity stays 20. */
+export const BETA_MAX_SEATS = 5;
+export const INTERNAL_MAX_SEATS = 20;
+export const MIN_VALID_PREDICTORS = 2;
+
+/** The isolated non-beta capacity profile (mirrors `capacity_profile_example`). */
+export const capacityProfile = (): RulesV2 => ({ ...launchProfile(), maxPlayers: INTERNAL_MAX_SEATS });
+
 /** The single launch profile (mirrors `launch_profile_example`). */
 export function launchProfile(): RulesV2 {
   const asset = (assetId: number, ticker: string, lazerFeedId: number, step: bigint): Asset => ({ assetId, ticker, lazerFeedId, exponent: -8, cellStepPpb: step });
   return {
-    version: 1,
+    version: RULES_VERSION_BETA,
     entryLamports: 100_000_000n,
-    minPlayers: 3,
-    maxPlayers: 20,
+    minPlayers: 2,
+    maxPlayers: BETA_MAX_SEATS,
     maxMarketShots: 2,
     maxExtras: 3,
     offerS: 15,
@@ -150,7 +162,7 @@ export function launchProfile(): RulesV2 {
     maxAbsReturnPpb: 100_000_000n,
     settlementPolicy: 1,
     miningPolicy: 1,
-    queuePolicy: 1,
+    queuePolicy: QUEUE_POLICY_V2,
     mapVersion: 1,
     assets: [
       asset(1, "BTC", 1, 400_000n),

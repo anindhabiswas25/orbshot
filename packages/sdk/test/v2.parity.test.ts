@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { PublicKey } from "@solana/web3.js";
 import {
   CorePdas, CoreIx, decodeRules, encodeGrant, encodeRules, foldSelection, fromHex, hex, launchProfile, LEN, mapCallerSeed, mapSeed,
-  miningTerms, OFFSETS, oreMap, ore, permissionPda, PROGRAM_ERRORS, rulesHash, selectPair, TAG, tileMask, vrfCallerSeed, vrfIdentity,
+  miningTerms, OFFSETS, oreMap, ore, permissionPda, PROGRAM_ERRORS, rulesHash, selectOrderedPair, TAG, tileMask, vrfCallerSeed, vrfIdentity,
   CORE_PROGRAM_ID, canonicalSelection, validateSelection, finalizedEntitlement, buildQuote, verifyQuote, parseEventLine,
 } from "../src/v2/index.ts";
 
@@ -68,7 +68,7 @@ test("ORE map, masks, pair and VRF seeds", () => {
   assert.equal(new Set(m).size, 25);
   assert.equal(tileMask(m, [10, 20, 30]), fx.map.mask_10_20_30);
   const round = new CorePdas().round(42n).toBytes();
-  assert.deepEqual(selectPair(round, fromHex(fx.pair.randomness_hex), fx.pair.asset_ids), fx.pair.selected);
+  assert.deepEqual(selectOrderedPair(round, fromHex(fx.pair.randomness_hex), fx.pair.asset_ids), fx.pair.selected);
   assert.equal(hex(vrfCallerSeed(round, fromHex(fx.rules.hash_hex))), fx.seeds.vrf_caller_seed_hex);
   assert.equal(hex(foldSelection(new Uint8Array(32), 3, [10, 20], [30, 255, 255])), fx.seeds.fold_hex);
   assert.equal(hex(mapCallerSeed(round, 509207n, new Uint8Array(32).fill(0x44))), fx.seeds.map_caller_seed_hex);

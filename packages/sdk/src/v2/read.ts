@@ -8,7 +8,7 @@ import { PublicKey, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, type TransactionIns
 import { readLe } from "./bytes.ts";
 import { CORE_PROGRAM_ID, EXT, ore } from "./ids.ts";
 import { CoreIx } from "./instructions.ts";
-import { decodeArena, decodeBoard, decodeConfig, decodeEntry, decodeRound, decodeShot, LEN, type EntryAccount, type RoundAccount } from "./layout.ts";
+import { ACCOUNT_TAG, decodeArena, decodeBoard, decodeConfig, decodeEntry, decodeRound, decodeShot, LEN, OFFSETS, type EntryAccount, type RoundAccount } from "./layout.ts";
 import type { Action, RoundSnapshot, ShotLocation } from "./planner.ts";
 import { decodeRules, RULES_LEN, type RulesV2 } from "./rules.ts";
 import { seatList } from "./spec.ts";
@@ -79,6 +79,32 @@ export class CoreReader {
       clock: decodeClock(clock.data),
       board: board ? decodeBoard(board.data) : null,
     };
+  }
+
+  /** The rules every new round is created with (Config.active_rules). */
+  async activeRules(): Promise<RulesV2> {
+    const g = await this.global();
+    const [acc] = await this.many([this.p.rules(g.config.activeRules)]);
+    if (!acc) throw new Error("active rules account missing");
+    return decodeRulesAccount(acc.data).rules;
+  }
+
+  /**
+   * Wallets (base58) holding an active on-chain beta allowlist entry. Only an
+   * account owned by this program, of the exact Allow layout, with
+   * `allowed == 1` and a matching wallet counts; anything else is not listed.
+   */
+  async allowlisted(wallets: string[]): Promise<Set<string>> {
+    const keys = wallets.map((w) => new PublicKey(w));
+    const accs = await this.many(keys.map((k) => this.p.allow(k)));
+    const out = new Set<string>();
+    accs.forEach((a, i) => {
+      if (!a || !a.owner.equals(this.programId) || a.data.length !== LEN.Allow || a.data[0] !== ACCOUNT_TAG.Allow) return;
+      if (a.data[OFFSETS.Allow.allowed] !== 1) return;
+      if (!Buffer.from(a.data.slice(OFFSETS.Allow.wallet, OFFSETS.Allow.wallet + 32)).equals(Buffer.from(keys[i]!.toBytes()))) return;
+      out.add(wallets[i]!);
+    });
+    return out;
   }
 
   /** Cluster rent from the sysvar (never hard-coded: it changes by feature gate). */

@@ -143,6 +143,11 @@ export function encodeProgramData(slot: bigint) {
   return new W(45).n(0, 3, 4).n(4, slot, 8).d;
 }
 
+export function encodeAllow(wallet: PublicKey, allowed = true) {
+  const o = OFFSETS.Allow;
+  return new W(LEN.Allow, ACCOUNT_TAG.Allow).n(o.allowed, allowed ? 1 : 0, 1).k(o.wallet, wallet).k(o.rent_payer, wallet).d;
+}
+
 /** In-memory AccountSource for tests. */
 export class FakeAccounts implements AccountSource {
   readonly map = new Map<string, AccountInfoLite>();
@@ -170,7 +175,11 @@ export function world(p: { rules: RulesV2; admissionSigner: PublicKey; nextRound
     .set(SYSVAR_CLOCK_PUBKEY, encodeClock(p.clock.slot, p.clock.unix), PublicKey.default)
     .set(ore.programData(), encodeProgramData(123n), EXT.loader)
     .set(SYSVAR_RENT_PUBKEY, encodeRent(), PublicKey.default);
-  return { f, pdas, hash };
+  const allow = (wallet: PublicKey | string, allowed = true) => {
+    const k = typeof wallet === "string" ? new PublicKey(wallet) : wallet;
+    f.set(pdas.allow(k), encodeAllow(k, allowed));
+  };
+  return { f, pdas, hash, allow };
 }
 
 export function encodeEvidence(e: { kind: 0 | 1; round: PublicKey; timestampUs: bigint; feedIds: [number, number]; prices: [bigint, bigint]; payloadHash: Uint8Array; signer: PublicKey; rentPayer: PublicKey }) {

@@ -93,6 +93,7 @@ fn parity_fixture() {
         "Shot": offsets!(Shot; tag, seat, armed, sealed, extras, round, wallet, session_signer, rules_hash, t0, t_lock, t_end, revision, market, extra_cells, last_accepted_at, sealed_at, rent_payer),
         "Evidence": offsets!(Evidence; tag, kind, channel, round, timestamp_us, feed_ids, prices, exponents, confidences, feed_update_us, payload_hash, signer, submitter, submitted_slot, rent_payer),
         "WalletMiner": offsets!(WalletMiner; tag, auth_bump, open, wallet, open_round, rounds, total_deployed, total_sol_paid, total_ore_paid, rent_payer),
+        "Allow": offsets!(Allow; tag, allowed, wallet, updated_slot, rent_payer),
     });
     let (masks_base, _) = (offset_of!(Round, m), 0);
     let mut errors = Map::new();

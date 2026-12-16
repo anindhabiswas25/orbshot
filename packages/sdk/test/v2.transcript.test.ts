@@ -50,6 +50,7 @@ test("SDK v2 rebuilds every instruction of the real e2e round", { skip: !present
         case TAG.publish_rules: out.push(ix.publishRules(a0, d.slice(1))); break;
         case TAG.set_pause: out.push(ix.setPause(a0, d[1]!)); break;
         case TAG.set_ore_pin: out.push(ix.setOrePin(a0, readLe(d, 1, 8))); break;
+        case TAG.set_allowed: out.push(ix.setAllowed(a0, new PublicKey(d.slice(1, 33)), d[33] === 1)); break;
         case TAG.set_admission_signer: out.push(ix.setAdmissionSigner(a0, new PublicKey(d.slice(1, 33)))); break;
         case TAG.propose_admin: out.push(ix.proposeAdmin(a0, d.slice(1).some((b) => b !== 0) ? new PublicKey(d.slice(1, 33)) : null)); break;
         case TAG.accept_admin: out.push(ix.acceptAdmin(a0)); break;

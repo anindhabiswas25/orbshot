@@ -10,6 +10,7 @@ export const PROGRAM_ERRORS = [
   "OutstandingLiability", "InvalidRules", "InvalidVrfCallback", "VrfAlreadyRequested", "OreWindowUnsafe", "OrePositionOpen",
   "OreMismatch", "ProviderChanged", "NotMapped", "ProofIncomplete", "OutcomeUnverified", "SetupCapExceeded", "InvalidStep",
   "InvalidCell", "DuplicateCell", "InvalidShotCount", "WrongCluster", "DeploymentsPaused", "NotDeployable", "CheckpointPending",
+  "NotAllowlisted", "InsufficientValid",
 ] as const;
 export type ProgramErrorName = (typeof PROGRAM_ERRORS)[number];
 export const ERROR_BASE = 6000;

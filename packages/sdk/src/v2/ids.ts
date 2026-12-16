@@ -49,6 +49,7 @@ export class CorePdas {
   evidence = (round: PublicKey, kind: 0 | 1) => pda(this.programId, s("evidence"), round.toBytes(), Uint8Array.of(kind));
   walletMiner = (wallet: PublicKey) => pda(this.programId, s("wallet-miner"), wallet.toBytes());
   oreAuth = (wallet: PublicKey) => pda(this.programId, s("ore-auth"), wallet.toBytes());
+  allow = (wallet: PublicKey) => pda(this.programId, s("allow"), wallet.toBytes());
   programIdentity = () => pda(this.programId, s("identity"));
   programData = () => pda(EXT.loader, this.programId.toBytes());
   buffer = (delegated: PublicKey) => pda(this.programId, s("buffer"), delegated.toBytes());

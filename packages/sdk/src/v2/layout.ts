@@ -6,8 +6,8 @@ import { PublicKey } from "@solana/web3.js";
 import { readLe } from "./bytes.ts";
 import type { SeatMasks } from "./spec.ts";
 
-export const ACCOUNT_TAG = { Config: 1, Arena: 2, Rules: 3, Round: 4, Vault: 5, Entry: 6, Shot: 7, Evidence: 8, WalletMiner: 9 } as const;
-export const LEN = { Config: 248, Arena: 80, Rules: 328, Round: 1264, Vault: 72, Entry: 336, Shot: 220, Evidence: 248, WalletMiner: 112 } as const;
+export const ACCOUNT_TAG = { Config: 1, Arena: 2, Rules: 3, Round: 4, Vault: 5, Entry: 6, Shot: 7, Evidence: 8, WalletMiner: 9, Allow: 10 } as const;
+export const LEN = { Config: 248, Arena: 80, Rules: 328, Round: 1264, Vault: 72, Entry: 336, Shot: 220, Evidence: 248, WalletMiner: 112, Allow: 80 } as const;
 
 export const OFFSETS = {
   Config: { pause: 3, admin: 8, pending_admin: 40, admission_signer: 72, cluster: 104, active_rules: 136, next_round_id: 168, ore_program_slot: 176, ore_programdata: 184 },
@@ -29,6 +29,7 @@ export const OFFSETS = {
   },
   Shot: { seat: 3, armed: 4, sealed: 5, extras: 6, round: 8, wallet: 40, session_signer: 72, rules_hash: 104, t0: 136, t_lock: 144, t_end: 152, revision: 160, market: 164, extra_cells: 166, last_accepted_at: 172, sealed_at: 180, rent_payer: 188 },
   Evidence: { kind: 3, channel: 4, round: 8, timestamp_us: 40, feed_ids: 48, prices: 56, exponents: 72, confidences: 80, feed_update_us: 96, payload_hash: 112, signer: 144, submitter: 176, submitted_slot: 208, rent_payer: 216 },
+  Allow: { allowed: 3, wallet: 8, updated_slot: 40, rent_payer: 48 },
   WalletMiner: { auth_bump: 3, open: 4, wallet: 8, open_round: 40, rounds: 48, total_deployed: 56, total_sol_paid: 64, total_ore_paid: 72, rent_payer: 80 },
 } as const;
 

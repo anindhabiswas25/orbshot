@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { admissionWindow, allocate, deploySafe, requiredSlots, U64_MAX, type Candidate } from "../src/v2/allocator.ts";
+import { admissionWindow, allocate, deploySafe, RESERVED_FRESH, requiredSlots, U64_MAX, type Candidate } from "../src/v2/allocator.ts";
 import {
   abandonRound, acquireLease, expireOffers, Fenced, joinQueue, leaveQueue, myTicket, offerFor, openSigning, publishResults, QueueError,
   reconcileRoster, replay, setPhase,
@@ -26,43 +26,58 @@ test("allocator: no contention admits everyone, FIFO then replayers", () => {
   assert.equal(a.displaced.length + a.waiting.length, 0);
 });
 
-test("allocator: contention reserves five seats for the oldest waiting wallets", () => {
-  const reps = Array.from({ length: 20 }, (_, i) => again(i, 1 + (i % 4), 1000 + i));
-  const news = Array.from({ length: 8 }, (_, i) => fresh(i));
-  const a = allocate([...reps, ...news], 20);
-  assert.equal(a.offered.length, 20);
-  assert.deepEqual(a.offered.filter((c) => !c.replay).map((c) => c.ticketId), ["f0", "f1", "f2", "f3", "f4"], "exactly five oldest fresh");
-  assert.equal(a.displaced.length, 5, "five replayers rotate out");
-  // The longest streaks rotate out first.
-  assert.ok(a.displaced.every((d) => d.consecutive === 4));
-  assert.deepEqual(a.waiting.map((c) => c.ticketId), ["f5", "f6", "f7"]);
+test("allocator: beta contention reserves exactly one seat for the oldest waiting wallet", () => {
+  // Five replayers want back in, three fresh wallets wait: one fresh seat.
+  const reps = Array.from({ length: 5 }, (_, i) => again(i, 1 + (i % 4), 1000 + i));
+  const news = Array.from({ length: 3 }, (_, i) => fresh(i));
+  const a = allocate([...reps, ...news], 5);
+  assert.equal(RESERVED_FRESH, 1);
+  assert.equal(a.offered.length, 5);
+  assert.deepEqual(a.offered.filter((c) => !c.replay).map((c) => c.ticketId), ["f0"], "exactly the oldest fresh wallet");
+  assert.equal(a.displaced.length, 1, "one replayer rotates out");
+  assert.equal(a.displaced[0]!.consecutive, 4, "the longest streak rotates out first");
+  assert.deepEqual(a.waiting.map((c) => c.ticketId), ["f1", "f2"], "the rest keep their FIFO place, free");
 });
 
-test("allocator: fewer than five fresh → replayers fill; surplus returns to FIFO", () => {
-  const reps = Array.from({ length: 19 }, (_, i) => again(i, 1));
-  const a = allocate([...reps, fresh(0), fresh(1)], 20);
-  assert.equal(a.offered.filter((c) => !c.replay).length, 2);
-  assert.equal(a.offered.filter((c) => c.replay).length, 18);
+test("allocator: the sixth ready wallet keeps waiting; no reserve without contention", () => {
+  const six = Array.from({ length: 6 }, (_, i) => fresh(i));
+  const a = allocate(six, 5);
+  assert.deepEqual(a.offered.map((c) => c.ticketId), ["f0", "f1", "f2", "f3", "f4"], "oldest ready first");
+  assert.deepEqual(a.waiting.map((c) => c.ticketId), ["f5"], "sixth wallet queues, never charged");
+  // No fresh wallet waiting: replayers fill every seat, surplus re-queues.
+  const b = allocate(Array.from({ length: 7 }, (_, i) => again(i, 1, 100 + i)), 5);
+  assert.equal(b.offered.length, 5);
+  assert.equal(b.displaced.length, 2);
+  // Fresh-only surplus beyond the reserved seat stays in FIFO behind replayers' kept places.
+  const c = allocate([again(0, 1), again(1, 1), ...Array.from({ length: 9 }, (_, i) => fresh(i))], 5);
+  assert.equal(c.offered.filter((x) => x.replay).length, 2, "replayers keep places beyond the single reserve");
+  assert.deepEqual(c.offered.filter((x) => !x.replay).map((x) => x.ticketId), ["f0", "f1", "f2"]);
+  assert.equal(c.waiting.length, 6);
+  assert.throws(() => allocate(six, 21), /seats out of range/, "never above internal capacity 20");
+});
+
+test("allocator: capacity-20 (non-beta) profile still reserves one seat", () => {
+  const reps = Array.from({ length: 20 }, (_, i) => again(i, 1 + (i % 4), 1000 + i));
+  const a = allocate([...reps, ...Array.from({ length: 8 }, (_, i) => fresh(i))], 20);
+  assert.equal(a.offered.length, 20);
+  assert.deepEqual(a.offered.filter((c) => !c.replay).map((c) => c.ticketId), ["f0"]);
   assert.equal(a.displaced.length, 1);
-  const b = allocate([again(0, 1), again(1, 1), ...Array.from({ length: 25 }, (_, i) => fresh(i))], 20);
-  assert.equal(b.offered.filter((c) => c.replay).length, 2, "replayers keep places that fresh wallets cannot take under the reserve");
-  assert.equal(b.waiting.length, 7);
 });
 
 test("allocator: ties break by oldest prior admission, then wallet bytes", () => {
   const x = again(0, 2, 500);
   const y = again(1, 2, 900);
-  // 6 seats, 5 reserved for fresh wallets: exactly one replayer keeps a place.
-  const a = allocate([x, y, ...Array.from({ length: 5 }, (_, i) => fresh(i))], 6);
+  // 2 seats, 1 reserved for the fresh wallet: exactly one replayer keeps a place.
+  const a = allocate([x, y, fresh(0)], 2);
   assert.deepEqual(a.displaced.map((d) => d.ticketId), ["r0"], "older admission rotates out first");
   const p = { ...again(2, 2, 700) };
   const q = { ...again(3, 2, 700) };
-  const r = allocate([p, q, ...Array.from({ length: 5 }, (_, i) => fresh(i))], 6);
+  const r = allocate([p, q, fresh(0)], 2);
   // Equal streak and admission time: the larger wallet bytes rotate out.
   const bytes = (w: string) => Buffer.from(new PublicKey(w).toBytes());
   const larger = Buffer.compare(bytes(p.wallet), bytes(q.wallet)) > 0 ? p : q;
   assert.deepEqual(r.displaced.map((d) => d.ticketId), [larger.ticketId]);
-  assert.deepEqual(allocate([q, p, ...Array.from({ length: 5 }, (_, i) => fresh(i))], 6).displaced[0]!.ticketId, r.displaced[0]!.ticketId, "order-independent");
+  assert.deepEqual(allocate([q, p, fresh(0)], 2).displaced[0]!.ticketId, r.displaced[0]!.ticketId, "order-independent");
 });
 
 test("admission budget and deploy guard (§2.1)", () => {
@@ -196,4 +211,29 @@ test("settlement components: resolved rows are immutable", { skip: !hasDb }, asy
   await assert.rejects(db.query(`update settlement_components set amount_paid = 200 where wallet='w'`), /immutable/);
   await db.query(`update settlement_components set commitment='finalized' where wallet='w'`);
   await assert.rejects(db.query(`update quotes set extras = 1`).then(() => db.query(`insert into quotes (quote_hash, offer_id, wallet, extras, max_debit, grant_max_debit, body, expires_at) values (repeat('a',64), (select id from offers limit 1), 'w', 0, 1, 2, '{}', now())`)), /grant_max_debit|check/);
+});
+
+test("beta signing: five seats, allowlist enforced by the service, sixth wallet waits free", { skip: !hasDb }, async () => {
+  const k2 = { cluster: "beta-genesis", programId: key.programId };
+  const epoch = (await acquireLease(db, k2, "wb", 60_000))!;
+  const ws = Array.from({ length: 7 }, () => Keypair.generate().publicKey.toBase58());
+  for (const w of ws) await joinQueue(db, k2, w);
+  const unlisted = ws[2]!;
+  const listed = new Set(ws.filter((w) => w !== unlisted));
+  // Too few allowlisted wallets: nothing is offered, the queue is untouched.
+  await assert.rejects(
+    openSigning(db, k2, epoch, { roundId: 1n, officialRound: 1n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 5, minPlayers: 2, allowlisted: async () => new Set([ws[0]!]) }),
+    (e: QueueError) => e.code === "INSUFFICIENT_DEMAND",
+  );
+  assert.equal((await myTicket(db, k2, ws[0]!))!.state, "waiting");
+  const o = await openSigning(db, k2, epoch, {
+    roundId: 1n, officialRound: 1n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 5, minPlayers: 2,
+    allowlisted: async (cands) => new Set(cands.filter((w) => listed.has(w))),
+  });
+  assert.equal(o.offers.length, 5, "beta seat limit");
+  assert.ok(!o.offers.some((x) => x.wallet === unlisted), "unlisted wallet is never offered a seat");
+  assert.deepEqual(o.offers.map((x) => x.wallet), ws.filter((w) => w !== unlisted).slice(0, 5), "oldest ready first");
+  const sixth = ws[6]!;
+  assert.equal((await myTicket(db, k2, sixth))!.state, "waiting", "sixth allowlisted wallet keeps its free place");
+  assert.equal((await myTicket(db, k2, unlisted))!.state, "waiting");
 });

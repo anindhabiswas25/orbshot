@@ -192,6 +192,12 @@ export interface OpenSigning {
   seats: number;
   offerSeconds?: number;
   minPlayers?: number;
+  /**
+   * Service-side allowlist (the program checks it again at join): returns
+   * the subset of wallets with an active on-chain entry. Unlisted wallets
+   * are never offered a seat and keep waiting.
+   */
+  allowlisted?: (wallets: string[]) => Promise<Set<string>>;
 }
 
 /**
@@ -215,8 +221,10 @@ export async function openSigning(db: Db, key: ArenaKey, epoch: string, o: OpenS
         lastAdmittedAt: r.last_admitted_at ? new Date(r.last_admitted_at).getTime() : null,
       }),
     );
-    if (cands.length < (o.minPlayers ?? 3)) throw new QueueError("INSUFFICIENT_DEMAND", `${cands.length} ready wallets`);
-    const alloc = allocate(cands, o.seats);
+    const listed = o.allowlisted ? await o.allowlisted(cands.map((c) => c.wallet)) : null;
+    const eligible = listed ? cands.filter((c) => listed.has(c.wallet)) : cands;
+    if (eligible.length < (o.minPlayers ?? 2)) throw new QueueError("INSUFFICIENT_DEMAND", `${eligible.length} ready allowlisted wallets`);
+    const alloc = allocate(eligible, o.seats);
     const expires = new Date(Date.now() + (o.offerSeconds ?? 15) * 1000);
     await c.query(
       `insert into arena_rounds (cluster, program_id, round_id, official_round, rules_hash, epoch, offer_deadline, deploy_before_slot)

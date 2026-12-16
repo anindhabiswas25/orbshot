@@ -1,9 +1,12 @@
-// Queue allocation policy (ORB-ENG-004 §2.2), pure so it can be tested
-// exhaustively. The DB layer (arena.ts) feeds it locked candidates and
-// applies the result inside one fenced transaction.
+// Queue allocation policy (rules v3, queue policy v2), pure so it can be
+// tested exhaustively. The DB layer (arena.ts) feeds it locked, allowlisted
+// candidates and applies the result inside one fenced transaction.
 //
-//   * Under contention, reserve RESERVED_FRESH seats for the oldest ready
-//     waiting wallets (FIFO by database sequence).
+//   * Seats come from the active rules: 5 in the private beta (internal
+//     capacity 20). A sixth ready wallet keeps waiting, for free.
+//   * Under contention, reserve RESERVED_FRESH = 1 seat for the oldest ready
+//     waiting wallet (FIFO by database sequence). The old 5-seat
+//     reservation is removed.
 //   * Fill the rest with ready replayers, rotating out the longest
 //     consecutive returning players first; ties: oldest prior admission,
 //     then stable wallet bytes.
@@ -13,7 +16,8 @@
 
 import { PublicKey } from "@solana/web3.js";
 
-export const RESERVED_FRESH = 5;
+export const RESERVED_FRESH = 1;
+export const INTERNAL_MAX_SEATS = 20;
 
 export interface Candidate {
   ticketId: string;
@@ -54,7 +58,7 @@ export function replayPriority(a: Candidate, b: Candidate): number {
 }
 
 export function allocate(candidates: Candidate[], seats: number, reserved = RESERVED_FRESH): Allocation {
-  if (seats < 0 || seats > 20) throw new Error("seats out of range");
+  if (!Number.isInteger(seats) || seats < 0 || seats > INTERNAL_MAX_SEATS) throw new Error("seats out of range");
   const fresh = candidates.filter((c) => !c.replay).sort((a, b) => (a.seq < b.seq ? -1 : a.seq > b.seq ? 1 : 0));
   const replay = candidates.filter((c) => c.replay).sort(replayPriority);
   if (fresh.length + replay.length <= seats) {

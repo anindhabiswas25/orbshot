@@ -77,22 +77,25 @@ export const mapCallerSeed = (round: Uint8Array, officialRound: bigint, selectio
 export const foldSelection = (prev: Uint8Array, seat: number, market: readonly number[], extras: readonly number[]) =>
   hashv(utf8("orbshot:selections:v1"), prev, Uint8Array.of(seat), Uint8Array.from(market), Uint8Array.from(extras));
 
-/** Uniform unordered pair from sorted distinct asset IDs, lower ID on X. */
-export function selectPair(round: Uint8Array, randomness: Uint8Array, assetIds: readonly number[]): [number, number] | null {
+/**
+ * Uniform ordered pair (X, Y) of distinct assets: each of the n(n-1) ordered
+ * pairs is equally likely (30 for six assets). Mirrors
+ * `orbshot_spec::pair::select_ordered_pair` (domain `orbshot:pair:v2`).
+ */
+export function selectOrderedPair(round: Uint8Array, randomness: Uint8Array, assetIds: readonly number[]): [number, number] | null {
   const n = BigInt(assetIds.length);
   if (n < 2n) return null;
-  const m = (n * (n - 1n)) / 2n;
+  const m = n * (n - 1n);
   const limit = ((1n << 64n) / m) * m;
   for (let counter = 0; counter < 32; counter++) {
-    const h = hashv(utf8("orbshot:pair:v1"), round, randomness, u32(counter));
+    const h = hashv(utf8("orbshot:pair:v2"), round, randomness, u32(counter));
     const w = readLe(h, 0, 8);
     if (w >= limit) continue;
-    let idx = w % m;
-    for (let a = 0n; a < n; a++) {
-      const row = n - 1n - a;
-      if (idx < row) return [assetIds[Number(a)]!, assetIds[Number(a + 1n + idx)]!];
-      idx -= row;
-    }
+    const idx = w % m;
+    const i = idx / (n - 1n);
+    let j = idx % (n - 1n);
+    if (j >= i) j += 1n;
+    return [assetIds[Number(i)]!, assetIds[Number(j)]!];
   }
   return null;
 }

@@ -48,6 +48,7 @@ const NOW = 1_800_000_000n;
 let db: Db;
 let app: FastifyInstance;
 const W = world({ rules, admissionSigner: issuer.publicKey, nextRoundId: 7n, board: { roundId: 509207n, endSlot: 5_000n }, clock: { slot: 1_000n, unix: NOW }, arena: { hasActive: true, activeRound: 7n, bindingHighWater: 509207n } });
+for (const p of players) W.allow(p.publicKey); // private-beta allowlist (on-chain Allow accounts)
 const round7 = W.pdas.round(7n);
 const putRound = (o: Partial<Parameters<typeof encodeRound>[0]> = {}) =>
   W.f.set(round7, encodeRound({ status: "OPEN", roundId: 7n, officialRound: 509207n, rulesHash: W.hash, offerDeadline: NOW + 15n, rentPayer: players[0]!.publicKey, ...o }));
@@ -102,6 +103,13 @@ test("v2: queue, offer, quote, join template; idempotency and ownership", { skip
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.data.rank, i + 1);
   }
+  // Not on the on-chain allowlist (never listed, or removed): refused, nothing queued.
+  const unlisted = await call("POST", "/v2/queue", Keypair.generate(), { extras: 0 }, "join-x");
+  assert.equal(unlisted.status, 403);
+  assert.match(unlisted.body.error.message, /allowlist/);
+  const removed = Keypair.generate();
+  W.allow(removed.publicKey, false);
+  assert.equal((await call("POST", "/v2/queue", removed, { extras: 0 }, "join-y")).status, 403, "allowed=0 entry is not a listing");
   const again = await call("POST", "/v2/queue", players[0], { extras: 0 }, "join-0");
   assert.equal(again.body.data.ticket_id, (await call("GET", "/v2/queue/me", players[0])).body.data.ticket_id);
   const clash = await call("POST", "/v2/queue", players[0], { extras: 3 }, "join-0");

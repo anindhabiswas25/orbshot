@@ -153,10 +153,16 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
 
   // ---------------------------------------------------------------- queue
 
+  // Private beta: only wallets with an active on-chain allowlist entry may
+  // queue. join_round checks the same account, so a direct join that skips
+  // this service is refused too.
+  const requireListed = async (w: string) => {
+    if (!(await reader.allowlisted([w])).has(w)) throw v2err("FORBIDDEN", "wallet is not on the private-beta allowlist");
+  };
   app.post("/v2/queue", async (req) => {
     const w = await wallet(req);
     const extras = Number((req.body as any)?.extras ?? 0);
-    return ok(req, await idempotent(req, w, "queue.join", () => joinQueue(db, key, w, { extras }).catch(mapQueue)));
+    return ok(req, await idempotent(req, w, "queue.join", async () => (await requireListed(w), joinQueue(db, key, w, { extras }).catch(mapQueue))));
   });
   app.get("/v2/queue/me", async (req) => {
     const w = await wallet(req);
@@ -175,7 +181,7 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   app.post("/v2/arena/replay", async (req) => {
     const w = await wallet(req);
     const extras = Number((req.body as any)?.extras ?? 0);
-    return ok(req, await idempotent(req, w, "arena.replay", () => replay(db, key, w, extras).catch(mapQueue)));
+    return ok(req, await idempotent(req, w, "arena.replay", async () => (await requireListed(w), replay(db, key, w, extras).catch(mapQueue))));
   });
 
   // ---------------------------------------------------------------- quote and join

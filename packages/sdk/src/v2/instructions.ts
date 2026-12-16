@@ -12,7 +12,7 @@ import { rulesHash } from "./rules.ts";
 import type { Selection } from "./spec.ts";
 
 export const TAG = {
-  initialize_config: 0, publish_rules: 1, set_pause: 2, propose_admin: 3, accept_admin: 4, set_admission_signer: 5, set_ore_pin: 6,
+  initialize_config: 0, publish_rules: 1, set_pause: 2, propose_admin: 3, accept_admin: 4, set_admission_signer: 5, set_ore_pin: 6, set_allowed: 7,
   create_round: 10, join_round: 11, seal_lobby: 12, cancel_timeout: 13, request_pair: 14, consume_pair: 15, schedule_round: 16,
   init_shot: 17, delegate_shot: 18, mark_ready: 19, init_permission: 20, replace_selection: 21, revoke_session: 22,
   seal_and_return_shot: 23, submit_snapshot: 24, register_reveal: 25, score_entry: 26, finalize_round: 27, request_mapping: 28,
@@ -64,6 +64,10 @@ export class CoreIx {
   setOrePin(admin: PublicKey, oreProgramSlot: bigint) {
     return this.ix("set_ore_pin", [r(admin, true), w(this.pdas.config())], u64(oreProgramSlot));
   }
+  /** On-chain beta allowlist entry (created on first use; admin pays rent). */
+  setAllowed(admin: PublicKey, wallet: PublicKey, allowed: boolean) {
+    return this.ix("set_allowed", [w(admin, true), r(this.pdas.config()), w(this.pdas.allow(wallet)), r(EXT.system)], concat(wallet.toBytes(), Uint8Array.of(allowed ? 1 : 0)));
+  }
 
   // ------------------------------------------------------------ lobby
   createRound(p: { admissionSigner: PublicKey; payer: PublicKey; roundId: bigint; rulesHash: Uint8Array }) {
@@ -87,6 +91,7 @@ export class CoreIx {
       [
         w(wallet, true), r(this.pdas.config()), w(round), w(this.pdas.vault(round)), w(this.pdas.entry(round, wallet)), r(this.pdas.rules(g.rulesHash)),
         r(EXT.ixSysvar), r(EXT.system), w(this.pdas.walletMiner(wallet)), w(auth), r(ore.miner(auth)), r(ore.programData()),
+        r(this.pdas.allow(wallet)),
       ],
       args,
     );
