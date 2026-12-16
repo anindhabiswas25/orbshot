@@ -160,6 +160,7 @@ test("v2 schemas: money is a decimal string; events and stream messages validate
   const base = { schema_version: 2, event_id: "3f1f0c39-2d7a-4a59-9a49-5e1a4f4f2b11", topic: "arena", sequence: "4", round_id: "7", server_time_ms: 1, stage: "signing", commitment: "confirmed", source_slot: null, signature: null };
   assert.ok(ev({ ...base, type: "round.offering", payload: { seats: 5, offer_deadline: "2026-12-16T00:00:15.000Z" } }), JSON.stringify(ev.errors));
   assert.ok(ev({ ...base, type: "arena.awaiting_ore", payload: { blocking_reason: "ORE round 12 not resolved" } }), JSON.stringify(ev.errors));
+  assert.ok(ev({ ...base, type: "arena.recovery", payload: { blocking_reason: "ORE_OUTCOME_CAPTURE_OVERDUE" } }), JSON.stringify(ev.errors));
   assert.equal(ev({ ...base, type: "seat.offered", payload: { seat: 3 } }), false, "seat.offered needs its offer");
   assert.equal(ev({ ...base, type: "nope", payload: {} }), false);
   const client = v("ws-v2.schema.json#/$defs/ClientMessage");

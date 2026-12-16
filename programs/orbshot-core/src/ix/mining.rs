@@ -390,7 +390,9 @@ pub fn checkpoint(a: &mut [AccountView]) -> ProgramResult {
         return Err(E::OreMismatch.into());
     }
     if m.checkpoint_id != official {
-        ore::ore_round(ore_round, official)?;
+        // A closed (expired) round still checkpoints: ORE marks the miner
+        // checkpointed with no rewards, so the floor and returned SOL flow back.
+        ore::ore_round_or_closed(ore_round, official)?;
         ore::checkpoint(
             payer, ore_auth, automation, board, miner, ore_round, treasury, system,
         )?;
@@ -547,6 +549,10 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w), board, ore_round]` Permissionless once the bound official
 /// round has ended: records its entropy and winning square (rng % 25).
+/// Keepers capture it well before ORE's `closes_at` (end + 1 day). If ORE
+/// already closed the account, the closure itself is recorded
+/// (`OUTCOME_EXPIRED`, no square) so the arena can complete; no payout
+/// reads the square.
 pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
     let [round, board, ore_round, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -559,16 +565,23 @@ pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
     if ore::board(board)?.round_id <= official {
         return Err(E::OutcomeUnverified.into());
     }
-    let o = ore::ore_round(ore_round, official)?;
-    match ore::rng(&o.entropy) {
-        Some(v) => r.winning_square = (v % 25) as u8,
+    match ore::ore_round_or_closed(ore_round, official)? {
+        Some(o) => {
+            match ore::rng(&o.entropy) {
+                Some(v) => r.winning_square = (v % 25) as u8,
+                None => {
+                    r.winning_square = u8::MAX;
+                    r.aux |= aux::OUTCOME_EMPTY;
+                }
+            }
+            r.ore_entropy = o.entropy;
+            r.ore_winner = o.winner;
+        }
         None => {
             r.winning_square = u8::MAX;
-            r.aux |= aux::OUTCOME_EMPTY;
+            r.aux |= aux::OUTCOME_EXPIRED;
         }
     }
-    r.ore_entropy = o.entropy;
-    r.ore_winner = o.winner;
     r.flags |= rflag::OUTCOME;
     emit(
         ev::ORE_RESET,
@@ -576,7 +589,7 @@ pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
             &r.round_id.0,
             &r.official_round.0,
             &[r.winning_square],
-            &o.entropy,
+            &r.ore_entropy,
         ],
     );
     Ok(())

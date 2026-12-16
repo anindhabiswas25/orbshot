@@ -117,6 +117,21 @@ pub struct OreRound {
     pub winner: [u8; 32],
 }
 
+/// The bound official round, or `None` once ORE has closed it. Only ORE's
+/// own `close` can empty the canonical round PDA, and only after
+/// `closes_at` with the board already past it (checked by the callers):
+/// an empty account at this exact address is objective expiry evidence.
+/// ORE's checkpoint treats it the same way (the miner forfeits).
+pub fn ore_round_or_closed(a: &AccountView, id: u64) -> R<Option<OreRound>> {
+    if a.address() != &ore_round_pda(id) {
+        return Err(E::OreMismatch.into());
+    }
+    if a.data_len() == 0 {
+        return Ok(None);
+    }
+    ore_round(a, id).map(Some)
+}
+
 pub fn ore_round(a: &AccountView, id: u64) -> R<OreRound> {
     if a.address() != &ore_round_pda(id) {
         return Err(E::OreMismatch.into());

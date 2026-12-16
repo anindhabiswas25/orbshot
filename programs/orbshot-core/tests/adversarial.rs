@@ -525,3 +525,113 @@ fn one_valid_predictor_refunds_every_seat_with_no_mining_exposure() {
     assert_eq!(before[0] - h.lamports(&wallets[0]), fees(0) + wm);
     assert_eq!(before[1] - h.lamports(&wallets[1]), fees(1));
 }
+
+/// The keeper missed ORE's capture window: the official round expired and
+/// ORE's own `close` removed it. The closure is recorded as the outcome,
+/// the mining seat checkpoints (forfeits per ORE), its floor and returned
+/// SOL still flow back, the wallet obligation clears and the arena completes.
+#[test]
+fn ore_round_closed_before_capture_still_settles() {
+    let mut h = H::new();
+    h.init_config();
+    let k = start_ore_round(&mut h);
+    let ws = players(&mut h, &[2, 0]);
+    let t = to_ready(&mut h, 1, &ws);
+    let pa: Vec<u8> = vec![3, 17, 40, 41];
+    play(
+        &mut h,
+        1,
+        &ws,
+        &[([3, 17], [40, 41, NO]), ([10, 11], [NO; 3])],
+        t,
+    );
+    let mut out = [0u8; 32];
+    for s in 0u64.. {
+        out[..8].copy_from_slice(&s.to_le_bytes());
+        let input = MapInput {
+            program_id: &orbshot_core::ID.to_bytes(),
+            cluster: &CLUSTER,
+            orbshot_round: 1,
+            official_round: k,
+            rules_hash: &h.rules_hash,
+            vrf_output: &out,
+        };
+        if let Some(m) = map::map::<HostSha>(&input) {
+            if map::mask(&m, &pa) != 0 {
+                break;
+            }
+        }
+    }
+    h.request_mapping(1).expect("map req");
+    h.consume_mapping(1, vrf_identity(), out).expect("map cb");
+    let wa = ws[0].0.pubkey();
+    h.deploy(1, &wa, k).expect("deploy");
+    h.ore_finish_round(k, 3, &[miner_of(&auth_pda(&wa))]);
+    for (kp, _, _) in &ws {
+        h.claim_for(1, &kp.pubkey()).expect("market");
+    }
+
+    // Nobody captured anything for a day: ORE expires and closes the round.
+    let ore_rd = h.data(&ore_round(k));
+    let closes_at = u64_at(&ore_rd, 648);
+    let rent_payer = Pubkey::new_from_array(ore_rd[664..696].try_into().unwrap());
+    let unix = h.clock().unix_timestamp;
+    let ix = solana_instruction::Instruction {
+        program_id: ORE,
+        accounts: vec![
+            solana_instruction::AccountMeta::new(h.keeper.pubkey(), true),
+            solana_instruction::AccountMeta::new(BOARD, false),
+            solana_instruction::AccountMeta::new(rent_payer, false),
+            solana_instruction::AccountMeta::new(ore_round(k), false),
+            solana_instruction::AccountMeta::new(TREASURY, false),
+            solana_instruction::AccountMeta::new_readonly(SYSTEM, false),
+        ],
+        data: vec![5],
+    };
+    assert!(
+        !h.k(ix.clone()).ok(),
+        "ORE refuses to close before closes_at"
+    );
+    h.set_clock(closes_at + 1, unix + 86_400);
+    h.k(ix).expect("official ORE close after expiry");
+    assert!(!h.exists(&ore_round(k)));
+
+    h.record_outcome(1, k)
+        .expect("closure recorded as the outcome");
+    let r = h.round(1);
+    assert!(r.has(rflag::OUTCOME));
+    assert_ne!(r.aux & aux::OUTCOME_EXPIRED, 0);
+    assert_eq!(
+        r.winning_square,
+        u8::MAX,
+        "no official square survives expiry"
+    );
+    h.record_outcome(1, k)
+        .expect_err(E::AlreadySettled, "captured once");
+
+    h.publish_result(1)
+        .expect_err(E::OutstandingLiability, "mining seat not yet settled");
+    let floor = h.rent(0);
+    let w0 = h.lamports(&wa);
+    let auth_before = h.lamports(&auth_pda(&wa));
+    h.checkpoint(1, &wa, k)
+        .expect("checkpoint against the closed round (forfeit per ORE)");
+    h.settle_sol(1, &wa).expect("sweep");
+    h.claim_ore(1, &wa).expect("ore (zero)");
+    assert_eq!(
+        h.entry(1, &wa).ore_paid.get(),
+        0,
+        "expired round pays no ORE"
+    );
+    assert!(
+        h.lamports(&wa) - w0 >= auth_before.min(floor),
+        "authority balance (incl. floor) returns to the wallet"
+    );
+    assert_eq!(
+        read::<WalletMiner>(&h.data(&wallet_miner_pda(&wa))).open,
+        0,
+        "wallet obligation cleared"
+    );
+    h.publish_result(1).expect("arena completes");
+    assert_eq!(h.arena().has_active, 0);
+}

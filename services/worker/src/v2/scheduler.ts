@@ -51,7 +51,9 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
       if (s) {
         await reconcileRoster(d.db, d.key, rid, s.round.roster.filter((w) => !!w).map((w) => w!.toBase58()));
         if (s.round.status !== "OPEN") await expireOffers(d.db, d.key, epoch, rid);
-        const phase = phaseOf(s.round.status, s.round.has("OUTCOME"), s.round.miningDeployed > 0n);
+        const rec = recoveryReason(s.round, g.clock, g.board);
+        const phase = rec ? { phase: "recovery", reason: rec } : phaseOf(s.round.status, s.round.has("OUTCOME"), s.round.miningDeployed > 0n);
+        if (rec && a?.phase !== "recovery") await alert(d.db, "arena_recovery", "critical", `round ${rid}: ${rec}`);
         await setPhase(d.db, d.key, epoch, phase.phase, phase.reason);
       }
       const step = await d.keeper.step(rid);
@@ -123,6 +125,54 @@ async function idle(d: SchedulerDeps, epoch: string, reason: string): Promise<Ti
   const phase = a?.phase === "results" ? "results" : "waiting"; // keep replay open while idle
   await setPhase(d.db, d.key, epoch, phase, reason);
   return { kind: "waiting", reason };
+}
+
+/** Round aux bit: ORE closed the bound round before its outcome was captured. */
+export const AUX_OUTCOME_EXPIRED = 64;
+/** Slots after the official reset by which the ORE outcome must be on chain. */
+export const CAPTURE_OVERDUE_SLOTS = 150n;
+/** Grace after the offer deadline before an unsealed lobby counts as stalled. */
+export const SEAL_GRACE_S = 30n;
+
+interface RecoveryRound {
+  status: string;
+  aux: number;
+  has(f: "OUTCOME"): boolean;
+  miningDeployed: bigint;
+  officialRound: bigint;
+  offerDeadline: bigint;
+  prepDeadline: bigint;
+  settleDeadline: bigint;
+}
+
+/**
+ * RECOVERY (rules v3 §6): the round is stalled, expired or uncertain. Each
+ * reason names an overdue permissionless step that the keeper, the rescue
+ * keeper or the RPC-only CLI can perform; none moves money by itself and
+ * none skips the ORE outcome (only an objective pre-deployment
+ * cancellation does, on chain).
+ */
+export function recoveryReason(r: RecoveryRound, clock: { slot: bigint; unix: bigint }, board: { roundId: bigint; startSlot: bigint } | null): string | null {
+  if (r.aux & AUX_OUTCOME_EXPIRED) return "ORE_ROUND_EXPIRED_BEFORE_CAPTURE";
+  switch (r.status) {
+    case "OPEN":
+      return clock.unix > r.offerDeadline + SEAL_GRACE_S ? "LOBBY_SEAL_OVERDUE" : null;
+    case "PREPARING":
+      return clock.unix > r.prepDeadline ? "PREPARATION_EXPIRED" : null;
+    case "SCHEDULED":
+    case "SETTLING":
+      return clock.unix > r.settleDeadline ? "SETTLEMENT_DEADLINE_PASSED" : null;
+    case "FINALIZED":
+    case "CANCELLED": {
+      if (r.has("OUTCOME") || r.miningDeployed === 0n || !board || board.roundId <= r.officialRound) return null;
+      // The official round has reset: capture is due now, long before ORE's
+      // closes_at (end + 1 day). Overdue means the primary keeper is stuck.
+      const overdue = board.roundId > r.officialRound + 1n || clock.slot > board.startSlot + CAPTURE_OVERDUE_SLOTS;
+      return overdue ? "ORE_OUTCOME_CAPTURE_OVERDUE" : null;
+    }
+    default:
+      return "UNKNOWN_ROUND_STATUS";
+  }
 }
 
 export function phaseOf(status: string, outcome: boolean, deployed: boolean): { phase: string; reason: string | null } {

@@ -144,6 +144,9 @@ pub mod aux {
     pub const OUTCOME_EMPTY: u8 = 8;
     pub const EVIDENCE_OPEN: u8 = 16;
     pub const EVIDENCE_CLOSE: u8 = 32;
+    /// The bound ORE round was closed by ORE (expired) before capture:
+    /// no official square exists any more; mining seats forfeit per ORE.
+    pub const OUTCOME_EXPIRED: u8 = 64;
 }
 
 /// Per-seat component bitmaps (bit = seat), PRD §4.4.

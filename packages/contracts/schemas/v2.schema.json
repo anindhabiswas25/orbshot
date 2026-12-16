@@ -379,6 +379,7 @@
             "live",
             "settling",
             "awaiting_ore",
+            "recovery",
             "results",
             "paused"
           ]
@@ -2132,6 +2133,7 @@
         "arena.live",
         "arena.settling",
         "arena.awaiting_ore",
+        "arena.recovery",
         "arena.paused"
       ]
     },
@@ -2441,6 +2443,25 @@
         }
       }
     },
+    "Payload_arena_recovery": {
+      "type": "object",
+      "required": [
+        "blocking_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blocking_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
     "Payload_arena_paused": {
       "type": "object",
       "required": [
@@ -2618,6 +2639,17 @@
             },
             "payload": {
               "$ref": "#/$defs/Payload_arena_awaiting_ore"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "arena.recovery"
+            },
+            "payload": {
+              "$ref": "#/$defs/Payload_arena_recovery"
             }
           }
         },

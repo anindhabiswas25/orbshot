@@ -10,7 +10,7 @@ import {
   reconcileRoster, replay, setPhase,
 } from "../src/v2/arena.ts";
 import { since } from "../src/v2/outbox.ts";
-import { phaseOf } from "../src/v2/scheduler.ts";
+import { AUX_OUTCOME_EXPIRED, CAPTURE_OVERDUE_SLOTS, phaseOf, recoveryReason } from "../src/v2/scheduler.ts";
 import type { Db } from "../src/db.ts";
 import { hasDb, testDb } from "./helpers.ts";
 
@@ -100,6 +100,27 @@ test("phase mapping follows chain status", () => {
   assert.equal(phaseOf("CANCELLED", false, false).phase, "settling", "cancelled before deploy needs no ORE outcome");
 });
 
+test("RECOVERY: stalled, expired and uncertain rounds are classified; healthy ones are not", () => {
+  const base = { status: "SCHEDULED", aux: 0, has: () => false, miningDeployed: 0n, officialRound: 10n, offerDeadline: 100n, prepDeadline: 200n, settleDeadline: 300n };
+  const at = (unix: bigint, slot = 1_000n) => ({ unix, slot });
+  const board = { roundId: 11n, startSlot: 1_000n };
+  assert.equal(recoveryReason(base, at(300n), board), null, "at the settle deadline: still healthy");
+  assert.equal(recoveryReason(base, at(301n), board), "SETTLEMENT_DEADLINE_PASSED");
+  assert.equal(recoveryReason({ ...base, status: "OPEN" }, at(130n), board), null);
+  assert.equal(recoveryReason({ ...base, status: "OPEN" }, at(131n), board), "LOBBY_SEAL_OVERDUE");
+  assert.equal(recoveryReason({ ...base, status: "PREPARING" }, at(201n), board), "PREPARATION_EXPIRED");
+  // Deployed, outcome not captured, the official round has reset.
+  const fin = { ...base, status: "FINALIZED", miningDeployed: 5n };
+  assert.equal(recoveryReason(fin, at(999n, 1_000n + CAPTURE_OVERDUE_SLOTS), board), null, "within the capture allowance");
+  assert.equal(recoveryReason(fin, at(999n, 1_001n + CAPTURE_OVERDUE_SLOTS), board), "ORE_OUTCOME_CAPTURE_OVERDUE");
+  assert.equal(recoveryReason(fin, at(999n, 1_000n), { roundId: 12n, startSlot: 1_000n }), "ORE_OUTCOME_CAPTURE_OVERDUE", "a further reset is overdue");
+  assert.equal(recoveryReason(fin, at(999n, 5_000n), { roundId: 10n, startSlot: 0n }), null, "official round still running: awaiting_ore, not recovery");
+  assert.equal(recoveryReason({ ...fin, has: () => true }, at(999n, 99_999n), board), null, "outcome captured");
+  assert.equal(recoveryReason({ ...fin, miningDeployed: 0n }, at(999n, 99_999n), board), null, "nothing deployed: no ORE dependency");
+  assert.equal(recoveryReason({ ...fin, aux: AUX_OUTCOME_EXPIRED, has: () => true }, at(999n), board), "ORE_ROUND_EXPIRED_BEFORE_CAPTURE");
+  assert.equal(recoveryReason({ ...base, status: "UNKNOWN" }, at(0n), board), "UNKNOWN_ROUND_STATUS", "fail closed on unknown state");
+});
+
 // ------------------------------------------------------------------ database
 
 let db: Db;
@@ -119,6 +140,8 @@ test("lease: one leader; takeover after expiry bumps the fencing epoch", { skip:
   assert.ok(e2 && BigInt(e2) > BigInt(e1!), "takeover increments the epoch");
   // The paused former leader is fenced out of every scheduling write.
   await assert.rejects(setPhase(db, key, e1!, "paused"), Fenced);
+  await setPhase(db, key, e2!, "recovery", "ORE_OUTCOME_CAPTURE_OVERDUE"); // migration 0008
+  await assert.rejects(setPhase(db, key, e2!, "bogus"), /check constraint/, "unknown phases are refused");
   await setPhase(db, key, e2!, "waiting", "INSUFFICIENT_DEMAND");
 });
 

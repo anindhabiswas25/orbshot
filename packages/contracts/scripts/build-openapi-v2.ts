@@ -24,7 +24,7 @@ const en = (...v: string[]): S => ({ type: "string", enum: v });
 const ROUND_STATUS = ["OPEN", "PREPARING", "SCHEDULED", "SETTLING", "FINALIZED", "CANCELLED"];
 const SKIP = ["NONE", "MARKET_CANCELLED", "NO_VALID_SHOT", "NO_MAPPED_PICK", "WINDOW_CLOSED", "BOARD_MOVED", "DEPLOYMENTS_PAUSED", "PROVIDER_CHANGED", "UNKNOWN"];
 const MINING = ["DISABLED", "RESERVED", "DEPLOYED", "SKIPPED", "CHECKPOINTED", "SETTLED", "UNKNOWN"];
-const PHASE = ["waiting", "signing", "preparing", "live", "settling", "awaiting_ore", "results", "paused"];
+const PHASE = ["waiting", "signing", "preparing", "live", "settling", "awaiting_ore", "recovery", "results", "paused"];
 const API_ERROR = [
   "INVALID_REQUEST", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "RATE_LIMITED", "UNAVAILABLE", "PAUSED", "IDEMPOTENCY_MISMATCH",
   "SETUP_CAP_EXCEEDED", "QUOTE_CHANGED", "OFFER_EXPIRED", "SEAT_TAKEN", "ORE_WINDOW_UNSAFE", "ORE_POSITION_OPEN", "SETTLEMENT_PENDING", "TX_UNKNOWN",
@@ -178,7 +178,7 @@ const defs: Record<string, S> = {
   // ------------------------------------------------------------ events (§7.2)
   EventType: en(
     "queue.updated", "seat.offered", "seat.expired", "entry.confirmed", "round.offering", "round.cancelled", "replay.available", "arena.results",
-    "arena.waiting", "arena.signing", "arena.preparing", "arena.live", "arena.settling", "arena.awaiting_ore", "arena.paused",
+    "arena.waiting", "arena.signing", "arena.preparing", "arena.live", "arena.settling", "arena.awaiting_ore", "arena.recovery", "arena.paused",
   ),
   Event: obj({
     schema_version: { const: 2 }, event_id: { type: "string", format: "uuid" }, topic: { type: "string", pattern: "^[a-z.]+(:[A-Za-z0-9]+)?$" },
@@ -199,7 +199,7 @@ const payloads: Record<string, S> = {
   "arena.results": { type: "object" },
   "replay.available": obj({}),
 };
-for (const ph of ["waiting", "signing", "preparing", "live", "settling", "awaiting_ore", "paused"]) payloads[`arena.${ph}`] = obj({ blocking_reason: nul(str) });
+for (const ph of ["waiting", "signing", "preparing", "live", "settling", "awaiting_ore", "recovery", "paused"]) payloads[`arena.${ph}`] = obj({ blocking_reason: nul(str) });
 for (const [t, p] of Object.entries(payloads)) defs[`Payload_${t.replace(".", "_")}`] = p;
 defs.TypedEvent = {
   allOf: [ref("Event")],
