@@ -94,10 +94,16 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
         .get()
         .checked_sub(r.mining_released.get() + r.mining_deployed.get())
         .ok_or(E::Overflow)?;
+    #[cfg(not(feature = "privacy-harness"))]
+    let outcome_verified = r.has(rflag::OUTCOME);
+    // Devnet privacy harness binds no official ORE round: with nothing
+    // deployed (mining is refused there) no outcome exists to wait for.
+    #[cfg(feature = "privacy-harness")]
+    let outcome_verified = r.has(rflag::OUTCOME) || r.mining_deployed.get() == 0;
     let totals = RoundTotals {
         market_terminal: r.is_terminal(),
         market_cancelled: r.status == status::CANCELLED,
-        outcome_verified: r.has(rflag::OUTCOME),
+        outcome_verified,
         any_deployed: r.mining_deployed.get() > 0,
         outstanding_market: r.gross_deposits.get().saturating_sub(r.claimed_total.get()),
         outstanding_mining,

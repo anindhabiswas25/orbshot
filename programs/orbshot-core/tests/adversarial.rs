@@ -635,3 +635,37 @@ fn ore_round_closed_before_capture_still_settles() {
     h.publish_result(1).expect("arena completes");
     assert_eq!(h.arena().has_active, 0);
 }
+
+/// Live devnet finding (2026-12-16): schedule → delegate → mark_ready as three
+/// confirmations can overrun the 8 s start lead. The keeper now sends
+/// delegate_shot and that seat's mark_ready in one transaction; the real
+/// delegation program must already own the record when mark_ready runs.
+#[test]
+fn delegate_and_mark_ready_in_one_transaction() {
+    let mut h = H::new();
+    h.init_config();
+    start_ore_round(&mut h);
+    h.create_round(1).expect("create");
+    let ws = players(&mut h, &[0, 0]);
+    for (kp, s, x) in &ws {
+        h.join(1, kp, *s, *x, &Pubkey::default()).expect("join");
+    }
+    h.warp(40, 16);
+    h.seal_lobby(1).expect("seal");
+    h.request_pair(1).expect("pair");
+    h.consume_pair(1, vrf_identity(), [3; 32]).expect("pair cb");
+    for (kp, _, _) in &ws {
+        h.init_shot(1, &kp.pubkey()).expect("shot");
+    }
+    h.schedule(1).expect("schedule");
+    h.delegate_and_ready(1, ws[0].1, &ws[0].0.pubkey())
+        .expect("seat 0 delegated and verified in one tx");
+    assert_eq!(h.round(1).m.delegated.get(), 0b01);
+    assert!(
+        !h.round(1).has(rflag::READY),
+        "one of two seats is not READY"
+    );
+    h.delegate_and_ready(1, ws[1].1, &ws[1].0.pubkey())
+        .expect("seat 1 delegated and verified in one tx");
+    assert!(h.round(1).has(rflag::READY));
+}

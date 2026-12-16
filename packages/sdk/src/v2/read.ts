@@ -217,7 +217,13 @@ export function actionInstructions(ix: CoreIx, s: RoundSnapshot, a: Action, ctx:
     case "request_pair": return [ix.requestPair(ctx.payer, id, r.rulesHash)];
     case "init_shot": return [ix.initShot(ctx.payer, id, w!)];
     case "schedule_round": return [ix.scheduleRound(id, r.rulesHash)];
-    case "delegate_shot": return [ix.delegateShot(ctx.payer, id, w!)];
+    // Delegate and verify the same seat in one transaction: the start lead is
+    // 8 s and three sequential confirmations (schedule, delegate, mark_ready)
+    // overran it on live devnet (2026-12-16). mark_ready still checks the real
+    // delegation record, so a flag alone never marks a seat ready.
+    case "delegate_shot": return a.seat !== undefined
+      ? [ix.delegateShot(ctx.payer, id, w!), ix.markReady(id, [{ seat: a.seat, wallet: w! }])]
+      : [ix.delegateShot(ctx.payer, id, w!)];
     case "mark_ready": {
       // One seat per instruction: the program accumulates the delegated mask
       // and sets READY when it equals the funded mask. A 20-seat batch would
@@ -284,9 +290,12 @@ export interface ExternalRoutes {
 export function proofTarget(s: RoundSnapshot, kind: 0 | 1) {
   const r = s.round;
   const t = kind === 0 ? r.t0 : r.tEnd;
-  const feeds = [r.assetX, r.assetY].map((i) => {
-    const a = s.rules.assets[i];
-    if (!a) throw new Error(`asset ${i} not in rules`);
+  // assetX/assetY are asset ids (launch profile: 1..6), not positions in
+  // rules.assets. Indexing by id requested the neighbouring asset's feed and
+  // every live boundary proof failed WrongFeed (devnet, 2026-12-16).
+  const feeds = [r.assetX, r.assetY].map((id) => {
+    const a = s.rules.assets.find((x) => x.assetId === id);
+    if (!a) throw new Error(`asset ${id} not in rules`);
     return a.lazerFeedId;
   });
   return { timestampUs: BigInt(t) * 1_000_000n, feeds };

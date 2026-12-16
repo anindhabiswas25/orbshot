@@ -12,6 +12,11 @@ crate-type = ["lib"]
 default = []
 # Kept for compatibility: the library never defines an entrypoint.
 no-entrypoint = []
+# DEVNET-ONLY live privacy harness (directive §4): separate program id, no
+# official ORE binding, market-only (mining joins refused). Every privacy,
+# session, delegation, VRF and oracle handler is the production code. Never
+# deployed to mainnet; scripts/build-core.sh refuses it.
+privacy-harness = []
 
 [dependencies]
 pinocchio = { version = "=0.11.2", default-features = false, features = ["cpi", "copy"] }

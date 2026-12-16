@@ -255,8 +255,13 @@ impl H {
         let ore_fx = |n: &str| format!("{}/prototypes/fixtures/ore/{n}", root());
         svm.add_program_from_file(ID, format!("{}/target/deploy/orbshot_core_program.so", root()))
             .expect("program not built: cargo build-sbf --arch v3 --manifest-path programs/orbshot-core-program/Cargo.toml");
-        svm.add_program_from_file(ORE, ore_fx("ore-0dcb5c7.so"))
-            .unwrap();
+        // ORBSHOT_ORE_BINARY=mainnet loads the read-only dump of the deployed
+        // program (sha256 d8e7977e…, slot 477546227); default: source build 0dcb5c7.
+        let ore_bin = match std::env::var("ORBSHOT_ORE_BINARY").as_deref() {
+            Ok("mainnet") => format!("mainnet-programs/{ORE}.so"),
+            _ => "ore-0dcb5c7.so".to_string(),
+        };
+        svm.add_program_from_file(ORE, ore_fx(&ore_bin)).unwrap();
         svm.add_program_from_file(ENTROPY, ore_fx(&format!("mainnet-programs/{ENTROPY}.so")))
             .unwrap();
         svm.add_program_from_file(
@@ -980,9 +985,24 @@ impl H {
         pda(&[b"delegation", shot.as_ref()], &DLP)
     }
     pub fn delegate_shot(&mut self, id: u64, w: &Pubkey) -> Out {
+        let ix = self.delegate_shot_ix(id, w);
+        self.k(ix)
+    }
+    /// The production keeper's shape (SDK `actionInstructions`): delegate one
+    /// record and verify it for READY in the same transaction, saving one
+    /// confirmation inside the start lead.
+    pub fn delegate_and_ready(&mut self, id: u64, seat: u8, w: &Pubkey) -> Out {
+        let ixs = [
+            self.delegate_shot_ix(id, w),
+            self.mark_ready_ix(id, &[(seat, *w)]),
+        ];
+        let keeper = self.keeper.insecure_clone();
+        self.tx(&ixs, &keeper, &[])
+    }
+    pub fn delegate_shot_ix(&self, id: u64, w: &Pubkey) -> Instruction {
         let round = round_pda(id);
         let shot = shot_pda(&round, w);
-        let ix = self.ix(
+        self.ix(
             tag::DELEGATE_SHOT,
             &[],
             vec![
@@ -997,10 +1017,13 @@ impl H {
                 AccountMeta::new_readonly(round, false),
                 AccountMeta::new_readonly(entry_pda(&round, w), false),
             ],
-        );
-        self.k(ix)
+        )
     }
     pub fn mark_ready(&mut self, id: u64, wallets: &[(u8, Pubkey)]) -> Out {
+        let ix = self.mark_ready_ix(id, wallets);
+        self.k(ix)
+    }
+    pub fn mark_ready_ix(&self, id: u64, wallets: &[(u8, Pubkey)]) -> Instruction {
         let round = round_pda(id);
         let mut metas = vec![AccountMeta::new(round, false)];
         let mut a = vec![wallets.len() as u8];
@@ -1013,8 +1036,7 @@ impl H {
             ));
             a.push(*seat);
         }
-        let ix = self.ix(tag::MARK_READY, &a, metas);
-        self.k(ix)
+        self.ix(tag::MARK_READY, &a, metas)
     }
     /// PER entry emulation: the ER validator holds the delegated record as
     /// owned by its program; the program-created private permission exists.
@@ -1022,6 +1044,15 @@ impl H {
         let shot = shot_pda(&round_pda(id), w);
         let mut a = self.svm.get_account(&shot).unwrap();
         a.owner = ID;
+        // init_permission pays the Magic rent from the record itself. The
+        // deployed devnet ACL allocates 101 B for one member (live evidence,
+        // 2026-12-16): (101 + 60) * 32 lamports. The record must stay
+        // rent-exempt afterwards or the PER rejects InsufficientFundsForRent.
+        a.lamports -= (101 + 60) * 32;
+        assert!(
+            a.lamports >= self.rent(a.data.len()),
+            "shot below rent exemption after paying its PER permission"
+        );
         self.svm.set_account(shot, a).unwrap();
         let mut d = vec![0u8; 1 + 1 + 32 + 4 + 33 + 1];
         d[2..34].copy_from_slice(shot.as_ref());

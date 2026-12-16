@@ -7,6 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
+for a in "$@"; do
+  case "$a" in *privacy-harness*) echo "build-core: the privacy harness is devnet-only; use scripts/build-harness.sh" >&2; exit 1;; esac
+done
 cargo build-sbf --arch v3 --manifest-path programs/orbshot-core-program/Cargo.toml "$@" 2>&1 | tee "$log"
 if grep -qiE "overflows the maximum allowed frame|Stack offset of .* exceeded" "$log"; then
   echo "build-core: stack frame overflow detected; refusing this ELF" >&2

@@ -49,16 +49,28 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         return Err(E::WrongPhase.into());
     }
     let rv = rules_for(rules, &c.active_rules)?;
+    #[cfg(not(feature = "privacy-harness"))]
     if c.ore_program_slot.get() != 0 {
         ore::check_pin(c, programdata)?;
     }
+    #[cfg(not(feature = "privacy-harness"))]
     let b = ore::board(board)?;
+    // Devnet privacy harness: no official ORE exists there; bind a synthetic,
+    // strictly increasing id instead (never compiled into the deploy artifact).
+    #[cfg(feature = "privacy-harness")]
+    let b = ore::Board {
+        round_id: ar.binding_high_water.get() + 1,
+        end_slot: u64::MAX,
+    };
     let clock = now()?;
-    if !admission::admit(b.end_slot, clock.slot, rv.admission_min_slots) {
-        return Err(E::OreWindowUnsafe.into());
-    }
-    if b.round_id <= ar.binding_high_water.get() {
-        return Err(E::OreWindowUnsafe.into());
+    #[cfg(not(feature = "privacy-harness"))]
+    {
+        if !admission::admit(b.end_slot, clock.slot, rv.admission_min_slots) {
+            return Err(E::OreWindowUnsafe.into());
+        }
+        if b.round_id <= ar.binding_high_water.get() {
+            return Err(E::OreWindowUnsafe.into());
+        }
     }
 
     let idb = id.to_le_bytes();
@@ -240,6 +252,10 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let mut floor = 0u64;
     let mut pre = 0u64;
     if extras > 0 {
+        // Devnet privacy harness is market-only: no official ORE to mine on.
+        #[cfg(feature = "privacy-harness")]
+        return Err(E::NotDeployable.into());
+        #[cfg(not(feature = "privacy-harness"))]
         if c.pause & PAUSE_DEPLOYMENTS != 0 {
             return Err(E::DeploymentsPaused.into());
         }

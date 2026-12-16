@@ -635,7 +635,14 @@ fn rehearsal_100_games_fixture_capacity_and_ledger() {
             .count()
     };
     let summary = json!({
-        "evidence_class": "LOCAL — LiteSVM with real orbshot-core ELF, official ORE 0dcb5c7, mainnet entropy/mint programs, MagicBlock VRF + delegation, Pyth Lazer verifier; PER emulated",
+        "evidence_class": format!(
+            "LOCAL — LiteSVM with real orbshot-core ELF, {}, mainnet entropy/mint programs, MagicBlock VRF + delegation, Pyth Lazer verifier; PER emulated",
+            if std::env::var("ORBSHOT_ORE_BINARY").as_deref() == Ok("mainnet") {
+                "ORE = byte-exact dump of the deployed mainnet program (sha256 d8e7977e…)"
+            } else {
+                "ORE = source build of regolith-labs/ore 0dcb5c7"
+            }
+        ),
         "elf_sha256": sha256_file(&format!("{}/target/deploy/orbshot_core_program.so", root())),
         "games": 100, "by_seats": by_seats, "completed": 100, "cancelled": 0,
         "ledger_rows": 25 * (2 + 3 + 4 + 5) + 5 + 20,

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { fromHex, hex, launchProfile, mapSeed, oreMap, planRound, tileMask, type EntryAccount, type RoundAccount, type RoundSnapshot } from "../src/v2/index.ts";
+import { actionInstructions, CoreIx, fromHex, hex, launchProfile, mapSeed, oreMap, planRound, proofTarget, tileMask, type EntryAccount, type RoundAccount, type RoundSnapshot } from "../src/v2/index.ts";
 
 // Quote integers ≥ 2^53 so u64 values survive JSON.parse exactly.
 const vectors = JSON.parse(readFileSync(new URL("../../../prototypes/reference/mapping_vectors.json", import.meta.url), "utf8").replace(/:\s*(\d{16,})/g, ': "$1"'));
@@ -125,3 +125,29 @@ test("mark_ready: one seat per instruction, within the packet limit at capacity 
   tx.sign(payer);
   assert.ok(tx.serialize().length <= 1232);
 });
+
+test("proofTarget: boundary feeds are looked up by asset id, never by position", () => {
+  // Launch profile ids 1..6 sit at positions 0..5. Every one of the 30 ordered
+  // pairs must request exactly its own two Lazer feeds (the devnet run found
+  // assets[id] asking for the neighbouring feed and failing WrongFeed).
+  const rules = launchProfile();
+  const feedOf = new Map(rules.assets.map((a) => [a.assetId, a.lazerFeedId]));
+  for (const x of rules.assets) for (const y of rules.assets) {
+    if (x.assetId === y.assetId) continue;
+    const s = snap(round({ assetX: x.assetId, assetY: y.assetId, t0: 30n, tEnd: 48n }));
+    assert.deepEqual(proofTarget(s, 0), { timestampUs: 30_000_000n, feeds: [feedOf.get(x.assetId), feedOf.get(y.assetId)] });
+    assert.deepEqual(proofTarget(s, 1).feeds, [feedOf.get(x.assetId), feedOf.get(y.assetId)]);
+  }
+  assert.throws(() => proofTarget(snap(round({ assetX: 7, assetY: 1 })), 0), /asset 7 not in rules/);
+});
+
+test("keeper: delegate_shot carries that seat's mark_ready in the same transaction", () => {
+  const ix = new CoreIx();
+  const s = snap(round({ status: "SCHEDULED", flags: 2 | 4, roster: [W[0]!, W[1]!, W[2]!] }), { now: { unix: 20n, slot: 0n } });
+  const ixs = actionInstructions(ix, s, { kind: "delegate_shot", wallet: W[1]!, seat: 1, priority: 0, reason: "" }, { payer: W[3]! });
+  assert.equal(ixs!.length, 2);
+  assert.equal(ixs![0]!.data[0], 18, "delegate_shot first");
+  assert.equal(ixs![1]!.data[0], 19, "then mark_ready");
+  assert.deepEqual(Array.from(ixs![1]!.data), [19, 1, 1], "one seat: seat 1");
+});
+

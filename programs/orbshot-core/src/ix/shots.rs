@@ -18,8 +18,15 @@ use orbshot_spec::NO_CELL;
 use pinocchio::cpi::{Seed, Signer};
 use pinocchio::{AccountView, Address, ProgramResult};
 
-/// Ephemeral permission size with one member (prefunded into the record).
-const PERMISSION_LEN: u32 = 1 + 1 + 32 + 4 + 33 + 1;
+/// Data length the record prefunds for its PER permission (paid from the
+/// record at `init_permission` at the Magic rate, 32 lamports/byte + 60 B).
+/// The pinned SDK serializes one member in 71 B, but the deployed ACL program
+/// allocated 101 B on devnet (2026-12-16, tx dHhudbHH…: "Created Magic
+/// account: 101 bytes, 5152 rent"); an exact prefund left the record below
+/// rent exemption (InsufficientFundsForRent). 256 B leaves headroom for ACL
+/// layout growth; the surplus stays in the record and returns to its rent
+/// payer at close_shot.
+const PERMISSION_RESERVE_LEN: u32 = 256;
 
 /// `[payer (s,w), round (w), entry, shot (w), system]` Permissionless while
 /// PREPARING: one blank record per funded seat. Payer is the storage sponsor.
@@ -55,7 +62,7 @@ pub fn init_shot(a: &mut [AccountView]) -> ProgramResult {
     pinocchio_system::instructions::Transfer {
         from: payer,
         to: shot,
-        lamports: er::magic_accounts::rent(PERMISSION_LEN),
+        lamports: er::magic_accounts::rent(PERMISSION_RESERVE_LEN),
     }
     .invoke()?;
     let s: &mut Shot = load_mut(shot)?;

@@ -101,7 +101,7 @@ test("keeper executes price proofs (Pyth Pro → archive → [Ed25519, submit_sn
   const key = W.pdas.round(7n);
   W.f.set(key, encodeRound({
     status: "SCHEDULED", flags: ["READY", "PAIR_SELECTED"], roundId: 7n, officialRound: 10n, rulesHash: W.hash, roster: wallets, rentPayer: payer.publicKey,
-    t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [0, 1], masks: { funded: 0b11, shot: 0b11, delegated: 0b11 },
+    t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [1, 2], masks: { funded: 0b11, shot: 0b11, delegated: 0b11 },
   }));
   wallets.forEach((w, seat) => {
     W.f.set(W.pdas.entry(key, w), encodeEntry({ seat, wallet: w, round: key, marketPaid: 0n }));
@@ -155,7 +155,7 @@ test("an untrusted Pyth signer costs no transaction and is recorded for recovery
   const w = Keypair.generate().publicKey;
   const W = world({ rules, admissionSigner: payer.publicKey, nextRoundId: 9n, board: { roundId: 10n, endSlot: 9_000n }, clock: { slot: 500n, unix: 1_005n }, arena: { hasActive: true, activeRound: 8n } });
   const key = W.pdas.round(8n);
-  W.f.set(key, encodeRound({ status: "SCHEDULED", flags: ["READY"], roundId: 8n, officialRound: 10n, rulesHash: W.hash, roster: [w], rentPayer: payer.publicKey, t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [0, 1], masks: { funded: 1, shot: 1, delegated: 1 } }));
+  W.f.set(key, encodeRound({ status: "SCHEDULED", flags: ["READY"], roundId: 8n, officialRound: 10n, rulesHash: W.hash, roster: [w], rentPayer: payer.publicKey, t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [1, 2], masks: { funded: 1, shot: 1, delegated: 1 } }));
   W.f.set(W.pdas.entry(key, w), encodeEntry({ seat: 0, wallet: w, round: key, marketPaid: 0n }));
   const storageKey = Keypair.generate().publicKey;
   W.f.set(storageKey, pythStorage([nacl.sign.keyPair().publicKey], Keypair.generate().publicKey), EXT.pyth);

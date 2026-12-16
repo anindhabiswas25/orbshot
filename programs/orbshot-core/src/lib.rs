@@ -13,6 +13,7 @@
 
 #![no_std]
 #![allow(clippy::too_many_arguments)]
+#![cfg_attr(feature = "privacy-harness", allow(unused))]
 
 pub mod consts;
 pub mod cpi;
@@ -25,7 +26,11 @@ use ephemeral_rollups_pinocchio as er;
 use pinocchio::error::ProgramError;
 use pinocchio::{AccountView, Address, ProgramResult};
 
+#[cfg(not(feature = "privacy-harness"))]
 solana_address::declare_id!("EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N");
+/// Devnet-only live privacy harness (see Cargo.toml `privacy-harness`).
+#[cfg(feature = "privacy-harness")]
+solana_address::declare_id!("5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig");
 
 // The entrypoint is in `programs/orbshot-core-program` (cdylib-only, LTO).
 
