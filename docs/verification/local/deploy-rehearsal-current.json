@@ -1,14 +1,14 @@
 {
   "evidence_class": "LOCAL — solana-test-validator, not devnet or mainnet",
-  "generated_at": "2026-12-16T09:31:28.866Z",
+  "generated_at": "2026-12-16T10:42:24.851Z",
   "toolchain": {
     "cli": "solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)",
     "loader": "BPFLoaderUpgradeab1e11111111111111111111111 (v3)"
   },
   "rent_mode": "current (SIMD-0437 gates activated at epoch 1, as on mainnet-beta and devnet)",
   "lamports_per_byte": 2575,
-  "elf_bytes": 152984,
-  "elf_sha256": "0cb7740b1ef729877ce66700bcbebd2b167eb687642370f9d8938b1ac15574f4",
+  "elf_bytes": 133824,
+  "elf_sha256": "83d40df683d7a919ebe342852435f08df5e3359905061eb4c362178fabeed1bc",
   "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
   "steps": [
     {
@@ -17,33 +17,33 @@
     },
     {
       "step": "buffer written",
-      "balance": 4604871325
+      "balance": 4654303325
     },
     {
       "step": "deployed",
-      "balance": 4604418425
+      "balance": 4653850425
     },
     {
       "step": "initialize_config",
-      "balance": 4602909625
+      "balance": 4652341625
     },
     {
       "step": "publish_rules",
-      "balance": 4601730425
+      "balance": 4651162425
     }
   ],
   "accounts": {
     "buffer": {
-      "data_len": 153021,
-      "lamports": 394358675,
-      "rent_exempt_min": 394358675,
+      "data_len": 133861,
+      "lamports": 345021675,
+      "rent_exempt_min": 345021675,
       "after_deploy": "closed (drained to payer by the loader)"
     },
     "programdata": {
       "address": "BcSqS37Wuqp1N8bnxMeBxARRmNCH1PVrZxrEonH2dinr",
-      "data_len": 153029,
-      "lamports": 394379275,
-      "rent_exempt_min": 394379275
+      "data_len": 133869,
+      "lamports": 345042275,
+      "rent_exempt_min": 345042275
     },
     "program": {
       "data_len": 36,
@@ -57,60 +57,56 @@
     }
   },
   "transactions": {
-    "count": 156,
-    "total_fees": 790000,
-    "total_cu": 384872,
-    "largest_single_debit": -394368675
+    "count": 137,
+    "total_fees": 695000,
+    "total_cu": 346757,
+    "largest_single_debit": -345031675
   },
   "capital": {
-    "peak_drawdown": 398269575,
-    "final_spent": 398269575,
-    "locked_in_accounts": 397479575,
-    "fees": 790000,
+    "peak_drawdown": 348837575,
+    "final_spent": 348837575,
+    "locked_in_accounts": 348142575,
+    "fees": 695000,
     "conserved": true
   },
   "cli_minimum_starting_balance": {
-    "minimum": 396363791,
+    "minimum": 346725471,
     "resolution": 1000000,
     "runs": [
       {
-        "lamports": 617317841,
+        "lamports": 540698241,
         "ok": true
       },
       {
-        "lamports": 487880229,
+        "lamports": 427326029,
         "ok": true
       },
       {
-        "lamports": 423161423,
+        "lamports": 370639923,
         "ok": true
       },
       {
-        "lamports": 390802020,
+        "lamports": 342296870,
         "ok": false
       },
       {
-        "lamports": 406981721,
+        "lamports": 356468396,
         "ok": true
       },
       {
-        "lamports": 398891870,
+        "lamports": 349382633,
         "ok": true
       },
       {
-        "lamports": 394846945,
+        "lamports": 345839751,
         "ok": false
       },
       {
-        "lamports": 396869407,
+        "lamports": 347611192,
         "ok": true
       },
       {
-        "lamports": 395858176,
-        "ok": false
-      },
-      {
-        "lamports": 396363791,
+        "lamports": 346725471,
         "ok": true
       }
     ]

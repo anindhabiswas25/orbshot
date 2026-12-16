@@ -110,3 +110,18 @@ test("planner: close-eligible after the result", () => {
 });
 
 export const _unused = PublicKey;
+
+test("mark_ready: one seat per instruction, within the packet limit at capacity 20", async () => {
+  const { actionInstructions, CoreIx } = await import("../src/v2/index.ts");
+  const { Transaction } = await import("@solana/web3.js");
+  const roster = Array.from({ length: 20 }, () => Keypair.generate().publicKey);
+  const r = round({ status: "SCHEDULED", flags: 2 | 4, roster, masks: { funded: (1 << 20) - 1 } });
+  const payer = Keypair.generate();
+  const ixs = actionInstructions(new CoreIx(), snap(r), { kind: "mark_ready", seat: 17, wallet: roster[17], priority: 1, reason: "t" } as any, { payer: payer.publicKey } as any)!;
+  assert.equal(ixs.length, 1);
+  assert.equal(ixs[0]!.keys.length, 3, "round + (shot, delegation record) for seat 17 only");
+  assert.deepEqual(Array.from(ixs[0]!.data.subarray(1)), [1, 17]);
+  const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: PublicKey.default.toBase58() }).add(...ixs);
+  tx.sign(payer);
+  assert.ok(tx.serialize().length <= 1232);
+});

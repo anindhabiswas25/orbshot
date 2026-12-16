@@ -219,8 +219,12 @@ export function actionInstructions(ix: CoreIx, s: RoundSnapshot, a: Action, ctx:
     case "schedule_round": return [ix.scheduleRound(id, r.rulesHash)];
     case "delegate_shot": return [ix.delegateShot(ctx.payer, id, w!)];
     case "mark_ready": {
-      const seats = seatList(r.masks.funded).map((seat) => ({ seat, wallet: r.roster[seat]! }));
-      return [ix.markReady(id, seats)];
+      // One seat per instruction: the program accumulates the delegated mask
+      // and sets READY when it equals the funded mask. A 20-seat batch would
+      // exceed the 1,232-byte packet limit (1,544 B measured), and a batch
+      // fails while any listed shot is still undelegated.
+      const seats = a.seat !== undefined ? [a.seat] : seatList(r.masks.funded);
+      return [ix.markReady(id, seats.map((seat) => ({ seat, wallet: r.roster[seat]! })))];
     }
     case "register_reveal": return [ix.registerReveal(id, w!)];
     case "score_entry": return [ix.scoreEntry(id, w!)];

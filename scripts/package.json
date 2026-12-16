@@ -16,7 +16,9 @@
     "upgrade-check": "tsx --env-file=../.env src/upgrade-check.ts",
     "certify-assets": "tsx --env-file=../.env src/certify-assets.ts",
     "baseline": "tsx --env-file=../.env src/baseline.ts",
-    "core-deploy-rehearsal": "tsx src/core-deploy-rehearsal.ts"
+    "core-deploy-rehearsal": "tsx src/core-deploy-rehearsal.ts",
+    "test": "tsx --test test/*.test.ts",
+    "cost-gate": "tsx src/cost-gate.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

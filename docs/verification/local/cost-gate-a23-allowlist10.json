@@ -1,0 +1,28 @@
+{
+  "gate": "A23",
+  "generated_at": "2026-12-16T10:44:49.556Z",
+  "mainnet_writes": "NOT RUN",
+  "status": "PASS",
+  "reasons": [],
+  "ceiling_usd": "20.00",
+  "total_lamports": "354999575",
+  "total_usd": "19.56",
+  "total_cents_rounded_up": "1956",
+  "headroom_usd": "0.44",
+  "components": {
+    "rehearsed_final_spend": "348837575",
+    "priority_fees": "34250",
+    "retries": "719250",
+    "allowlist_rent": "5356000",
+    "allowlist_fees": "52500"
+  },
+  "quote": {
+    "usdPerSol": "55.08000",
+    "source": "kraken SOLUSD last trade (coingecko 55.13)",
+    "at": "2026-12-16T10:44:46Z"
+  },
+  "elf": {
+    "bytes": 133824,
+    "sha256": "83d40df683d7a919ebe342852435f08df5e3359905061eb4c362178fabeed1bc"
+  }
+}
