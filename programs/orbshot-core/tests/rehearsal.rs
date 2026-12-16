@@ -421,7 +421,7 @@ fn rehearsal_100_games_fixture_capacity_and_ledger() {
     let mut h = H::new();
     h.init_config();
     let pool: Vec<Keypair> = (0..9).map(|_| h.funded(1_000 * SOL)).collect();
-    let mut rng = Rng(0x0DDB_A11_5EED_u64);
+    let mut rng = Rng(0x00DD_BA11_5EED_u64);
     let mut by_seats = std::collections::BTreeMap::<usize, u32>::new();
     for g in 0..100u64 {
         let n = 2 + (g % 4) as usize; // 2,3,4,5 × 25
