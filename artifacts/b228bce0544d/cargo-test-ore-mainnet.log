@@ -1,0 +1,77 @@
+   Compiling orbshot-core v2.0.0 (/home/asus/Project/orbshot/programs/orbshot-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.10s
+     Running unittests src/lib.rs (target/debug/deps/orbshot_core-a771341b013e9a7b)
+
+running 2 tests
+test test_id ... ok
+test state::tests::sizes_are_stable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (target/debug/deps/adversarial-e265b000ac6e333b)
+
+running 12 tests
+test two_funded_wallets_are_enough_one_is_not ... ok
+test delegate_and_mark_ready_in_one_transaction ... ok
+test beta_allowlist_is_enforced_on_chain ... ok
+test a12_out_of_bound_move_cancels ... ok
+test a03_not_ready_by_t0_cancels ... ok
+test one_valid_predictor_refunds_every_seat_with_no_mining_exposure ... ok
+test a12_untrusted_oracle_and_settlement_timeout ... ok
+test a24_wallet_mining_obligation_blocks_overlap ... ok
+test a20_nobody_mines_waits_for_public_result ... ok
+test ore_round_closed_before_capture_still_settles ... ok
+test a10_a22_window_closed_skip_and_external_checkpoint ... ok
+test a02_seat_limits_and_late_signatures ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+
+     Running tests/e2e.rs (target/debug/deps/e2e-b4c677dfc0ec1f53)
+
+running 4 tests
+test admission_rejects_unsafe_ore_windows ... ok
+test cancellation_refunds_everything ... ok
+test governance_and_pauses ... ok
+test e2e_market_and_mining_round ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+     Running tests/parity_fixture.rs (target/debug/deps/parity_fixture-2ea9e49a6b874ace)
+
+running 1 test
+test parity_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/rehearsal.rs (target/debug/deps/rehearsal-16f66ad3187f6b3e)
+
+running 1 test
+test rehearsal_100_games_fixture_capacity_and_ledger has been running for over 60 seconds
+rehearsal: 100 games {2: 25, 3: 25, 4: 25, 5: 25}, fixture ok, capacity-20 ok, ledger 0 unexplained (88.3s)
+test rehearsal_100_games_fixture_capacity_and_ledger ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.28s
+
+     Running tests/setup_cap.rs (target/debug/deps/setup_cap-08c96af42ab6fd43)
+
+running 4 tests
+test a_rent_increase_after_quoting_never_raises_the_signed_debit ... ok
+test setup_above_approved_ceiling_is_rejected_and_market_entry_still_works ... ok
+test setup_priced_from_rent_6960 ... ok
+test setup_priced_from_rent_2575 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/vrf_wire.rs (target/debug/deps/vrf_wire-18458521d21cec66)
+
+running 1 test
+test vrf_request_wire_format ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests orbshot_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

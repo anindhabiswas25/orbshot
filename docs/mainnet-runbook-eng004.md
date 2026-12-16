@@ -8,6 +8,24 @@ product owner has approved in writing. The earlier `mainnet-runbook.md`
 orbshot-core candidate only. The v1 Anchor program and its devnet stack are not
 covered here and stay operational.
 
+> **Beta rules v3 (2026-12-16).** The private mainnet beta adds the gates in §1a
+> and the beta steps in §3a. The human approval step and exact commands are in
+> [`verification/beta-v3/mainnet-deploy-dry-run-plan.md`](verification/beta-v3/mainnet-deploy-dry-run-plan.md).
+> Emergencies: [`verification/beta-v3/emergency-recovery-checklist.md`](verification/beta-v3/emergency-recovery-checklist.md).
+> Current verdicts: [`verification/beta-v3/decision-report.md`](verification/beta-v3/decision-report.md).
+
+## 1a. Beta gates (rules v3)
+
+| Gate | Evidence required | Status (2026-12-16) |
+|---|---|---|
+| B1 Local financial correctness | `scripts/beta-evidence.sh` green on the release SHA; ledger 0 unexplained on ORE source and mainnet ORE | see decision report |
+| B2 Live privacy | `beta-v3/mb-matrix.md` from one uninterrupted devnet run | 18 PASS, 2 BLOCKED (MB15 exact re-delivery, MB16 needs ORE) |
+| B3 Latency | p95 first verified coordinate ≤ 1 s; p95 edit ack ≤ 500 ms | 993 ms PASS (n=7); **870 ms FAIL** |
+| B4 Cost (A23) | `scripts/src/cost-gate.ts` PASS with a quote ≤ 5 min (300 s) old, final ELF, real allowlist size | see `beta-v3/deployment-cost.json` |
+| B5 ORE pin | ORE ProgramData upgrade slot unchanged since `ore-compatibility.md` (477,546,227) | re-read at H0 |
+| B6 Owner review | written approval of the dry-run plan (H0) | NOT RUN |
+| B7 Audit | external audit | deferred by owner — residual risk |
+
 ## 1. Release gates
 
 | Gate | Evidence required | Status today |
@@ -52,6 +70,18 @@ and size facts with `python3 -I scripts/binary_size.py`.
    and the program admin with `propose_admin` / `accept_admin`.
 7. Start the worker v2 and the API with `/v2` enabled (env in §4). Keep
    admissions paused (`set_pause`) until §5's checks are green.
+
+## 3a. Beta-specific steps (after §3 step 5)
+
+1. `set_allowed` (SDK `CoreIx.setAllowed(admin, wallet, true)`) for each approved beta wallet; each entry locks 535,600
+   lamports of rent (refunded on removal). Count entries in the cost gate.
+2. Confirm `set_ore_pin` equals the ORE ProgramData slot read at H0; a
+   mismatch pauses mining joins (`OreUpgraded`) without touching market play.
+3. PER permission prefund: `init_shot` funds `rent(256)` on the TEE (live ACL
+   allocates 101 bytes; the reserve absorbs SDK/ACL size drift). Check the
+   keeper balance covers `seats × (shot rent + magic prefund)` per round.
+4. The keeper delegates each record and verifies it with `mark_ready` in one
+   transaction (8 s start lead). Alert if any round cancels `NotReady`.
 
 ## 4. Services
 

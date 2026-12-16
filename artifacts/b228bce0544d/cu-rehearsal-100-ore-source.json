@@ -1,0 +1,205 @@
+{
+  "elf_bytes": 133824,
+  "instructions": {
+    "?": {
+      "cu_max": 8029,
+      "cu_min": 3529,
+      "tag": 7,
+      "tx_bytes_max": 303
+    },
+    "checkpoint": {
+      "cu_max": 76604,
+      "cu_min": 22060,
+      "tag": 32,
+      "tx_bytes_max": 501
+    },
+    "claim_for": {
+      "cu_max": 1508,
+      "cu_min": 1372,
+      "tag": 36,
+      "tx_bytes_max": 302
+    },
+    "claim_ore": {
+      "cu_max": 89221,
+      "cu_min": 4103,
+      "tag": 34,
+      "tx_bytes_max": 699
+    },
+    "close_entry": {
+      "cu_max": 901,
+      "cu_min": 901,
+      "tag": 39,
+      "tx_bytes_max": 269
+    },
+    "close_evidence": {
+      "cu_max": 372,
+      "cu_min": 371,
+      "tag": 40,
+      "tx_bytes_max": 238
+    },
+    "close_round": {
+      "cu_max": 202,
+      "cu_min": 202,
+      "tag": 42,
+      "tx_bytes_max": 204
+    },
+    "close_shot": {
+      "cu_max": 893,
+      "cu_min": 893,
+      "tag": 38,
+      "tx_bytes_max": 237
+    },
+    "close_vault": {
+      "cu_max": 344,
+      "cu_min": 344,
+      "tag": 41,
+      "tx_bytes_max": 237
+    },
+    "consume_mapping": {
+      "cu_max": 3542,
+      "cu_min": 3542,
+      "tag": 29,
+      "tx_bytes_max": 365
+    },
+    "consume_pair": {
+      "cu_max": 2809,
+      "cu_min": 2808,
+      "tag": 15,
+      "tx_bytes_max": 365
+    },
+    "create_round": {
+      "cu_max": 19590,
+      "cu_min": 9090,
+      "tag": 10,
+      "tx_bytes_max": 540
+    },
+    "delegate_shot": {
+      "cu_max": 57260,
+      "cu_min": 19760,
+      "tag": 18,
+      "tx_bytes_max": 436
+    },
+    "deploy_ore": {
+      "cu_max": 93133,
+      "cu_min": 32156,
+      "tag": 30,
+      "tx_bytes_max": 765
+    },
+    "finalize_round": {
+      "cu_max": 1153,
+      "cu_min": 1153,
+      "tag": 27,
+      "tx_bytes_max": 203
+    },
+    "init_shot": {
+      "cu_max": 19656,
+      "cu_min": 4656,
+      "tag": 17,
+      "tx_bytes_max": 303
+    },
+    "initialize_config": {
+      "cu_max": 15658,
+      "cu_min": 15658,
+      "tag": 0,
+      "tx_bytes_max": 440
+    },
+    "join_round": {
+      "cu_max": 41041,
+      "cu_min": 12658,
+      "tag": 11,
+      "tx_bytes_max": 994
+    },
+    "mark_ready": {
+      "cu_max": 27859,
+      "cu_min": 3859,
+      "tag": 19,
+      "tx_bytes_max": 271
+    },
+    "publish_result": {
+      "cu_max": 1347,
+      "cu_min": 1347,
+      "tag": 37,
+      "tx_bytes_max": 236
+    },
+    "publish_rules": {
+      "cu_max": 10699,
+      "cu_min": 10699,
+      "tag": 1,
+      "tx_bytes_max": 559
+    },
+    "record_ore_outcome": {
+      "cu_max": 25598,
+      "cu_min": 4598,
+      "tag": 35,
+      "tx_bytes_max": 269
+    },
+    "register_reveal": {
+      "cu_max": 2016,
+      "cu_min": 1840,
+      "tag": 25,
+      "tx_bytes_max": 269
+    },
+    "release_unused": {
+      "cu_max": 5760,
+      "cu_min": 4614,
+      "tag": 31,
+      "tx_bytes_max": 500
+    },
+    "replace_selection": {
+      "cu_max": 14423,
+      "cu_min": 2262,
+      "tag": 21,
+      "tx_bytes_max": 246
+    },
+    "request_mapping": {
+      "cu_max": 11055,
+      "cu_min": 11041,
+      "tag": 28,
+      "tx_bytes_max": 402
+    },
+    "request_pair": {
+      "cu_max": 12497,
+      "cu_min": 12481,
+      "tag": 14,
+      "tx_bytes_max": 402
+    },
+    "schedule_round": {
+      "cu_max": 2672,
+      "cu_min": 2672,
+      "tag": 16,
+      "tx_bytes_max": 236
+    },
+    "score_entry": {
+      "cu_max": 1134,
+      "cu_min": 1010,
+      "tag": 26,
+      "tx_bytes_max": 236
+    },
+    "seal_and_return_shot": {
+      "cu_max": 1543,
+      "cu_min": 1543,
+      "tag": 23,
+      "tx_bytes_max": 270
+    },
+    "seal_lobby": {
+      "cu_max": 2305,
+      "cu_min": 2303,
+      "tag": 12,
+      "tx_bytes_max": 269
+    },
+    "settle_mining_sol": {
+      "cu_max": 35348,
+      "cu_min": 14348,
+      "tag": 33,
+      "tx_bytes_max": 467
+    },
+    "submit_snapshot": {
+      "cu_max": 36921,
+      "cu_min": 22338,
+      "tag": 24,
+      "tx_bytes_max": 680
+    }
+  },
+  "ore": "source build 0dcb5c7",
+  "program": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N"
+}

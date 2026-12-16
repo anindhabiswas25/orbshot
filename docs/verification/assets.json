@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T15:07:35.254Z",
+  "at": "2026-12-16T14:27:39.040Z",
   "network": "devnet",
   "assets": {
     "BTC": {
@@ -8,20 +8,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "4489291430861",
-        "slot_advance_2s": "215",
+        "price": "4329815777556",
+        "slot_advance_2s": "220",
         "price_changed": true
       },
       "pyth": {
-        "price": "4485043368999",
+        "price": "4330591104690",
         "exponent": -8,
-        "confidence": "3415016362",
-        "feed_update_us": "1797347196000000",
+        "confidence": "3397095310",
+        "feed_update_us": "1797431202000000",
         "conf_bps": 7,
         "staleness_us": "0"
       },
-      "live_vs_settlement_bps": 9,
-      "verifier_signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF"
+      "live_vs_settlement_bps": 1,
+      "verifier_signature": "5b8hNdFYJqvFo3VPHexqvBn2TKXfvBeRHEhYysc8Hgp5pr6q7soeGuw9V2WP5QhVJ42gRL7PTpWMi1uAjnNfXsMB"
     },
     "ETH": {
       "lazer_feed_id": 2,
@@ -29,20 +29,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "138118854225",
-        "slot_advance_2s": "214",
+        "price": "134102528542",
+        "slot_advance_2s": "215",
         "price_changed": true
       },
       "pyth": {
-        "price": "137951364640",
+        "price": "134271998021",
         "exponent": -8,
-        "confidence": "115895566",
-        "feed_update_us": "1797347196000000",
+        "confidence": "110551979",
+        "feed_update_us": "1797431202000000",
         "conf_bps": 8,
         "staleness_us": "0"
       },
       "live_vs_settlement_bps": 12,
-      "verifier_signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF"
+      "verifier_signature": "5b8hNdFYJqvFo3VPHexqvBn2TKXfvBeRHEhYysc8Hgp5pr6q7soeGuw9V2WP5QhVJ42gRL7PTpWMi1uAjnNfXsMB"
     },
     "SOL": {
       "lazer_feed_id": 6,
@@ -50,20 +50,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "5530009250",
-        "slot_advance_2s": "215",
+        "price": "5430554431",
+        "slot_advance_2s": "220",
         "price_changed": true
       },
       "pyth": {
-        "price": "5524734999",
+        "price": "5432053350",
         "exponent": -8,
-        "confidence": "3008651",
-        "feed_update_us": "1797347196000000",
-        "conf_bps": 5,
+        "confidence": "1228650",
+        "feed_update_us": "1797431202000000",
+        "conf_bps": 2,
         "staleness_us": "0"
       },
-      "live_vs_settlement_bps": 9,
-      "verifier_signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo"
+      "live_vs_settlement_bps": 2,
+      "verifier_signature": "46Jot8WyCaWWEdtQUmVTCnDVp8rWmqdRAvK3Nv7vGdKZFEqLvAwPHwNrkD9YbDDhyp7nn3fAVoCEsVkzCnvNyY4J"
     },
     "DOGE": {
       "lazer_feed_id": 13,
@@ -71,20 +71,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "4466203",
-        "slot_advance_2s": "221",
+        "price": "4314067",
+        "slot_advance_2s": "240",
         "price_changed": true
       },
       "pyth": {
-        "price": "4457226",
+        "price": "4313208",
         "exponent": -8,
-        "confidence": "1547",
-        "feed_update_us": "1797347196000000",
+        "confidence": "1633",
+        "feed_update_us": "1797431202000000",
         "conf_bps": 3,
         "staleness_us": "0"
       },
-      "live_vs_settlement_bps": 20,
-      "verifier_signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo"
+      "live_vs_settlement_bps": 1,
+      "verifier_signature": "46Jot8WyCaWWEdtQUmVTCnDVp8rWmqdRAvK3Nv7vGdKZFEqLvAwPHwNrkD9YbDDhyp7nn3fAVoCEsVkzCnvNyY4J"
     },
     "XRP": {
       "lazer_feed_id": 14,
@@ -92,20 +92,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "74487780",
-        "slot_advance_2s": "219",
+        "price": "72581093",
+        "slot_advance_2s": "240",
         "price_changed": true
       },
       "pyth": {
-        "price": "74397969",
+        "price": "72530277",
         "exponent": -8,
-        "confidence": "21457",
-        "feed_update_us": "1797347196000000",
-        "conf_bps": 2,
+        "confidence": "33423",
+        "feed_update_us": "1797431202000000",
+        "conf_bps": 4,
         "staleness_us": "0"
       },
-      "live_vs_settlement_bps": 12,
-      "verifier_signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H"
+      "live_vs_settlement_bps": 7,
+      "verifier_signature": "43pmYYHwtBjxxaqJyQ5C448VNB1rMnbAPQVfvaUHiUNZW3e7qVVNMdqJq7U6g5Bh71TPHuaBfqCSf3QTB4hKfkd1"
     },
     "BNB": {
       "lazer_feed_id": 15,
@@ -113,20 +113,20 @@
       "er_feed_owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
       "certified": true,
       "er": {
-        "price": "43066770785",
-        "slot_advance_2s": "200",
+        "price": "42132335672",
+        "slot_advance_2s": "220",
         "price_changed": true
       },
       "pyth": {
-        "price": "42970500000",
+        "price": "42185885200",
         "exponent": -8,
-        "confidence": "36000000",
-        "feed_update_us": "1797347196000000",
-        "conf_bps": 8,
+        "confidence": "19114800",
+        "feed_update_us": "1797431202000000",
+        "conf_bps": 4,
         "staleness_us": "0"
       },
-      "live_vs_settlement_bps": 22,
-      "verifier_signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H"
+      "live_vs_settlement_bps": 12,
+      "verifier_signature": "43pmYYHwtBjxxaqJyQ5C448VNB1rMnbAPQVfvaUHiUNZW3e7qVVNMdqJq7U6g5Bh71TPHuaBfqCSf3QTB4hKfkd1"
     }
   },
   "verifier_txs": [
@@ -135,7 +135,7 @@
         1,
         2
       ],
-      "signature": "4kwL5jK7gwEro1ZvsuASDUzH2wnmp8YwYpMWeg68ap6Vawg7GFN8mVgRJqe8ug65H4sdYqHPMaKPe7qU7EdyCPTF",
+      "signature": "5b8hNdFYJqvFo3VPHexqvBn2TKXfvBeRHEhYysc8Hgp5pr6q7soeGuw9V2WP5QhVJ42gRL7PTpWMi1uAjnNfXsMB",
       "compute_units": 12007,
       "tx_bytes": 597
     },
@@ -144,7 +144,7 @@
         6,
         13
       ],
-      "signature": "5EA6XapjpaswdRusw2YuMjMUVyU4ZRA6R2QE5KdbMTHdMDjtfDzEeiKzt7b4oEfxE4LcR54MF2XnT6WDBYQkKjLo",
+      "signature": "46Jot8WyCaWWEdtQUmVTCnDVp8rWmqdRAvK3Nv7vGdKZFEqLvAwPHwNrkD9YbDDhyp7nn3fAVoCEsVkzCnvNyY4J",
       "compute_units": 12007,
       "tx_bytes": 597
     },
@@ -153,7 +153,7 @@
         14,
         15
       ],
-      "signature": "5Krfn3NvMcqXfrdHy4nvQbQJEjYo4ho2cZfEyhDN9ZdF88XUQb8mjmmqvjSeRQux5i31DyMCjXWj3sW5s6Fexw3H",
+      "signature": "43pmYYHwtBjxxaqJyQ5C448VNB1rMnbAPQVfvaUHiUNZW3e7qVVNMdqJq7U6g5Bh71TPHuaBfqCSf3QTB4hKfkd1",
       "compute_units": 12007,
       "tx_bytes": 597
     }
@@ -182,8 +182,8 @@
     ]
   },
   "signed_snapshot": {
-    "timestamp_us": "1797347196000000",
-    "payload_sha256": "360998b06fb55dd81890e68b7e220209933c1415c38830bd7dfc611bad16d44f",
+    "timestamp_us": "1797431202000000",
+    "payload_sha256": "c99fcfa203683037275ee14af094f1d4233390253420c88305fa57bf0c38eba4",
     "bytes": 332,
     "signer": "9gKEEcFzSd1PDYBKWAKZi4Sq4ZCUaVX5oTr8kEjdwsfR",
     "ed25519_valid": true,

@@ -1,0 +1,34 @@
+16:06:51 build deploy artifact
+build-core: 133824 bytes, sha256 709c75e27f3dd85003e3f9e30f1645956ced32f2a2cfbd12a3992f3f0e232539
+16:06:54 format and lint (changed crates; Anchor v1 is left as is)
+16:06:57 Rust suites + 100-game rehearsal (ORE source build 0dcb5c7)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 87.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+16:08:35 same suites against the deployed mainnet ORE binary (read-only dump, sha256 d8e7977e…)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.28s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+16:10:12 TypeScript suites
+packages/sdk: ℹ pass 55 ℹ fail 0 
+packages/cli: ℹ pass 9 ℹ fail 0 
+packages/contracts: ℹ pass 9 ℹ fail 0 
+services/worker: ℹ pass 45 ℹ fail 0 
+services/api: ℹ pass 28 ℹ fail 0 
+services/market-gateway: ℹ pass 10 ℹ fail 0 
+scripts: ℹ pass 6 ℹ fail 0 
+16:10:57 manifest
+16:10:57 done -> artifacts/b228bce0544d

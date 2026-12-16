@@ -1,0 +1,1330 @@
+{
+  "evidence_class": "DEVNET",
+  "started": "2026-12-16T15:20:21.480Z",
+  "finished": "2026-12-16T15:30:25.790Z",
+  "rpc_host": "devnet.helius-rpc.com",
+  "tee": "https://devnet-tee.magicblock.app",
+  "program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "elf_sha256": "4bf966a842eeb3d28991c8337e65567d738c63f9440f7f2224a9e40139d1c32f",
+  "elf_bytes": 130616,
+  "harness_differences": [
+    "Separate program id 5BZGA4YS… built with --features privacy-harness (scripts/build-harness.sh); production ELF .text is byte-identical with or without the feature source present.",
+    "create_round binds a synthetic, strictly increasing round id instead of the official ORE board (no official ORE on devnet).",
+    "join_round refuses extras > 0 (market-only); publish_result treats 'nothing deployed' as no outcome needed.",
+    "Every privacy, session, delegation, VRF, Pyth, scoring, claim and close handler is the production code."
+  ],
+  "summary": {
+    "pass": 19,
+    "fail": 0,
+    "blocked": 1,
+    "not_run": 0
+  },
+  "latency": {
+    "first_verified_coordinate_ms": {
+      "n": 7,
+      "p50": 531,
+      "p95": 956,
+      "p99": 956,
+      "max": 956,
+      "target_p95": 1000,
+      "definition": "PER clock reaches t0 -> owner's own authenticated read-back shows its accepted rev1"
+    },
+    "edit_ack_ms": {
+      "n": 16,
+      "p50": 396,
+      "p95": 901,
+      "p99": 901,
+      "max": 901,
+      "target_p95": 500,
+      "definition": "replace_selection send -> confirmed on the TEE endpoint (owner and session-key edits)"
+    },
+    "vrf_callback_ms": {
+      "n": 3,
+      "p50": 6349,
+      "p95": 6554,
+      "p99": 6554,
+      "max": 6554
+    },
+    "seal_to_base_return_ms": {
+      "n": 2,
+      "p50": 18521,
+      "p95": 24041,
+      "p99": 24041,
+      "max": 24041
+    },
+    "samples": {
+      "first_verified_coordinate_ms": [
+        653,
+        956,
+        507,
+        529,
+        530,
+        531,
+        531
+      ],
+      "edit_ack_ms": [
+        388,
+        396,
+        512,
+        493,
+        289,
+        240,
+        248,
+        250,
+        259,
+        269,
+        618,
+        628,
+        609,
+        724,
+        901,
+        408
+      ],
+      "vrf_callback_ms": [
+        6554,
+        2898,
+        6349
+      ],
+      "seal_return_ms": [
+        18521,
+        24041
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "MB01",
+      "check": "Authenticated live VRF callback",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "request_sig": "fDHXZ6uRCcNNG8MnigJv1kTd21MqCGBbE1FEURrLDEBnx4S2Z3UPUD2mv8VvkmbQCdFQR623si9T7yfs7BCSue6",
+          "callback_sig": "3BfA5d7Z13qarii8aH8hPSfMPKW1k16dSDP1p3YEvCyon9ikt1AJ4YkExmYAJ3BrtrBX885F7mowcWK3H4G71FM1",
+          "callback_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "expected_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "callback_fee_payer": "vrfkfM4uoisXZQPrFiS2brY4oMkU9EWjyvmvqaFd5AS",
+          "pair": [
+            4,
+            2
+          ],
+          "recomputed_from_callback_randomness": [
+            4,
+            2
+          ],
+          "vrf_latency_ms": 6554,
+          "ok": true
+        },
+        {
+          "round": "five",
+          "request_sig": "4mJqegfuZGoUWtMfdX85BKt3h4pJPHbmTVCpGE35W3t3dRgvbDrFJtJdFTQVhsvVg1pxf5oJ3SSTMWHGcvQ1hUfz",
+          "callback_sig": "4u8g6gbHXGy5p8BLEys82xyL9Q5wHmGXnzmvrLa3i9zNJKBcpACQPzBvjZF2gVAeqTDghYtn3YBRuCE89Dwox9Md",
+          "callback_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "expected_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "callback_fee_payer": "vrfkfM4uoisXZQPrFiS2brY4oMkU9EWjyvmvqaFd5AS",
+          "pair": [
+            4,
+            2
+          ],
+          "recomputed_from_callback_randomness": [
+            4,
+            2
+          ],
+          "vrf_latency_ms": 2898,
+          "ok": true
+        },
+        {
+          "round": "outage",
+          "request_sig": "zAM7skouZrCRJTy62AUZsn89Xkgs3rpW6iNLZQ1iGmpTUAfLCAjbHeN8qUkrfaz2uzcs9D25tYc7TG3Wffb1szs",
+          "callback_sig": "53xq2pgKXTt4dqqLkDEHAzAKe1ohkNAoKFJQXZZ7d4sJkAMZHafk7HbKKQWMzrAVeaMRcrn26TTXmfD1mSg9Txcr",
+          "callback_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "expected_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "callback_fee_payer": "vrfkfM4uoisXZQPrFiS2brY4oMkU9EWjyvmvqaFd5AS",
+          "pair": [
+            3,
+            5
+          ],
+          "recomputed_from_callback_randomness": [
+            3,
+            5
+          ],
+          "vrf_latency_ms": 6349,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB02",
+      "check": "30-pair deterministic coverage",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "live_pair_matches_spec_function": true,
+          "pair": [
+            4,
+            2
+          ],
+          "ok": true
+        },
+        {
+          "round": "five",
+          "live_pair_matches_spec_function": true,
+          "pair": [
+            4,
+            2
+          ],
+          "ok": true
+        },
+        {
+          "round": "outage",
+          "live_pair_matches_spec_function": true,
+          "pair": [
+            3,
+            5
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB03",
+      "check": "Live delegation",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "delegate_sigs": [
+            "4h6T57xy1hCLLEpTCCR8GPmyaDSyvhjk7uhCo16aD5h6LmkXFD3CGQS2n3Ckqgc7muTqkF34ywoWWMMgqkqqeDfs",
+            "tbCiUaqhmG2ySg5VF92vo3QeWukV9M5u6QoUU4BwGegG3dEn3njuDTLH2p3W86Zad7TrttEsEHSBU5RAwfZHttA"
+          ],
+          "mark_ready_sigs": [
+            "Lu7Ff5qyBzmZQidXtjDZ4s6g3EdGS6StyUsSABhBznCafmx5EkNkeAtoS4u7nZrezY94h1G5iPrmmvvYKrAKdXf",
+            "d6gULeBnFoF42NAZCGS8WcAQLYne6URyVXfs3pd44iEhP7XCaxyhj67ZgjL3vofcshUT5n2hQX9uwrxvZc5T26M"
+          ],
+          "init_permission_sigs": [
+            "51sGWeSjgi1XzMw938fgLksoT6aKciaRvk5yrXkLc2TeQkBZBNGK1QASU87hBKcwUarWzuaZ2JE7rdgWqx6vmY8C",
+            "4vPwMfVJWMRc482uansuYe1uH32qBynZuQbLfTZqHRMgmVwffNWd2bRnEmRKrgi1Xz16grxKeVYB6sDKHz3rGxQh"
+          ],
+          "delegation_records": [
+            {
+              "shot": "4umW36WpY4j8jN7gsLkh8ab4v4Z1HrY3pob9R5GfrnXg",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "7Pe3TGMHQRyjApMRW8e7yGvzTveV4EMSsALZvUyWSaT1",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            }
+          ],
+          "ready": true,
+          "ok": true
+        },
+        {
+          "check": "program-created permission is private and ACL-owned",
+          "owner": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+          "private": 1,
+          "ok": true
+        },
+        {
+          "round": "five",
+          "delegate_sigs": [
+            "YyhsLkV9se1HXAJAvLodY34LuQCgCj6LWvdTZNYqKobffyXNoGsYKypsRPYX8bihAwRkoFVP7mV7GXKrhzwxJoS",
+            "5KYqCwXj4T7HeEBuMAxdirZ3Yu5c8eFfJEqdsZpsrRviDN7t2ufmzpHaibJC1UGZm8aF5APGtW4coWAvLDuBF8re",
+            "5vyRseZbN8bE3iiWtK2UNot2pcStE8aXcfhTdTJuhaEFrwdmhNvQY3XpHCUBunuGYizsbitvbWvHC1scpZxhMvK1",
+            "xbk2ViHCdDcbZKKdagThx21KFpxzo4qTcVYqqSzHEbeFRarZLhqWKVHRvJWH9eTgc2uwVCDWcW8snpeA54TZSoJ",
+            "3n9rLsSazE3cjnZoPhGvM2XsntS4AZwmgF3DWKWod5esghqogQBgHiBUZXmYdMh4ARcaPHAqr2zjck7FRQ9Rha9N"
+          ],
+          "mark_ready_sigs": [
+            "2pzwa4oaKpHuZcTWiS3NDyhrrQ75odmk6RtiWJgCud9LbzrqtrEBdfEX4dEVuNgN8YYGLq1hAEEpcady1wjZ7AEX",
+            "NxbCSZHSC2RT3Vw4iAESjNsDbrk9GFF81EAew5XF1qrSZy4BrvkqKUjWys91XRKCTLw71GVARRfVZgQ6vQARDNm",
+            "55ZwAdrCLeqTieVJcTWV41UFXduYzcZTp3mGTztZ7LUQCjreeKwURopq92cwP3siR54UnC7frGDiqTABggmAygGR",
+            "2XX5nsUVZtAZVQ37mUA4qGa3BoxkbPdC6qfsUi3aWPEokVWe6Ty6DSk2iGeCAu5zYfShXYoD4MM5ZBwTVYbdq5yB",
+            "5UuSx48p2v6pmYumPMVzg7ZrJEiy4RMidBXbpxt3X9PZ4YXCzawGhMF8Y8hZaLdA4ijDcGdwVftJZGanYRCH7jX2"
+          ],
+          "init_permission_sigs": [
+            "Ytibd3tTJ9r9wDPYdPWr4FbGkD5H8RR2nHLh1K3oPZLZDFYUfjvtyk8BA19vnsu39xR6zBRdgyqRTigmhZpKcUx",
+            "5s1WgrSWfXitsv4iaMVivW1wt9g39Y7aK5vRoi5ocCovfkpTMERG7u9mPbGJC4wPSwfntSu6uYRqY1kiAthaGDWP",
+            "4BLtxNgVLvjG9pfhimpJkUr6AFbE3a9B9F5TP1kENqQVzLrexLQryicQ8o9pFNvshZ6MaMUb3g6yzz1q2asuRE6H",
+            "4CXQYjf5LDc8pmWx8NqPjUSKvFPaKgS3DSbFbFXemZmmgFUGZFuagmBvN9kDF4iBJzX7FXXnKCxKysWyAG9Q3ASX",
+            "HerdBiFCP7k5tpymCF4cWvp1jwvTj6NqRUjgTvXC2LetjURrootgnzhcFcVDcJKGZ1phDTF2gLxVLLCSFW8XF4a"
+          ],
+          "delegation_records": [
+            {
+              "shot": "54e6nhaGzeRHK4yRhU3S4JSpdjE4brdSvdzfGA7Gi5me",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "39SqLdQ4MykeE8zVnEiAuFgAxYwC3pa4y2xjBtX9V2oe",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "7AJa4sUbY2BJ3df4G8eVG9swfmDvDG9hnSzsekSPk5So",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "DJKmmUXjBqUovWsFSHBGykco1SnyXL3JYxjNbc7WYRsx",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "GdcaYLzSvFFSeDvoLaZgB6r4RYr96zopx2mSJxGWtzdw",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            }
+          ],
+          "ready": true,
+          "ok": true
+        },
+        {
+          "check": "program-created permission is private and ACL-owned",
+          "owner": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+          "private": 1,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB04",
+      "check": "TEE identity verification",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "tee_url": "https://devnet-tee.magicblock.app",
+          "getIdentity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+          "pinned_validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+          "tdx_quote_challenge_verified": "ok",
+          "attestation_ms": 2223,
+          "note": "Intel TDX DCAP quote verified (PCCS collateral) with a fresh 64-byte challenge in reportData; validator identity checked by RPC and pinned in delegate_shot",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB05",
+      "check": "Opponent denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "opponent wallet edits the record",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "22HyhJsWTRULLWw2fdbL268e9JakWXqAoiTr7dQRFHiWUkG2XxoaU2L9rjestWG78EbHbctzYSm5e3odPBwcJ2ft",
+          "ok": true
+        },
+        {
+          "check": "opponent wallet (permission non-member) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "unrelated observer token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "opponent wallet edits the record",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "3zsdQWNrZRzdo4o2BMt9JjPuBCTYx1Dkx9PCY9a8coA33wSV8qv2d8fjpaRW7WRkpQzubDksRMP7oLd5yoBQjbRQ",
+          "ok": true
+        },
+        {
+          "check": "opponent wallet (permission non-member) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "unrelated observer token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB06",
+      "check": "Anonymous RPC and subscriptions denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "anonymous TEE RPC (no token) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "anonymous reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "round": "two",
+          "subscriptions": {
+            "owner": {
+              "notifications": 3,
+              "carries_picks": true,
+              "error": null
+            },
+            "opponent": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "operator": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "observer": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "anonymous": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            }
+          },
+          "owner_control_saw_update": true,
+          "ok": true
+        },
+        {
+          "check": "anonymous TEE RPC (no token) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "anonymous reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "round": "five",
+          "subscriptions": {
+            "owner": {
+              "notifications": 3,
+              "carries_picks": true,
+              "error": null
+            },
+            "opponent": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "operator": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "observer": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            },
+            "anonymous": {
+              "notifications": 0,
+              "carries_picks": false,
+              "error": null
+            }
+          },
+          "owner_control_saw_update": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB07",
+      "check": "Service operator denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "service operator / keeper token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "keeper reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "service operator / keeper token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "keeper reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB08",
+      "check": "Authorized session edits without repeat prompts",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "owner_rev1_sigs": [
+            "4nNyfYrsvHwpec8RG6rqe5zR2QSSn6aMrDY5xiUqUdrhqSDCuYxAmJnnnjPHcF2Nb3xnGHXmLyCntZm15Ctf6xaF",
+            "3vxXYJW9EADMYyz7AY9cLZcbABYuGPZW9pZq3amL4Wehi29uRwQqoBxEXnvbevfKVXiZPBqDHkS8WqnrfmN1Jkra"
+          ],
+          "session_rev2_sigs": [
+            "63pkJPt8xSWi4eywvXfyn585pF1GSRd2dKskACGwrp1BPa9ikqHgdr8XbDpfsdsM752bvsN9nkrSmbhKnk3WCNzf",
+            "5gV4DJniD4LJiF3ooTSXBdL5n4v7s4tMghuUeVFhk7zDAobNeigt3DKbyrzCa2B7wSP1gMB1DHzVwugSm3GTRFDY"
+          ],
+          "owner_rev3_sig": "414hHn8fiybzc8G7fzskRUG7xFBUALF7ut1eacdYtVp3mVAeJ1CLL7qnjov72bZ22V9BWEfwhrGpgifEvUTx8ebP",
+          "owner_readback": [
+            {
+              "rev": 3,
+              "market": [
+                10,
+                255
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                19,
+                20
+              ]
+            }
+          ],
+          "ok": true
+        },
+        {
+          "round": "five",
+          "owner_rev1_sigs": [
+            "4gs1bndRmMpPwNvonHHYDpzLqHWuaMLGDr38AbHFL8zCvpRhezKJMqPQ1wzJcKqnDLASSAxNoXXgTwkkQ8fgMMxo",
+            "VD4Me4CXKRaWvCN3j8srRcAtBsuinf7nktNktCk9xHAMToT5zkpsPbofcB8eK8rXeD5vxfQdxJKqur73CVV9onY",
+            "4LQU55naS737XyGp8A6Hr89HHihtWe7dUi3i3JGe5tZFxn6gyHi215occ6R1v9vBACJzN3VjtBKUwhQbSD2GJ9Pn",
+            "3muEuS3oYJ5ie7EyVL8wFouer998AdaeTMjmtbLP8S8rV3nA2CkH9tH85NPsx8LoJMzcswXKdFuTNsbiG5qWkH4B",
+            "5sD6CoMXHtbSFX57jRfkk5zdBG32GZrjc1tsr8v8VTupUETJFt1xyRBxQt2Qdq722d4nnDeywRLizm4ZGjYM7reu"
+          ],
+          "session_rev2_sigs": [
+            "i24dnREAgEo3FgyqnBZ2iddaKURr2wyXGW5fqDsQU5ySgTi22CSHNSvSkEqAyTVAQwA4xpJJ1WZDVm7n6U2y3B9",
+            "hCtL6cUiAD7rN5nRUg3yytKShA9oUAxWWaKLi3KqjTYMuaCpxTgGjgXrumoQt2Q1Eu81KoD2Mc1QQFqwUvLfh2f",
+            "3zUnQ9vWD8PdRoTPnD5ztiCBDuePDpFasvd5ok9ogUmoomqBdhrPHAaDMJgn5j3bQw98nXrnBuXFhPTWAv455t2a",
+            "4Y8HBC6ANHUMn1r1adXVD7zr9ZMcJvpXHNetdyLu8R1CDxThAHJv9wysvzJz61iHHVPwCLyGkJtQfQmV8LUSeuZ8",
+            "2oYnuSFh4HBvioSNsKq1yQTUMqNQT2A9tgLLpQcQDCbDdXB6emQ4bRpY8wjmVwWWgtEoi6urDcF9ZKm3BFBASef1"
+          ],
+          "owner_rev3_sig": "2L4jqHoLrJtGKz3NHB16qG2tf2YaAKsoKNvg6TJXEw2KPcNfMnaUnJZDhhWHeLupDQvMgbSsEB1F74seqnQ4gP1E",
+          "owner_readback": [
+            {
+              "rev": 3,
+              "market": [
+                10,
+                255
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                19,
+                20
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                28,
+                29
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                37,
+                38
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                46,
+                47
+              ]
+            }
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB09",
+      "check": "Session transfer denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "session key edits another wallet's record",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "59NpngG9iqGWgQZKVa25dB5GNpPJ5Wm5Zanw73x1EVz3zocvwgNTWEiQdiJi2dfHP8uZbZ7EEW85aw1zbSfyEeL4",
+          "ok": true
+        },
+        {
+          "check": "session key revokes on the base Entry (wallet-only)",
+          "rejected": "Unauthorized",
+          "want": null,
+          "sig": "3t2aZHSEXAV11EpAWo9vnCXn6bJhs7nhLwdwJPYRKpDg4B1S3MmjwDvwX9XcYfA77VjBt9bNvpYvkctWnyXuXVko",
+          "ok": true
+        },
+        {
+          "check": "session key edits another wallet's record",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "5F7ECzQUsZ1JqXLiZT3F7zUccG24dLpKqZL6eajksHqEbWjnK2HUE3TDHMsGb3adEKBzgTNnZkTj9oL71rZpBdF9",
+          "ok": true
+        },
+        {
+          "check": "session key revokes on the base Entry (wallet-only)",
+          "rejected": "Unauthorized",
+          "want": null,
+          "sig": "5WJsvVYv65qvCdiSjSxc57RdVGFVv3kRADVKxQ2HzRkRKw6E51gfzVmaygC8s8JimKd5i9qgwThnnn3RVWnT2sSq",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB10",
+      "check": "t12 boundary rejected",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "all write-side checks completed inside the window",
+          "per_clock": 1797434489,
+          "t0": 1797434480,
+          "t_lock": 1797434492,
+          "inside": true
+        },
+        {
+          "check": "edit at/after t_lock (t12)",
+          "rejected": "PicksLocked",
+          "want": "PicksLocked",
+          "sig": "5UKKDEm27F1bU89BTdaArmforaK1c2sFwb4qEty6W5ZYXAiU9T13DuFNAiB8o1Je41oaZJyCuyB91MMLn7es88Cy",
+          "ok": true
+        },
+        {
+          "check": "session edit at/after t_lock (t12), live (unrevoked) session",
+          "rejected": "PicksLocked",
+          "want": "PicksLocked",
+          "sig": "21C5vnMP19xB2AZDu2HKS1CNmaGweN8w7QfgeJAjSWK2fj48Pd8h2kV2SuGMzmC8Z9aocZK3GFbXtxmmzfdguDFR",
+          "ok": true
+        },
+        {
+          "check": "all write-side checks completed inside the window",
+          "per_clock": 1797434710,
+          "t0": 1797434703,
+          "t_lock": 1797434715,
+          "inside": true
+        },
+        {
+          "check": "edit at/after t_lock (t12)",
+          "rejected": "PicksLocked",
+          "want": "PicksLocked",
+          "sig": "tDio8bviDnnpK3fKpRzEAys62pSe3Ho6kmaLLG2se7tn4YHWCNdDbcyUkqtuzPrq3TnUeeEYyswnQLyweNWhvKL",
+          "ok": true
+        },
+        {
+          "check": "session edit at/after t_lock (t12), live (unrevoked) session",
+          "rejected": "PicksLocked",
+          "want": "PicksLocked",
+          "sig": "28xqHMKaWuS9i3wmzuXACnmSaxrRv2oVmVF8gppHKk1J8qZrV1fLwyK4UVEVBTL8CWAmojc1Xy9rUDSc9tYCFFAC",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB11",
+      "check": "Early disclosure denied incl. transaction history",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "base-layer copy of the delegated record is blank",
+          "revision": 0,
+          "market": [
+            255,
+            255
+          ],
+          "ok": true
+        },
+        {
+          "check": "owner sees own edit transaction (positive control)",
+          "seen": {
+            "keys": 4,
+            "ix_data": [
+              "15010000000affffffff"
+            ],
+            "logs": 3,
+            "balances": 4
+          }
+        },
+        {
+          "check": "opponent reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "base layer has the edit transaction",
+          "rejected": "transaction not visible",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "opponent signature history of the record has no edit signatures",
+          "visible": 1,
+          "ok": true
+        },
+        {
+          "check": "early seal_and_return by an opponent",
+          "rejected": "RevealTooEarly",
+          "want": "RevealTooEarly",
+          "sig": "2zoun99VJii1qegnJWSEX6ma3yTJyi2LBK1BsS47LEKT4R5TJ5BAuc4C4QCKEfCVtcthc1gfWFm5YAzCwiXTNgGz",
+          "ok": true
+        },
+        {
+          "check": "stranger commit+undelegate of the record",
+          "rejected": "{\"InstructionError\":[0,\"InvalidInstructionData\"]}",
+          "want": null,
+          "sig": "g6A9WqVVZ8BY3r9uPf5c6qfAAmsWm8cx97ibmdV858B4BBTQDNzhLfYXjJczK9YYaFKi1zd2su3Xs3swVUfCWzF",
+          "ok": true
+        },
+        {
+          "check": "base reveal while still delegated",
+          "rejected": "InvalidAccount",
+          "want": null,
+          "sig": "pdqRzhQzvy4kwwSkdx7gj1ykjSdi4Dw6o5osrvhzQTepDAgNoidCAxE25rQBotCoW3ZB4fXerZAQ7QoubCakKnn",
+          "ok": true
+        },
+        {
+          "check": "base-layer copy of the delegated record is blank",
+          "revision": 0,
+          "market": [
+            255,
+            255
+          ],
+          "ok": true
+        },
+        {
+          "check": "owner sees own edit transaction (positive control)",
+          "seen": {
+            "keys": 4,
+            "ix_data": [
+              "15010000000affffffff"
+            ],
+            "logs": 3,
+            "balances": 4
+          }
+        },
+        {
+          "check": "opponent reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "base layer has the edit transaction",
+          "rejected": "transaction not visible",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "opponent signature history of the record has no edit signatures",
+          "visible": 1,
+          "ok": true
+        },
+        {
+          "check": "early seal_and_return by an opponent",
+          "rejected": "RevealTooEarly",
+          "want": "RevealTooEarly",
+          "sig": "5189yRhLMjNdvkhAWTNbVDVyx2M5euwij44z4ikUR5y5L8ZPitLtwTLYPrk7MDEjmTkAb7BpSNiDyfBQGzHdMhZ3",
+          "ok": true
+        },
+        {
+          "check": "stranger commit+undelegate of the record",
+          "rejected": "{\"InstructionError\":[0,\"InvalidInstructionData\"]}",
+          "want": null,
+          "sig": "DbS8XWvgaGYJAoGv4W3HsVvWzks3kYVvwUDAdFPna9UVziHj2cnu2T5cqhrzDc9omQPiDFmFR184kxrNvbEVK2N",
+          "ok": true
+        },
+        {
+          "check": "base reveal while still delegated",
+          "rejected": "InvalidAccount",
+          "want": null,
+          "sig": "3WMJ8rfe1stecnvSaF2wmgjjYPhDHuYUXdeyFtsN4ixzs9cyQ3k2kbhCYWMYd614JuUDSRLPck1FGr5Ddx1Tm4Fw",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB12",
+      "check": "Exact commit and undelegation",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "seal_actions": [
+            "5XA1LXsLCDRQXqUSgskwkYVT1gYaZwqonX9RaormjdwdNTzWNLQgzVCxwV5jTMrYWBWor4dhShUNorRxGKzr6EpL",
+            "5XoYu7LecB4mSptg6ABuDr6upTJ7DHpxB9tbVryYBWQ6DyReGTgxcr3etwvD9cWMfDt2X7nCryMZMRNmYBpnHp47"
+          ],
+          "returned": [
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 3,
+              "market": [
+                10,
+                255
+              ]
+            },
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 2,
+              "market": [
+                19,
+                20
+              ]
+            }
+          ],
+          "expected_seat0": {
+            "revision": 3,
+            "market": [
+              10,
+              255
+            ]
+          },
+          "ok": true
+        },
+        {
+          "round": "five",
+          "seal_actions": [
+            "3Ypuk84RVBBRdXEhvGC39UuDmEaLtJDxEUinMReYxU3YjB4fizeY3HAn1MqowVG7JKd6xoRo41RcuzcUw77e58XE",
+            "4tNyTwLunWBZNhRWkjD5pvdfFsRWdbJSb7Dm1GHSpi5SNNqSjAprfQGnztpeAibvyD86TzkRixiFagi6pQeJN1Kz",
+            "4TcMoDtnNmFveF32icR6QpxPkQZTrHQzDSfpEv7p88wANEbC1HBDCnfqVzVjdzZnP9PW16d2mbJ5YZ1iSusUwKMT",
+            "4bfaf1PZwdf2YDTmJ4hAjveUV9C9LEVjhz9UNaB18Y6ZaasfE13yujBVMamqHPgdaVqRmMfFRHU7eKZckvSGimvb",
+            "22iYzwaYADxQEJsgx4moZt7rfXDSihV4iY5mGQXTtc4cuJy1jJRs6FkN7tEocr9rPTG4vFnsVzS5zeEmCANe7EYD"
+          ],
+          "returned": [
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 3,
+              "market": [
+                10,
+                255
+              ]
+            },
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 2,
+              "market": [
+                19,
+                20
+              ]
+            },
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 2,
+              "market": [
+                28,
+                29
+              ]
+            },
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 2,
+              "market": [
+                37,
+                38
+              ]
+            },
+            {
+              "owner": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+              "sealed": true,
+              "revision": 2,
+              "market": [
+                46,
+                47
+              ]
+            }
+          ],
+          "expected_seat0": {
+            "revision": 3,
+            "market": [
+              10,
+              255
+            ]
+          },
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB13",
+      "check": "Pre-start outage",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "mark_ready without delegation",
+          "rejected": "InvalidDelegation",
+          "want": "InvalidDelegation",
+          "sig": "5dzVoBH8cahmtR8UkvzDKGL7Hjf4byjgPabbVpWXb7nQDwSbNokigPCWwd5JFsxBF4itXyCTvmvUiHnKK4tcM67A",
+          "ok": true
+        },
+        {
+          "check": "public fallback: replace_selection on the base layer",
+          "rejected": "InvalidExecutionLane",
+          "want": null,
+          "sig": "5wj2BKZytL3APFAsLj1MoRYUgs3bERqKx1RZtummrP31Z6rUphoo4ZeimTziiFmKVFE8Z1DuJwd4N7vNhmgEsQkB",
+          "ok": true
+        },
+        {
+          "outcome": "cancelled at prep timeout, every seat refunded, nothing delegated",
+          "keeper_actions": [
+            "cancel_timeout:confirmed",
+            "claim_for:confirmed",
+            "claim_for:confirmed",
+            "publish_result:confirmed",
+            "close_shot:confirmed",
+            "close_entry:confirmed",
+            "close_shot:confirmed",
+            "close_entry:confirmed",
+            "close_vault:confirmed",
+            "close_round:confirmed"
+          ],
+          "per_wallet_delta_excluding_own_fees": [
+            0,
+            0
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB14",
+      "check": "Mid-game outage and recovery",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "delayed seal and return recovered by a fresh keeper from chain state only",
+          "outage_s": 20,
+          "keeper_actions": [
+            "submit_snapshot:failed WrongFeed (5EFiZgRaRMWueiSnTp7VnqUq8rDp82NwDFKnjo3hWYGk1XKvfEyKRnzxqdxJvg6VsN3UwyJ24dmqejx",
+            "submit_snapshot:failed WrongFeed (4BPX8KsfMz8GeskBwnrDzeY4eDLgq3SQRYUiacZZbLBs9aX2MTf6TkvFJ8yjjdwD83Bqp7g87tT5RgU",
+            "per:seal_and_return_shot:confirmed",
+            "per:seal_and_return_shot:confirmed",
+            "per:seal_and_return_shot:confirmed",
+            "per:seal_and_return_shot:confirmed",
+            "per:seal_and_return_shot:confirmed",
+            "submit_snapshot:failed WrongFeed (gfTd27E9XHn9fkpFvhS2UV8ujHTsYNi8CHc23YCy5xqLd7BT4HDzKDsUvFZWTTtsXybqr2j8q4cVUaA",
+            "submit_snapshot:failed WrongFeed (hyCaW9R3whUGaas3FBRaur5T3Du1PCKDEnbgec7mwycqZ5grcsQNp36vWkHbVq1UCUaaMv59HpefrwZ",
+            "register_reveal:confirmed",
+            "register_reveal:confirmed",
+            "register_reveal:confirmed",
+            "register_reveal:confirmed",
+            "register_reveal:confirmed"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB15",
+      "check": "Duplicate callback rejection",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "forged pair callback signed by the keeper",
+          "rejected": "InvalidVrfCallback",
+          "want": null,
+          "sig": "3fTpg3q4b2QFfgyhPghrpvVkAqsa8pLn2jk3iLwFgDuQYnZC2A6qwjidRD9PawhJBVtLYdYW3Cy1MyNcJuxfpFsi",
+          "ok": true
+        },
+        {
+          "check": "second request_pair after the pair is consumed (redraw)",
+          "rejected": "VrfAlreadyRequested",
+          "want": null,
+          "sig": "4zhZSv7XD7dCFWRKFv2STuugh3KgP34DhP7kKoYxu5dj5c6rCXX4x4N6uC26eAEoqypNNyGhfdWJ2xf7wg7NiyXX",
+          "ok": true
+        },
+        {
+          "check": "forged pair callback signed by the keeper",
+          "rejected": "InvalidVrfCallback",
+          "want": null,
+          "sig": "57M8DbXytqvv2m9Py8pizGz7P81QJpPDPg4ojEpexh1Bv2bPEe74nNMXrm8quLfZMoPkq9mC8mzN7sswNHGeWQzm",
+          "ok": true
+        },
+        {
+          "check": "second request_pair after the pair is consumed (redraw)",
+          "rejected": "VrfAlreadyRequested",
+          "want": null,
+          "sig": "4EpcpALwF7hZQmdfAdCPsdkzhKh63xWqYr1oZY116LAP1TzLV8wyrAZA63ZRCpeqgi5Z9kZ5WGkTLaASwSVGCurp",
+          "ok": true
+        },
+        {
+          "check": "forged pair callback signed by the keeper",
+          "rejected": "InvalidVrfCallback",
+          "want": null,
+          "sig": "wSCWXWXsNU5isXR2UJ797sAZMFnMLCUwAJNFFaov7xf8XT4AQHvAt3N3MXzsFZeAe731zvhFjBYzpsBpBLeyyn7",
+          "ok": true
+        },
+        {
+          "check": "second request_pair after the pair is consumed (redraw)",
+          "rejected": "VrfAlreadyRequested",
+          "want": null,
+          "sig": "5KwY5nHtvwe5nHd2hGuxA1b1ULXoUeJ7vL5FiNy9M9LbvWbceJfHjWk43PLMfHY49t7csxZYA3AZcK78Kb4HBGun",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB16",
+      "check": "Independent post-close mining draw",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "BLOCKED",
+      "evidence": [],
+      "note": "Mining needs the official ORE program, which does not exist on devnet; the directive forbids deploying a substitute. Proven locally only (rehearsal: separate request_mapping VRF after close)."
+    },
+    {
+      "id": "MB17",
+      "check": "Two-wallet settlement",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "unlisted wallet with a valid grant cannot join (on-chain allowlist)",
+          "rejected": "NotAllowlisted",
+          "want": "NotAllowlisted",
+          "sig": "2f25RgoDcKQ2dUkTD7hMx8QuYNywCtEeAx7bXcaVq3c7jDyBMJsFVsSgX9P3ZP8be3N78EskXnVxzzouWeQddVYK",
+          "ok": true
+        },
+        {
+          "round": "two",
+          "round_id": "6",
+          "closed": true,
+          "payouts_total": 200000000,
+          "deposits_total": 200000000,
+          "ledger": [
+            {
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "seat": 0,
+              "before": 119945000,
+              "after": 119935000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            },
+            {
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "seat": 1,
+              "before": 119950000,
+              "after": 119940000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            }
+          ],
+          "keeper_actions": [
+            "submit_snapshot:failed WrongFeed (5p5E4k8tFVvHDboXMjpwQp923nxqPx4zZYDeQX7VCtATKobpKtfxJpokoi4sv7tZr4bPSxHLcz2WgDH",
+            "submit_snapshot:failed WrongFeed (5q77fb4JCkd9soJ2QfMWiJoNSe7fKcQzuVdR59vmDB1XqtVR3RzoAZq6CBVdR6oXxiruJs2hZJ7bXR9",
+            "per:seal_and_return_shot:0:confirmed",
+            "per:seal_and_return_shot:1:confirmed",
+            "submit_snapshot:failed WrongFeed (3A5DtqxRPALPsmKk8XV1gz7VnbVr9QTiLtk3YCdKkV2kY3KWhtVNftwDviyYZR8wRAvyPku24wz4CpL",
+            "submit_snapshot:failed WrongFeed (5RWcYSsey6ojdKvnTzeUCmwhkg4GyGDygWzv6unqcs6UKpJ3NepysEKxR7bgGNN5m7W7Am7aFfJY2jz",
+            "register_reveal:0:confirmed",
+            "register_reveal:1:confirmed",
+            "submit_snapshot:failed WrongFeed (5ZGtVXBwmthAHFYe3LPfN3GuChGHEyeCYqMVG21mCysT1zSxoqFA8JT99NTnZTEb7BSwtYTa957GTfb",
+            "submit_snapshot:failed WrongFeed (mhDJdCXmQEKcAqjk6ZJNv4Hc9h7tGiX6LQN4ooGS8ygCSAcavYqSGzfHsnT81GkBk2CszvXvew9u6EX",
+            "submit_snapshot:failed WrongFeed (5TExET7C1wZw3mzXDxTmzJ5XKeuBEJwSHt5b8uC8pw4BGkXeokm5JgGQDXsvVCPqJRJekMGhjMbVPFk",
+            "submit_snapshot:failed WrongFeed (2wW5vPjkQ2Z7oyKkw3nKasWokRZSdY8WWCmqbcknDUzK5sJfuvTQAD7vRW4nhVREc8tsgLBL4e2Rv2u",
+            "submit_snapshot:failed WrongFeed (2HSADRAgoF889fg1fERNkXQXZbFNFoanpPwUST5bpdtiUdBQVZp6q2ifKQF8HAUyBojny9mhSxz5fPd",
+            "submit_snapshot:failed WrongFeed (3dGg89Ta25xZnvpkfKBvG1YQkeeLNf6GiaFLAxV2Q9454d3A1gAy6d73mTPuF7BAR9HC69o3WiiU1gi",
+            "submit_snapshot:failed WrongFeed (2ma4nkvHqPBxK4hcxfGcFxwwdjdAWgz2xVamZczhfqRwsfwWtCTanM12vf4BLFBwjZ6KrwWXn7TLgtZ",
+            "submit_snapshot:failed WrongFeed (4tG4LiUgXS58QttagkovTPvxkN7C2HBbQUu4jrPosF6KmSvQhUhZCucL9XXemue4CQ3eeMwR1Ao4z5G",
+            "submit_snapshot:failed WrongFeed (5ECUgdoKE4C8fV7M7F5pyZHPpXzTkBzUu7u5pyNfdb5ae4TZ1NsndVD4T8ziPGpNraPHk6UM91Pn4RL",
+            "submit_snapshot:failed WrongFeed (2ttHk9zCez6Lz41b49bEp8YRLPehYJpxULR6CsXFzRmZRjmSsiGaFAiJB21NnGUKuFbbJeE2csqJgin",
+            "submit_snapshot:failed WrongFeed (G7nMMwnzkr2ZHwpKThnLnFawQAkBxERVahUSLDMxMP5pnwKmEurArgvHfihDdFVyTKrWcAmvTp3J1Zj",
+            "submit_snapshot:failed WrongFeed (3cdJBF6YZrjj9xwhcfeyq23H83U2ZdVPai3cTEjuZ7SxikQw8M1xv2TncotuWpknJNsKY61LBiAWftj",
+            "submit_snapshot:failed WrongFeed (65pNnHfMPC6StjpPXssCmtRAvQSdSh76prWRAU9JSddEgu3uiBXcvVcCnxK45xLboZbQc3nDZzyUerP",
+            "submit_snapshot:failed WrongFeed (2euMThSu51pVst36VHZR8NZ7AhnVCurtnrwXX8aFmUQNekCcnh9FU4sYhNA7mr1yJT3hCnHYXYBWR9R",
+            "submit_snapshot:failed WrongFeed (5zxhCiKeGxkaJNs6CkrE5wfErSPepHvbRDHgdW8MkQqEUBZprJS4bV7g6AkjR7JN9n49GUMxoGDvcNv",
+            "submit_snapshot:failed WrongFeed (2BreBt7g7fHR4kMV9D2oWRbdxRqAxnPWQUJmWjEG9sMz8eeU7gyPPb9pQ1CL6mHefsXrHF4SqbFboNR",
+            "submit_snapshot:failed WrongFeed (4CzaiSRpr4VJE77XLWgdDyw2wgm43K1YXBSCoY1Mh6fZJnGZXVjp6AV14RUGYEFnNnx2Z93emXiiNuf",
+            "submit_snapshot:failed WrongFeed (3efBPD4CN4zZT9kjSbZJwMC5Ag5jAbTCnpyfndUbSRFXXK84CB26zskJDw5gL57ngXg8N5dx3pcuLEh",
+            "submit_snapshot:failed WrongFeed (3PGnwtb5pL2vn6ayMS2oQ3qofouTHy7QFjZCHiULNjg5zGgXs1zrbit8GBsbjxUjRAh8wxS9AE43yZM",
+            "submit_snapshot:failed WrongFeed (5osFQuvMfd8H9uVzek7zx5EVorCfwP5CJ932psv6bQosMcHKZAg5jT49Wb4Z1U83ukpwV1aFBfKFXuP",
+            "submit_snapshot:failed SettlementExpired (4bhBcFsz4HWq1aKzkCo3DZh7XvbiWiz9qwMcZmEYTfv1mmghELvSFBdL8vegLKS5kP15E48",
+            "submit_snapshot:failed SettlementExpired (4ha4gY8HfdyjCXvQFggBrWfHPSvPPJDRNqt7M5tPc1bKtZf4rYXce6PhPPAwoUJ1p1oFnWu",
+            "cancel_timeout:confirmed",
+            "claim_for:0:confirmed",
+            "claim_for:1:confirmed",
+            "publish_result:confirmed",
+            "close_shot:0:confirmed",
+            "close_entry:0:confirmed",
+            "close_shot:1:confirmed",
+            "close_entry:1:confirmed",
+            "close_vault:confirmed",
+            "close_round:confirmed"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB18",
+      "check": "Five-wallet concurrency",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "five",
+          "round_id": "7",
+          "closed": true,
+          "payouts_total": 500000000,
+          "deposits_total": 500000000,
+          "ledger": [
+            {
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "seat": 0,
+              "before": 119935000,
+              "after": 119925000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            },
+            {
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "seat": 1,
+              "before": 119940000,
+              "after": 119930000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            },
+            {
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "seat": 2,
+              "before": 119990000,
+              "after": 119980000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            },
+            {
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "seat": 3,
+              "before": 119990000,
+              "after": 119980000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            },
+            {
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "seat": 4,
+              "before": 119990000,
+              "after": 119980000,
+              "join_debit": 101204800,
+              "claim_credit": 100000000,
+              "entry_rent_back": 1194800,
+              "delta": -10000,
+              "unexplained": 0
+            }
+          ],
+          "keeper_actions": [
+            "submit_snapshot:failed WrongFeed (5EFiZgRaRMWueiSnTp7VnqUq8rDp82NwDFKnjo3hWYGk1XKvfEyKRnzxqdxJvg6VsN3UwyJ24dmqejx",
+            "submit_snapshot:failed WrongFeed (4BPX8KsfMz8GeskBwnrDzeY4eDLgq3SQRYUiacZZbLBs9aX2MTf6TkvFJ8yjjdwD83Bqp7g87tT5RgU",
+            "per:seal_and_return_shot:0:confirmed",
+            "per:seal_and_return_shot:1:confirmed",
+            "per:seal_and_return_shot:2:confirmed",
+            "per:seal_and_return_shot:3:confirmed",
+            "per:seal_and_return_shot:4:confirmed",
+            "submit_snapshot:failed WrongFeed (gfTd27E9XHn9fkpFvhS2UV8ujHTsYNi8CHc23YCy5xqLd7BT4HDzKDsUvFZWTTtsXybqr2j8q4cVUaA",
+            "submit_snapshot:failed WrongFeed (hyCaW9R3whUGaas3FBRaur5T3Du1PCKDEnbgec7mwycqZ5grcsQNp36vWkHbVq1UCUaaMv59HpefrwZ",
+            "register_reveal:0:confirmed",
+            "register_reveal:1:confirmed",
+            "register_reveal:2:confirmed",
+            "register_reveal:3:confirmed",
+            "register_reveal:4:confirmed",
+            "submit_snapshot:failed WrongFeed (65uZoMazaZisLXghiNGrZcXrnqRNEXsqH3wyWMfEVety5yKxm88mSn94sNp4cMYxjuhJoPvibFDVZq5",
+            "submit_snapshot:failed WrongFeed (57odvX39kuygu1awi16ZpHfMER8gY3F2dCYVvuHFvuTkAKw8pEqjaxw5UqfTP6BaGApCGih3PLEgCs7",
+            "submit_snapshot:failed WrongFeed (55SdLnFGfnn8s5USNpQTPonN9dNAP7eEexpDm2365Cuz36FBanTfd8iXdQ92BGZH61YnAkZNnoCde8m",
+            "submit_snapshot:failed WrongFeed (2jawZ86SMSF81SKi3LnCX1thESKqRmT8kcNM5VnxjaJJhyGUdKQQ1j61uPUTVjFJQ4rggpZpXRx7fJU",
+            "submit_snapshot:failed WrongFeed (5AYx2BNsYZ8LE73c3MXLWXcMrsi91YNVSn3NPZthBDzM92LYzoAimASLm4aFQDShhruQ4A6cgBX7oJP",
+            "submit_snapshot:failed WrongFeed (4FZneninHLL3BDCnAJton3BpCQiNjeHndSWCuX4LPhdAQcGsygzmhrLfW9doe2TMA1aSRrvGLo17uVK",
+            "submit_snapshot:failed WrongFeed (3v3z6r6Gxmsr9qQWuZRMnZzbxMHkUyMRCKja2EpYCwqefYCk9pdYNf23DVsmLunaZzkczcKGJziLcPM",
+            "submit_snapshot:failed WrongFeed (3aahigd2Qr7CZWgbWwcTzQSVEcSbhorN8vKSn7S15snoJPDh9aveLpXTfQ9Yen1jaCsDAmYGwtng7pL",
+            "submit_snapshot:failed WrongFeed (2o4M7jMPZ9M9YvKGca8snHWch6pTmGpQzTbsfDrDt8Ack7ryUMSHECggz71eVMepN89GqZLC2iJtWrd",
+            "submit_snapshot:failed WrongFeed (3rFBiwSvHDb4tx9EYF4eUn3xNQ5kf9yPN5n9ztpGwZktirkRY7GeWNwmZGAjAZERZ69YU6xWZxTxKAv",
+            "submit_snapshot:failed WrongFeed (3wxUUqFQnqg1inhGc3XwFxTuBnKdryV4yvgX74ijth6KGz4Jkv5nTsFAtmqaXtWX8btcVgqBTxBSFCo",
+            "submit_snapshot:failed WrongFeed (5Ep9w8eLbgKFBxCn3K1T15RPvYC99kBVz1jLxEBr3YJuJ4J7UygMihRjHiBPQm8M76xD4LTCeNkQobc",
+            "submit_snapshot:failed WrongFeed (3g7i3cf7MTw1Jt2SaxDBRVcWV1nkD3TXsmJzPosbXrZqtNneQH8pxNdmcEqVja6R7UEmHVWEktU96Gt",
+            "submit_snapshot:failed WrongFeed (4DCipP59KkKnBxUcQAbMCrrv4uYUjvAEuUpSVVcvXefKZyYG2h239PurYt57rB4hxSy8aDCahSF7CwE",
+            "submit_snapshot:failed WrongFeed (5n53ZzumbiK9o6WCpPX2jXrqXKrTTsNPCC6pM1unhD4Mc89Yqj9UvSLX4F9KANjb1dpN5cmeyXFszxn",
+            "submit_snapshot:failed WrongFeed (5wPH7zqDyQeAK62B3uvfPQNxpqvhZDcUZKaC4fZ2PsqzLjTqLXzHiH9EjSgvKpyVuwNCXbvW1C52x8R",
+            "cancel_timeout:confirmed",
+            "claim_for:0:confirmed",
+            "claim_for:1:confirmed",
+            "claim_for:2:confirmed",
+            "claim_for:3:confirmed",
+            "claim_for:4:confirmed",
+            "publish_result:confirmed",
+            "close_shot:0:confirmed",
+            "close_entry:0:confirmed",
+            "close_shot:1:confirmed",
+            "close_entry:1:confirmed",
+            "close_shot:2:confirmed",
+            "close_entry:2:confirmed",
+            "close_shot:3:confirmed",
+            "close_entry:3:confirmed",
+            "close_shot:4:confirmed",
+            "close_entry:4:confirmed",
+            "close_vault:confirmed",
+            "close_round:confirmed"
+          ],
+          "ok": true
+        },
+        {
+          "check": "five concurrent owners + five concurrent session edits accepted",
+          "rev1": [
+            "4gs1bndRmMpPwNvonHHYDpzLqHWuaMLGDr38AbHFL8zCvpRhezKJMqPQ1wzJcKqnDLASSAxNoXXgTwkkQ8fgMMxo",
+            "VD4Me4CXKRaWvCN3j8srRcAtBsuinf7nktNktCk9xHAMToT5zkpsPbofcB8eK8rXeD5vxfQdxJKqur73CVV9onY",
+            "4LQU55naS737XyGp8A6Hr89HHihtWe7dUi3i3JGe5tZFxn6gyHi215occ6R1v9vBACJzN3VjtBKUwhQbSD2GJ9Pn",
+            "3muEuS3oYJ5ie7EyVL8wFouer998AdaeTMjmtbLP8S8rV3nA2CkH9tH85NPsx8LoJMzcswXKdFuTNsbiG5qWkH4B",
+            "5sD6CoMXHtbSFX57jRfkk5zdBG32GZrjc1tsr8v8VTupUETJFt1xyRBxQt2Qdq722d4nnDeywRLizm4ZGjYM7reu"
+          ],
+          "rev2": [
+            "i24dnREAgEo3FgyqnBZ2iddaKURr2wyXGW5fqDsQU5ySgTi22CSHNSvSkEqAyTVAQwA4xpJJ1WZDVm7n6U2y3B9",
+            "hCtL6cUiAD7rN5nRUg3yytKShA9oUAxWWaKLi3KqjTYMuaCpxTgGjgXrumoQt2Q1Eu81KoD2Mc1QQFqwUvLfh2f",
+            "3zUnQ9vWD8PdRoTPnD5ztiCBDuePDpFasvd5ok9ogUmoomqBdhrPHAaDMJgn5j3bQw98nXrnBuXFhPTWAv455t2a",
+            "4Y8HBC6ANHUMn1r1adXVD7zr9ZMcJvpXHNetdyLu8R1CDxThAHJv9wysvzJz61iHHVPwCLyGkJtQfQmV8LUSeuZ8",
+            "2oYnuSFh4HBvioSNsKq1yQTUMqNQT2A9tgLLpQcQDCbDdXB6emQ4bRpY8wjmVwWWgtEoi6urDcF9ZKm3BFBASef1"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB19",
+      "check": "Expired session rejection",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "revoked session key edits",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "2tEnA3G5evDmUT3Jw6wESbzBrJDjysnwSgiQ4xEnTfhGx8TT7HpZKn9JVdwZTNfaM1q8M5FR3UgNgtWCZzn9i33C",
+          "ok": true
+        },
+        {
+          "check": "session key from an earlier round edits this round",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "JcXkX7PCcxr5vsQq49NyNKBLnsbSU337MaVXM8Q8DMa3uDPRwwuJ2NrQw46LWgMeQPEBgz3JZgJRd97rHQPFnZ2",
+          "ok": true
+        },
+        {
+          "check": "revoked session key edits",
+          "rejected": "SessionInvalid",
+          "want": "SessionInvalid",
+          "sig": "3Q8nerPtyCkcsHPotp8WvZpEtpEtuGGxjESBEbqQDAsaPuoLowb22c1ywBRZz8WiLphBdzFvafs1uNHkvQXyQThz",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB20",
+      "check": "No sensitive data in logs and streams",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "base_txs_before_reveal_scanned": 22,
+          "replace_selection_or_pick_bytes_found": [],
+          "ok": true
+        },
+        {
+          "round": "five",
+          "base_txs_before_reveal_scanned": 31,
+          "replace_selection_or_pick_bytes_found": [],
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "evidence_class": "LOCAL \u2014 PostgreSQL in Docker (orbshot-postgres-1), not devnet or mainnet",
-  "at": "2026-12-16T09:31:07Z",
-  "git": "54599cf+dirty",
+  "at": "2026-12-16T15:34:22Z",
+  "git": "f167ec2+dirty",
   "postgres": "16.16",
   "runner": "services/worker/src/migrate.ts (each file in its own transaction)",
   "versions": [
@@ -11,13 +11,14 @@
     "0004_indexes.sql",
     "0005_arena.sql",
     "0006_mining.sql",
-    "0007_reliability.sql"
+    "0007_reliability.sql",
+    "0008_recovery.sql"
   ],
   "empty_to_head": {
-    "applied": "applied: 0001_init.sql, 0002_api.sql, 0003_rebroadcast.sql, 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql"
+    "applied": "applied: 0001_init.sql, 0002_api.sql, 0003_rebroadcast.sql, 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql, 0008_recovery.sql"
   },
   "v1_0003_to_head": {
-    "applied": "applied: 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql",
+    "applied": "applied: 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql, 0008_recovery.sql",
     "v1_rows_copied_from_dev_db": 3686,
     "v1_rows_preserved": true,
     "tables": {
@@ -84,9 +85,9 @@
     }
   },
   "schema_sha256": {
-    "empty": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80",
-    "upgraded": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80",
-    "live_dev_db": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80"
+    "empty": "16742f4139de275278eedb9d958a3d48e31322c8211788fde27d11b89e5a6a79",
+    "upgraded": "16742f4139de275278eedb9d958a3d48e31322c8211788fde27d11b89e5a6a79",
+    "live_dev_db": "16742f4139de275278eedb9d958a3d48e31322c8211788fde27d11b89e5a6a79"
   },
   "schema_identical": {
     "empty_vs_upgraded": true,

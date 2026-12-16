@@ -1,0 +1,94 @@
+{
+  "gate": "A23",
+  "status": "PASS",
+  "mainnet_writes": "NOT RUN",
+  "real_sol_spent": 0,
+  "candidate": "b228bce0544d0bdf09bf72ed9499b0a07bb0da5f",
+  "elf": {
+    "bytes": 133824,
+    "sha256": "709c75e27f3dd85003e3f9e30f1645956ced32f2a2cfbd12a3992f3f0e232539"
+  },
+  "quote": {
+    "usdPerSol": "53.63000",
+    "source": "kraken-public-ticker",
+    "at": "2026-12-16T16:13:33Z"
+  },
+  "mainnet_rent_lamports_per_byte": {
+    "value": 2575,
+    "read": "2026-12-16 read-only solana rent -um after genesis check 5eykt4Us\u2026w2N9d"
+  },
+  "rehearsal": {
+    "file": "docs/verification/local/deploy-rehearsal-current.json",
+    "generated_at": "2026-12-16T16:11:53.776Z",
+    "toolchain": {
+      "cli": "solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)",
+      "loader": "BPFLoaderUpgradeab1e11111111111111111111111 (v3)"
+    },
+    "capital": {
+      "peak_drawdown": 348837575,
+      "final_spent": 348837575,
+      "locked_in_accounts": 348142575,
+      "fees": 695000,
+      "conserved": true
+    },
+    "cli_minimum_starting_balance": 346725471,
+    "failing_starting_balances": [
+      342296870,
+      345839751
+    ],
+    "resolution_lamports": 1000000
+  },
+  "scenarios": {
+    "allowlist_5": {
+      "status": "PASS",
+      "total_lamports": "352295325",
+      "total_usd": "18.90",
+      "headroom_usd": "1.10",
+      "components": {
+        "rehearsed_final_spend": "348837575",
+        "priority_fees": "34250",
+        "retries": "719250",
+        "allowlist_rent": "2678000",
+        "allowlist_fees": "26250"
+      }
+    },
+    "allowlist_10": {
+      "status": "PASS",
+      "total_lamports": "354999575",
+      "total_usd": "19.04",
+      "headroom_usd": "0.96",
+      "components": {
+        "rehearsed_final_spend": "348837575",
+        "priority_fees": "34250",
+        "retries": "719250",
+        "allowlist_rent": "5356000",
+        "allowlist_fees": "52500"
+      }
+    },
+    "allowlist_20": {
+      "status": "PASS",
+      "total_lamports": "360408075",
+      "total_usd": "19.33",
+      "headroom_usd": "0.67",
+      "components": {
+        "rehearsed_final_spend": "348837575",
+        "priority_fees": "34250",
+        "retries": "719250",
+        "allowlist_rent": "10712000",
+        "allowlist_fees": "105000"
+      }
+    }
+  },
+  "break_even_usd_per_sol": {
+    "allowlist_5": 56.77,
+    "allowlist_10": 56.34,
+    "allowlist_20": 55.49
+  },
+  "target_17_18_usd": {
+    "met": false,
+    "note": "$18.90 (5 wallets) to $19.33 (20 wallets) at $53.63/SOL. Reaching $18.00 with 10 wallets needs 0.0194 SOL less, about 7.5 KB of ELF at 2,575 lamports/byte. That comes on top of the 19,160 B already removed without dropping any check. Alternatively fewer allowlist entries at launch, or a lower SOL price. Break-even SOL price for the $20 ceiling: see break_even_usd_per_sol."
+  },
+  "devnet_spend": "valueless devnet SOL only (isolated test keys); no real funds",
+  "gate_cases_tested": "scripts/test/cost-gate.test.ts: $19.99 PASS / $20.00 FAIL / $20.01 FAIL, missing or stale quote BLOCKED, changed ELF BLOCKED, setup and allowlist rent, extra payers, retries",
+  "how_to_rerun": "pnpm --filter @orbshot/scripts exec tsx src/cost-gate.ts --rehearsal ../docs/verification/local/deploy-rehearsal-current.json --elf ../target/deploy/orbshot_core_program.so --price <usd> --price-source <src> --price-at <iso> --cluster-rent 2575 --allowlist <n> --retries 1"
+}

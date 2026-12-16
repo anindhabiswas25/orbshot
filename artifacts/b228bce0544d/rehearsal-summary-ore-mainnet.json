@@ -1,0 +1,1682 @@
+{
+  "beta_rejects_seat_six": true,
+  "by_seats": {
+    "2": 25,
+    "3": 25,
+    "4": 25,
+    "5": 25
+  },
+  "cancelled": 0,
+  "capacity20": {
+    "deployed_seats": 14,
+    "game": "capacity20",
+    "mining_deployed": 117863997,
+    "mining_released": 223825603,
+    "mining_seats": 16,
+    "ore_square": 11,
+    "pot": 2000000000,
+    "round_id": 1,
+    "seats": 20,
+    "valid": 20,
+    "winners": 1
+  },
+  "capacity20_rejects_seat_21": true,
+  "completed": 100,
+  "cu_100_games_by_tag": {
+    "0": {
+      "cu_max": 15658,
+      "cu_min": 15658,
+      "tx_bytes_max": 440
+    },
+    "1": {
+      "cu_max": 10699,
+      "cu_min": 10699,
+      "tx_bytes_max": 559
+    },
+    "10": {
+      "cu_max": 19590,
+      "cu_min": 9090,
+      "tx_bytes_max": 540
+    },
+    "11": {
+      "cu_max": 36541,
+      "cu_min": 12658,
+      "tx_bytes_max": 994
+    },
+    "12": {
+      "cu_max": 2305,
+      "cu_min": 2303,
+      "tx_bytes_max": 269
+    },
+    "14": {
+      "cu_max": 12497,
+      "cu_min": 12481,
+      "tx_bytes_max": 402
+    },
+    "15": {
+      "cu_max": 2809,
+      "cu_min": 2808,
+      "tx_bytes_max": 365
+    },
+    "16": {
+      "cu_max": 2672,
+      "cu_min": 2672,
+      "tx_bytes_max": 236
+    },
+    "17": {
+      "cu_max": 15156,
+      "cu_min": 4656,
+      "tx_bytes_max": 303
+    },
+    "18": {
+      "cu_max": 51260,
+      "cu_min": 19760,
+      "tx_bytes_max": 436
+    },
+    "19": {
+      "cu_max": 17359,
+      "cu_min": 3859,
+      "tx_bytes_max": 271
+    },
+    "21": {
+      "cu_max": 20373,
+      "cu_min": 2262,
+      "tx_bytes_max": 246
+    },
+    "23": {
+      "cu_max": 1543,
+      "cu_min": 1543,
+      "tx_bytes_max": 270
+    },
+    "24": {
+      "cu_max": 36921,
+      "cu_min": 22338,
+      "tx_bytes_max": 680
+    },
+    "25": {
+      "cu_max": 2016,
+      "cu_min": 1840,
+      "tx_bytes_max": 269
+    },
+    "26": {
+      "cu_max": 1134,
+      "cu_min": 1010,
+      "tx_bytes_max": 236
+    },
+    "27": {
+      "cu_max": 1153,
+      "cu_min": 1153,
+      "tx_bytes_max": 203
+    },
+    "28": {
+      "cu_max": 11055,
+      "cu_min": 11041,
+      "tx_bytes_max": 402
+    },
+    "29": {
+      "cu_max": 3542,
+      "cu_min": 3542,
+      "tx_bytes_max": 365
+    },
+    "30": {
+      "cu_max": 60959,
+      "cu_min": 35351,
+      "tx_bytes_max": 765
+    },
+    "31": {
+      "cu_max": 5760,
+      "cu_min": 4614,
+      "tx_bytes_max": 500
+    },
+    "32": {
+      "cu_max": 59007,
+      "cu_min": 22629,
+      "tx_bytes_max": 501
+    },
+    "33": {
+      "cu_max": 18004,
+      "cu_min": 15004,
+      "tx_bytes_max": 467
+    },
+    "34": {
+      "cu_max": 92821,
+      "cu_min": 4103,
+      "tx_bytes_max": 699
+    },
+    "35": {
+      "cu_max": 25598,
+      "cu_min": 4598,
+      "tx_bytes_max": 269
+    },
+    "36": {
+      "cu_max": 1508,
+      "cu_min": 1372,
+      "tx_bytes_max": 302
+    },
+    "37": {
+      "cu_max": 1347,
+      "cu_min": 1347,
+      "tx_bytes_max": 236
+    },
+    "38": {
+      "cu_max": 893,
+      "cu_min": 893,
+      "tx_bytes_max": 237
+    },
+    "39": {
+      "cu_max": 901,
+      "cu_min": 901,
+      "tx_bytes_max": 269
+    },
+    "40": {
+      "cu_max": 372,
+      "cu_min": 371,
+      "tx_bytes_max": 238
+    },
+    "41": {
+      "cu_max": 344,
+      "cu_min": 344,
+      "tx_bytes_max": 237
+    },
+    "42": {
+      "cu_max": 202,
+      "cu_min": 202,
+      "tx_bytes_max": 204
+    },
+    "7": {
+      "cu_max": 6529,
+      "cu_min": 3529,
+      "tx_bytes_max": 303
+    }
+  },
+  "cu_capacity20_by_tag": {
+    "0": {
+      "cu_max": 15658,
+      "cu_min": 15658,
+      "tx_bytes_max": 440
+    },
+    "1": {
+      "cu_max": 9199,
+      "cu_min": 9199,
+      "tx_bytes_max": 559
+    },
+    "10": {
+      "cu_max": 12090,
+      "cu_min": 12090,
+      "tx_bytes_max": 540
+    },
+    "11": {
+      "cu_max": 37100,
+      "cu_min": 12658,
+      "tx_bytes_max": 994
+    },
+    "12": {
+      "cu_max": 2303,
+      "cu_min": 2303,
+      "tx_bytes_max": 269
+    },
+    "14": {
+      "cu_max": 12485,
+      "cu_min": 12485,
+      "tx_bytes_max": 402
+    },
+    "15": {
+      "cu_max": 2808,
+      "cu_min": 2808,
+      "tx_bytes_max": 365
+    },
+    "16": {
+      "cu_max": 2672,
+      "cu_min": 2672,
+      "tx_bytes_max": 236
+    },
+    "17": {
+      "cu_max": 16656,
+      "cu_min": 4656,
+      "tx_bytes_max": 303
+    },
+    "18": {
+      "cu_max": 49760,
+      "cu_min": 19760,
+      "tx_bytes_max": 436
+    },
+    "19": {
+      "cu_max": 24859,
+      "cu_min": 3859,
+      "tx_bytes_max": 271
+    },
+    "21": {
+      "cu_max": 12762,
+      "cu_min": 2262,
+      "tx_bytes_max": 246
+    },
+    "23": {
+      "cu_max": 1543,
+      "cu_min": 1543,
+      "tx_bytes_max": 270
+    },
+    "24": {
+      "cu_max": 29249,
+      "cu_min": 23878,
+      "tx_bytes_max": 680
+    },
+    "25": {
+      "cu_max": 2016,
+      "cu_min": 1849,
+      "tx_bytes_max": 269
+    },
+    "26": {
+      "cu_max": 1132,
+      "cu_min": 1085,
+      "tx_bytes_max": 236
+    },
+    "27": {
+      "cu_max": 1153,
+      "cu_min": 1153,
+      "tx_bytes_max": 203
+    },
+    "28": {
+      "cu_max": 11045,
+      "cu_min": 11045,
+      "tx_bytes_max": 402
+    },
+    "29": {
+      "cu_max": 3542,
+      "cu_min": 3542,
+      "tx_bytes_max": 365
+    },
+    "30": {
+      "cu_max": 80547,
+      "cu_min": 43047,
+      "tx_bytes_max": 765
+    },
+    "31": {
+      "cu_max": 5760,
+      "cu_min": 5607,
+      "tx_bytes_max": 500
+    },
+    "32": {
+      "cu_max": 47398,
+      "cu_min": 23023,
+      "tx_bytes_max": 501
+    },
+    "33": {
+      "cu_max": 30004,
+      "cu_min": 15004,
+      "tx_bytes_max": 467
+    },
+    "34": {
+      "cu_max": 71821,
+      "cu_min": 4103,
+      "tx_bytes_max": 699
+    },
+    "35": {
+      "cu_max": 4598,
+      "cu_min": 4598,
+      "tx_bytes_max": 269
+    },
+    "36": {
+      "cu_max": 1508,
+      "cu_min": 1372,
+      "tx_bytes_max": 302
+    },
+    "37": {
+      "cu_max": 1347,
+      "cu_min": 1347,
+      "tx_bytes_max": 236
+    },
+    "38": {
+      "cu_max": 893,
+      "cu_min": 893,
+      "tx_bytes_max": 237
+    },
+    "39": {
+      "cu_max": 901,
+      "cu_min": 901,
+      "tx_bytes_max": 269
+    },
+    "40": {
+      "cu_max": 372,
+      "cu_min": 371,
+      "tx_bytes_max": 238
+    },
+    "41": {
+      "cu_max": 344,
+      "cu_min": 344,
+      "tx_bytes_max": 237
+    },
+    "42": {
+      "cu_max": 202,
+      "cu_min": 202,
+      "tx_bytes_max": 204
+    },
+    "7": {
+      "cu_max": 9529,
+      "cu_min": 3529,
+      "tx_bytes_max": 303
+    }
+  },
+  "elf_sha256": "709c75e27f3dd85003e3f9e30f1645956ced32f2a2cfbd12a3992f3f0e232539",
+  "evidence_class": "LOCAL — LiteSVM with real orbshot-core ELF, ORE = byte-exact dump of the deployed mainnet program (sha256 d8e7977e…), mainnet entropy/mint programs, MagicBlock VRF + delegation, Pyth Lazer verifier; PER emulated",
+  "fixture": {
+    "deployed_seats": 3,
+    "game": "fixture",
+    "mining_deployed": 41828000,
+    "mining_released": 58594400,
+    "mining_seats": 4,
+    "ore_square": 2,
+    "pot": 500000000,
+    "round_id": 1,
+    "seats": 5,
+    "valid": 5,
+    "winners": 2
+  },
+  "games": 100,
+  "games_detail": [
+    {
+      "deployed_seats": 1,
+      "game": "g001",
+      "mining_deployed": 8276000,
+      "mining_released": 24329600,
+      "mining_seats": 1,
+      "ore_square": 20,
+      "pot": 200000000,
+      "round_id": 1,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g002",
+      "mining_deployed": 8276000,
+      "mining_released": 36935200,
+      "mining_seats": 2,
+      "ore_square": 0,
+      "pot": 300000000,
+      "round_id": 2,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g003",
+      "mining_deployed": 0,
+      "mining_released": 22605600,
+      "mining_seats": 1,
+      "ore_square": 12,
+      "pot": 400000000,
+      "round_id": 3,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g004",
+      "mining_deployed": 17276000,
+      "mining_released": 48594400,
+      "mining_seats": 4,
+      "ore_square": 21,
+      "pot": 500000000,
+      "round_id": 4,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g005",
+      "mining_deployed": 3333333,
+      "mining_released": 6996267,
+      "mining_seats": 1,
+      "ore_square": 14,
+      "pot": 200000000,
+      "round_id": 5,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g006",
+      "mining_deployed": 8276000,
+      "mining_released": 69540800,
+      "mining_seats": 3,
+      "ore_square": 0,
+      "pot": 300000000,
+      "round_id": 6,
+      "seats": 3,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g007",
+      "mining_deployed": 3333333,
+      "mining_released": 37655467,
+      "mining_seats": 3,
+      "ore_square": 10,
+      "pot": 400000000,
+      "round_id": 7,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 5,
+      "game": "g008",
+      "mining_deployed": 46161333,
+      "mining_released": 92314667,
+      "mining_seats": 5,
+      "ore_square": 15,
+      "pot": 500000000,
+      "round_id": 8,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g009",
+      "mining_deployed": 0,
+      "mining_released": 10329600,
+      "mining_seats": 1,
+      "ore_square": 2,
+      "pot": 200000000,
+      "round_id": 9,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g010",
+      "mining_deployed": 0,
+      "mining_released": 32935200,
+      "mining_seats": 2,
+      "ore_square": 21,
+      "pot": 300000000,
+      "round_id": 10,
+      "seats": 3,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g011",
+      "mining_deployed": 3333333,
+      "mining_released": 6996267,
+      "mining_seats": 1,
+      "ore_square": 9,
+      "pot": 400000000,
+      "round_id": 11,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g012",
+      "mining_deployed": 36276000,
+      "mining_released": 46988800,
+      "mining_seats": 3,
+      "ore_square": 20,
+      "pot": 500000000,
+      "round_id": 12,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g013",
+      "mining_deployed": 8333333,
+      "mining_released": 22325867,
+      "mining_seats": 2,
+      "ore_square": 8,
+      "pot": 200000000,
+      "round_id": 13,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g014",
+      "mining_deployed": 21999999,
+      "mining_released": 18659201,
+      "mining_seats": 2,
+      "ore_square": 19,
+      "pot": 300000000,
+      "round_id": 14,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g015",
+      "mining_deployed": 21666666,
+      "mining_released": 39651734,
+      "mining_seats": 4,
+      "ore_square": 17,
+      "pot": 400000000,
+      "round_id": 15,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g016",
+      "mining_deployed": 11609333,
+      "mining_released": 31325867,
+      "mining_seats": 2,
+      "ore_square": 2,
+      "pot": 500000000,
+      "round_id": 16,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g017",
+      "mining_deployed": 24000000,
+      "mining_released": 36659200,
+      "mining_seats": 2,
+      "ore_square": 0,
+      "pot": 200000000,
+      "round_id": 17,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g018",
+      "mining_deployed": 10000000,
+      "mining_released": 30659200,
+      "mining_seats": 2,
+      "ore_square": 6,
+      "pot": 300000000,
+      "round_id": 18,
+      "seats": 3,
+      "valid": 3,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g019",
+      "mining_deployed": 26333333,
+      "mining_released": 34655467,
+      "mining_seats": 3,
+      "ore_square": 5,
+      "pot": 400000000,
+      "round_id": 19,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g020",
+      "mining_deployed": 3333333,
+      "mining_released": 27655467,
+      "mining_seats": 3,
+      "ore_square": 5,
+      "pot": 500000000,
+      "round_id": 20,
+      "seats": 5,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g021",
+      "mining_deployed": 6000000,
+      "mining_released": 44659200,
+      "mining_seats": 2,
+      "ore_square": 3,
+      "pot": 200000000,
+      "round_id": 21,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g022",
+      "mining_deployed": 22000000,
+      "mining_released": 38988800,
+      "mining_seats": 3,
+      "ore_square": 21,
+      "pot": 300000000,
+      "round_id": 22,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g023",
+      "mining_deployed": 21999999,
+      "mining_released": 59318401,
+      "mining_seats": 4,
+      "ore_square": 8,
+      "pot": 400000000,
+      "round_id": 23,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g024",
+      "mining_deployed": 12000000,
+      "mining_released": 28659200,
+      "mining_seats": 2,
+      "ore_square": 9,
+      "pot": 500000000,
+      "round_id": 24,
+      "seats": 5,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g025",
+      "mining_deployed": 0,
+      "mining_released": 0,
+      "mining_seats": 0,
+      "ore_square": 24,
+      "pot": 200000000,
+      "round_id": 25,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g026",
+      "mining_deployed": 10000000,
+      "mining_released": 40659200,
+      "mining_seats": 2,
+      "ore_square": 10,
+      "pot": 300000000,
+      "round_id": 26,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g027",
+      "mining_deployed": 6000000,
+      "mining_released": 75318400,
+      "mining_seats": 4,
+      "ore_square": 19,
+      "pot": 400000000,
+      "round_id": 27,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g028",
+      "mining_deployed": 24666666,
+      "mining_released": 56651734,
+      "mining_seats": 4,
+      "ore_square": 3,
+      "pot": 500000000,
+      "round_id": 28,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g029",
+      "mining_deployed": 0,
+      "mining_released": 30659200,
+      "mining_seats": 2,
+      "ore_square": 1,
+      "pot": 200000000,
+      "round_id": 29,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g030",
+      "mining_deployed": 15333333,
+      "mining_released": 55655467,
+      "mining_seats": 3,
+      "ore_square": 0,
+      "pot": 300000000,
+      "round_id": 30,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g031",
+      "mining_deployed": 12666666,
+      "mining_released": 58322134,
+      "mining_seats": 3,
+      "ore_square": 4,
+      "pot": 400000000,
+      "round_id": 31,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g032",
+      "mining_deployed": 13333333,
+      "mining_released": 57985067,
+      "mining_seats": 4,
+      "ore_square": 8,
+      "pot": 500000000,
+      "round_id": 32,
+      "seats": 5,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g033",
+      "mining_deployed": 5000000,
+      "mining_released": 35659200,
+      "mining_seats": 2,
+      "ore_square": 24,
+      "pot": 200000000,
+      "round_id": 33,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g034",
+      "mining_deployed": 26666666,
+      "mining_released": 24322134,
+      "mining_seats": 3,
+      "ore_square": 15,
+      "pot": 300000000,
+      "round_id": 34,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g035",
+      "mining_deployed": 12666666,
+      "mining_released": 38322134,
+      "mining_seats": 3,
+      "ore_square": 14,
+      "pot": 400000000,
+      "round_id": 35,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g036",
+      "mining_deployed": 48000000,
+      "mining_released": 73648000,
+      "mining_seats": 5,
+      "ore_square": 18,
+      "pot": 500000000,
+      "round_id": 36,
+      "seats": 5,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g037",
+      "mining_deployed": 17000000,
+      "mining_released": 33659200,
+      "mining_seats": 2,
+      "ore_square": 4,
+      "pot": 200000000,
+      "round_id": 37,
+      "seats": 2,
+      "valid": 2,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g038",
+      "mining_deployed": 3333333,
+      "mining_released": 27325867,
+      "mining_seats": 2,
+      "ore_square": 5,
+      "pot": 300000000,
+      "round_id": 38,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g039",
+      "mining_deployed": 6666666,
+      "mining_released": 44322134,
+      "mining_seats": 3,
+      "ore_square": 18,
+      "pot": 400000000,
+      "round_id": 39,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g040",
+      "mining_deployed": 25333333,
+      "mining_released": 76314667,
+      "mining_seats": 5,
+      "ore_square": 23,
+      "pot": 500000000,
+      "round_id": 40,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g041",
+      "mining_deployed": 6666666,
+      "mining_released": 13992534,
+      "mining_seats": 2,
+      "ore_square": 3,
+      "pot": 200000000,
+      "round_id": 41,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g042",
+      "mining_deployed": 3333333,
+      "mining_released": 17325867,
+      "mining_seats": 2,
+      "ore_square": 23,
+      "pot": 300000000,
+      "round_id": 42,
+      "seats": 3,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g043",
+      "mining_deployed": 30000000,
+      "mining_released": 41318400,
+      "mining_seats": 4,
+      "ore_square": 20,
+      "pot": 400000000,
+      "round_id": 43,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g044",
+      "mining_deployed": 17000000,
+      "mining_released": 43988800,
+      "mining_seats": 3,
+      "ore_square": 12,
+      "pot": 500000000,
+      "round_id": 44,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g045",
+      "mining_deployed": 6000000,
+      "mining_released": 24329600,
+      "mining_seats": 1,
+      "ore_square": 14,
+      "pot": 200000000,
+      "round_id": 45,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g046",
+      "mining_deployed": 9999999,
+      "mining_released": 20988801,
+      "mining_seats": 3,
+      "ore_square": 6,
+      "pot": 300000000,
+      "round_id": 46,
+      "seats": 3,
+      "valid": 3,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g047",
+      "mining_deployed": 6666666,
+      "mining_released": 64651734,
+      "mining_seats": 4,
+      "ore_square": 11,
+      "pot": 400000000,
+      "round_id": 47,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g048",
+      "mining_deployed": 15333333,
+      "mining_released": 55655467,
+      "mining_seats": 3,
+      "ore_square": 12,
+      "pot": 500000000,
+      "round_id": 48,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g049",
+      "mining_deployed": 10000000,
+      "mining_released": 10329600,
+      "mining_seats": 1,
+      "ore_square": 14,
+      "pot": 200000000,
+      "round_id": 49,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g050",
+      "mining_deployed": 21333333,
+      "mining_released": 39655467,
+      "mining_seats": 3,
+      "ore_square": 23,
+      "pot": 300000000,
+      "round_id": 50,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g051",
+      "mining_deployed": 10000000,
+      "mining_released": 50988800,
+      "mining_seats": 3,
+      "ore_square": 23,
+      "pot": 400000000,
+      "round_id": 51,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g052",
+      "mining_deployed": 30000000,
+      "mining_released": 51318400,
+      "mining_seats": 4,
+      "ore_square": 1,
+      "pot": 500000000,
+      "round_id": 52,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g053",
+      "mining_deployed": 22000000,
+      "mining_released": 28659200,
+      "mining_seats": 2,
+      "ore_square": 6,
+      "pot": 200000000,
+      "round_id": 53,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g054",
+      "mining_deployed": 23666666,
+      "mining_released": 37322134,
+      "mining_seats": 3,
+      "ore_square": 2,
+      "pot": 300000000,
+      "round_id": 54,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g055",
+      "mining_deployed": 24000000,
+      "mining_released": 56988800,
+      "mining_seats": 3,
+      "ore_square": 18,
+      "pot": 400000000,
+      "round_id": 55,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g056",
+      "mining_deployed": 36000000,
+      "mining_released": 65318400,
+      "mining_seats": 4,
+      "ore_square": 16,
+      "pot": 500000000,
+      "round_id": 56,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g057",
+      "mining_deployed": 5000000,
+      "mining_released": 45659200,
+      "mining_seats": 2,
+      "ore_square": 22,
+      "pot": 200000000,
+      "round_id": 57,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g058",
+      "mining_deployed": 24000000,
+      "mining_released": 26659200,
+      "mining_seats": 2,
+      "ore_square": 2,
+      "pot": 300000000,
+      "round_id": 58,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g059",
+      "mining_deployed": 9999999,
+      "mining_released": 31318401,
+      "mining_seats": 4,
+      "ore_square": 17,
+      "pot": 400000000,
+      "round_id": 59,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g060",
+      "mining_deployed": 25333333,
+      "mining_released": 65985067,
+      "mining_seats": 4,
+      "ore_square": 9,
+      "pot": 500000000,
+      "round_id": 60,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g061",
+      "mining_deployed": 17000000,
+      "mining_released": 33659200,
+      "mining_seats": 2,
+      "ore_square": 16,
+      "pot": 200000000,
+      "round_id": 61,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g062",
+      "mining_deployed": 11000000,
+      "mining_released": 49988800,
+      "mining_seats": 3,
+      "ore_square": 12,
+      "pot": 300000000,
+      "round_id": 62,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g063",
+      "mining_deployed": 6000000,
+      "mining_released": 34659200,
+      "mining_seats": 2,
+      "ore_square": 23,
+      "pot": 400000000,
+      "round_id": 63,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g064",
+      "mining_deployed": 3333333,
+      "mining_released": 78314667,
+      "mining_seats": 5,
+      "ore_square": 21,
+      "pot": 500000000,
+      "round_id": 64,
+      "seats": 5,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g065",
+      "mining_deployed": 3333333,
+      "mining_released": 27325867,
+      "mining_seats": 2,
+      "ore_square": 24,
+      "pot": 200000000,
+      "round_id": 65,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g066",
+      "mining_deployed": 8333333,
+      "mining_released": 52655467,
+      "mining_seats": 3,
+      "ore_square": 16,
+      "pot": 300000000,
+      "round_id": 66,
+      "seats": 3,
+      "valid": 3,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g067",
+      "mining_deployed": 24000000,
+      "mining_released": 46988800,
+      "mining_seats": 3,
+      "ore_square": 12,
+      "pot": 400000000,
+      "round_id": 67,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g068",
+      "mining_deployed": 15000000,
+      "mining_released": 46318400,
+      "mining_seats": 4,
+      "ore_square": 7,
+      "pot": 500000000,
+      "round_id": 68,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g069",
+      "mining_deployed": 0,
+      "mining_released": 30329600,
+      "mining_seats": 1,
+      "ore_square": 4,
+      "pot": 200000000,
+      "round_id": 69,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g070",
+      "mining_deployed": 5000000,
+      "mining_released": 15329600,
+      "mining_seats": 1,
+      "ore_square": 5,
+      "pot": 300000000,
+      "round_id": 70,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g071",
+      "mining_deployed": 12666666,
+      "mining_released": 27992534,
+      "mining_seats": 2,
+      "ore_square": 19,
+      "pot": 400000000,
+      "round_id": 71,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g072",
+      "mining_deployed": 16666666,
+      "mining_released": 24322134,
+      "mining_seats": 3,
+      "ore_square": 7,
+      "pot": 500000000,
+      "round_id": 72,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g073",
+      "mining_deployed": 10000000,
+      "mining_released": 40659200,
+      "mining_seats": 2,
+      "ore_square": 0,
+      "pot": 200000000,
+      "round_id": 73,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g074",
+      "mining_deployed": 21333333,
+      "mining_released": 49655467,
+      "mining_seats": 3,
+      "ore_square": 15,
+      "pot": 300000000,
+      "round_id": 74,
+      "seats": 3,
+      "valid": 3,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g075",
+      "mining_deployed": 21666666,
+      "mining_released": 59651734,
+      "mining_seats": 4,
+      "ore_square": 22,
+      "pot": 400000000,
+      "round_id": 75,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g076",
+      "mining_deployed": 27999999,
+      "mining_released": 63648001,
+      "mining_seats": 5,
+      "ore_square": 17,
+      "pot": 500000000,
+      "round_id": 76,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g077",
+      "mining_deployed": 18000000,
+      "mining_released": 42659200,
+      "mining_seats": 2,
+      "ore_square": 20,
+      "pot": 200000000,
+      "round_id": 77,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g078",
+      "mining_deployed": 0,
+      "mining_released": 30329600,
+      "mining_seats": 1,
+      "ore_square": 24,
+      "pot": 300000000,
+      "round_id": 78,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g079",
+      "mining_deployed": 19999999,
+      "mining_released": 20988801,
+      "mining_seats": 3,
+      "ore_square": 7,
+      "pot": 400000000,
+      "round_id": 79,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g080",
+      "mining_deployed": 21666665,
+      "mining_released": 29651735,
+      "mining_seats": 4,
+      "ore_square": 4,
+      "pot": 500000000,
+      "round_id": 80,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g081",
+      "mining_deployed": 0,
+      "mining_released": 30329600,
+      "mining_seats": 1,
+      "ore_square": 18,
+      "pot": 200000000,
+      "round_id": 81,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g082",
+      "mining_deployed": 21333333,
+      "mining_released": 19325867,
+      "mining_seats": 2,
+      "ore_square": 16,
+      "pot": 300000000,
+      "round_id": 82,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g083",
+      "mining_deployed": 25000000,
+      "mining_released": 15659200,
+      "mining_seats": 2,
+      "ore_square": 10,
+      "pot": 400000000,
+      "round_id": 83,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g084",
+      "mining_deployed": 15999999,
+      "mining_released": 65648001,
+      "mining_seats": 5,
+      "ore_square": 3,
+      "pot": 500000000,
+      "round_id": 84,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 0,
+      "game": "g085",
+      "mining_deployed": 0,
+      "mining_released": 0,
+      "mining_seats": 0,
+      "ore_square": 8,
+      "pot": 200000000,
+      "round_id": 85,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g086",
+      "mining_deployed": 15333333,
+      "mining_released": 35655467,
+      "mining_seats": 3,
+      "ore_square": 12,
+      "pot": 300000000,
+      "round_id": 86,
+      "seats": 3,
+      "valid": 3,
+      "winners": 2
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g087",
+      "mining_deployed": 17000000,
+      "mining_released": 64318400,
+      "mining_seats": 4,
+      "ore_square": 17,
+      "pot": 400000000,
+      "round_id": 87,
+      "seats": 4,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g088",
+      "mining_deployed": 16666666,
+      "mining_released": 34651734,
+      "mining_seats": 4,
+      "ore_square": 24,
+      "pot": 500000000,
+      "round_id": 88,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g089",
+      "mining_deployed": 15000000,
+      "mining_released": 15659200,
+      "mining_seats": 2,
+      "ore_square": 19,
+      "pot": 200000000,
+      "round_id": 89,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g090",
+      "mining_deployed": 25000000,
+      "mining_released": 15659200,
+      "mining_seats": 2,
+      "ore_square": 6,
+      "pot": 300000000,
+      "round_id": 90,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g091",
+      "mining_deployed": 11666666,
+      "mining_released": 29322134,
+      "mining_seats": 3,
+      "ore_square": 10,
+      "pot": 400000000,
+      "round_id": 91,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g092",
+      "mining_deployed": 21333333,
+      "mining_released": 90314667,
+      "mining_seats": 5,
+      "ore_square": 22,
+      "pot": 500000000,
+      "round_id": 92,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g093",
+      "mining_deployed": 11000000,
+      "mining_released": 39659200,
+      "mining_seats": 2,
+      "ore_square": 0,
+      "pot": 200000000,
+      "round_id": 93,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g094",
+      "mining_deployed": 6666666,
+      "mining_released": 13992534,
+      "mining_seats": 2,
+      "ore_square": 23,
+      "pot": 300000000,
+      "round_id": 94,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g095",
+      "mining_deployed": 21999999,
+      "mining_released": 38988801,
+      "mining_seats": 3,
+      "ore_square": 14,
+      "pot": 400000000,
+      "round_id": 95,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 1,
+      "game": "g096",
+      "mining_deployed": 15000000,
+      "mining_released": 35988800,
+      "mining_seats": 3,
+      "ore_square": 22,
+      "pot": 500000000,
+      "round_id": 96,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g097",
+      "mining_deployed": 9333333,
+      "mining_released": 31325867,
+      "mining_seats": 2,
+      "ore_square": 13,
+      "pot": 200000000,
+      "round_id": 97,
+      "seats": 2,
+      "valid": 2,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 2,
+      "game": "g098",
+      "mining_deployed": 16666666,
+      "mining_released": 13992534,
+      "mining_seats": 2,
+      "ore_square": 6,
+      "pot": 300000000,
+      "round_id": 98,
+      "seats": 3,
+      "valid": 3,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 4,
+      "game": "g099",
+      "mining_deployed": 23333333,
+      "mining_released": 47985067,
+      "mining_seats": 4,
+      "ore_square": 10,
+      "pot": 400000000,
+      "round_id": 99,
+      "seats": 4,
+      "valid": 4,
+      "winners": 1
+    },
+    {
+      "deployed_seats": 3,
+      "game": "g100",
+      "mining_deployed": 24333333,
+      "mining_released": 36655467,
+      "mining_seats": 3,
+      "ore_square": 6,
+      "pot": 500000000,
+      "round_id": 100,
+      "seats": 5,
+      "valid": 5,
+      "winners": 1
+    }
+  ],
+  "ledger_rows": 375,
+  "max_tx_bytes": 994,
+  "unexplained_lamport_rows": 0,
+  "unexplained_token_rows": 0,
+  "wall_seconds": 88.271910316
+}

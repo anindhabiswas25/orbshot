@@ -5,7 +5,36 @@ The legacy Anchor program `programs/orbshot` and its devnet stack (v1 API, worke
 gateway) are unchanged and remain operational. Per the PRD release status there is
 no approval to deploy to mainnet, spend real SOL, move authorities or accept funds.
 
-Acceptance status per A01–A24: [`verification/closure-matrix-eng004.md`](verification/closure-matrix-eng004.md).
+## Private mainnet beta (rules v3) — read this first
+
+The beta candidate adds rules v3 (2–5 seats, on-chain allowlist, ordered pair,
+two valid predictors, RECOVERY), a 19,160-byte smaller ELF, the A23 cost gate,
+the 100-game rehearsal and live devnet privacy evidence. Start here:
+
+| Deliverable | Path |
+|---|---|
+| Decision report (verdicts, blockers) | [`verification/beta-v3/decision-report.md`](verification/beta-v3/decision-report.md) |
+| Closure matrix (beta v3) | [`verification/beta-v3/closure-matrix-beta-v3.md`](verification/beta-v3/closure-matrix-beta-v3.md) |
+| Rules change log | [`verification/beta-v3/rules-changelog-v3.md`](verification/beta-v3/rules-changelog-v3.md) |
+| MagicBlock MB01–MB20 (live devnet) | [`verification/beta-v3/mb-matrix.md`](verification/beta-v3/mb-matrix.md) |
+| Official ORE compatibility + feasibility | [`verification/beta-v3/ore-compatibility.md`](verification/beta-v3/ore-compatibility.md) |
+| Pyth feeds | [`verification/beta-v3/pyth-feeds.md`](verification/beta-v3/pyth-feeds.md) |
+| Performance baseline | [`verification/beta-v3/performance-baseline.md`](verification/beta-v3/performance-baseline.md) |
+| Rehearsal summary + ledger JSONL | [`verification/beta-v3/rehearsal-summary.md`](verification/beta-v3/rehearsal-summary.md), `artifacts/<sha>/ledger-*.jsonl` |
+| Deployment cost (A23) | [`verification/beta-v3/deployment-cost.json`](verification/beta-v3/deployment-cost.json) |
+| Mainnet dry-run plan (human approval step) | [`verification/beta-v3/mainnet-deploy-dry-run-plan.md`](verification/beta-v3/mainnet-deploy-dry-run-plan.md) |
+| Runbook / emergency checklist | [`mainnet-runbook-eng004.md`](mainnet-runbook-eng004.md), [`verification/beta-v3/emergency-recovery-checklist.md`](verification/beta-v3/emergency-recovery-checklist.md) |
+
+Reproduce (repo root):
+
+```sh
+scripts/beta-evidence.sh            # build, fmt, clippy, all suites, 100-game rehearsal on ORE source AND mainnet binary -> artifacts/<sha>/
+scripts/build-harness.sh            # devnet-only privacy harness ELF (separate program id)
+pnpm --filter @orbshot/scripts exec tsx --env-file=../.env src/devnet-privacy-v2.ts   # live MB01–MB20 (devnet, isolated keys)
+pnpm --filter @orbshot/scripts cost-gate -- --rehearsal ../docs/verification/local/deploy-rehearsal-current.json --elf ../target/deploy/orbshot_core_program.so --price <usd> --price-source <src> --price-at <iso>
+```
+
+Acceptance status per A01–A24 (ENG-004 snapshot): [`verification/closure-matrix-eng004.md`](verification/closure-matrix-eng004.md).
 The existing [`verification/closure-matrix.md`](verification/closure-matrix.md) is the
 ORB-ENG-002 (v1 devnet) record and is left as is.
 

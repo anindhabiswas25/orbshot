@@ -37,6 +37,19 @@ Decision needed for Track D (not taken here, because the PRD mandates official O
 
 Until one is chosen, Track D cannot start. Track L can run at any time.
 
+> **Update 2026-12-16 (beta rules v3): Track D was run without substitute ORE.**
+> The directive forbids deploying ORE to devnet, so neither option above was
+> taken. Instead a *market-only privacy harness* (`--features privacy-harness`,
+> program `5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig`, built by
+> `scripts/build-harness.sh`) runs the production lobby, allowlist, grants,
+> VRF, delegation, PER permission, session, seal/return, Pyth, scoring, claim
+> and close handlers on devnet; only official-ORE binding is replaced by a
+> synthetic round id and mining joins are refused. Probe:
+> `scripts/src/devnet-privacy-v2.ts`; results and every signature:
+> `devnet/mb-privacy-*.json`, summarized in
+> [`beta-v3/mb-matrix.md`](beta-v3/mb-matrix.md). Mining rows stay local/fork
+> (official mainnet ORE binary in LiteSVM, `ORBSHOT_ORE_BINARY=mainnet`).
+
 ## 1. Prerequisites (both tracks)
 
 - Toolchain: Solana CLI 4.4.2, `cargo build-sbf --arch v3` (devnet needs SBPF v3).

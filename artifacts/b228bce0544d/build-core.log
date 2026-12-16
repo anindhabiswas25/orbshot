@@ -1,0 +1,6 @@
+warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/asus/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/asus/.cargo/bin` before `/home/asus/.local/share/solana/install/active_release/bin` in your PATH.
+   Compiling orbshot-core v2.0.0 (/home/asus/Project/orbshot/programs/orbshot-core)
+   Compiling orbshot-core-program v2.0.0 (/home/asus/Project/orbshot/programs/orbshot-core-program)
+    Finished `release` profile [optimized] target(s) in 2.33s
+warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/asus/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/asus/.cargo/bin` before `/home/asus/.local/share/solana/install/active_release/bin` in your PATH.
+build-core: 133824 bytes, sha256 709c75e27f3dd85003e3f9e30f1645956ced32f2a2cfbd12a3992f3f0e232539

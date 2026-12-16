@@ -1,5 +1,11 @@
 # ORB-ENG-004 closure matrix (A01–A24)
 
+> **Superseded for the private mainnet beta (rules v3)** by
+> [`beta-v3/closure-matrix-beta-v3.md`](beta-v3/closure-matrix-beta-v3.md), which carries the
+> current ELF (133,824 B), the $20 ceiling, the live devnet MB01–MB20 evidence and the
+> official-ORE binary runs. The figures below (152,984 B ELF, $15 ceiling) are the ENG-004
+> snapshot and are kept unchanged as history. `closure-matrix.md` remains ORB-ENG-002 only.
+
 Status vocabulary follows PRD §11.3: **PASS**, **FAIL** or **BLOCKED**; a skipped
 test is BLOCKED. "Local" means the real compiled `orbshot_core.so` executed in
 LiteSVM together with the real ORE (source build `0dcb5c7`), entropy, MagicBlock

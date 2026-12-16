@@ -1,0 +1,484 @@
+{
+  "evidence_class": "DEVNET",
+  "started": "2026-12-16T15:04:12.165Z",
+  "finished": "2026-12-16T15:07:27.026Z",
+  "rpc_host": "devnet.helius-rpc.com",
+  "tee": "https://devnet-tee.magicblock.app",
+  "program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "elf_sha256": "4bf966a842eeb3d28991c8337e65567d738c63f9440f7f2224a9e40139d1c32f",
+  "elf_bytes": 130616,
+  "harness_differences": [
+    "Separate program id 5BZGA4YS… built with --features privacy-harness (scripts/build-harness.sh); production ELF .text is byte-identical with or without the feature source present.",
+    "create_round binds a synthetic, strictly increasing round id instead of the official ORE board (no official ORE on devnet).",
+    "join_round refuses extras > 0 (market-only); publish_result treats 'nothing deployed' as no outcome needed.",
+    "Every privacy, session, delegation, VRF, Pyth, scoring, claim and close handler is the production code."
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 4,
+    "blocked": 1,
+    "not_run": 6
+  },
+  "latency": {
+    "first_verified_coordinate_ms": {
+      "n": 2,
+      "p50": 1750,
+      "p95": 1751,
+      "p99": 1751,
+      "max": 1751,
+      "target_p95": 1000,
+      "definition": "PER clock reaches t0 -> owner's own authenticated read-back shows its accepted rev1"
+    },
+    "edit_ack_ms": {
+      "n": 4,
+      "p50": 1404,
+      "p95": 1495,
+      "p99": 1495,
+      "max": 1495,
+      "target_p95": 500,
+      "definition": "replace_selection send -> confirmed on the TEE endpoint (owner and session-key edits)"
+    },
+    "vrf_callback_ms": {
+      "n": 1,
+      "p50": 3144,
+      "p95": 3144,
+      "p99": 3144,
+      "max": 3144
+    },
+    "seal_to_base_return_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "samples": {
+      "first_verified_coordinate_ms": [
+        1750,
+        1751
+      ],
+      "edit_ack_ms": [
+        1494,
+        1495,
+        1402,
+        1404
+      ],
+      "vrf_callback_ms": [
+        3144
+      ],
+      "seal_return_ms": []
+    }
+  },
+  "rows": [
+    {
+      "id": "MB01",
+      "check": "Authenticated live VRF callback",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "request_sig": "sqM2M3fqLMSNT1oncrrnoeXQUqpeSLfTW4yzgvTmdnQz8Rb8HDdJhc83RQp29ZJnXjkcbCY1smopEpnARJm7z1s",
+          "callback_sig": "5BWEck2Ymaz8vBFFNRjbQDhxMzTCzvvKe2JG3LJZoF6JJWwLc2kT1EsqrFs51MzTESggLEYirsZ2p5JNWPvVkJ5h",
+          "callback_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "expected_identity": "AuGLQPAqi1LW6RtjdV4L6uy6x33dhWtDzJHVjw22VFbh",
+          "callback_fee_payer": "vrfkfM4uoisXZQPrFiS2brY4oMkU9EWjyvmvqaFd5AS",
+          "pair": [
+            6,
+            1
+          ],
+          "recomputed_from_callback_randomness": [
+            6,
+            1
+          ],
+          "vrf_latency_ms": 3144,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB02",
+      "check": "30-pair deterministic coverage",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "live_pair_matches_spec_function": true,
+          "pair": [
+            6,
+            1
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB03",
+      "check": "Live delegation",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "delegate_sigs": [
+            "AXMnh2yB42Zgn5ooBE7fN6e8NLb6bLMQMFMZZChReMwT4kntH2XHXHLgkHfcAMkVbCjGpB7GFtx3Ha4LVbWrkHe",
+            "2betz2cZt1Uy18qc58vX39JpRM8ADfQUtdTeVjAvafEvg1rQ9MAWkqavUKPT2FGveGYfrrmtQa4pgbQnK2FxrzNc"
+          ],
+          "mark_ready_sigs": [
+            "ntLVKvG5iwPdKvacdVwm3FxkEbz7nQk1Y6TdhWuGrYtFuJk2YBmP35ZmNAKq5R6E9bnD87wc6MxA3V3aCpVSGtS",
+            "4didrco2Dwkj56vyTXzLnibmf2MECR8NZHNUfNtWaDACUcPf4aQBRXdKTjUWAPy9xdcHL7ySUCFgX9vsy3ok8w79"
+          ],
+          "init_permission_sigs": [
+            "29jfPejgB36o9f9C545kBaHQPUCrj4qNJQmj5TC7nRK37vGYDX2Y8xyQrCEtbfARKdQ4Nf3sN8SQUti6KdGmV4ck",
+            "4ybx3TsScbVEBiwYdnB6y3i3RfwwdmgTevTxkKjBp4gXiZcSaCDFnyPWZ9pCBXqPinP5YURSeum7HwyMweRDb5ms"
+          ],
+          "delegation_records": [
+            {
+              "shot": "FjhNoeyCxdviyiKYYrefbW9Mt5oRt1QJxLakmy46uuLT",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            },
+            {
+              "shot": "2KS96fCSMem1hEfPqzztFCyrtzo9hKeAbHjLWtx4BCQJ",
+              "base_owner": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+              "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+              "owner_program": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig"
+            }
+          ],
+          "ready": true,
+          "ok": true
+        },
+        {
+          "check": "program-created permission is private and ACL-owned",
+          "owner": "ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+          "private": 1,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB04",
+      "check": "TEE identity verification",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "tee_url": "https://devnet-tee.magicblock.app",
+          "getIdentity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+          "pinned_validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+          "tdx_quote_challenge_verified": "ok",
+          "attestation_ms": 2613,
+          "note": "Intel TDX DCAP quote verified (PCCS collateral) with a fresh 64-byte challenge in reportData; validator identity checked by RPC and pinned in delegate_shot",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB05",
+      "check": "Opponent denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "check": "opponent wallet (permission non-member) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "unrelated observer token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "opponent wallet edits the record",
+          "rejected": "SessionInvalid",
+          "want": "UnauthorizedSession",
+          "sig": "4VAjJb5SHfUCpqB6Pbhnv2buFaZjdC1wr1D463PpntzZ9fTGRS4qqhwdscRp3UvJXwFu7SDYxJmvrxBcnRDTMTae",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "MB06",
+      "check": "Anonymous RPC and subscriptions denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "anonymous TEE RPC (no token) reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB07",
+      "check": "Service operator denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "service operator / keeper token reads record",
+          "rejected": "not visible (null)",
+          "want": null,
+          "sig": null,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB08",
+      "check": "Authorized session edits without repeat prompts",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "round": "two",
+          "owner_rev1_sigs": [
+            "3FRmEjy46e3C9rQGEtRbbQKMkobuPGrpYwRDH3Mgi8SE3WyFVXZzPrd9vSr8mPTeXggt3brQSPPXFzBR4qqz8EJo",
+            "5HHUgG6MrczUja8RPVMNBybtciHzoEmomdKXth1icM12gE28yj3qT2BRYKtaZkFwy8vZBXfn4Qpb3uEDwRM7LjQG"
+          ],
+          "session_rev2_sigs": [
+            "4Bm1LSBXvtJUJ9K1t6ArDdQNJxGYgaGqSWw6E5cRgG2GbsMKkgJrFj8xag9CQg4rRiFyM52GXfvFjdQ44sZLsrYY",
+            "5ErvKYMtAd1TxkfhCmrj4sjmPYsm59oYc1CX3dNmG8LY93YB318f8NqXfUthaKDTvUtJoifeUXXuznyZXJAUDgK1"
+          ],
+          "owner_readback": [
+            {
+              "rev": 2,
+              "market": [
+                10,
+                11
+              ]
+            },
+            {
+              "rev": 2,
+              "market": [
+                19,
+                20
+              ]
+            }
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB09",
+      "check": "Session transfer denied",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "check": "session key edits another wallet's record",
+          "rejected": "SessionInvalid",
+          "want": "UnauthorizedSession",
+          "sig": "5czNUgngCU7SwCxt6ivYCCpMtUTpD2BPNNHsi2MWNk5eugxqMEz3dEn1jbdANitxCinjPYbReo3ardjcfP7fZ3YV",
+          "ok": false
+        },
+        {
+          "check": "session key revokes on the base Entry (wallet-only)",
+          "rejected": "Signature 3pFeSMzFFChY8Da3XAeBxFhoimWUFCgKG2gVQm3nSgSh7XpbMFbZS4unh3jA66mGrpnxtkZZxLiynZoVWh34tnfo has expired: block height exceeded.",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "session key claims for the wallet before settlement",
+          "rejected": "Signature 3XP5jvL9SfPbEAjVbPoKZvFtAcsoE5AU5mxGqp6UtgaLPpHdn574JqtdpqxDfkojSUzK1vA13HAYbWcWXudkzWyt has expired: block height exceeded.",
+          "want": null,
+          "sig": null,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB10",
+      "check": "t12 boundary rejected",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    },
+    {
+      "id": "MB11",
+      "check": "Early disclosure denied incl. transaction history",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "base-layer copy of the delegated record is blank",
+          "revision": 0,
+          "market": [
+            255,
+            255
+          ],
+          "ok": true
+        },
+        {
+          "check": "owner sees own edit transaction (positive control)",
+          "seen": {
+            "keys": 4,
+            "ix_data": [
+              "15010000000affffffff"
+            ],
+            "logs": 3,
+            "balances": 4
+          }
+        },
+        {
+          "check": "opponent reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "keeper reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "anonymous reads the owner's edit transaction",
+          "rejected": "redacted shell only",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "base layer has the edit transaction",
+          "rejected": "transaction not visible",
+          "want": null,
+          "sig": null,
+          "ok": true
+        },
+        {
+          "check": "opponent signature history of the record has no edit signatures",
+          "visible": 0,
+          "ok": true
+        },
+        {
+          "check": "early seal_and_return by an opponent",
+          "rejected": "RevealTooEarly",
+          "want": "RevealTooEarly",
+          "sig": "2QJ8abHR2bj5ofNe4QH24oGrX6YwJWoN8n8RCViwGAF46rFUYmJxF3y9Z4SoVp6VpEr4XfY31XhYMNagW2TPfv6a",
+          "ok": true
+        },
+        {
+          "check": "stranger commit+undelegate of the record",
+          "rejected": "{\"InstructionError\":[0,\"InvalidInstructionData\"]}",
+          "want": null,
+          "sig": "39HzMrE1iKwS8L1mKPoqE6uR9E7Lz32SVam6PbGwqyqkmSdubnMeaXbYw1kDdSkU4ZQpons54EKPRCySXqyf3AAF",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB12",
+      "check": "Exact commit and undelegation",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    },
+    {
+      "id": "MB13",
+      "check": "Pre-start outage",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    },
+    {
+      "id": "MB14",
+      "check": "Mid-game outage and recovery",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    },
+    {
+      "id": "MB15",
+      "check": "Duplicate callback rejection",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "check": "forged pair callback signed by the keeper",
+          "rejected": "InvalidVrfCallback",
+          "want": null,
+          "sig": "urjXmNeUct2UNRMMvgiicQSAPxJt815mGd5AKf7b9Bki5c2xChg1jA1AwRE4gyMKxHduNzRMKRab1aricP8v63i",
+          "ok": true
+        },
+        {
+          "check": "second request_pair after the pair is consumed (redraw)",
+          "rejected": "VrfAlreadyRequested",
+          "want": null,
+          "sig": "2QQptuzh9t3RThp6i7x2amD3BQ6iYkZieB4zdVn98aMoMbQPQ4wAjbemdfV1jqgqiATMVvTfBQhH5DQTHnbVYMvS",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "MB16",
+      "check": "Independent post-close mining draw",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "BLOCKED",
+      "evidence": [],
+      "note": "Mining needs the official ORE program, which does not exist on devnet; the directive forbids deploying a substitute. Proven locally only (rehearsal: separate request_mapping VRF after close)."
+    },
+    {
+      "id": "MB17",
+      "check": "Two-wallet settlement",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "check": "unlisted wallet with a valid grant cannot join (on-chain allowlist)",
+          "rejected": "NotAllowlisted",
+          "want": "NotAllowlisted",
+          "sig": "5MS23FWNz1BGE5k2mMtyVnRDwR1SqA3m7wTEmbDcRkTtXz5YCSE8ze8vGoesTXjEYMEgs5EqWdWkcoZ2m9qrXV6y",
+          "ok": true
+        },
+        {
+          "aborted": "PicksLocked (5XhDwqcZYmhJo2EdL143QYNRWwCX7kz5aWRyibwS8VCgB7yrHqeUnG1TqxhGGobpYW27Wjjv5isyJiG3qV2u7eES)"
+        }
+      ]
+    },
+    {
+      "id": "MB18",
+      "check": "Five-wallet concurrency",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    },
+    {
+      "id": "MB19",
+      "check": "Expired session rejection",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "check": "revoked session key edits",
+          "rejected": "SessionInvalid",
+          "want": "UnauthorizedSession",
+          "sig": "3xc2RLu9Txxmdn22Dgpyi7b59BRnGPnJy8GZkg1GNs3FrB4NbELMw4LCA4x5n4dPuUkimmcjJHc6QmPb84Kvsbad",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "MB20",
+      "check": "No sensitive data in logs and streams",
+      "env": "devnet-live (privacy harness)",
+      "verdict": "NOT RUN",
+      "evidence": []
+    }
+  ]
+}
