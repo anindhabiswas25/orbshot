@@ -62,6 +62,10 @@ pub enum E {
     DeploymentsPaused,
     NotDeployable,
     CheckpointPending,
+    /// Wallet has no active on-chain allowlist entry (private beta).
+    NotAllowlisted,
+    /// Fewer than two valid predictors: every seat is refunded.
+    InsufficientValid,
 }
 
 impl E {
@@ -122,6 +126,8 @@ impl E {
         E::DeploymentsPaused,
         E::NotDeployable,
         E::CheckpointPending,
+        E::NotAllowlisted,
+        E::InsufficientValid,
     ];
 }
 
@@ -147,5 +153,3 @@ impl From<SpecError> for E {
         }
     }
 }
-
-

@@ -61,8 +61,16 @@ pub fn verify(v: &Verifier, message: &[u8], ed25519_ix: u16) -> R<([u8; 32], [u8
         InstructionAccount::readonly(v.system.address()),
         InstructionAccount::readonly(v.ix_sysvar.address()),
     ];
-    let ix = InstructionView { program_id: &PYTH_PROGRAM, accounts: &metas, data: &buf[..15 + len] };
-    invoke_signed(&ix, &[v.payer, v.storage, v.treasury, v.system, v.ix_sysvar], &[])?;
+    let ix = InstructionView {
+        program_id: &PYTH_PROGRAM,
+        accounts: &metas,
+        data: &buf[..15 + len],
+    };
+    invoke_signed(
+        &ix,
+        &[v.payer, v.storage, v.treasury, v.system, v.ix_sysvar],
+        &[],
+    )?;
     let ret = get_return_data().ok_or(E::InvalidOracleProof)?;
     if ret.program_id() != &PYTH_PROGRAM {
         return Err(E::InvalidOracleProof.into());
@@ -92,7 +100,11 @@ pub fn parse(p: &[u8]) -> R<Payload> {
     if u32::from_le_bytes(take(p, &mut o)?) != PYTH_PAYLOAD_MAGIC {
         return Err(E::InvalidOracleProof.into());
     }
-    let mut out = Payload { timestamp_us: u64::from_le_bytes(take(p, &mut o)?), channel: take::<1>(p, &mut o)?[0], ..Default::default() };
+    let mut out = Payload {
+        timestamp_us: u64::from_le_bytes(take(p, &mut o)?),
+        channel: take::<1>(p, &mut o)?[0],
+        ..Default::default()
+    };
     if take::<1>(p, &mut o)?[0] != 2 {
         return Err(E::WrongFeed.into());
     }

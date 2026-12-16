@@ -22,7 +22,10 @@ pub struct Selection {
 }
 
 impl Selection {
-    pub const EMPTY: Self = Self { market: [NO_CELL; MAX_MARKET_SHOTS], extras: [NO_CELL; MAX_EXTRAS] };
+    pub const EMPTY: Self = Self {
+        market: [NO_CELL; MAX_MARKET_SHOTS],
+        extras: [NO_CELL; MAX_EXTRAS],
+    };
 
     pub fn market_count(&self) -> usize {
         self.market.iter().take_while(|&&c| c != NO_CELL).count()
@@ -56,7 +59,11 @@ fn check_group(g: &[u8]) -> Result<usize, SpecError> {
             return Err(SpecError::InvalidCell);
         }
         if i > 0 && g[i - 1] >= g[i] {
-            return Err(if g[i - 1] == g[i] { SpecError::DuplicateCell } else { SpecError::InvalidSelection });
+            return Err(if g[i - 1] == g[i] {
+                SpecError::DuplicateCell
+            } else {
+                SpecError::InvalidSelection
+            });
         }
     }
     Ok(n)
@@ -95,7 +102,10 @@ mod tests {
     const N: u8 = NO_CELL;
 
     fn sel(m: [u8; 2], e: [u8; 3]) -> Selection {
-        Selection { market: m, extras: e }
+        Selection {
+            market: m,
+            extras: e,
+        }
     }
 
     #[test]
@@ -105,14 +115,38 @@ mod tests {
         assert_eq!(validate(&sel([3, 40], [1, 2, 80]), 3), Ok((2, 3)));
         // Extras are not sorted with the market group.
         assert_eq!(validate(&sel([50, 60], [1, 2, N]), 2), Ok((2, 2)));
-        assert_eq!(validate(&sel([3, 40], [1, 2, 80]), 2), Err(SpecError::InvalidSelection));
-        assert_eq!(validate(&sel([40, N], [1, N, N]), 3), Err(SpecError::InvalidSelection));
-        assert_eq!(validate(&sel([40, 3], [N; 3]), 0), Err(SpecError::InvalidSelection));
-        assert_eq!(validate(&sel([3, 3], [N; 3]), 0), Err(SpecError::DuplicateCell));
-        assert_eq!(validate(&sel([3, 40], [40, N, N]), 1), Err(SpecError::DuplicateCell));
-        assert_eq!(validate(&sel([N, 40], [N; 3]), 0), Err(SpecError::InvalidSelection));
-        assert_eq!(validate(&sel([81, N], [N; 3]), 0), Err(SpecError::InvalidCell));
-        assert_eq!(validate(&Selection::EMPTY, 4), Err(SpecError::InvalidSelection));
+        assert_eq!(
+            validate(&sel([3, 40], [1, 2, 80]), 2),
+            Err(SpecError::InvalidSelection)
+        );
+        assert_eq!(
+            validate(&sel([40, N], [1, N, N]), 3),
+            Err(SpecError::InvalidSelection)
+        );
+        assert_eq!(
+            validate(&sel([40, 3], [N; 3]), 0),
+            Err(SpecError::InvalidSelection)
+        );
+        assert_eq!(
+            validate(&sel([3, 3], [N; 3]), 0),
+            Err(SpecError::DuplicateCell)
+        );
+        assert_eq!(
+            validate(&sel([3, 40], [40, N, N]), 1),
+            Err(SpecError::DuplicateCell)
+        );
+        assert_eq!(
+            validate(&sel([N, 40], [N; 3]), 0),
+            Err(SpecError::InvalidSelection)
+        );
+        assert_eq!(
+            validate(&sel([81, N], [N; 3]), 0),
+            Err(SpecError::InvalidCell)
+        );
+        assert_eq!(
+            validate(&Selection::EMPTY, 4),
+            Err(SpecError::InvalidSelection)
+        );
     }
 
     #[test]

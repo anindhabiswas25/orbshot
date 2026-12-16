@@ -11,7 +11,9 @@ use pinocchio::{AccountView, ProgramResult};
 /// `[round (w), vault (w), entry (w), wallet (w)]` Permissionless push of the
 /// seat's market entitlement to its wallet (zero entitlements are recorded).
 pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
-    let [round, vault, entry, wallet, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, vault, entry, wallet, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     let v: &mut Vault = load_mut(vault)?;
     if v.round != key(round) {
@@ -27,7 +29,14 @@ pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
     }
     let amount = match r.status {
         status::CANCELLED => e.deposit.get(),
-        status::FINALIZED => finalized_entitlement(e.seat, r.m.funded.get(), e.deposit.get(), r.m.valid.get(), r.m.winner.get()).map_err(E::from)?,
+        status::FINALIZED => finalized_entitlement(
+            e.seat,
+            r.m.funded.get(),
+            e.deposit.get(),
+            r.m.valid.get(),
+            r.m.winner.get(),
+        )
+        .map_err(E::from)?,
         _ => return Err(E::WrongPhase.into()),
     };
     // The vault keeps its own rent: never pay below it.
@@ -38,9 +47,17 @@ pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
     pay_from_program(vault, wallet, amount)?;
     e.market_paid.set(amount);
     e.flags |= eflag::MARKET_PAID;
-    r.claimed_total.set(r.claimed_total.get().checked_add(amount).ok_or(E::Overflow)?);
+    r.claimed_total.set(
+        r.claimed_total
+            .get()
+            .checked_add(amount)
+            .ok_or(E::Overflow)?,
+    );
     r.m.market.set(r.m.market.get() | sb);
-    emit(ev::MARKET_PAID, &[&r.round_id.0, &[e.seat], &amount.to_le_bytes()]);
+    emit(
+        ev::MARKET_PAID,
+        &[&r.round_id.0, &[e.seat], &amount.to_le_bytes()],
+    );
     Ok(())
 }
 
@@ -49,7 +66,9 @@ pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
 /// outstanding liability, and (unless cancelled before any deployment) the
 /// bound ORE round's outcome verified. Frees the arena for the next round.
 pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
-    let [round, arena, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, arena, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     let ar: &mut Arena = load_mut(arena)?;
     if r.has(rflag::COMPLETED) {
@@ -85,7 +104,9 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
     let kind = match completion(&masks, &totals) {
         Ok(Completion::Normal) => RESULT_NORMAL,
         Ok(Completion::Cancelled) => RESULT_CANCELLED,
-        Err(orbshot_spec::ledger::Blocker::OutcomeUnverified) => return Err(E::OutcomeUnverified.into()),
+        Err(orbshot_spec::ledger::Blocker::OutcomeUnverified) => {
+            return Err(E::OutcomeUnverified.into())
+        }
         Err(orbshot_spec::ledger::Blocker::MarketNotTerminal) => return Err(E::WrongPhase.into()),
         Err(_) => return Err(E::OutstandingLiability.into()),
     };
@@ -98,7 +119,17 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
     } else {
         ar.cancelled.set(ar.cancelled.get() + 1);
     }
-    emit(ev::ARENA_RESULTS, &[&r.round_id.0, &[kind, r.winning_square], &r.m.winner.0, &r.claimed_total.0, &r.mining_sol_paid.0, &r.ore_paid.0]);
+    emit(
+        ev::ARENA_RESULTS,
+        &[
+            &r.round_id.0,
+            &[kind, r.winning_square],
+            &r.m.winner.0,
+            &r.claimed_total.0,
+            &r.mining_sol_paid.0,
+            &r.ore_paid.0,
+        ],
+    );
     Ok(())
 }
 
@@ -106,13 +137,17 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
 /// the seat's reveal is registered (or the round was cancelled), for a
 /// record that is back on base.
 pub fn close_shot(a: &mut [AccountView]) -> ProgramResult {
-    let [round, shot, rent_payer, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, shot, rent_payer, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     let s: &mut Shot = load_mut(shot)?;
     if s.round != key(round) || s.rent_payer != key(rent_payer) {
         return Err(E::InvalidAccount.into());
     }
-    if !(r.status == status::CANCELLED || (r.is_terminal() && r.m.registered.get() & bit(s.seat) != 0)) {
+    if !(r.status == status::CANCELLED
+        || (r.is_terminal() && r.m.registered.get() & bit(s.seat) != 0))
+    {
         return Err(E::WrongPhase.into());
     }
     emit(ev::ACCOUNT_CLOSED, &[&shot.address().to_bytes()]);
@@ -121,7 +156,9 @@ pub fn close_shot(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w), entry (w), wallet (w)]` After the result is published.
 pub fn close_entry(a: &mut [AccountView]) -> ProgramResult {
-    let [round, entry, wallet, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, entry, wallet, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     if !r.has(rflag::COMPLETED) {
         return Err(E::WrongPhase.into());
@@ -137,7 +174,9 @@ pub fn close_entry(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w), evidence (w), rent_payer (w)]` args: kind u8. After the result.
 pub fn close_evidence(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [round, evidence, rent_payer, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, evidence, rent_payer, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let kind = Args::new(d).u8()?;
     let r: &mut Round = load_mut(round)?;
     if !r.has(rflag::COMPLETED) {
@@ -147,14 +186,20 @@ pub fn close_evidence(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     if ev.round != key(round) || ev.kind != kind || ev.rent_payer != key(rent_payer) {
         return Err(E::InvalidAccount.into());
     }
-    r.aux |= if kind == 0 { aux::EVIDENCE_OPEN_CLOSED } else { aux::EVIDENCE_CLOSE_CLOSED };
+    r.aux |= if kind == 0 {
+        aux::EVIDENCE_OPEN_CLOSED
+    } else {
+        aux::EVIDENCE_CLOSE_CLOSED
+    };
     close(evidence, rent_payer)
 }
 
 /// `[round (w), vault (w), rent_payer (w)]` After the result: rent and any
 /// rounding remainder (never a player's entitlement) back to the sponsor.
 pub fn close_vault(a: &mut [AccountView]) -> ProgramResult {
-    let [round, vault, rent_payer, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, vault, rent_payer, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     if !r.has(rflag::COMPLETED) || r.claimed_total.get() != r.gross_deposits.get() {
         return Err(E::WrongPhase.into());
@@ -170,7 +215,9 @@ pub fn close_vault(a: &mut [AccountView]) -> ProgramResult {
 /// `[round (w), rent_payer (w)]` Last: every entry, the vault and every
 /// evidence record closed.
 pub fn close_round(a: &mut [AccountView]) -> ProgramResult {
-    let [round, rent_payer, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, rent_payer, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     if !r.has(rflag::COMPLETED) || r.rent_payer != key(rent_payer) {
         return Err(E::WrongPhase.into());

@@ -24,7 +24,9 @@ const PERMISSION_LEN: u32 = 1 + 1 + 32 + 4 + 33 + 1;
 /// `[payer (s,w), round (w), entry, shot (w), system]` Permissionless while
 /// PREPARING: one blank record per funded seat. Payer is the storage sponsor.
 pub fn init_shot(a: &mut [AccountView]) -> ProgramResult {
-    let [payer, round, entry, shot, _system, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [payer, round, entry, shot, _system, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     signer(payer)?;
     let r: &mut Round = load_mut(round)?;
     if r.status != status::PREPARING {
@@ -38,8 +40,23 @@ pub fn init_shot(a: &mut [AccountView]) -> ProgramResult {
     let (sk, sb) = find(&[SEED_SHOT, &rk, &wk], &ID);
     is(shot, &sk)?;
     let sbb = [sb];
-    create::<Shot>(payer, shot, &[Seed::from(SEED_SHOT), Seed::from(&rk), Seed::from(&wk), Seed::from(&sbb)], sb)?;
-    pinocchio_system::instructions::Transfer { from: payer, to: shot, lamports: er::magic_accounts::rent(PERMISSION_LEN) }.invoke()?;
+    create::<Shot>(
+        payer,
+        shot,
+        &[
+            Seed::from(SEED_SHOT),
+            Seed::from(&rk),
+            Seed::from(&wk),
+            Seed::from(&sbb),
+        ],
+        sb,
+    )?;
+    pinocchio_system::instructions::Transfer {
+        from: payer,
+        to: shot,
+        lamports: er::magic_accounts::rent(PERMISSION_LEN),
+    }
+    .invoke()?;
     let s: &mut Shot = load_mut(shot)?;
     s.seat = e.seat;
     s.round = rk;
@@ -70,7 +87,12 @@ pub fn delegate_shot(a: &mut [AccountView]) -> ProgramResult {
         }
         let e = entry_of(&a[9], &a[8])?;
         let s: &mut Shot = load_mut(&a[1])?;
-        if s.round != key(&a[8]) || s.wallet != e.wallet || s.armed != 0 || s.revision.get() != 0 || s.sealed != 0 {
+        if s.round != key(&a[8])
+            || s.wallet != e.wallet
+            || s.armed != 0
+            || s.revision.get() != 0
+            || s.sealed != 0
+        {
             return Err(E::InvalidDelegation.into());
         }
         s.armed = 1;
@@ -85,7 +107,10 @@ pub fn delegate_shot(a: &mut [AccountView]) -> ProgramResult {
         &mut a[..7],
         &[SEED_SHOT, &rk, &wk],
         bump,
-        er::types::DelegateConfig { commit_frequency_ms: NO_PERIODIC_COMMITS, validator: Some(TEE_VALIDATOR) },
+        er::types::DelegateConfig {
+            commit_frequency_ms: NO_PERIODIC_COMMITS,
+            validator: Some(TEE_VALIDATOR),
+        },
     )
 }
 
@@ -118,7 +143,10 @@ pub fn mark_ready(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         if !shot.owned_by(&DELEGATION_PROGRAM_ID) {
             return Err(E::InvalidDelegation.into());
         }
-        is(record, &er::pda::delegation_record_pda_from_delegated_account(&sk))?;
+        is(
+            record,
+            &er::pda::delegation_record_pda_from_delegated_account(&sk),
+        )?;
         if !record.owned_by(&DELEGATION_PROGRAM_ID) {
             return Err(E::InvalidDelegation.into());
         }
@@ -138,8 +166,14 @@ pub fn mark_ready(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         }
         // SAFETY: exact length and tag checked; align-1 layout; read only.
         let s = unsafe { &*(sd.as_ptr() as *const Shot) };
-        if s.round != rk || s.wallet != wallet || s.seat != seat || s.armed != 1 || s.sealed != 0 || s.revision.get() != 0
-            || s.market != [NO_CELL; 2] || (s.t0, s.t_lock, s.t_end) != (r.t0, r.t_lock, r.t_end)
+        if s.round != rk
+            || s.wallet != wallet
+            || s.seat != seat
+            || s.armed != 1
+            || s.sealed != 0
+            || s.revision.get() != 0
+            || s.market != [NO_CELL; 2]
+            || (s.t0, s.t_lock, s.t_end) != (r.t0, r.t_lock, r.t_end)
         {
             return Err(E::InvalidDelegation.into());
         }
@@ -153,7 +187,12 @@ pub fn mark_ready(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 }
 
 fn shot_seeds<'a>(s: &'a Shot, b: &'a [u8; 1]) -> [Seed<'a>; 4] {
-    [Seed::from(SEED_SHOT), Seed::from(&s.round), Seed::from(&s.wallet), Seed::from(b)]
+    [
+        Seed::from(SEED_SHOT),
+        Seed::from(&s.round),
+        Seed::from(&s.wallet),
+        Seed::from(b),
+    ]
 }
 
 /// PER: `[payer (s,w), shot (w), permission (w), permission_program,
@@ -161,7 +200,9 @@ fn shot_seeds<'a>(s: &'a Shot, b: &'a [u8; 1]) -> [Seed<'a>; 4] {
 /// record pays and signs, so the content is fixed by the program: private,
 /// the owning wallet the only member, no authority flag.
 pub fn init_permission(a: &mut [AccountView]) -> ProgramResult {
-    let [_payer, shot, permission, permission_program, vault, magic, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [_payer, shot, permission, permission_program, vault, magic, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     is(permission_program, &PERMISSION_PROGRAM_ID)?;
     is(vault, &MAGIC_ACCOUNT_VAULT_ID)?;
     is(magic, &MAGIC_PROGRAM_ID)?;
@@ -169,14 +210,19 @@ pub fn init_permission(a: &mut [AccountView]) -> ProgramResult {
     if s.armed != 1 {
         return Err(E::InvalidExecutionLane.into());
     }
-    is(permission, &er::acl::permission_pda_from_permissioned_account(shot.address()))?;
+    is(
+        permission,
+        &er::acl::permission_pda_from_permissioned_account(shot.address()),
+    )?;
     if permission.owned_by(&PERMISSION_PROGRAM_ID) {
         return require_private(permission, shot.address());
     }
     let b = [s.bump];
     let seeds = shot_seeds(s, &b);
     let members = [Member {
-        flags: MemberFlags::from_acl_flag_byte(MemberFlags::TX_LOGS | MemberFlags::TX_BALANCES | MemberFlags::TX_MESSAGE),
+        flags: MemberFlags::from_acl_flag_byte(
+            MemberFlags::TX_LOGS | MemberFlags::TX_BALANCES | MemberFlags::TX_MESSAGE,
+        ),
         pubkey: Address::new_from_array(s.wallet),
     }];
     CreateEphemeralPermission {
@@ -186,7 +232,10 @@ pub fn init_permission(a: &mut [AccountView]) -> ProgramResult {
         vault,
         magic_program: magic,
         permission_program,
-        args: EphemeralMembersArgs { is_private: true, members: &members },
+        args: EphemeralMembersArgs {
+            is_private: true,
+            members: &members,
+        },
     }
     .invoke_signed::<64>(&[Signer::from(&seeds)])
 }
@@ -209,7 +258,9 @@ fn require_private(permission: &AccountView, shot: &Address) -> ProgramResult {
 /// PER clock; revision must be previous + 1; full atomic replacement.
 /// A revision keeping fewer than two market shots clears the extras.
 pub fn replace_selection(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [sig, shot, permission, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [sig, shot, permission, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     signer(sig)?;
     let mut x = Args::new(d);
     let (revision, market, extras) = (x.u32()?, x.take::<2>()?, x.take::<3>()?);
@@ -232,7 +283,10 @@ pub fn replace_selection(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     if t >= s.t_lock.get() {
         return Err(E::PicksLocked.into());
     }
-    is(permission, &er::acl::permission_pda_from_permissioned_account(shot.address()))?;
+    is(
+        permission,
+        &er::acl::permission_pda_from_permissioned_account(shot.address()),
+    )?;
     require_private(permission, shot.address())?;
     let sel = normalize(Selection { market, extras });
     validate(&sel, s.extras).map_err(E::from)?;
@@ -249,7 +303,9 @@ pub fn replace_selection(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// `[wallet (s), entry_or_shot (w)]` The owning wallet revokes the session
 /// key: on base (Entry, and an unarmed Shot) or inside the PER (Shot).
 pub fn revoke_session(a: &mut [AccountView]) -> ProgramResult {
-    let [wallet, target, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [wallet, target, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     signer(wallet)?;
     let wk = key(wallet);
     if let Ok(e) = load_mut::<Entry>(target) {
@@ -272,7 +328,9 @@ pub fn revoke_session(a: &mut [AccountView]) -> ProgramResult {
 /// Permissionless at or after t_end on the PER clock: seal and return the
 /// record to base by this program's own commit+undelegate.
 pub fn seal_and_return_shot(a: &mut [AccountView]) -> ProgramResult {
-    let [payer, shot, magic_context, magic_program, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [payer, shot, magic_context, magic_program, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     signer(payer)?;
     is(magic_program, &MAGIC_PROGRAM_ID)?;
     {
@@ -289,11 +347,20 @@ pub fn seal_and_return_shot(a: &mut [AccountView]) -> ProgramResult {
             s.sealed_at.set(t);
         }
     }
-    er::instruction::commit_and_undelegate::commit_and_undelegate_accounts(payer, core::slice::from_ref(shot), magic_context, magic_program, None, None)
+    er::instruction::commit_and_undelegate::commit_and_undelegate_accounts(
+        payer,
+        core::slice::from_ref(shot),
+        magic_context,
+        magic_program,
+        None,
+        None,
+    )
 }
 
 /// Delegation program → owner callback when a record is returned to base.
 pub fn undelegate_callback(a: &mut [AccountView], args: &[u8]) -> ProgramResult {
-    let [delegated, buffer, payer, _system, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [delegated, buffer, payer, _system, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     er::instruction::undelegate::undelegate(delegated, &ID, buffer, payer, args)
 }

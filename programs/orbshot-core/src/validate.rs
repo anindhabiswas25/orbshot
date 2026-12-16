@@ -71,7 +71,12 @@ pub fn key(a: &AccountView) -> [u8; 32] {
 
 /// PDA check with a stored (canonical) bump: one sha256, no curve check
 /// needed because the bump came from `find_program_address` at creation.
-pub fn pda<const N: usize>(a: &AccountView, seeds: &[&[u8]; N], bump: u8, program: &Address) -> ProgramResult {
+pub fn pda<const N: usize>(
+    a: &AccountView,
+    seeds: &[&[u8]; N],
+    bump: u8,
+    program: &Address,
+) -> ProgramResult {
     if Address::derive_address(seeds, Some(bump), program) != *a.address() {
         return Err(E::InvalidAddress.into());
     }
@@ -93,26 +98,58 @@ pub fn rent_min(len: usize) -> R<u64> {
 /// Create a program-owned PDA of `T::LEN` bytes, robust to an attacker
 /// pre-funding the address: top up, allocate and assign instead of failing.
 /// Writes the header (tag, version, bump).
-pub fn create<T: Layout>(payer: &AccountView, acct: &AccountView, seeds: &[Seed], bump: u8) -> ProgramResult {
+pub fn create<T: Layout>(
+    payer: &AccountView,
+    acct: &AccountView,
+    seeds: &[Seed],
+    bump: u8,
+) -> ProgramResult {
     // Thin generic shim: the body is shared (one copy instead of one per layout).
     create_raw(payer, acct, seeds, bump, T::LEN, T::TAG)
 }
 
 #[inline(never)]
-fn create_raw(payer: &AccountView, acct: &AccountView, seeds: &[Seed], bump: u8, len: usize, tag: u8) -> ProgramResult {
+fn create_raw(
+    payer: &AccountView,
+    acct: &AccountView,
+    seeds: &[Seed],
+    bump: u8,
+    len: usize,
+    tag: u8,
+) -> ProgramResult {
     let need = rent_min(len)?;
     let signers = [Signer::from(seeds)];
     if acct.lamports() == 0 {
-        CreateAccount { from: payer, to: acct, lamports: need, space: len as u64, owner: &ID }.invoke_signed(&signers)?;
+        CreateAccount {
+            from: payer,
+            to: acct,
+            lamports: need,
+            space: len as u64,
+            owner: &ID,
+        }
+        .invoke_signed(&signers)?;
     } else {
         if !acct.owned_by(&crate::consts::SYSTEM) || acct.data_len() != 0 {
             return Err(E::AlreadyJoined.into());
         }
         if acct.lamports() < need {
-            Transfer { from: payer, to: acct, lamports: need - acct.lamports() }.invoke()?;
+            Transfer {
+                from: payer,
+                to: acct,
+                lamports: need - acct.lamports(),
+            }
+            .invoke()?;
         }
-        Allocate { account: acct, space: len as u64 }.invoke_signed(&signers)?;
-        Assign { account: acct, owner: &ID }.invoke_signed(&signers)?;
+        Allocate {
+            account: acct,
+            space: len as u64,
+        }
+        .invoke_signed(&signers)?;
+        Assign {
+            account: acct,
+            owner: &ID,
+        }
+        .invoke_signed(&signers)?;
     }
     let mut v = *acct;
     let d = unsafe { v.borrow_unchecked_mut() };
@@ -151,7 +188,11 @@ impl orbshot_spec::Sha256 for SolSha {
         let mut out = [0u8; 32];
         #[cfg(target_os = "solana")]
         unsafe {
-            pinocchio::syscalls::sol_sha256(parts as *const _ as *const u8, parts.len() as u64, out.as_mut_ptr());
+            pinocchio::syscalls::sol_sha256(
+                parts as *const _ as *const u8,
+                parts.len() as u64,
+                out.as_mut_ptr(),
+            );
         }
         #[cfg(not(target_os = "solana"))]
         {
@@ -183,7 +224,6 @@ pub fn emit(code: u8, parts: &[&[u8]]) {
         let _ = (code, parts);
     }
 }
-
 
 /// Event codes (stable).
 pub mod ev {
@@ -224,14 +264,20 @@ impl<'a> Args<'a> {
         Self { d, o: 0 }
     }
     pub fn take<const N: usize>(&mut self) -> R<[u8; N]> {
-        let s = self.d.get(self.o..self.o + N).ok_or(ProgramError::InvalidInstructionData)?;
+        let s = self
+            .d
+            .get(self.o..self.o + N)
+            .ok_or(ProgramError::InvalidInstructionData)?;
         self.o += N;
         let mut a = [0u8; N];
         a.copy_from_slice(s);
         Ok(a)
     }
     pub fn bytes(&mut self, n: usize) -> R<&'a [u8]> {
-        let s = self.d.get(self.o..self.o + n).ok_or(ProgramError::InvalidInstructionData)?;
+        let s = self
+            .d
+            .get(self.o..self.o + n)
+            .ok_or(ProgramError::InvalidInstructionData)?;
         self.o += n;
         Ok(s)
     }

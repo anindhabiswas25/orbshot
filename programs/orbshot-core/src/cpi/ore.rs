@@ -33,7 +33,10 @@ pub fn board(a: &AccountView) -> R<Board> {
     is(a, &ORE_BOARD)?;
     ore_owned(a, ORE_DISC_BOARD, BOARD_LEN)?;
     let d = a.try_borrow()?;
-    Ok(Board { round_id: rd_u64(&d, BOARD_ROUND_ID)?, end_slot: rd_u64(&d, BOARD_END_SLOT)? })
+    Ok(Board {
+        round_id: rd_u64(&d, BOARD_ROUND_ID)?,
+        end_slot: rd_u64(&d, BOARD_END_SLOT)?,
+    })
 }
 
 /// Fail closed on any upgrade of the official program: the ProgramData
@@ -43,7 +46,9 @@ pub fn check_pin(cfg: &Config, programdata: &AccountView) -> ProgramResult {
     if pin == 0 {
         return Err(E::ProviderChanged.into());
     }
-    if programdata.address().to_bytes() != cfg.ore_programdata || !programdata.owned_by(&BPF_UPGRADEABLE_LOADER) {
+    if programdata.address().to_bytes() != cfg.ore_programdata
+        || !programdata.owned_by(&BPF_UPGRADEABLE_LOADER)
+    {
         return Err(E::ProviderChanged.into());
     }
     let d = programdata.try_borrow()?;
@@ -118,9 +123,16 @@ pub fn ore_round(a: &AccountView, id: u64) -> R<OreRound> {
     }
     ore_owned(a, ORE_DISC_ROUND, ROUND_LEN)?;
     let d = a.try_borrow()?;
-    let mut r = OreRound { id: rd_u64(&d, ROUND_ID)?, entropy: [0; 32], closes_at: rd_u64(&d, ROUND_CLOSES_AT)?, winner: [0; 32] };
-    r.entropy.copy_from_slice(&d[ROUND_ENTROPY..ROUND_ENTROPY + 32]);
-    r.winner.copy_from_slice(&d[ROUND_WINNER..ROUND_WINNER + 32]);
+    let mut r = OreRound {
+        id: rd_u64(&d, ROUND_ID)?,
+        entropy: [0; 32],
+        closes_at: rd_u64(&d, ROUND_CLOSES_AT)?,
+        winner: [0; 32],
+    };
+    r.entropy
+        .copy_from_slice(&d[ROUND_ENTROPY..ROUND_ENTROPY + 32]);
+    r.winner
+        .copy_from_slice(&d[ROUND_WINNER..ROUND_WINNER + 32]);
     if r.id != id {
         return Err(E::OreMismatch.into());
     }
@@ -181,10 +193,27 @@ pub fn deploy(a: &DeployAccounts, amount: u64, mask: u32, signer: &[Signer]) -> 
         InstructionAccount::writable(a.var.address()),
         InstructionAccount::readonly(a.entropy.address()),
     ];
-    let ix = InstructionView { program_id: &ORE_PROGRAM, accounts: &metas, data: &data };
+    let ix = InstructionView {
+        program_id: &ORE_PROGRAM,
+        accounts: &metas,
+        data: &data,
+    };
     invoke_signed(
         &ix,
-        &[a.authority, a.authority, a.automation, a.board, a.config, a.miner, a.round, a.treasury, a.system, a.ore, a.var, a.entropy],
+        &[
+            a.authority,
+            a.authority,
+            a.automation,
+            a.board,
+            a.config,
+            a.miner,
+            a.round,
+            a.treasury,
+            a.system,
+            a.ore,
+            a.var,
+            a.entropy,
+        ],
         signer,
     )
 }
@@ -217,11 +246,28 @@ pub fn checkpoint(
         InstructionAccount::writable(treasury.address()),
         InstructionAccount::readonly(system.address()),
     ];
-    let ix = InstructionView { program_id: &ORE_PROGRAM, accounts: &metas, data: &[ORE_IX_CHECKPOINT] };
-    invoke_signed(&ix, &[payer, authority, automation, board, miner, round, treasury, system], &[])
+    let ix = InstructionView {
+        program_id: &ORE_PROGRAM,
+        accounts: &metas,
+        data: &[ORE_IX_CHECKPOINT],
+    };
+    invoke_signed(
+        &ix,
+        &[
+            payer, authority, automation, board, miner, round, treasury, system,
+        ],
+        &[],
+    )
 }
 
-pub fn claim_sol(authority: &AccountView, board: &AccountView, miner: &AccountView, system: &AccountView, ore: &AccountView, signer: &[Signer]) -> ProgramResult {
+pub fn claim_sol(
+    authority: &AccountView,
+    board: &AccountView,
+    miner: &AccountView,
+    system: &AccountView,
+    ore: &AccountView,
+    signer: &[Signer],
+) -> ProgramResult {
     is(ore, &ORE_PROGRAM)?;
     is(system, &SYSTEM)?;
     let metas = [
@@ -231,7 +277,11 @@ pub fn claim_sol(authority: &AccountView, board: &AccountView, miner: &AccountVi
         InstructionAccount::readonly(system.address()),
         InstructionAccount::readonly(ore.address()),
     ];
-    let ix = InstructionView { program_id: &ORE_PROGRAM, accounts: &metas, data: &[ORE_IX_CLAIM_SOL] };
+    let ix = InstructionView {
+        program_id: &ORE_PROGRAM,
+        accounts: &metas,
+        data: &[ORE_IX_CLAIM_SOL],
+    };
     invoke_signed(&ix, &[authority, board, miner, system, ore], signer)
 }
 
@@ -273,10 +323,26 @@ pub fn claim_ore(a: &ClaimOreAccounts, signer: &[Signer]) -> ProgramResult {
         InstructionAccount::readonly(a.ata_program.address()),
         InstructionAccount::readonly(a.ore.address()),
     ];
-    let ix = InstructionView { program_id: &ORE_PROGRAM, accounts: &metas, data: &data };
+    let ix = InstructionView {
+        program_id: &ORE_PROGRAM,
+        accounts: &metas,
+        data: &data,
+    };
     invoke_signed(
         &ix,
-        &[a.authority, a.board, a.miner, a.mint, a.recipient, a.treasury, a.treasury_ata, a.system, a.token, a.ata_program, a.ore],
+        &[
+            a.authority,
+            a.board,
+            a.miner,
+            a.mint,
+            a.recipient,
+            a.treasury,
+            a.treasury_ata,
+            a.system,
+            a.token,
+            a.ata_program,
+            a.ore,
+        ],
         signer,
     )
 }

@@ -28,7 +28,11 @@ pub struct SeatMasks {
 impl SeatMasks {
     /// `seat_clear` of PRD §4.4, for every seat at once.
     pub fn cleared(&self) -> u32 {
-        self.funded & self.market & self.release & self.resolved & (self.no_deploy | (self.checkpoint & self.sol & self.ore))
+        self.funded
+            & self.market
+            & self.release
+            & self.resolved
+            & (self.no_deploy | (self.checkpoint & self.sol & self.ore))
     }
     /// Seats that hold a live ORE position (deployed, not yet fully settled).
     pub fn mining_open(&self) -> u32 {
@@ -90,18 +94,38 @@ pub fn completion(m: &SeatMasks, t: &RoundTotals) -> Result<Completion, Blocker>
 }
 
 /// `M = prizes paid + refunds paid + outstanding market entitlements`.
-pub fn market_identity(received: u64, prizes_paid: u64, refunds_paid: u64, outstanding: u64) -> bool {
-    prizes_paid.checked_add(refunds_paid).and_then(|v| v.checked_add(outstanding)) == Some(received)
+pub fn market_identity(
+    received: u64,
+    prizes_paid: u64,
+    refunds_paid: u64,
+    outstanding: u64,
+) -> bool {
+    prizes_paid
+        .checked_add(refunds_paid)
+        .and_then(|v| v.checked_add(outstanding))
+        == Some(received)
 }
 
 /// `B + setup_cap = unused principal and setup + actual deployment D + actual setup S`.
 pub fn reserve_identity(cap: u64, setup_cap: u64, unused: u64, deployed: u64, setup: u64) -> bool {
-    cap.checked_add(setup_cap) == unused.checked_add(deployed).and_then(|v| v.checked_add(setup))
+    cap.checked_add(setup_cap)
+        == unused
+            .checked_add(deployed)
+            .and_then(|v| v.checked_add(setup))
 }
 
 /// `net wallet SOL = market paid + mining paid − entry − B − setup_cap − fees − rent funded + rent returned`.
 #[allow(clippy::too_many_arguments)]
-pub fn net_wallet_sol(market_paid: u64, mining_paid: u64, entry: u64, cap: u64, setup_cap: u64, fees: u64, rent_funded: u64, rent_returned: u64) -> i128 {
+pub fn net_wallet_sol(
+    market_paid: u64,
+    mining_paid: u64,
+    entry: u64,
+    cap: u64,
+    setup_cap: u64,
+    fees: u64,
+    rent_funded: u64,
+    rent_returned: u64,
+) -> i128 {
     market_paid as i128 + mining_paid as i128 + rent_returned as i128
         - entry as i128
         - cap as i128
@@ -115,7 +139,16 @@ mod tests {
     use super::*;
 
     fn all(f: u32) -> SeatMasks {
-        SeatMasks { funded: f, market: f, release: f, resolved: f, no_deploy: 0, checkpoint: f, sol: f, ore: f }
+        SeatMasks {
+            funded: f,
+            market: f,
+            release: f,
+            resolved: f,
+            no_deploy: 0,
+            checkpoint: f,
+            sol: f,
+            ore: f,
+        }
     }
 
     /// A19: 19 of 20 paid, last token transfer pending → no results.
@@ -124,7 +157,12 @@ mod tests {
         let f = (1 << 20) - 1;
         let mut m = all(f);
         m.ore &= !(1 << 13);
-        let t = RoundTotals { market_terminal: true, outcome_verified: true, any_deployed: true, ..Default::default() };
+        let t = RoundTotals {
+            market_terminal: true,
+            outcome_verified: true,
+            any_deployed: true,
+            ..Default::default()
+        };
         assert_eq!(completion(&m, &t), Err(Blocker::SeatsOutstanding(1 << 13)));
         m.ore |= 1 << 13;
         assert_eq!(completion(&m, &t), Ok(Completion::Normal));
@@ -134,8 +172,18 @@ mod tests {
     #[test]
     fn zero_miners_still_wait_for_outcome() {
         let f = 0b111;
-        let m = SeatMasks { funded: f, market: f, release: f, resolved: f, no_deploy: f, ..Default::default() };
-        let mut t = RoundTotals { market_terminal: true, ..Default::default() };
+        let m = SeatMasks {
+            funded: f,
+            market: f,
+            release: f,
+            resolved: f,
+            no_deploy: f,
+            ..Default::default()
+        };
+        let mut t = RoundTotals {
+            market_terminal: true,
+            ..Default::default()
+        };
         assert_eq!(completion(&m, &t), Err(Blocker::OutcomeUnverified));
         t.outcome_verified = true;
         assert_eq!(completion(&m, &t), Ok(Completion::Normal));
@@ -145,17 +193,36 @@ mod tests {
     #[test]
     fn a22_cancel_paths() {
         let f = 0b11;
-        let m = SeatMasks { funded: f, market: f, release: f, resolved: f, no_deploy: f, ..Default::default() };
-        let t = RoundTotals { market_terminal: true, market_cancelled: true, ..Default::default() };
+        let m = SeatMasks {
+            funded: f,
+            market: f,
+            release: f,
+            resolved: f,
+            no_deploy: f,
+            ..Default::default()
+        };
+        let t = RoundTotals {
+            market_terminal: true,
+            market_cancelled: true,
+            ..Default::default()
+        };
         assert_eq!(completion(&m, &t), Ok(Completion::Cancelled));
-        let t2 = RoundTotals { any_deployed: true, ..t };
+        let t2 = RoundTotals {
+            any_deployed: true,
+            ..t
+        };
         assert_eq!(completion(&m, &t2), Err(Blocker::OutcomeUnverified));
     }
 
     #[test]
     fn liabilities_block() {
         let m = all(1);
-        let t = RoundTotals { market_terminal: true, outcome_verified: true, outstanding_mining: 1, ..Default::default() };
+        let t = RoundTotals {
+            market_terminal: true,
+            outcome_verified: true,
+            outstanding_mining: 1,
+            ..Default::default()
+        };
         assert_eq!(completion(&m, &t), Err(Blocker::LiabilityOutstanding));
     }
 

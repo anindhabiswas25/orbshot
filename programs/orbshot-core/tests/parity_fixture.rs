@@ -12,7 +12,7 @@ use orbshot_core::state::*;
 use orbshot_spec::grant::Grant;
 use orbshot_spec::map::{self, MapInput};
 use orbshot_spec::package::mining_terms;
-use orbshot_spec::pair::{fold_selection, map_caller_seed, select_pair, vrf_caller_seed};
+use orbshot_spec::pair::{fold_selection, map_caller_seed, select_ordered_pair, vrf_caller_seed};
 use orbshot_spec::rules::launch_profile_example;
 use orbshot_spec::HostSha;
 use serde_json::{json, Map, Value};
@@ -54,7 +54,14 @@ fn parity_fixture() {
         session_signer: [0x22; 32],
     };
     let vrf_out = [0x33u8; 32];
-    let mi = MapInput { program_id: &orbshot_core::ID.to_bytes(), cluster: &CLUSTER, orbshot_round: 42, official_round: 509_207, rules_hash: &rules_hash, vrf_output: &vrf_out };
+    let mi = MapInput {
+        program_id: &orbshot_core::ID.to_bytes(),
+        cluster: &CLUSTER,
+        orbshot_round: 42,
+        official_round: 509_207,
+        rules_hash: &rules_hash,
+        vrf_output: &vrf_out,
+    };
     let m = map::map::<HostSha>(&mi).unwrap();
     let ids: Vec<u16> = rules.assets().iter().map(|a| a.asset_id).collect();
 
@@ -98,7 +105,10 @@ fn parity_fixture() {
             json!({"extras": k, "cells": t.cells, "cap": t.cap.to_string(), "unit": t.unit.to_string(), "dust": t.dust.to_string()})
         })
         .collect();
-    let tags: Map<String, Value> = orbshot_core_tag_names().into_iter().map(|(t, n)| (n.to_string(), json!(t))).collect();
+    let tags: Map<String, Value> = orbshot_core_tag_names()
+        .into_iter()
+        .map(|(t, n)| (n.to_string(), json!(t)))
+        .collect();
 
     let out = json!({
         "program_id": orbshot_core::ID.to_string(),
@@ -120,7 +130,7 @@ fn parity_fixture() {
         },
         "map": { "vrf_output_hex": hex(&vrf_out), "seed_hex": hex(&map::seed::<HostSha>(&mi)), "map": m.to_vec(),
                  "mask_10_20_30": map::mask(&m, &[10, 20, 30]) },
-        "pair": { "randomness_hex": hex(&[0x42; 32]), "asset_ids": ids, "selected": select_pair::<HostSha>(&round.to_bytes(), &[0x42; 32], &ids).map(|(a, b)| vec![a, b]) },
+        "pair": { "randomness_hex": hex(&[0x42; 32]), "asset_ids": ids, "selected": select_ordered_pair::<HostSha>(&round.to_bytes(), &[0x42; 32], &ids).map(|(a, b)| vec![a, b]) },
         "seeds": {
             "vrf_caller_seed_hex": hex(&vrf_caller_seed::<HostSha>(&round.to_bytes(), &rules_hash)),
             "fold_hex": hex(&fold_selection::<HostSha>(&[0; 32], 3, &[10, 20], &[30, NO, NO])),
@@ -141,7 +151,11 @@ fn parity_fixture() {
     let path = format!("{}/fixtures/orbshot-core/parity.json", root());
     let text = serde_json::to_string_pretty(&out).unwrap() + "\n";
     if std::env::var("PARITY_CHECK").is_ok() {
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "parity fixture is stale: rerun without PARITY_CHECK");
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            text,
+            "parity fixture is stale: rerun without PARITY_CHECK"
+        );
     } else {
         std::fs::create_dir_all(format!("{}/fixtures/orbshot-core", root())).unwrap();
         std::fs::write(path, text).unwrap();

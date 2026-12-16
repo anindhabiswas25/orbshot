@@ -17,8 +17,8 @@ pub const ED25519_PROGRAM: Address = address!("Ed25519SigVerify11111111111111111
 pub const PYTH_PROGRAM: Address = address!("pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt");
 /// `pyth-lazer-solana-contract` 0.10.0 `STORAGE_ID`.
 pub const PYTH_STORAGE: Address = Address::new_from_array([
-    42, 109, 225, 199, 127, 174, 116, 113, 78, 156, 43, 125, 245, 28, 89, 122, 141, 218, 138, 70, 61, 251, 135, 64, 90,
-    171, 220, 10, 61, 0, 238, 25,
+    42, 109, 225, 199, 127, 174, 116, 113, 78, 156, 43, 125, 245, 28, 89, 122, 141, 218, 138, 70,
+    61, 251, 135, 64, 90, 171, 220, 10, 61, 0, 238, 25,
 ]);
 /// Anchor `sha256("global:verify_message")[..8]`.
 pub const PYTH_VERIFY_DISC: [u8; 8] = [180, 193, 120, 55, 189, 135, 203, 83];
@@ -32,7 +32,9 @@ pub const PYTH_PROP_FEED_UPDATE_TS: u8 = 12;
 
 // ---------------------------------------------------------------- MagicBlock
 pub use ephemeral_rollups_pinocchio::acl::consts::PERMISSION_PROGRAM_ID;
-pub use ephemeral_rollups_pinocchio::consts::{DELEGATION_PROGRAM_ID, MAGIC_ACCOUNT_VAULT_ID, MAGIC_PROGRAM_ID};
+pub use ephemeral_rollups_pinocchio::consts::{
+    DELEGATION_PROGRAM_ID, MAGIC_ACCOUNT_VAULT_ID, MAGIC_PROGRAM_ID,
+};
 pub use ephemeral_rollups_pinocchio::vrf::consts::{DEFAULT_QUEUE as VRF_QUEUE, VRF_PROGRAM_ID};
 /// MagicBlock devnet TEE validator. Shot records are delegated to it only.
 pub const TEE_VALIDATOR: Address = address!("MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo");
@@ -96,6 +98,7 @@ pub const SEED_SHOT: &[u8] = b"shot";
 pub const SEED_EVIDENCE: &[u8] = b"evidence";
 pub const SEED_WALLET_MINER: &[u8] = b"wallet-miner";
 pub const SEED_ORE_AUTH: &[u8] = b"ore-auth";
+pub const SEED_ALLOW: &[u8] = b"allow";
 pub const SEED_VRF_IDENTITY: &[u8] = b"identity";
 pub const SEED_ORE_MINER: &[u8] = b"miner";
 pub const SEED_ORE_AUTOMATION: &[u8] = b"automation";

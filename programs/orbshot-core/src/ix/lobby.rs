@@ -23,7 +23,9 @@ use pinocchio_system::instructions::Transfer;
 /// `rules.admission_min_slots` remaining, and only if that ORE round is newer
 /// than every previous binding (one game per ORE round, never re-bound).
 pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [admission_signer, payer, config, arena, rules, round, vault, board, programdata, _system, ..] = a else {
+    let [admission_signer, payer, config, arena, rules, round, vault, board, programdata, _system, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(admission_signer)?;
@@ -64,9 +66,23 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let (vk, vb) = find(&[SEED_VAULT, rk.as_ref()], &ID);
     is(vault, &vk)?;
     let rbb = [rb];
-    create::<Round>(payer, round, &[Seed::from(SEED_ROUND), Seed::from(&idb), Seed::from(&rbb)], rb)?;
+    create::<Round>(
+        payer,
+        round,
+        &[Seed::from(SEED_ROUND), Seed::from(&idb), Seed::from(&rbb)],
+        rb,
+    )?;
     let vbb = [vb];
-    create::<Vault>(payer, vault, &[Seed::from(SEED_VAULT), Seed::from(rk.as_ref()), Seed::from(&vbb)], vb)?;
+    create::<Vault>(
+        payer,
+        vault,
+        &[
+            Seed::from(SEED_VAULT),
+            Seed::from(rk.as_ref()),
+            Seed::from(&vbb),
+        ],
+        vb,
+    )?;
 
     let r: &mut Round = load_mut(round)?;
     r.vault_bump = vb;
@@ -75,7 +91,12 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     r.official_round.set(b.round_id);
     r.rules_hash = c.active_rules;
     r.created_slot.set(clock.slot);
-    r.offer_deadline.set(clock.unix_timestamp.checked_add(rv.offer_s as i64).ok_or(E::Overflow)?);
+    r.offer_deadline.set(
+        clock
+            .unix_timestamp
+            .checked_add(rv.offer_s as i64)
+            .ok_or(E::Overflow)?,
+    );
     r.winning_square = u8::MAX;
     r.rent_payer = key(payer);
     let v: &mut Vault = load_mut(vault)?;
@@ -86,12 +107,20 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     ar.has_active = 1;
     ar.active_round.set(id);
     ar.binding_high_water.set(b.round_id);
-    emit(ev::ROUND_CREATED, &[&idb, &b.round_id.to_le_bytes(), &c.active_rules, &r.offer_deadline.0]);
+    emit(
+        ev::ROUND_CREATED,
+        &[
+            &idb,
+            &b.round_id.to_le_bytes(),
+            &c.active_rules,
+            &r.offer_deadline.0,
+        ],
+    );
     Ok(())
 }
 
 /// `[wallet (s,w), config, round (w), vault (w), entry (w), rules, instructions_sysvar,
-///   system, wallet_miner (w), ore_auth (w), ore_miner, ore_programdata]`
+///   system, wallet_miner (w), ore_auth (w), ore_miner, ore_programdata, allow]`
 /// args: seat u8, extras u8, nonce u64, expires_at i64, max_debit u64,
 ///       session_signer[32], ed25519_ix u16.
 ///
@@ -101,13 +130,23 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// chain-read setup to the wallet's ORE authority. The total wallet debit is
 /// checked against the grant's `max_debit`.
 pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [wallet, config, round, vault, entry, rules, ix_sysvar, _system, wallet_miner, ore_auth, ore_miner, programdata, ..] = a else {
+    let [wallet, config, round, vault, entry, rules, ix_sysvar, _system, wallet_miner, ore_auth, ore_miner, programdata, allow, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(wallet)?;
     writable(wallet)?;
     let mut x = Args::new(d);
-    let (seat, extras, nonce, expires_at, max_debit, session, ed_ix) = (x.u8()?, x.u8()?, x.u64()?, x.i64()?, x.u64()?, x.take::<32>()?, x.u16()?);
+    let (seat, extras, nonce, expires_at, max_debit, session, ed_ix) = (
+        x.u8()?,
+        x.u8()?,
+        x.u64()?,
+        x.i64()?,
+        x.u64()?,
+        x.take::<32>()?,
+        x.u16()?,
+    );
     x.end()?;
 
     let c: &mut Config = load(config)?;
@@ -135,6 +174,16 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let v: &mut Vault = load(vault)?;
     if v.round != key(round) {
         return Err(E::InvalidAccount.into());
+    }
+    // On-chain allowlist: a direct join that skips the service still needs it.
+    let (alk, _) = find(&[SEED_ALLOW, &key(wallet)], &ID);
+    is(allow, &alk)?;
+    if allow.data_len() == 0 {
+        return Err(E::NotAllowlisted.into()); // never listed
+    }
+    let al: &mut Allow = load(allow)?;
+    if al.allowed != 1 || al.wallet != key(wallet) {
+        return Err(E::NotAllowlisted.into());
     }
 
     // Wallet-bound grant: cluster, program, arena, round, binding, wallet,
@@ -166,8 +215,23 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     is(entry, &ek)?;
     let before = wallet.lamports();
     let ebb = [eb];
-    create::<Entry>(wallet, entry, &[Seed::from(SEED_ENTRY), Seed::from(&rk), Seed::from(&wk), Seed::from(&ebb)], eb)?;
-    Transfer { from: wallet, to: vault, lamports: rv.entry_lamports }.invoke()?;
+    create::<Entry>(
+        wallet,
+        entry,
+        &[
+            Seed::from(SEED_ENTRY),
+            Seed::from(&rk),
+            Seed::from(&wk),
+            Seed::from(&ebb),
+        ],
+        eb,
+    )?;
+    Transfer {
+        from: wallet,
+        to: vault,
+        lamports: rv.entry_lamports,
+    }
+    .invoke()?;
 
     let (ak, abump) = find(&[SEED_ORE_AUTH, &wk], &ID);
     let mut setup = 0u64;
@@ -187,7 +251,16 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         is(wallet_miner, &wmk)?;
         if wallet_miner.data_len() == 0 {
             let wbb = [wmb];
-            create::<WalletMiner>(wallet, wallet_miner, &[Seed::from(SEED_WALLET_MINER), Seed::from(&wk), Seed::from(&wbb)], wmb)?;
+            create::<WalletMiner>(
+                wallet,
+                wallet_miner,
+                &[
+                    Seed::from(SEED_WALLET_MINER),
+                    Seed::from(&wk),
+                    Seed::from(&wbb),
+                ],
+                wmb,
+            )?;
             let wm: &mut WalletMiner = load_mut(wallet_miner)?;
             wm.auth_bump = abump;
             wm.wallet = wk;
@@ -204,12 +277,24 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         pre = ore_auth.lamports();
         let floor_need = rent_min(0)?;
         floor = floor_need.saturating_sub(pre);
-        setup = setup_cost(m.exists, m.checkpoint_fee, pre, rent_min(MINER_LEN)?, ORE_CHECKPOINT_FEE, 0) + floor;
+        setup = setup_cost(
+            m.exists,
+            m.checkpoint_fee,
+            pre,
+            rent_min(MINER_LEN)?,
+            ORE_CHECKPOINT_FEE,
+            0,
+        ) + floor;
         if setup > rv.setup_cap_max {
             return Err(E::SetupCapExceeded.into());
         }
         let fund = terms.cap.checked_add(setup).ok_or(E::Overflow)?;
-        Transfer { from: wallet, to: ore_auth, lamports: fund }.invoke()?;
+        Transfer {
+            from: wallet,
+            to: ore_auth,
+            lamports: fund,
+        }
+        .invoke()?;
         wm.open = 1;
         wm.open_round.set(r.round_id.get());
         wm.rounds.set(wm.rounds.get() + 1);
@@ -239,30 +324,45 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     e.setup_cap.set(setup);
     e.floor.set(floor);
     e.pre_balance.set(pre);
-    e.mining_state = if extras > 0 { mstate::RESERVED } else { mstate::DISABLED };
+    e.mining_state = if extras > 0 {
+        mstate::RESERVED
+    } else {
+        mstate::DISABLED
+    };
 
     let sb = bit(seat);
     r.roster[seat as usize] = wk;
     r.entry_count += 1;
     r.m.funded.set(r.m.funded.get() | sb);
-    r.gross_deposits.set(r.gross_deposits.get().checked_add(rv.entry_lamports).ok_or(E::Overflow)?);
+    r.gross_deposits.set(
+        r.gross_deposits
+            .get()
+            .checked_add(rv.entry_lamports)
+            .ok_or(E::Overflow)?,
+    );
     if extras > 0 {
         r.m.mining.set(r.m.mining.get() | sb);
-        r.mining_reserved.set(r.mining_reserved.get() + terms.cap + setup);
+        r.mining_reserved
+            .set(r.mining_reserved.get() + terms.cap + setup);
     } else {
         // Proven no-deploy at join: nothing was reserved.
         r.m.release.set(r.m.release.get() | sb);
         r.m.resolved.set(r.m.resolved.get() | sb);
         r.m.no_deploy.set(r.m.no_deploy.get() | sb);
     }
-    emit(ev::ENTRY_CONFIRMED, &[&r.round_id.0, &[seat, extras], &wk, &debited.to_le_bytes()]);
+    emit(
+        ev::ENTRY_CONFIRMED,
+        &[&r.round_id.0, &[seat, extras], &wk, &debited.to_le_bytes()],
+    );
     Ok(())
 }
 
 /// `[config, round (w), rules]` Permissionless. Freezes the roster when the
 /// lobby is full or the offer window has ended; cancels below the minimum.
 pub fn seal_lobby(a: &mut [AccountView]) -> ProgramResult {
-    let [_config, round, rules, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [_config, round, rules, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     let rv = rules_for(rules, &r.rules_hash)?;
     if r.status != status::OPEN {
@@ -278,7 +378,8 @@ pub fn seal_lobby(a: &mut [AccountView]) -> ProgramResult {
         return Ok(());
     }
     r.status = status::PREPARING;
-    r.prep_deadline.set(t.checked_add(rv.prep_timeout_s as i64).ok_or(E::Overflow)?);
+    r.prep_deadline
+        .set(t.checked_add(rv.prep_timeout_s as i64).ok_or(E::Overflow)?);
     emit(ev::LOBBY_SEALED, &[&r.round_id.0, &[r.entry_count]]);
     Ok(())
 }
@@ -286,7 +387,9 @@ pub fn seal_lobby(a: &mut [AccountView]) -> ProgramResult {
 /// `[round (w)]` Permissionless all-refund cancel once a deadline is missed.
 /// At exactly the settlement deadline the timeout wins over finalize.
 pub fn cancel_timeout(a: &mut [AccountView]) -> ProgramResult {
-    let [round, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     let t = now()?.unix_timestamp;
     let ready = r.has(rflag::READY);
@@ -295,7 +398,9 @@ pub fn cancel_timeout(a: &mut [AccountView]) -> ProgramResult {
         status::OPEN if t >= r.offer_deadline.get() => E::InsufficientPlayers,
         status::PREPARING if t >= r.prep_deadline.get() => E::PrepExpired,
         status::SCHEDULED | status::SETTLING if !ready && t >= r.t0.get() => E::NotReady,
-        status::SCHEDULED | status::SETTLING if t >= r.settle_deadline.get() => E::SettlementExpired,
+        status::SCHEDULED | status::SETTLING if t >= r.settle_deadline.get() => {
+            E::SettlementExpired
+        }
         _ => return Err(E::WrongPhase.into()),
     };
     if r.sealed_at.get() == 0 {
@@ -307,7 +412,11 @@ pub fn cancel_timeout(a: &mut [AccountView]) -> ProgramResult {
 
 /// PDA signer seeds for a wallet's ORE authority.
 pub fn auth_signer<'a>(wallet: &'a [u8; 32], bump: &'a [u8; 1]) -> [Seed<'a>; 3] {
-    [Seed::from(SEED_ORE_AUTH), Seed::from(wallet), Seed::from(bump)]
+    [
+        Seed::from(SEED_ORE_AUTH),
+        Seed::from(wallet),
+        Seed::from(bump),
+    ]
 }
 
 pub fn _signer_of<'a>(seeds: &'a [Seed<'a>; 3]) -> Signer<'a, 'a> {

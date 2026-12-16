@@ -45,13 +45,30 @@ pub fn request_mapping(a: &mut [AccountView]) -> ProgramResult {
     }
     r.flags |= rflag::MAP_REQUESTED;
     let seed = map_caller_seed::<SolSha>(&key(round), r.official_round.get(), &r.selection_commit);
-    let metas = [InstructionAccount::writable(round.address()), InstructionAccount::readonly(config.address())];
-    vrf::request(&vrf::Request { payer, queue, identity, vrf: vrf_program, slot_hashes, system }, seed, crate::tag::CONSUME_MAPPING, &metas)
+    let metas = [
+        InstructionAccount::writable(round.address()),
+        InstructionAccount::readonly(config.address()),
+    ];
+    vrf::request(
+        &vrf::Request {
+            payer,
+            queue,
+            identity,
+            vrf: vrf_program,
+            slot_hashes,
+            system,
+        },
+        seed,
+        crate::tag::CONSUME_MAPPING,
+        &metas,
+    )
 }
 
 /// `[vrf_identity (s), round (w), config]` data: vrf_output[32]. No-op when unexpected.
 pub fn consume_mapping(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [identity, round, config, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [identity, round, config, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     vrf::check_callback(identity)?;
     let out: [u8; 32] = Args::new(d).take()?;
     let c: &mut Config = load(config)?;
@@ -74,20 +91,34 @@ pub fn consume_mapping(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     r.map = m;
     r.map_seed = seed;
     r.flags |= rflag::MAPPED;
-    emit(ev::MAPPING_PUBLISHED, &[&r.round_id.0, &r.official_round.0, &seed, &r.map]);
+    emit(
+        ev::MAPPING_PUBLISHED,
+        &[&r.round_id.0, &r.official_round.0, &seed, &r.map],
+    );
     Ok(())
 }
 
 /// Deployment decision for one seat. `Ok(None)` = deployable now with this
 /// mask; `Ok(Some(reason))` = terminal skip; `Err` = not decidable yet.
-fn decide(r: &Round, e: &Entry, c: &Config, board: &ore::Board, slot: u64, guard: u64, pin_ok: bool) -> Result<(u8, u32), E> {
+fn decide(
+    r: &Round,
+    e: &Entry,
+    c: &Config,
+    board: &ore::Board,
+    slot: u64,
+    guard: u64,
+    pin_ok: bool,
+) -> Result<(u8, u32), E> {
     if r.status == status::CANCELLED {
         return Ok((skip::MARKET_CANCELLED, 0));
     }
     if r.status != status::FINALIZED {
         return Err(E::WrongPhase);
     }
-    let sel = Selection { market: e.market, extras: e.extra_cells };
+    let sel = Selection {
+        market: e.market,
+        extras: e.extra_cells,
+    };
     if sel.market_count() == 0 {
         return Ok((skip::NO_VALID_SHOT, 0));
     }
@@ -115,7 +146,12 @@ fn decide(r: &Round, e: &Entry, c: &Config, board: &ore::Board, slot: u64, guard
     Ok((skip::NONE, mask))
 }
 
-fn mining_entry<'a>(round: &AccountView, entry: &'a AccountView, wallet: &AccountView, ore_auth: &AccountView) -> R<&'a mut Entry> {
+fn mining_entry<'a>(
+    round: &AccountView,
+    entry: &'a AccountView,
+    wallet: &AccountView,
+    ore_auth: &AccountView,
+) -> R<&'a mut Entry> {
     let e = entry_of(entry, round)?;
     if e.wallet != key(wallet) {
         return Err(E::InvalidAccount.into());
@@ -132,13 +168,28 @@ fn wallet_miner_of<'a>(wm: &'a AccountView, wallet: &[u8; 32]) -> R<&'a mut Wall
     Ok(w)
 }
 
-fn sys_transfer(from_auth: &AccountView, to: &AccountView, lamports: u64, wallet: &[u8; 32], bump: u8) -> ProgramResult {
+fn sys_transfer(
+    from_auth: &AccountView,
+    to: &AccountView,
+    lamports: u64,
+    wallet: &[u8; 32],
+    bump: u8,
+) -> ProgramResult {
     if lamports == 0 {
         return Ok(());
     }
     let b = [bump];
-    let seeds = [Seed::from(SEED_ORE_AUTH), Seed::from(wallet), Seed::from(&b)];
-    Transfer { from: from_auth, to, lamports }.invoke_signed(&[Signer::from(&seeds)])
+    let seeds = [
+        Seed::from(SEED_ORE_AUTH),
+        Seed::from(wallet),
+        Seed::from(&b),
+    ];
+    Transfer {
+        from: from_auth,
+        to,
+        lamports,
+    }
+    .invoke_signed(&[Signer::from(&seeds)])
 }
 
 /// `[payer (s), config, rules, round (w), entry (w), wallet (w), wallet_miner (w),
@@ -149,7 +200,9 @@ fn sys_transfer(from_auth: &AccountView, to: &AccountView, lamports: u64, wallet
 /// final cells, measures the actual position and setup from chain state,
 /// and returns the unused reserve to the wallet in the same instruction.
 pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
-    let [payer, config, rules, round, entry, wallet, wallet_miner, ore_auth, automation, board, ore_config, miner, ore_round, treasury, system, ore_program, var, entropy, programdata, ..] = a else {
+    let [payer, config, rules, round, entry, wallet, wallet_miner, ore_auth, automation, board, ore_config, miner, ore_round, treasury, system, ore_program, var, entropy, programdata, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(payer)?;
@@ -171,9 +224,25 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
     let before = ore::miner(miner, ore_auth.address())?;
     let auth_before = ore_auth.lamports();
     let ab = [e.auth_bump];
-    let seeds = [Seed::from(SEED_ORE_AUTH), Seed::from(&e.wallet), Seed::from(&ab)];
+    let seeds = [
+        Seed::from(SEED_ORE_AUTH),
+        Seed::from(&e.wallet),
+        Seed::from(&ab),
+    ];
     ore::deploy(
-        &ore::DeployAccounts { authority: ore_auth, automation, board, config: ore_config, miner, round: ore_round, treasury, system, ore: ore_program, var, entropy },
+        &ore::DeployAccounts {
+            authority: ore_auth,
+            automation,
+            board,
+            config: ore_config,
+            miner,
+            round: ore_round,
+            treasury,
+            system,
+            ore: ore_program,
+            var,
+            entropy,
+        },
         e.unit.get(),
         mask,
         &[Signer::from(&seeds)],
@@ -184,7 +253,11 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
     }
     // Actual position from the miner's per-tile delta (a fresh round resets
     // the per-tile amounts, so the baseline is zero unless this round).
-    let base = if before.exists && before.round_id == official { before.sol } else { [0; 25] };
+    let base = if before.exists && before.round_id == official {
+        before.sol
+    } else {
+        [0; 25]
+    };
     let (mut deployed, mut exec) = (0u64, 0u32);
     for (i, (a1, b0)) in after.sol.iter().zip(base.iter()).enumerate() {
         let dlt = a1.checked_sub(*b0).ok_or(E::OreMismatch)?;
@@ -196,7 +269,9 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
     if exec & !mask != 0 {
         return Err(E::OreMismatch.into());
     }
-    let spent = auth_before.checked_sub(ore_auth.lamports()).ok_or(E::OreMismatch)?;
+    let spent = auth_before
+        .checked_sub(ore_auth.lamports())
+        .ok_or(E::OreMismatch)?;
     let setup = spent.checked_sub(deployed).ok_or(E::OreMismatch)?;
     let floor = e.floor.get();
     if deployed > e.cap.get() || setup > e.setup_cap.get() - floor {
@@ -219,9 +294,22 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
     r.mining_released.set(r.mining_released.get() + unused);
     let wm = wallet_miner_of(wallet_miner, &wk)?;
     wm.total_deployed.set(wm.total_deployed.get() + deployed);
-    emit(ev::MINING_DEPLOYED, &[&r.round_id.0, &[e.seat], &mask.to_le_bytes(), &exec.to_le_bytes(), &deployed.to_le_bytes(), &setup.to_le_bytes()]);
+    emit(
+        ev::MINING_DEPLOYED,
+        &[
+            &r.round_id.0,
+            &[e.seat],
+            &mask.to_le_bytes(),
+            &exec.to_le_bytes(),
+            &deployed.to_le_bytes(),
+            &setup.to_le_bytes(),
+        ],
+    );
     if unused > 0 {
-        emit(ev::RESERVE_RELEASED, &[&r.round_id.0, &[e.seat], &unused.to_le_bytes()]);
+        emit(
+            ev::RESERVE_RELEASED,
+            &[&r.round_id.0, &[e.seat], &unused.to_le_bytes()],
+        );
     }
     Ok(())
 }
@@ -231,7 +319,9 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
 /// immutable reason and returns the whole authority balance (principal,
 /// setup reserve, floor) to the wallet. Refused while the seat can deploy.
 pub fn release_unused(a: &mut [AccountView]) -> ProgramResult {
-    let [config, rules, round, entry, wallet, wallet_miner, ore_auth, board, programdata, system, ..] = a else {
+    let [config, rules, round, entry, wallet, wallet_miner, ore_auth, board, programdata, system, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     let c: &mut Config = load(config)?;
@@ -265,7 +355,10 @@ pub fn release_unused(a: &mut [AccountView]) -> ProgramResult {
     r.mining_released.set(r.mining_released.get() + reserved);
     let wm = wallet_miner_of(wallet_miner, &wk)?;
     wm.open = 0;
-    emit(ev::MINING_SKIPPED, &[&r.round_id.0, &[e.seat, reason], &total.to_le_bytes()]);
+    emit(
+        ev::MINING_SKIPPED,
+        &[&r.round_id.0, &[e.seat, reason], &total.to_le_bytes()],
+    );
     Ok(())
 }
 
@@ -274,7 +367,9 @@ pub fn release_unused(a: &mut [AccountView]) -> ProgramResult {
 /// Permissionless official checkpoint of the bound round (skipped when
 /// someone already checkpointed directly on ORE); verified from the miner.
 pub fn checkpoint(a: &mut [AccountView]) -> ProgramResult {
-    let [payer, round, entry, ore_auth, automation, board, miner, ore_round, treasury, system, ore_program, ..] = a else {
+    let [payer, round, entry, ore_auth, automation, board, miner, ore_round, treasury, system, ore_program, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(payer)?;
@@ -296,7 +391,9 @@ pub fn checkpoint(a: &mut [AccountView]) -> ProgramResult {
     }
     if m.checkpoint_id != official {
         ore::ore_round(ore_round, official)?;
-        ore::checkpoint(payer, ore_auth, automation, board, miner, ore_round, treasury, system)?;
+        ore::checkpoint(
+            payer, ore_auth, automation, board, miner, ore_round, treasury, system,
+        )?;
     }
     let m = ore::miner(miner, ore_auth.address())?;
     if m.checkpoint_id != official {
@@ -307,7 +404,10 @@ pub fn checkpoint(a: &mut [AccountView]) -> ProgramResult {
     e.ore_gross.set(m.ore_refined + m.ore_unrefined);
     e.mining_state = mstate::CHECKPOINTED;
     r.m.checkpoint.set(r.m.checkpoint.get() | bit(e.seat));
-    emit(ev::MINING_CHECKPOINTED, &[&r.round_id.0, &[e.seat], &slot.to_le_bytes()]);
+    emit(
+        ev::MINING_CHECKPOINTED,
+        &[&r.round_id.0, &[e.seat], &slot.to_le_bytes()],
+    );
     Ok(())
 }
 
@@ -324,7 +424,8 @@ fn maybe_settled(r: &mut Round, e: &mut Entry, wm: &mut WalletMiner) {
 /// official ClaimSOL into the authority, then the whole authority balance
 /// (winnings, returned SOL, floor, any donation) to the wallet.
 pub fn settle_mining_sol(a: &mut [AccountView]) -> ProgramResult {
-    let [round, entry, wallet, wallet_miner, ore_auth, board, miner, system, ore_program, ..] = a else {
+    let [round, entry, wallet, wallet_miner, ore_auth, board, miner, system, ore_program, ..] = a
+    else {
         return Err(E::InvalidAccount.into());
     };
     let r: &mut Round = load_mut(round)?;
@@ -338,16 +439,27 @@ pub fn settle_mining_sol(a: &mut [AccountView]) -> ProgramResult {
     let (wk, bump) = (e.wallet, e.auth_bump);
     let ab = [bump];
     let seeds = [Seed::from(SEED_ORE_AUTH), Seed::from(&wk), Seed::from(&ab)];
-    ore::claim_sol(ore_auth, board, miner, system, ore_program, &[Signer::from(&seeds)])?;
+    ore::claim_sol(
+        ore_auth,
+        board,
+        miner,
+        system,
+        ore_program,
+        &[Signer::from(&seeds)],
+    )?;
     let total = ore_auth.lamports();
     sys_transfer(ore_auth, wallet, total, &wk, bump)?;
     e.sol_paid.set(total);
     r.m.sol.set(r.m.sol.get() | sb);
-    r.mining_released.set(r.mining_released.get() + e.floor.get());
+    r.mining_released
+        .set(r.mining_released.get() + e.floor.get());
     r.mining_sol_paid.set(r.mining_sol_paid.get() + total);
     let wm = wallet_miner_of(wallet_miner, &wk)?;
     wm.total_sol_paid.set(wm.total_sol_paid.get() + total);
-    emit(ev::MINING_SOL_PAID, &[&r.round_id.0, &[e.seat], &total.to_le_bytes()]);
+    emit(
+        ev::MINING_SOL_PAID,
+        &[&r.round_id.0, &[e.seat], &total.to_le_bytes()],
+    );
     maybe_settled(r, e, wm);
     Ok(())
 }
@@ -361,7 +473,9 @@ pub fn settle_mining_sol(a: &mut [AccountView]) -> ProgramResult {
 /// and the wallet ATA rent if missing; it is refunded on close (the ATA rent
 /// is the approved cranker cost).
 pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
-    let [payer, round, entry, wallet, wallet_miner, ore_auth, board, miner, mint, auth_ata, treasury, treasury_ata, system, token_prog, ata_program, ore_program, wallet_ata, ..] = a else {
+    let [payer, round, entry, wallet, wallet_miner, ore_auth, board, miner, mint, auth_ata, treasury, treasury_ata, system, token_prog, ata_program, ore_program, wallet_ata, ..] =
+        a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(payer)?;
@@ -378,15 +492,40 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
         is(mint, &ORE_MINT)?;
         is(auth_ata, &token::ata(ore_auth.address(), &ORE_MINT))?;
         is(wallet_ata, &token::ata(wallet.address(), &ORE_MINT))?;
-        token::create_ata_idempotent(payer, wallet_ata, wallet, mint, system, token_prog, ata_program)?;
+        token::create_ata_idempotent(
+            payer,
+            wallet_ata,
+            wallet,
+            mint,
+            system,
+            token_prog,
+            ata_program,
+        )?;
         if auth_ata.data_len() == 0 {
-            Transfer { from: payer, to: ore_auth, lamports: rent_min(TOKEN_ACCOUNT_LEN)? }.invoke()?;
+            Transfer {
+                from: payer,
+                to: ore_auth,
+                lamports: rent_min(TOKEN_ACCOUNT_LEN)?,
+            }
+            .invoke()?;
         }
         let ab = [bump];
         let seeds = [Seed::from(SEED_ORE_AUTH), Seed::from(&wk), Seed::from(&ab)];
         let signer = [Signer::from(&seeds)];
         ore::claim_ore(
-            &ore::ClaimOreAccounts { authority: ore_auth, board, miner, mint, recipient: auth_ata, treasury, treasury_ata, system, token: token_prog, ata_program, ore: ore_program },
+            &ore::ClaimOreAccounts {
+                authority: ore_auth,
+                board,
+                miner,
+                mint,
+                recipient: auth_ata,
+                treasury,
+                treasury_ata,
+                system,
+                token: token_prog,
+                ata_program,
+                ore: ore_program,
+            },
             &signer,
         )?;
         paid = token::amount(auth_ata, &ORE_MINT, ore_auth.address())?;
@@ -398,7 +537,10 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
     r.ore_paid.set(r.ore_paid.get() + paid);
     let wm = wallet_miner_of(wallet_miner, &wk)?;
     wm.total_ore_paid.set(wm.total_ore_paid.get() + paid);
-    emit(ev::ORE_PAID, &[&r.round_id.0, &[e.seat], &paid.to_le_bytes()]);
+    emit(
+        ev::ORE_PAID,
+        &[&r.round_id.0, &[e.seat], &paid.to_le_bytes()],
+    );
     maybe_settled(r, e, wm);
     Ok(())
 }
@@ -406,7 +548,9 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
 /// `[round (w), board, ore_round]` Permissionless once the bound official
 /// round has ended: records its entropy and winning square (rng % 25).
 pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
-    let [round, board, ore_round, ..] = a else { return Err(E::InvalidAccount.into()) };
+    let [round, board, ore_round, ..] = a else {
+        return Err(E::InvalidAccount.into());
+    };
     let r: &mut Round = load_mut(round)?;
     if r.has(rflag::OUTCOME) {
         return Err(E::AlreadySettled.into());
@@ -426,6 +570,14 @@ pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
     r.ore_entropy = o.entropy;
     r.ore_winner = o.winner;
     r.flags |= rflag::OUTCOME;
-    emit(ev::ORE_RESET, &[&r.round_id.0, &r.official_round.0, &[r.winning_square], &o.entropy]);
+    emit(
+        ev::ORE_RESET,
+        &[
+            &r.round_id.0,
+            &r.official_round.0,
+            &[r.winning_square],
+            &o.entropy,
+        ],
+    );
     Ok(())
 }

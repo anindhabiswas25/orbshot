@@ -11,7 +11,8 @@ use pinocchio::cpi::{invoke_signed, Seed, Signer};
 use pinocchio::instruction::{InstructionAccount, InstructionView};
 use pinocchio::{AccountView, Address, ProgramResult};
 
-pub const VRF_IDENTITY: Address = Address::new_from_array(er::vrf::pda::scoped_vrf_identity_const(&ID).0);
+pub const VRF_IDENTITY: Address =
+    Address::new_from_array(er::vrf::pda::scoped_vrf_identity_const(&ID).0);
 pub const PROGRAM_IDENTITY: ([u8; 32], u8) = er::vrf::pda::program_identity_pda_const(&ID);
 
 pub struct Request<'a> {
@@ -23,7 +24,12 @@ pub struct Request<'a> {
     pub system: &'a AccountView,
 }
 
-pub fn request(r: &Request, caller_seed: [u8; 32], callback_tag: u8, callback_accounts: &[InstructionAccount]) -> ProgramResult {
+pub fn request(
+    r: &Request,
+    caller_seed: [u8; 32],
+    callback_tag: u8,
+    callback_accounts: &[InstructionAccount],
+) -> ProgramResult {
     is(r.vrf, &VRF_PROGRAM_ID)?;
     is(r.queue, &VRF_QUEUE)?;
     is(r.slot_hashes, &SLOT_HASHES_SYSVAR)?;
@@ -47,22 +53,36 @@ pub fn request(r: &Request, caller_seed: [u8; 32], callback_tag: u8, callback_ac
         InstructionAccount::readonly(r.system.address()),
         InstructionAccount::readonly(r.slot_hashes.address()),
     ];
-    let ix = InstructionView { program_id: r.vrf.address(), accounts: &metas, data: &buf[..len] };
+    let ix = InstructionView {
+        program_id: r.vrf.address(),
+        accounts: &metas,
+        data: &buf[..len],
+    };
     let b = [id_bump];
     let seeds = [Seed::from(SEED_VRF_IDENTITY), Seed::from(&b)];
-    invoke_signed(&ix, &[r.payer, r.identity, r.queue, r.system, r.slot_hashes], &[Signer::from(&seeds)])
+    invoke_signed(
+        &ix,
+        &[r.payer, r.identity, r.queue, r.system, r.slot_hashes],
+        &[Signer::from(&seeds)],
+    )
 }
 
 /// Largest request this program makes: 8 callback accounts.
 pub const REQUEST_MAX: usize = 8 + 32 + 32 + 4 + 1 + 4 + 8 * 34 + 4;
 
 /// Serialize a scoped `RequestRandomness` (no callback args). Errors, never panics.
-pub fn encode_request(buf: &mut [u8], caller_seed: &[u8; 32], callback_tag: u8, metas: &[InstructionAccount]) -> R<usize> {
+pub fn encode_request(
+    buf: &mut [u8],
+    caller_seed: &[u8; 32],
+    callback_tag: u8,
+    metas: &[InstructionAccount],
+) -> R<usize> {
     let need = 8 + 32 + 32 + 4 + 1 + 4 + metas.len() * 34 + 4;
     if buf.len() < need {
         return Err(E::InvalidVrfCallback.into());
     }
-    buf[..8].copy_from_slice(&er::vrf::consts::REQUEST_SCOPED_RANDOMNESS_DISCRIMINATOR.to_le_bytes());
+    buf[..8]
+        .copy_from_slice(&er::vrf::consts::REQUEST_SCOPED_RANDOMNESS_DISCRIMINATOR.to_le_bytes());
     buf[8..40].copy_from_slice(caller_seed);
     buf[40..72].copy_from_slice(ID.as_array());
     buf[72..76].copy_from_slice(&1u32.to_le_bytes());

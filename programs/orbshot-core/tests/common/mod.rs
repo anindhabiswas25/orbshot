@@ -22,7 +22,9 @@ use pyth_lazer_solana_contract::protocol::{
     time::TimestampUs,
     ChannelId, Price, PriceFeedId,
 };
-use pyth_lazer_solana_contract::{ed25519_program_args, Ed25519SignatureOffsets, Storage, TrustedSignerInfo};
+use pyth_lazer_solana_contract::{
+    ed25519_program_args, Ed25519SignatureOffsets, Storage, TrustedSignerInfo,
+};
 use serde_json::Value;
 use solana_account::Account;
 use solana_clock::Clock;
@@ -35,17 +37,23 @@ use solana_transaction::{Transaction, TransactionError};
 
 pub const ORE: Pubkey = solana_pubkey::pubkey!("oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv");
 pub const ENTROPY: Pubkey = solana_pubkey::pubkey!("3jSkUuYBoJzQPMEzTvkDFXCZUBksPamrVhrnHR9igu2X");
-pub const ORE_MINT_PROGRAM: Pubkey = solana_pubkey::pubkey!("mintzxW6Kckmeyh1h6Zfdj9QcYgCzhPSGiC8ChZ6fCx");
+pub const ORE_MINT_PROGRAM: Pubkey =
+    solana_pubkey::pubkey!("mintzxW6Kckmeyh1h6Zfdj9QcYgCzhPSGiC8ChZ6fCx");
 pub const BOARD: Pubkey = solana_pubkey::pubkey!("BrcSxdp1nXFzou1YyDnQJcPNBNHgoypZmTsyKBSLLXzi");
-pub const ORE_CONFIG: Pubkey = solana_pubkey::pubkey!("9c9X7aDRAF41faiDs94ELjT19UrGnn72wBW9hPsS4Awy");
+pub const ORE_CONFIG: Pubkey =
+    solana_pubkey::pubkey!("9c9X7aDRAF41faiDs94ELjT19UrGnn72wBW9hPsS4Awy");
 pub const TREASURY: Pubkey = solana_pubkey::pubkey!("45db2FSR4mcXdSVVZbKbwojU6uYDpMyhpEi7cC8nHaWG");
-pub const TREASURY_ATA: Pubkey = solana_pubkey::pubkey!("GwZS8yBuPPkPgY4uh7eEhHN5EEdpkf7EBZ1za6nuP3wF");
+pub const TREASURY_ATA: Pubkey =
+    solana_pubkey::pubkey!("GwZS8yBuPPkPgY4uh7eEhHN5EEdpkf7EBZ1za6nuP3wF");
 pub const MINT: Pubkey = solana_pubkey::pubkey!("oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp");
-pub const MINT_AUTHORITY: Pubkey = solana_pubkey::pubkey!("BiN8KJqtGanTmHzgTyJA3ALwLaqygt5KzRydH7gX5rf4");
+pub const MINT_AUTHORITY: Pubkey =
+    solana_pubkey::pubkey!("BiN8KJqtGanTmHzgTyJA3ALwLaqygt5KzRydH7gX5rf4");
 pub const VAR: Pubkey = solana_pubkey::pubkey!("BWCaDY96Xe4WkFq1M7UiCCRcChsJ3p51L5KrGzhxgm2E");
-pub const FEE_COLLECTOR: Pubkey = solana_pubkey::pubkey!("DyB4Kv6V613gp2LWQTq1dwDYHGKuUEoDHnCouGUtxFiX");
+pub const FEE_COLLECTOR: Pubkey =
+    solana_pubkey::pubkey!("DyB4Kv6V613gp2LWQTq1dwDYHGKuUEoDHnCouGUtxFiX");
 pub const TOKEN: Pubkey = solana_pubkey::pubkey!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-pub const ATA_PROGRAM: Pubkey = solana_pubkey::pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+pub const ATA_PROGRAM: Pubkey =
+    solana_pubkey::pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 pub const SYSTEM: Pubkey = solana_pubkey::pubkey!("11111111111111111111111111111111");
 pub const LOADER: Pubkey = solana_pubkey::pubkey!("BPFLoaderUpgradeab1e11111111111111111111111");
 pub const PYTH: Pubkey = solana_pubkey::pubkey!("pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt");
@@ -54,10 +62,12 @@ pub const SLOT_HASHES: Pubkey = solana_sdk_ids::sysvar::slot_hashes::ID;
 pub const ED25519: Pubkey = solana_sdk_ids::ed25519_program::ID;
 pub const DLP: Pubkey = solana_pubkey::pubkey!("DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh");
 pub const MAGIC: Pubkey = solana_pubkey::pubkey!("Magic11111111111111111111111111111111111111");
-pub const MAGIC_CONTEXT: Pubkey = solana_pubkey::pubkey!("MagicContext1111111111111111111111111111111");
+pub const MAGIC_CONTEXT: Pubkey =
+    solana_pubkey::pubkey!("MagicContext1111111111111111111111111111111");
 pub const ACL: Pubkey = solana_pubkey::pubkey!("ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1");
 pub const VRF: Pubkey = solana_pubkey::pubkey!("Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz");
-pub const VRF_QUEUE: Pubkey = solana_pubkey::pubkey!("Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh");
+pub const VRF_QUEUE: Pubkey =
+    solana_pubkey::pubkey!("Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh");
 
 pub const SOL: u64 = 1_000_000_000;
 pub const ENTRY: u64 = SOL / 10;
@@ -92,7 +102,10 @@ pub fn automation_of(auth: &Pubkey) -> Pubkey {
     pda(&[b"automation", auth.as_ref()], &ORE)
 }
 pub fn ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
-    pda(&[owner.as_ref(), TOKEN.as_ref(), mint.as_ref()], &ATA_PROGRAM)
+    pda(
+        &[owner.as_ref(), TOKEN.as_ref(), mint.as_ref()],
+        &ATA_PROGRAM,
+    )
 }
 pub fn config_pda() -> Pubkey {
     pda(&[b"config"], &ID)
@@ -124,6 +137,9 @@ pub fn wallet_miner_pda(w: &Pubkey) -> Pubkey {
 pub fn auth_pda(w: &Pubkey) -> Pubkey {
     pda(&[b"ore-auth", w.as_ref()], &ID)
 }
+pub fn allow_pda(w: &Pubkey) -> Pubkey {
+    pda(&[b"allow", w.as_ref()], &ID)
+}
 pub fn program_data(p: &Pubkey) -> Pubkey {
     pda(&[p.as_ref()], &LOADER)
 }
@@ -139,12 +155,17 @@ pub fn permission_pda(shot: &Pubkey) -> Pubkey {
 
 fn snapshot(addr: &Pubkey) -> Account {
     use base64::Engine;
-    let p = format!("{}/prototypes/fixtures/ore/mainnet-accounts/{addr}.json", root());
+    let p = format!(
+        "{}/prototypes/fixtures/ore/mainnet-accounts/{addr}.json",
+        root()
+    );
     let v: Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
     let a = v.get("account").unwrap_or(&v);
     Account {
         lamports: a["lamports"].as_u64().unwrap(),
-        data: base64::engine::general_purpose::STANDARD.decode(a["data"][0].as_str().unwrap()).unwrap(),
+        data: base64::engine::general_purpose::STANDARD
+            .decode(a["data"][0].as_str().unwrap())
+            .unwrap(),
         owner: a["owner"].as_str().unwrap().parse().unwrap(),
         executable: false,
         rent_epoch: 0,
@@ -181,13 +202,22 @@ impl Out {
     /// Custom program error code, if any.
     pub fn code(&self) -> Option<u32> {
         match &self.err {
-            Some(TransactionError::InstructionError(_, solana_instruction::error::InstructionError::Custom(c))) => Some(*c),
+            Some(TransactionError::InstructionError(
+                _,
+                solana_instruction::error::InstructionError::Custom(c),
+            )) => Some(*c),
             _ => None,
         }
     }
     #[track_caller]
     pub fn expect_err(&self, code: orbshot_core::error::E, what: &str) {
-        assert_eq!(self.code(), Some(code as u32), "{what}: expected {code:?}, got {:?}\n{}", self.err, self.logs.join("\n"));
+        assert_eq!(
+            self.code(),
+            Some(code as u32),
+            "{what}: expected {code:?}, got {:?}\n{}",
+            self.err,
+            self.logs.join("\n")
+        );
     }
 }
 
@@ -203,6 +233,8 @@ pub struct H {
     pub rules_hash: [u8; 32],
     pub ore_slot: u64,
     pub nonce: u64,
+    /// `grant()` allowlists a wallet on first use (off for allowlist tests).
+    pub auto_allow: bool,
     /// Instruction tag → (min CU, max CU, max serialized tx bytes), successes only.
     pub cu: std::collections::BTreeMap<u8, (u64, u64, usize)>,
     /// Every successful orbshot-core instruction, in order (SDK transcript parity).
@@ -213,30 +245,60 @@ pub struct H {
 
 impl H {
     pub fn new() -> Self {
+        Self::with_rules(launch_profile_example())
+    }
+
+    /// Harness publishing `rules` (e.g. the isolated 20-seat capacity profile).
+    pub fn with_rules(rules: RulesV2) -> Self {
         let mut svm = LiteSVM::new().with_log_bytes_limit(Some(400_000));
         let fx = |n: &str| format!("{}/fixtures/programs/{n}", root());
         let ore_fx = |n: &str| format!("{}/prototypes/fixtures/ore/{n}", root());
         svm.add_program_from_file(ID, format!("{}/target/deploy/orbshot_core_program.so", root()))
             .expect("program not built: cargo build-sbf --arch v3 --manifest-path programs/orbshot-core-program/Cargo.toml");
-        svm.add_program_from_file(ORE, ore_fx("ore-0dcb5c7.so")).unwrap();
-        svm.add_program_from_file(ENTROPY, ore_fx(&format!("mainnet-programs/{ENTROPY}.so"))).unwrap();
-        svm.add_program_from_file(ORE_MINT_PROGRAM, ore_fx(&format!("mainnet-programs/{ORE_MINT_PROGRAM}.so"))).unwrap();
-        svm.add_program_from_file(PYTH, fx("pyth_lazer_verifier.so")).unwrap();
-        svm.add_program_from_file(VRF, fx("magicblock_vrf.so")).unwrap();
-        svm.add_program_from_file(DLP, fx("magicblock_delegation.so")).unwrap();
+        svm.add_program_from_file(ORE, ore_fx("ore-0dcb5c7.so"))
+            .unwrap();
+        svm.add_program_from_file(ENTROPY, ore_fx(&format!("mainnet-programs/{ENTROPY}.so")))
+            .unwrap();
+        svm.add_program_from_file(
+            ORE_MINT_PROGRAM,
+            ore_fx(&format!("mainnet-programs/{ORE_MINT_PROGRAM}.so")),
+        )
+        .unwrap();
+        svm.add_program_from_file(PYTH, fx("pyth_lazer_verifier.so"))
+            .unwrap();
+        svm.add_program_from_file(VRF, fx("magicblock_vrf.so"))
+            .unwrap();
+        svm.add_program_from_file(DLP, fx("magicblock_delegation.so"))
+            .unwrap();
         svm.add_program_from_file(MAGIC, format!("{}/tests/fixtures/magic-stub/target/deploy/magic_stub.so", env!("CARGO_MANIFEST_DIR")))
             .expect("magic-stub not built: cargo build-sbf --arch v3 --manifest-path programs/orbshot-core/tests/fixtures/magic-stub/Cargo.toml");
 
         use base64::Engine;
-        let q: Value = serde_json::from_str(&std::fs::read_to_string(fx("vrf_queue.json")).unwrap()).unwrap();
-        let data = base64::engine::general_purpose::STANDARD.decode(q["account"]["data"][0].as_str().unwrap()).unwrap();
-        svm.set_account(VRF_QUEUE, Account { lamports: q["account"]["lamports"].as_u64().unwrap(), data, owner: VRF, executable: false, rent_epoch: 0 }).unwrap();
+        let q: Value =
+            serde_json::from_str(&std::fs::read_to_string(fx("vrf_queue.json")).unwrap()).unwrap();
+        let data = base64::engine::general_purpose::STANDARD
+            .decode(q["account"]["data"][0].as_str().unwrap())
+            .unwrap();
+        svm.set_account(
+            VRF_QUEUE,
+            Account {
+                lamports: q["account"]["lamports"].as_u64().unwrap(),
+                data,
+                owner: VRF,
+                executable: false,
+                rent_epoch: 0,
+            },
+        )
+        .unwrap();
 
         let oracle = SigningKey::from_bytes(&[42u8; 32]);
         let pyth_treasury = Pubkey::new_unique();
         svm.airdrop(&pyth_treasury, SOL).unwrap();
         let mut signers = [TrustedSignerInfo::<Pubkey>::default(); 5];
-        signers[0] = TrustedSignerInfo { pubkey: Pubkey::new_from_array(oracle.verifying_key().to_bytes()), expires_at: i64::MAX };
+        signers[0] = TrustedSignerInfo {
+            pubkey: Pubkey::new_from_array(oracle.verifying_key().to_bytes()),
+            expires_at: i64::MAX,
+        };
         let storage = Storage {
             top_authority: Pubkey::new_unique(),
             treasury: pyth_treasury,
@@ -249,9 +311,27 @@ impl H {
         };
         let mut bytes = Vec::new();
         anchor_lang::AccountSerialize::try_serialize(&storage, &mut bytes).unwrap();
-        svm.set_account(pyth_lazer_solana_contract::STORAGE_ID, Account { lamports: 10_000_000, data: bytes, owner: PYTH, executable: false, rent_epoch: 0 }).unwrap();
+        svm.set_account(
+            pyth_lazer_solana_contract::STORAGE_ID,
+            Account {
+                lamports: 10_000_000,
+                data: bytes,
+                owner: PYTH,
+                executable: false,
+                rent_epoch: 0,
+            },
+        )
+        .unwrap();
 
-        for a in [ORE_CONFIG, TREASURY, TREASURY_ATA, MINT, MINT_AUTHORITY, VAR, BOARD] {
+        for a in [
+            ORE_CONFIG,
+            TREASURY,
+            TREASURY_ATA,
+            MINT,
+            MINT_AUTHORITY,
+            VAR,
+            BOARD,
+        ] {
             svm.set_account(a, snapshot(&a)).unwrap();
         }
         svm.airdrop(&FEE_COLLECTOR, SOL).unwrap();
@@ -262,7 +342,10 @@ impl H {
         svm.airdrop(&keeper.pubkey(), 1_000 * SOL).unwrap();
         let admission = SigningKey::from_bytes(&[9u8; 32]);
         let admission_kp = Keypair::new_from_array([9u8; 32]);
-        assert_eq!(admission_kp.pubkey().to_bytes(), admission.verifying_key().to_bytes());
+        assert_eq!(
+            admission_kp.pubkey().to_bytes(),
+            admission.verifying_key().to_bytes()
+        );
         svm.airdrop(&admission_kp.pubkey(), SOL).unwrap();
 
         // LiteSVM deploys with no upgrade authority: make `admin` the
@@ -275,9 +358,24 @@ impl H {
         assert_eq!(ore_pd.owner, LOADER);
         let ore_slot = u64_at(&ore_pd.data, 4);
 
-        let rules = launch_profile_example();
         let rules_hash = rules.hash::<HostSha>();
-        let mut h = H { svm, admin, keeper, admission, admission_kp, oracle, pyth_treasury, rules, rules_hash, ore_slot, nonce: 0, cu: Default::default(), transcript: Vec::new(), precompiles: Vec::new() };
+        let mut h = H {
+            svm,
+            admin,
+            keeper,
+            admission,
+            admission_kp,
+            oracle,
+            pyth_treasury,
+            rules,
+            rules_hash,
+            ore_slot,
+            nonce: 0,
+            auto_allow: true,
+            cu: Default::default(),
+            transcript: Vec::new(),
+            precompiles: Vec::new(),
+        };
         h.set_clock(SLOT0, T0);
         h
     }
@@ -306,7 +404,10 @@ impl H {
         self.svm.get_account(k).map(|a| a.owner)
     }
     pub fn exists(&self, k: &Pubkey) -> bool {
-        self.svm.get_account(k).map(|a| a.lamports > 0).unwrap_or(false)
+        self.svm
+            .get_account(k)
+            .map(|a| a.lamports > 0)
+            .unwrap_or(false)
     }
     /// Switch the cluster rent rate (SIMD-0194/0437 configurations).
     pub fn set_rent_per_byte(&mut self, lamports_per_byte: u64) {
@@ -335,12 +436,21 @@ impl H {
     pub fn tx(&mut self, ixs: &[Instruction], payer: &Keypair, extra: &[&Keypair]) -> Out {
         let mut signers: Vec<&Keypair> = vec![payer];
         signers.extend(extra.iter().filter(|k| k.pubkey() != payer.pubkey()));
-        let tx = Transaction::new(&signers, Message::new(ixs, Some(&payer.pubkey())), self.svm.latest_blockhash());
+        let tx = Transaction::new(
+            &signers,
+            Message::new(ixs, Some(&payer.pubkey())),
+            self.svm.latest_blockhash(),
+        );
         let o = self.send(tx);
         if o.ok() {
-            self.transcript.extend(ixs.iter().filter(|i| i.program_id == ID).cloned());
-            if ixs.iter().any(|i| i.program_id == ID && i.data.first() == Some(&tag::SUBMIT_SNAPSHOT)) {
-                self.precompiles.extend(ixs.iter().filter(|i| i.program_id == ED25519).cloned());
+            self.transcript
+                .extend(ixs.iter().filter(|i| i.program_id == ID).cloned());
+            if ixs
+                .iter()
+                .any(|i| i.program_id == ID && i.data.first() == Some(&tag::SUBMIT_SNAPSHOT))
+            {
+                self.precompiles
+                    .extend(ixs.iter().filter(|i| i.program_id == ED25519).cloned());
             }
         }
         o
@@ -348,18 +458,35 @@ impl H {
     fn send(&mut self, tx: Transaction) -> Out {
         let size = 1 + tx.signatures.len() * 64 + tx.message.serialize().len();
         let keys = tx.message.account_keys.clone();
-        let t = tx.message.instructions.iter().find(|i| keys[i.program_id_index as usize] == ID).and_then(|i| i.data.first().copied());
+        let t = tx
+            .message
+            .instructions
+            .iter()
+            .find(|i| keys[i.program_id_index as usize] == ID)
+            .and_then(|i| i.data.first().copied());
         let res = self.svm.send_transaction(tx);
         self.svm.expire_blockhash();
         match res {
             Ok(m) => {
                 if let Some(t) = t {
                     let e = self.cu.entry(t).or_insert((u64::MAX, 0, 0));
-                    *e = (e.0.min(m.compute_units_consumed), e.1.max(m.compute_units_consumed), e.2.max(size));
+                    *e = (
+                        e.0.min(m.compute_units_consumed),
+                        e.1.max(m.compute_units_consumed),
+                        e.2.max(size),
+                    );
                 }
-                Out { err: None, cu: m.compute_units_consumed, logs: m.logs }
+                Out {
+                    err: None,
+                    cu: m.compute_units_consumed,
+                    logs: m.logs,
+                }
             }
-            Err(f) => Out { err: Some(f.err), cu: f.meta.compute_units_consumed, logs: f.meta.logs },
+            Err(f) => Out {
+                err: Some(f.err),
+                cu: f.meta.compute_units_consumed,
+                logs: f.meta.logs,
+            },
         }
     }
     pub fn k(&mut self, ix: Instruction) -> Out {
@@ -368,9 +495,14 @@ impl H {
     }
     /// PDA-signer simulation (VRF oracle callbacks): signatures unchecked for one tx.
     pub fn unsigned(&mut self, ix: Instruction) -> Out {
-        let msg = Message::new_with_blockhash(std::slice::from_ref(&ix), Some(&self.keeper.pubkey()), &self.svm.latest_blockhash());
+        let msg = Message::new_with_blockhash(
+            std::slice::from_ref(&ix),
+            Some(&self.keeper.pubkey()),
+            &self.svm.latest_blockhash(),
+        );
         let mut tx = Transaction::new_unsigned(msg);
-        tx.signatures = vec![Default::default(); tx.message.header.num_required_signatures as usize];
+        tx.signatures =
+            vec![Default::default(); tx.message.header.num_required_signatures as usize];
         let svm = std::mem::take(&mut self.svm);
         self.svm = svm.with_sigverify(false);
         let o = self.send(tx);
@@ -385,7 +517,11 @@ impl H {
     pub fn ix(&self, t: u8, args: &[u8], metas: Vec<AccountMeta>) -> Instruction {
         let mut data = vec![t];
         data.extend_from_slice(args);
-        Instruction { program_id: ID, accounts: metas, data }
+        Instruction {
+            program_id: ID,
+            accounts: metas,
+            data,
+        }
     }
 
     // ------------------------------------------------------------ ORE
@@ -402,7 +538,18 @@ impl H {
         put_u64(&mut r, 648, u64::MAX);
         r[664..696].copy_from_slice(self.keeper.pubkey().as_ref());
         let lam = self.rent(ORE_ROUND_LEN);
-        self.svm.set_account(ore_round(k), Account { lamports: lam, data: r, owner: ORE, executable: false, rent_epoch: 0 }).unwrap();
+        self.svm
+            .set_account(
+                ore_round(k),
+                Account {
+                    lamports: lam,
+                    data: r,
+                    owner: ORE,
+                    executable: false,
+                    rent_epoch: 0,
+                },
+            )
+            .unwrap();
         let mut var = self.svm.get_account(&VAR).unwrap();
         var.data[112..144].copy_from_slice(&[1u8; 32]);
         var.data[144..176].copy_from_slice(&[2u8; 32]);
@@ -414,7 +561,13 @@ impl H {
         let b = self.data(&BOARD);
         (u64_at(&b, 8), u64_at(&b, 16), u64_at(&b, 24))
     }
-    pub fn ore_deploy_direct(&self, authority: &Pubkey, round_id: u64, amount: u64, mask: u32) -> Instruction {
+    pub fn ore_deploy_direct(
+        &self,
+        authority: &Pubkey,
+        round_id: u64,
+        amount: u64,
+        mask: u32,
+    ) -> Instruction {
         let mut data = vec![6];
         data.extend_from_slice(&amount.to_le_bytes());
         data.extend_from_slice(&mask.to_le_bytes());
@@ -517,7 +670,11 @@ impl H {
         });
         let dir = format!("{}/target/orbshot-core", root());
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(format!("{dir}/{name}.json"), serde_json::to_string_pretty(&out).unwrap()).unwrap();
+        std::fs::write(
+            format!("{dir}/{name}.json"),
+            serde_json::to_string_pretty(&out).unwrap(),
+        )
+        .unwrap();
     }
 
     /// Write the CU / size report (A17 evidence) to target/orbshot-core/.
@@ -525,14 +682,27 @@ impl H {
         let names = orbshot_core_tag_names();
         let mut m = serde_json::Map::new();
         for (t, (lo, hi, sz)) in &self.cu {
-            let n = names.iter().find(|(x, _)| x == t).map(|(_, n)| *n).unwrap_or("?");
-            m.insert(n.to_string(), serde_json::json!({"tag": t, "cu_min": lo, "cu_max": hi, "tx_bytes_max": sz}));
+            let n = names
+                .iter()
+                .find(|(x, _)| x == t)
+                .map(|(_, n)| *n)
+                .unwrap_or("?");
+            m.insert(
+                n.to_string(),
+                serde_json::json!({"tag": t, "cu_min": lo, "cu_max": hi, "tx_bytes_max": sz}),
+            );
         }
-        let elf = std::fs::metadata(format!("{}/target/deploy/orbshot_core_program.so", root())).map(|x| x.len()).unwrap_or(0);
+        let elf = std::fs::metadata(format!("{}/target/deploy/orbshot_core_program.so", root()))
+            .map(|x| x.len())
+            .unwrap_or(0);
         let out = serde_json::json!({"program": ID.to_string(), "elf_bytes": elf, "ore": "source build 0dcb5c7", "instructions": m});
         let dir = format!("{}/target/orbshot-core", root());
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(format!("{dir}/{name}.json"), serde_json::to_string_pretty(&out).unwrap()).unwrap();
+        std::fs::write(
+            format!("{dir}/{name}.json"),
+            serde_json::to_string_pretty(&out).unwrap(),
+        )
+        .unwrap();
     }
 
     // ------------------------------------------------------------ admin
@@ -569,7 +739,14 @@ impl H {
         self.tx(&[ix], &admin, &[]).expect("publish_rules");
     }
     pub fn admin_ix(&mut self, t: u8, args: &[u8]) -> Out {
-        let ix = self.ix(t, args, vec![AccountMeta::new(self.admin.pubkey(), true), AccountMeta::new(config_pda(), false)]);
+        let ix = self.ix(
+            t,
+            args,
+            vec![
+                AccountMeta::new(self.admin.pubkey(), true),
+                AccountMeta::new(config_pda(), false),
+            ],
+        );
         let admin = self.admin.insecure_clone();
         self.tx(&[ix], &admin, &[])
     }
@@ -596,7 +773,10 @@ impl H {
     }
     pub fn create_round(&mut self, id: u64) -> Out {
         let ix = self.create_round_ix(id);
-        let (keeper, adm) = (self.keeper.insecure_clone(), self.admission_kp.insecure_clone());
+        let (keeper, adm) = (
+            self.keeper.insecure_clone(),
+            self.admission_kp.insecure_clone(),
+        );
         self.tx(&[ix], &keeper, &[&adm])
     }
 
@@ -605,16 +785,59 @@ impl H {
         let sig = sk.sign(msg).to_bytes();
         let pkb = sk.verifying_key().to_bytes();
         let mut d = vec![1u8, 0];
-        for v in [48u16, u16::MAX, 16, u16::MAX, 112, msg.len() as u16, u16::MAX] {
+        for v in [
+            48u16,
+            u16::MAX,
+            16,
+            u16::MAX,
+            112,
+            msg.len() as u16,
+            u16::MAX,
+        ] {
             d.extend_from_slice(&v.to_le_bytes());
         }
         d.extend_from_slice(&pkb);
         d.extend_from_slice(&sig);
         d.extend_from_slice(msg);
-        Instruction { program_id: ED25519, accounts: vec![], data: d }
+        Instruction {
+            program_id: ED25519,
+            accounts: vec![],
+            data: d,
+        }
     }
 
-    pub fn grant(&mut self, id: u64, w: &Pubkey, seat: u8, extras: u8, max_debit: u64, session: &Pubkey) -> Grant {
+    pub fn set_allowed_ix(&self, w: &Pubkey, allowed: u8) -> Instruction {
+        let mut a = w.to_bytes().to_vec();
+        a.push(allowed);
+        self.ix(
+            tag::SET_ALLOWED,
+            &a,
+            vec![
+                AccountMeta::new(self.admin.pubkey(), true),
+                AccountMeta::new_readonly(config_pda(), false),
+                AccountMeta::new(allow_pda(w), false),
+                AccountMeta::new_readonly(SYSTEM, false),
+            ],
+        )
+    }
+    pub fn set_allowed(&mut self, w: &Pubkey, allowed: u8) -> Out {
+        let ix = self.set_allowed_ix(w, allowed);
+        let admin = self.admin.insecure_clone();
+        self.tx(&[ix], &admin, &[])
+    }
+
+    pub fn grant(
+        &mut self,
+        id: u64,
+        w: &Pubkey,
+        seat: u8,
+        extras: u8,
+        max_debit: u64,
+        session: &Pubkey,
+    ) -> Grant {
+        if self.auto_allow && !self.exists(&allow_pda(w)) {
+            self.set_allowed(w, 1).expect("allowlist wallet");
+        }
         self.nonce += 1;
         let r = self.round(id);
         Grant {
@@ -659,12 +882,20 @@ impl H {
                 AccountMeta::new(auth, false),
                 AccountMeta::new_readonly(miner_of(&auth), false),
                 AccountMeta::new_readonly(program_data(&ORE), false),
+                AccountMeta::new_readonly(allow_pda(&w), false),
             ],
         );
         vec![Self::ed25519_ix(signer, &g.encode()), ix]
     }
     pub fn join(&mut self, id: u64, w: &Keypair, seat: u8, extras: u8, session: &Pubkey) -> Out {
-        let g = self.grant(id, &w.pubkey(), seat, extras, 2 * ENTRY + extras as u64 * 10_000_000 + 10_000_000, session);
+        let g = self.grant(
+            id,
+            &w.pubkey(),
+            seat,
+            extras,
+            2 * ENTRY + extras as u64 * 10_000_000 + 10_000_000,
+            session,
+        );
         let ixs = self.join_ixs(&g, &self.admission.clone());
         self.tx(&ixs, w, &[])
     }
@@ -672,12 +903,20 @@ impl H {
         let ix = self.ix(
             tag::SEAL_LOBBY,
             &[],
-            vec![AccountMeta::new_readonly(config_pda(), false), AccountMeta::new(round_pda(id), false), AccountMeta::new_readonly(rules_pda(&self.rules_hash), false)],
+            vec![
+                AccountMeta::new_readonly(config_pda(), false),
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new_readonly(rules_pda(&self.rules_hash), false),
+            ],
         );
         self.k(ix)
     }
     pub fn cancel_timeout(&mut self, id: u64) -> Out {
-        let ix = self.ix(tag::CANCEL_TIMEOUT, &[], vec![AccountMeta::new(round_pda(id), false)]);
+        let ix = self.ix(
+            tag::CANCEL_TIMEOUT,
+            &[],
+            vec![AccountMeta::new(round_pda(id), false)],
+        );
         self.k(ix)
     }
 
@@ -703,7 +942,11 @@ impl H {
         let ix = self.ix(
             tag::CONSUME_PAIR,
             &randomness,
-            vec![AccountMeta::new_readonly(identity, true), AccountMeta::new(round_pda(id), false), AccountMeta::new_readonly(rules_pda(&self.rules_hash), false)],
+            vec![
+                AccountMeta::new_readonly(identity, true),
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new_readonly(rules_pda(&self.rules_hash), false),
+            ],
         );
         self.unsigned(ix)
     }
@@ -723,7 +966,14 @@ impl H {
         self.k(ix)
     }
     pub fn schedule(&mut self, id: u64) -> Out {
-        let ix = self.ix(tag::SCHEDULE_ROUND, &[], vec![AccountMeta::new(round_pda(id), false), AccountMeta::new_readonly(rules_pda(&self.rules_hash), false)]);
+        let ix = self.ix(
+            tag::SCHEDULE_ROUND,
+            &[],
+            vec![
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new_readonly(rules_pda(&self.rules_hash), false),
+            ],
+        );
         self.k(ix)
     }
     pub fn delegation_record(shot: &Pubkey) -> Pubkey {
@@ -757,7 +1007,10 @@ impl H {
         for (seat, w) in wallets {
             let shot = shot_pda(&round, w);
             metas.push(AccountMeta::new_readonly(shot, false));
-            metas.push(AccountMeta::new_readonly(Self::delegation_record(&shot), false));
+            metas.push(AccountMeta::new_readonly(
+                Self::delegation_record(&shot),
+                false,
+            ));
             a.push(*seat);
         }
         let ix = self.ix(tag::MARK_READY, &a, metas);
@@ -773,21 +1026,53 @@ impl H {
         let mut d = vec![0u8; 1 + 1 + 32 + 4 + 33 + 1];
         d[2..34].copy_from_slice(shot.as_ref());
         d[34] = 1;
-        self.svm.set_account(permission_pda(&shot), Account { lamports: 1_000_000, data: d, owner: ACL, executable: false, rent_epoch: 0 }).unwrap();
+        self.svm
+            .set_account(
+                permission_pda(&shot),
+                Account {
+                    lamports: 1_000_000,
+                    data: d,
+                    owner: ACL,
+                    executable: false,
+                    rent_epoch: 0,
+                },
+            )
+            .unwrap();
     }
-    pub fn replace_selection_ix(&self, id: u64, owner: &Pubkey, signer: &Pubkey, rev: u32, market: [u8; 2], extras: [u8; 3]) -> Instruction {
+    pub fn replace_selection_ix(
+        &self,
+        id: u64,
+        owner: &Pubkey,
+        signer: &Pubkey,
+        rev: u32,
+        market: [u8; 2],
+        extras: [u8; 3],
+    ) -> Instruction {
         let shot = shot_pda(&round_pda(id), owner);
         let mut a = rev.to_le_bytes().to_vec();
         a.extend_from_slice(&market);
         a.extend_from_slice(&extras);
-        self.ix(tag::REPLACE_SELECTION, &a, vec![AccountMeta::new_readonly(*signer, true), AccountMeta::new(shot, false), AccountMeta::new_readonly(permission_pda(&shot), false)])
+        self.ix(
+            tag::REPLACE_SELECTION,
+            &a,
+            vec![
+                AccountMeta::new_readonly(*signer, true),
+                AccountMeta::new(shot, false),
+                AccountMeta::new_readonly(permission_pda(&shot), false),
+            ],
+        )
     }
     pub fn seal_and_return(&mut self, id: u64, w: &Pubkey) -> Out {
         let shot = shot_pda(&round_pda(id), w);
         let ix = self.ix(
             tag::SEAL_AND_RETURN_SHOT,
             &[],
-            vec![AccountMeta::new(self.keeper.pubkey(), true), AccountMeta::new(shot, false), AccountMeta::new(MAGIC_CONTEXT, false), AccountMeta::new_readonly(MAGIC, false)],
+            vec![
+                AccountMeta::new(self.keeper.pubkey(), true),
+                AccountMeta::new(shot, false),
+                AccountMeta::new(MAGIC_CONTEXT, false),
+                AccountMeta::new_readonly(MAGIC, false),
+            ],
         );
         self.k(ix)
     }
@@ -806,14 +1091,20 @@ impl H {
                         PayloadPropertyValue::Price(Price::from_mantissa(*price).ok()),
                         PayloadPropertyValue::Exponent(-8),
                         PayloadPropertyValue::Confidence(Price::from_mantissa(price / 1000).ok()),
-                        PayloadPropertyValue::FeedUpdateTimestamp(Some(TimestampUs::from_micros(us - 200_000))),
+                        PayloadPropertyValue::FeedUpdateTimestamp(Some(TimestampUs::from_micros(
+                            us - 200_000,
+                        ))),
                     ],
                 })
                 .collect(),
         };
         let mut payload = Vec::new();
         data.serialize::<byteorder::LE>(&mut payload).unwrap();
-        let msg = SolanaMessage { signature: self.oracle.sign(&payload).to_bytes(), public_key: self.oracle.verifying_key().to_bytes(), payload };
+        let msg = SolanaMessage {
+            signature: self.oracle.sign(&payload).to_bytes(),
+            public_key: self.oracle.verifying_key().to_bytes(),
+            payload,
+        };
         let mut out = Vec::new();
         msg.serialize(&mut out).unwrap();
         out
@@ -839,7 +1130,14 @@ impl H {
             ],
         );
         let offsets = Ed25519SignatureOffsets::new(message, 1, 6);
-        vec![Instruction { program_id: ED25519, accounts: vec![], data: ed25519_program_args(&[offsets]) }, ix]
+        vec![
+            Instruction {
+                program_id: ED25519,
+                accounts: vec![],
+                data: ed25519_program_args(&[offsets]),
+            },
+            ix,
+        ]
     }
     pub fn submit_snapshot(&mut self, id: u64, kind: u8, ts: i64, feeds: [(u32, i64); 2]) -> Out {
         let msg = self.price_message(ts, feeds);
@@ -857,17 +1155,32 @@ impl H {
         let ix = self.ix(
             tag::REGISTER_REVEAL,
             &[],
-            vec![AccountMeta::new(round, false), AccountMeta::new(entry_pda(&round, w), false), AccountMeta::new_readonly(shot_pda(&round, w), false)],
+            vec![
+                AccountMeta::new(round, false),
+                AccountMeta::new(entry_pda(&round, w), false),
+                AccountMeta::new_readonly(shot_pda(&round, w), false),
+            ],
         );
         self.k(ix)
     }
     pub fn score(&mut self, id: u64, w: &Pubkey) -> Out {
         let round = round_pda(id);
-        let ix = self.ix(tag::SCORE_ENTRY, &[], vec![AccountMeta::new(round, false), AccountMeta::new(entry_pda(&round, w), false)]);
+        let ix = self.ix(
+            tag::SCORE_ENTRY,
+            &[],
+            vec![
+                AccountMeta::new(round, false),
+                AccountMeta::new(entry_pda(&round, w), false),
+            ],
+        );
         self.k(ix)
     }
     pub fn finalize(&mut self, id: u64) -> Out {
-        let ix = self.ix(tag::FINALIZE_ROUND, &[], vec![AccountMeta::new(round_pda(id), false)]);
+        let ix = self.ix(
+            tag::FINALIZE_ROUND,
+            &[],
+            vec![AccountMeta::new(round_pda(id), false)],
+        );
         self.k(ix)
     }
     pub fn claim_for(&mut self, id: u64, w: &Pubkey) -> Out {
@@ -875,7 +1188,12 @@ impl H {
         let ix = self.ix(
             tag::CLAIM_FOR,
             &[],
-            vec![AccountMeta::new(round, false), AccountMeta::new(vault_pda(&round), false), AccountMeta::new(entry_pda(&round, w), false), AccountMeta::new(*w, false)],
+            vec![
+                AccountMeta::new(round, false),
+                AccountMeta::new(vault_pda(&round), false),
+                AccountMeta::new(entry_pda(&round, w), false),
+                AccountMeta::new(*w, false),
+            ],
         );
         self.k(ix)
     }
@@ -902,7 +1220,11 @@ impl H {
         let ix = self.ix(
             tag::CONSUME_MAPPING,
             &out,
-            vec![AccountMeta::new_readonly(identity, true), AccountMeta::new(round_pda(id), false), AccountMeta::new_readonly(config_pda(), false)],
+            vec![
+                AccountMeta::new_readonly(identity, true),
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new_readonly(config_pda(), false),
+            ],
         );
         self.unsigned(ix)
     }
@@ -1033,12 +1355,23 @@ impl H {
         let ix = self.ix(
             tag::RECORD_ORE_OUTCOME,
             &[],
-            vec![AccountMeta::new(round_pda(id), false), AccountMeta::new_readonly(BOARD, false), AccountMeta::new_readonly(ore_round(official), false)],
+            vec![
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new_readonly(BOARD, false),
+                AccountMeta::new_readonly(ore_round(official), false),
+            ],
         );
         self.k(ix)
     }
     pub fn publish_result(&mut self, id: u64) -> Out {
-        let ix = self.ix(tag::PUBLISH_RESULT, &[], vec![AccountMeta::new(round_pda(id), false), AccountMeta::new(arena_pda(), false)]);
+        let ix = self.ix(
+            tag::PUBLISH_RESULT,
+            &[],
+            vec![
+                AccountMeta::new(round_pda(id), false),
+                AccountMeta::new(arena_pda(), false),
+            ],
+        );
         self.k(ix)
     }
 
@@ -1048,21 +1381,57 @@ impl H {
         let kp = self.keeper.pubkey();
         for w in wallets {
             if self.exists(&shot_pda(&round, w)) {
-                let ix = self.ix(tag::CLOSE_SHOT, &[], vec![AccountMeta::new(round, false), AccountMeta::new(shot_pda(&round, w), false), AccountMeta::new(kp, false)]);
+                let ix = self.ix(
+                    tag::CLOSE_SHOT,
+                    &[],
+                    vec![
+                        AccountMeta::new(round, false),
+                        AccountMeta::new(shot_pda(&round, w), false),
+                        AccountMeta::new(kp, false),
+                    ],
+                );
                 self.k(ix).expect("close_shot");
             }
-            let ix = self.ix(tag::CLOSE_ENTRY, &[], vec![AccountMeta::new(round, false), AccountMeta::new(entry_pda(&round, w), false), AccountMeta::new(*w, false)]);
+            let ix = self.ix(
+                tag::CLOSE_ENTRY,
+                &[],
+                vec![
+                    AccountMeta::new(round, false),
+                    AccountMeta::new(entry_pda(&round, w), false),
+                    AccountMeta::new(*w, false),
+                ],
+            );
             self.k(ix).expect("close_entry");
         }
         for kind in [0u8, 1] {
             if self.exists(&evidence_pda(&round, kind)) {
-                let ix = self.ix(tag::CLOSE_EVIDENCE, &[kind], vec![AccountMeta::new(round, false), AccountMeta::new(evidence_pda(&round, kind), false), AccountMeta::new(kp, false)]);
+                let ix = self.ix(
+                    tag::CLOSE_EVIDENCE,
+                    &[kind],
+                    vec![
+                        AccountMeta::new(round, false),
+                        AccountMeta::new(evidence_pda(&round, kind), false),
+                        AccountMeta::new(kp, false),
+                    ],
+                );
                 self.k(ix).expect("close_evidence");
             }
         }
-        let ix = self.ix(tag::CLOSE_VAULT, &[], vec![AccountMeta::new(round, false), AccountMeta::new(vault_pda(&round), false), AccountMeta::new(kp, false)]);
+        let ix = self.ix(
+            tag::CLOSE_VAULT,
+            &[],
+            vec![
+                AccountMeta::new(round, false),
+                AccountMeta::new(vault_pda(&round), false),
+                AccountMeta::new(kp, false),
+            ],
+        );
         self.k(ix).expect("close_vault");
-        let ix = self.ix(tag::CLOSE_ROUND, &[], vec![AccountMeta::new(round, false), AccountMeta::new(kp, false)]);
+        let ix = self.ix(
+            tag::CLOSE_ROUND,
+            &[],
+            vec![AccountMeta::new(round, false), AccountMeta::new(kp, false)],
+        );
         self.k(ix).expect("close_round");
         assert!(!self.exists(&round), "round closed");
     }
@@ -1071,18 +1440,45 @@ impl H {
 pub fn orbshot_core_tag_names() -> Vec<(u8, &'static str)> {
     use orbshot_core::tag::*;
     vec![
-        (INITIALIZE_CONFIG, "initialize_config"), (PUBLISH_RULES, "publish_rules"), (SET_PAUSE, "set_pause"),
-        (PROPOSE_ADMIN, "propose_admin"), (ACCEPT_ADMIN, "accept_admin"), (SET_ADMISSION_SIGNER, "set_admission_signer"),
-        (SET_ORE_PIN, "set_ore_pin"), (CREATE_ROUND, "create_round"), (JOIN_ROUND, "join_round"), (SEAL_LOBBY, "seal_lobby"),
-        (CANCEL_TIMEOUT, "cancel_timeout"), (REQUEST_PAIR, "request_pair"), (CONSUME_PAIR, "consume_pair"),
-        (SCHEDULE_ROUND, "schedule_round"), (INIT_SHOT, "init_shot"), (DELEGATE_SHOT, "delegate_shot"), (MARK_READY, "mark_ready"),
-        (INIT_PERMISSION, "init_permission"), (REPLACE_SELECTION, "replace_selection"), (REVOKE_SESSION, "revoke_session"),
-        (SEAL_AND_RETURN_SHOT, "seal_and_return_shot"), (SUBMIT_SNAPSHOT, "submit_snapshot"), (REGISTER_REVEAL, "register_reveal"),
-        (SCORE_ENTRY, "score_entry"), (FINALIZE_ROUND, "finalize_round"), (REQUEST_MAPPING, "request_mapping"),
-        (CONSUME_MAPPING, "consume_mapping"), (DEPLOY_ORE, "deploy_ore"), (RELEASE_UNUSED, "release_unused"),
-        (CHECKPOINT, "checkpoint"), (SETTLE_MINING_SOL, "settle_mining_sol"), (CLAIM_ORE, "claim_ore"),
-        (RECORD_ORE_OUTCOME, "record_ore_outcome"), (CLAIM_FOR, "claim_for"), (PUBLISH_RESULT, "publish_result"),
-        (CLOSE_SHOT, "close_shot"), (CLOSE_ENTRY, "close_entry"), (CLOSE_EVIDENCE, "close_evidence"),
-        (CLOSE_VAULT, "close_vault"), (CLOSE_ROUND, "close_round"),
+        (INITIALIZE_CONFIG, "initialize_config"),
+        (PUBLISH_RULES, "publish_rules"),
+        (SET_PAUSE, "set_pause"),
+        (PROPOSE_ADMIN, "propose_admin"),
+        (ACCEPT_ADMIN, "accept_admin"),
+        (SET_ADMISSION_SIGNER, "set_admission_signer"),
+        (SET_ORE_PIN, "set_ore_pin"),
+        (CREATE_ROUND, "create_round"),
+        (JOIN_ROUND, "join_round"),
+        (SEAL_LOBBY, "seal_lobby"),
+        (CANCEL_TIMEOUT, "cancel_timeout"),
+        (REQUEST_PAIR, "request_pair"),
+        (CONSUME_PAIR, "consume_pair"),
+        (SCHEDULE_ROUND, "schedule_round"),
+        (INIT_SHOT, "init_shot"),
+        (DELEGATE_SHOT, "delegate_shot"),
+        (MARK_READY, "mark_ready"),
+        (INIT_PERMISSION, "init_permission"),
+        (REPLACE_SELECTION, "replace_selection"),
+        (REVOKE_SESSION, "revoke_session"),
+        (SEAL_AND_RETURN_SHOT, "seal_and_return_shot"),
+        (SUBMIT_SNAPSHOT, "submit_snapshot"),
+        (REGISTER_REVEAL, "register_reveal"),
+        (SCORE_ENTRY, "score_entry"),
+        (FINALIZE_ROUND, "finalize_round"),
+        (REQUEST_MAPPING, "request_mapping"),
+        (CONSUME_MAPPING, "consume_mapping"),
+        (DEPLOY_ORE, "deploy_ore"),
+        (RELEASE_UNUSED, "release_unused"),
+        (CHECKPOINT, "checkpoint"),
+        (SETTLE_MINING_SOL, "settle_mining_sol"),
+        (CLAIM_ORE, "claim_ore"),
+        (RECORD_ORE_OUTCOME, "record_ore_outcome"),
+        (CLAIM_FOR, "claim_for"),
+        (PUBLISH_RESULT, "publish_result"),
+        (CLOSE_SHOT, "close_shot"),
+        (CLOSE_ENTRY, "close_entry"),
+        (CLOSE_EVIDENCE, "close_evidence"),
+        (CLOSE_VAULT, "close_vault"),
+        (CLOSE_ROUND, "close_round"),
     ]
 }

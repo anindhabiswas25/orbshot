@@ -24,12 +24,26 @@ pub fn mining_terms(extras: u8, extra_unit: u64) -> Result<MiningTerms, SpecErro
         return Err(SpecError::InvalidSelection);
     }
     if extras == 0 {
-        return Ok(MiningTerms { extras: 0, cells: MAX_MARKET_SHOTS as u8, cap: 0, unit: 0, dust: 0 });
+        return Ok(MiningTerms {
+            extras: 0,
+            cells: MAX_MARKET_SHOTS as u8,
+            cap: 0,
+            unit: 0,
+            dust: 0,
+        });
     }
     let cells = MAX_MARKET_SHOTS as u8 + extras;
-    let cap = (extras as u64).checked_mul(extra_unit).ok_or(SpecError::Overflow)?;
+    let cap = (extras as u64)
+        .checked_mul(extra_unit)
+        .ok_or(SpecError::Overflow)?;
     let unit = cap / cells as u64;
-    Ok(MiningTerms { extras, cells, cap, unit, dust: cap - unit * cells as u64 })
+    Ok(MiningTerms {
+        extras,
+        cells,
+        cap,
+        unit,
+        dust: cap - unit * cells as u64,
+    })
 }
 
 /// ORE one-time setup the authority must fund before its first deploy, read
@@ -43,7 +57,14 @@ pub fn mining_terms(extras: u8, extra_unit: u64) -> Result<MiningTerms, SpecErro
 /// join and only the required amount is reserved.
 pub const MAX_APPROVED_SETUP_LAMPORTS: u64 = 8_000_000;
 
-pub fn setup_cost(miner_exists: bool, miner_checkpoint_fee: u64, authority_lamports: u64, miner_rent: u64, checkpoint_fee: u64, authority_floor: u64) -> u64 {
+pub fn setup_cost(
+    miner_exists: bool,
+    miner_checkpoint_fee: u64,
+    authority_lamports: u64,
+    miner_rent: u64,
+    checkpoint_fee: u64,
+    authority_floor: u64,
+) -> u64 {
     let mut s = 0;
     if !miner_exists {
         s += miner_rent + checkpoint_fee;
@@ -65,10 +86,46 @@ mod tests {
     #[test]
     fn table() {
         let t = |k| mining_terms(k, UNIT).unwrap();
-        assert_eq!(t(0), MiningTerms { extras: 0, cells: 2, cap: 0, unit: 0, dust: 0 });
-        assert_eq!(t(1), MiningTerms { extras: 1, cells: 3, cap: 10_000_000, unit: 3_333_333, dust: 1 });
-        assert_eq!(t(2), MiningTerms { extras: 2, cells: 4, cap: 20_000_000, unit: 5_000_000, dust: 0 });
-        assert_eq!(t(3), MiningTerms { extras: 3, cells: 5, cap: 30_000_000, unit: 6_000_000, dust: 0 });
+        assert_eq!(
+            t(0),
+            MiningTerms {
+                extras: 0,
+                cells: 2,
+                cap: 0,
+                unit: 0,
+                dust: 0
+            }
+        );
+        assert_eq!(
+            t(1),
+            MiningTerms {
+                extras: 1,
+                cells: 3,
+                cap: 10_000_000,
+                unit: 3_333_333,
+                dust: 1
+            }
+        );
+        assert_eq!(
+            t(2),
+            MiningTerms {
+                extras: 2,
+                cells: 4,
+                cap: 20_000_000,
+                unit: 5_000_000,
+                dust: 0
+            }
+        );
+        assert_eq!(
+            t(3),
+            MiningTerms {
+                extras: 3,
+                cells: 5,
+                cap: 30_000_000,
+                unit: 6_000_000,
+                dust: 0
+            }
+        );
         assert!(mining_terms(4, UNIT).is_err());
     }
 
@@ -86,8 +143,17 @@ mod tests {
 
     #[test]
     fn setup() {
-        assert_eq!(setup_cost(false, 0, 0, 2_266_000, 10_000, 890_880), 2_276_000 + 890_880);
-        assert_eq!(setup_cost(true, 10_000, 890_880, 2_266_000, 10_000, 890_880), 0);
-        assert_eq!(setup_cost(true, 0, 890_880, 2_266_000, 10_000, 890_880), 10_000);
+        assert_eq!(
+            setup_cost(false, 0, 0, 2_266_000, 10_000, 890_880),
+            2_276_000 + 890_880
+        );
+        assert_eq!(
+            setup_cost(true, 10_000, 890_880, 2_266_000, 10_000, 890_880),
+            0
+        );
+        assert_eq!(
+            setup_cost(true, 0, 890_880, 2_266_000, 10_000, 890_880),
+            10_000
+        );
     }
 }

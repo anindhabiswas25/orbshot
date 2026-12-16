@@ -37,6 +37,7 @@ pub mod tag {
     pub const ACCEPT_ADMIN: u8 = 4;
     pub const SET_ADMISSION_SIGNER: u8 = 5;
     pub const SET_ORE_PIN: u8 = 6;
+    pub const SET_ALLOWED: u8 = 7;
     pub const CREATE_ROUND: u8 = 10;
     pub const JOIN_ROUND: u8 = 11;
     pub const SEAL_LOBBY: u8 = 12;
@@ -76,7 +77,9 @@ pub fn process(_program_id: &Address, accounts: &mut [AccountView], data: &[u8])
     if data.len() >= 8 && data[..8] == er::consts::EXTERNAL_UNDELEGATE_DISCRIMINATOR {
         return ix::shots::undelegate_callback(accounts, &data[8..]);
     }
-    let (t, rest) = data.split_first().ok_or(ProgramError::InvalidInstructionData)?;
+    let (t, rest) = data
+        .split_first()
+        .ok_or(ProgramError::InvalidInstructionData)?;
     use ix::*;
     match *t {
         tag::INITIALIZE_CONFIG => admin::initialize_config(accounts, rest),
@@ -86,6 +89,7 @@ pub fn process(_program_id: &Address, accounts: &mut [AccountView], data: &[u8])
         tag::ACCEPT_ADMIN => admin::accept_admin(accounts),
         tag::SET_ADMISSION_SIGNER => admin::set_admission_signer(accounts, rest),
         tag::SET_ORE_PIN => admin::set_ore_pin(accounts, rest),
+        tag::SET_ALLOWED => admin::set_allowed(accounts, rest),
         tag::CREATE_ROUND => lobby::create_round(accounts, rest),
         tag::JOIN_ROUND => lobby::join_round(accounts, rest),
         tag::SEAL_LOBBY => lobby::seal_lobby(accounts),

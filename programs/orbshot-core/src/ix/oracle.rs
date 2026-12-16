@@ -25,7 +25,8 @@ pub const KIND_CLOSE: u8 = 1;
 /// (`t0` open, `t_end` close), with fresh feed updates, the asset's
 /// exponent, positive bounded prices and acceptable confidence.
 pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
-    let [payer, round, rules, evidence, pyth_program, storage, treasury, system, ix_sysvar, ..] = a else {
+    let [payer, round, rules, evidence, pyth_program, storage, treasury, system, ix_sysvar, ..] = a
+    else {
         return Err(E::InvalidAccount.into());
     };
     signer(payer)?;
@@ -42,7 +43,11 @@ pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         if !(r.status == status::SCHEDULED || r.status == status::SETTLING) {
             return Err(E::WrongPhase.into());
         }
-        let t = if kind == KIND_OPEN { r.t0.get() } else { r.t_end.get() };
+        let t = if kind == KIND_OPEN {
+            r.t0.get()
+        } else {
+            r.t_end.get()
+        };
         (t, r.rules_hash, r.asset_x.get(), r.asset_y.get())
     };
     let rv = rules_for(rules, &rules_hash)?;
@@ -61,15 +66,34 @@ pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     }
 
     let (signer_key, payload_hash, p) = pyth::verify(
-        &pyth::Verifier { payer, pyth: pyth_program, storage, treasury, system, ix_sysvar },
+        &pyth::Verifier {
+            payer,
+            pyth: pyth_program,
+            storage,
+            treasury,
+            system,
+            ix_sysvar,
+        },
         message,
         ed_ix,
     )?;
-    let want_us = (t_boundary as u64).checked_mul(1_000_000).ok_or(E::Overflow)?;
+    let want_us = (t_boundary as u64)
+        .checked_mul(1_000_000)
+        .ok_or(E::Overflow)?;
     check_payload(&rv, &p, want_us, ax, ay)?;
 
     let ebb = [eb];
-    create::<Evidence>(payer, evidence, &[Seed::from(SEED_EVIDENCE), Seed::from(&rk), Seed::from(&kb), Seed::from(&ebb)], eb)?;
+    create::<Evidence>(
+        payer,
+        evidence,
+        &[
+            Seed::from(SEED_EVIDENCE),
+            Seed::from(&rk),
+            Seed::from(&kb),
+            Seed::from(&ebb),
+        ],
+        eb,
+    )?;
     let ev: &mut Evidence = load_mut(evidence)?;
     ev.kind = kind;
     ev.channel = p.channel;
@@ -101,7 +125,15 @@ pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
         r.close_ts.set(p.timestamp_us);
         r.aux |= aux::EVIDENCE_CLOSE;
     }
-    emit(ev::SNAPSHOT_ACCEPTED, &[&r.round_id.0, &kb, &payload_hash, &p.timestamp_us.to_le_bytes()]);
+    emit(
+        ev::SNAPSHOT_ACCEPTED,
+        &[
+            &r.round_id.0,
+            &kb,
+            &payload_hash,
+            &p.timestamp_us.to_le_bytes(),
+        ],
+    );
 
     if r.aux & aux::EVIDENCE_OPEN != 0 && r.aux & aux::EVIDENCE_CLOSE != 0 {
         settle_orb(r, &rv)?;
@@ -131,7 +163,9 @@ fn check_payload(rv: &RulesV2, p: &pyth::Payload, want_us: u64, ax: u16, ay: u16
             return Err(E::StalePrice.into());
         }
         // confidence / price <= max_conf_bps / 10_000
-        if f.confidence < 0 || (f.confidence as u128) * 10_000 > (f.price as u128) * rv.max_conf_bps as u128 {
+        if f.confidence < 0
+            || (f.confidence as u128) * 10_000 > (f.price as u128) * rv.max_conf_bps as u128
+        {
             return Err(E::BadConfidence.into());
         }
     }
@@ -140,13 +174,26 @@ fn check_payload(rv: &RulesV2, p: &pyth::Payload, want_us: u64, ax: u16, ay: u16
 
 /// Both boundaries verified: compute the orb or cancel on an out-of-policy move.
 fn settle_orb(r: &mut Round, rv: &RulesV2) -> ProgramResult {
-    let (ax, ay) = (rv.asset(r.asset_x.get()).ok_or(E::InvalidRules)?, rv.asset(r.asset_y.get()).ok_or(E::InvalidRules)?);
-    let (ox, oy, cx, cy) = (r.open_prices[0].get(), r.open_prices[1].get(), r.close_prices[0].get(), r.close_prices[1].get());
-    if !within_return_bound(ox, cx, rv.max_abs_return_ppb) || !within_return_bound(oy, cy, rv.max_abs_return_ppb) {
+    let (ax, ay) = (
+        rv.asset(r.asset_x.get()).ok_or(E::InvalidRules)?,
+        rv.asset(r.asset_y.get()).ok_or(E::InvalidRules)?,
+    );
+    let (ox, oy, cx, cy) = (
+        r.open_prices[0].get(),
+        r.open_prices[1].get(),
+        r.close_prices[0].get(),
+        r.close_prices[1].get(),
+    );
+    if !within_return_bound(ox, cx, rv.max_abs_return_ppb)
+        || !within_return_bound(oy, cy, rv.max_abs_return_ppb)
+    {
         cancel(r, E::InvalidPrice);
         return Ok(());
     }
-    let (x, y) = match (coordinate(ox, cx, ax.cell_step_ppb), coordinate(oy, cy, ay.cell_step_ppb)) {
+    let (x, y) = match (
+        coordinate(ox, cx, ax.cell_step_ppb),
+        coordinate(oy, cy, ay.cell_step_ppb),
+    ) {
         (Ok(x), Ok(y)) => (x, y),
         _ => {
             cancel(r, E::InvalidPrice);

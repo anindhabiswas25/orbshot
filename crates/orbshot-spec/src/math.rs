@@ -25,7 +25,9 @@ pub fn coordinate(open: i64, close: i64, step_ppb: u64) -> Result<i64> {
         return Err(SpecError::InvalidPrice);
     }
     let num = delta.checked_mul(R * U).ok_or(SpecError::Overflow)?;
-    let den = open.checked_mul(step_ppb as i128).ok_or(SpecError::Overflow)?;
+    let den = open
+        .checked_mul(step_ppb as i128)
+        .ok_or(SpecError::Overflow)?;
     i64::try_from(num / den).map_err(|_| SpecError::Overflow)
 }
 
@@ -93,8 +95,14 @@ impl WinnerSet {
         let bit = 1u32 << seat;
         match self.best_score {
             Some(best) if score > best => self,
-            Some(best) if score == best => Self { best_score: Some(best), winner_bitmap: self.winner_bitmap | bit },
-            _ => Self { best_score: Some(score), winner_bitmap: bit },
+            Some(best) if score == best => Self {
+                best_score: Some(best),
+                winner_bitmap: self.winner_bitmap | bit,
+            },
+            _ => Self {
+                best_score: Some(score),
+                winner_bitmap: bit,
+            },
         }
     }
 }
@@ -111,7 +119,13 @@ pub fn low_mask(count: u8) -> u32 {
 /// bitmap (seats need not be contiguous in v2). Invalid (no-shot) seat:
 /// `entry`. Winner: `pool / W`, plus one lamport for each of the first
 /// `pool % W` winners by ascending seat. Valid non-winner: 0.
-pub fn finalized_entitlement(seat: u8, funded: u32, entry_lamports: u64, valid: u32, winners: u32) -> Result<u64> {
+pub fn finalized_entitlement(
+    seat: u8,
+    funded: u32,
+    entry_lamports: u64,
+    valid: u32,
+    winners: u32,
+) -> Result<u64> {
     if seat >= MAX_SEATS || funded & !low_mask(MAX_SEATS) != 0 {
         return Err(SpecError::InvalidRoster);
     }
@@ -125,7 +139,9 @@ pub fn finalized_entitlement(seat: u8, funded: u32, entry_lamports: u64, valid: 
     if winners & bit == 0 {
         return Ok(0);
     }
-    let pool = (valid.count_ones() as u64).checked_mul(entry_lamports).ok_or(SpecError::Overflow)?;
+    let pool = (valid.count_ones() as u64)
+        .checked_mul(entry_lamports)
+        .ok_or(SpecError::Overflow)?;
     let w = winners.count_ones() as u64;
     let (q, r) = (pool / w, pool % w);
     let rank = (winners & (bit - 1)).count_ones() as u64;
@@ -143,7 +159,9 @@ mod tests {
         let valid = 0b11110; // seat 0 has no shot
         let winners = 0b10110; // seats 1, 2, 4
         let e = 100_000_000;
-        let got: std::vec::Vec<u64> = (0..5).map(|s| finalized_entitlement(s, funded, e, valid, winners).unwrap()).collect();
+        let got: std::vec::Vec<u64> = (0..5)
+            .map(|s| finalized_entitlement(s, funded, e, valid, winners).unwrap())
+            .collect();
         assert_eq!(got, [100_000_000, 133_333_334, 133_333_333, 0, 133_333_333]);
         assert_eq!(got.iter().sum::<u64>(), 500_000_000);
     }
@@ -155,8 +173,14 @@ mod tests {
         let v = funded;
         let w = (1 << 7) | (1 << 19);
         let e = 100_000_000;
-        assert_eq!(finalized_entitlement(7, funded, e, v, w).unwrap(), 150_000_000);
-        assert_eq!(finalized_entitlement(19, funded, e, v, w).unwrap(), 150_000_000);
+        assert_eq!(
+            finalized_entitlement(7, funded, e, v, w).unwrap(),
+            150_000_000
+        );
+        assert_eq!(
+            finalized_entitlement(19, funded, e, v, w).unwrap(),
+            150_000_000
+        );
         assert_eq!(finalized_entitlement(2, funded, e, v, w).unwrap(), 0);
         assert!(finalized_entitlement(3, funded, e, v, w).is_err());
     }

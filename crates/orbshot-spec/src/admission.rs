@@ -23,14 +23,22 @@ pub struct Budget {
 
 impl Budget {
     pub fn post_close_ms(&self) -> u64 {
-        self.p99_market_finalize_ms.max(self.p99_mapping_ready_ms) + self.p99_deploy_batch_ms + self.retry_allowance_ms
+        self.p99_market_finalize_ms.max(self.p99_mapping_ready_ms)
+            + self.p99_deploy_batch_ms
+            + self.retry_allowance_ms
     }
     pub fn required_slots(&self) -> Option<u64> {
         if self.fast_slot_ms == 0 {
             return None;
         }
-        let total = self.offer_ms.checked_add(self.p99_preparation_ms)?.checked_add(self.market_ms)?.checked_add(self.post_close_ms())?;
-        total.div_ceil(self.fast_slot_ms).checked_add(self.guard_slots)
+        let total = self
+            .offer_ms
+            .checked_add(self.p99_preparation_ms)?
+            .checked_add(self.market_ms)?
+            .checked_add(self.post_close_ms())?;
+        total
+            .div_ceil(self.fast_slot_ms)
+            .checked_add(self.guard_slots)
     }
 }
 

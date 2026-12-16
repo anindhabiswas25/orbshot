@@ -2,7 +2,10 @@
 //! (PRD §1.1, §3). `rules_hash = SHA256("orbshot:rules:v2" || encoded)`.
 //! Field offsets are frozen; append only within `reserved`.
 
-use crate::{math, Sha256, SpecError, ENTRY_LAMPORTS, EXTRA_UNIT_LAMPORTS, MAX_EXTRAS, MAX_MARKET_SHOTS, MAX_SEATS};
+use crate::{
+    math, Sha256, SpecError, BETA_MAX_SEATS, ENTRY_LAMPORTS, EXTRA_UNIT_LAMPORTS, MAX_EXTRAS,
+    MAX_MARKET_SHOTS, MAX_SEATS, MIN_PLAYERS,
+};
 
 pub const RULES_DOMAIN: &[u8] = b"orbshot:rules:v2";
 pub const MAX_ASSETS: usize = 8;
@@ -13,6 +16,10 @@ pub const RULES_LEN: usize = 288;
 pub const CHANNEL_FIXED_RATE_200MS: u8 = 1;
 pub const SETTLEMENT_POLICY_V1: u16 = 1;
 pub const QUEUE_POLICY_V1: u16 = 1;
+/// Beta queue: oldest-ready ordering, one waiting seat reserved under contention.
+pub const QUEUE_POLICY_V2: u16 = 2;
+/// Private-beta rules version (ORB-ENG-004 v2.0 + mainnet-beta directive).
+pub const RULES_VERSION_BETA: u32 = 3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Asset {
@@ -95,20 +102,44 @@ impl RulesV2 {
         let mut w = W { b: &mut b, o: 0 };
         w.put(&self.version.to_le_bytes());
         w.put(&self.entry_lamports.to_le_bytes());
-        w.put(&[self.min_players, self.max_players, self.max_market_shots, self.max_extras]);
-        for v in [self.offer_s, self.prep_timeout_s, self.start_lead_s, self.prediction_s, self.suspense_s] {
+        w.put(&[
+            self.min_players,
+            self.max_players,
+            self.max_market_shots,
+            self.max_extras,
+        ]);
+        for v in [
+            self.offer_s,
+            self.prep_timeout_s,
+            self.start_lead_s,
+            self.prediction_s,
+            self.suspense_s,
+        ] {
             w.put(&v.to_le_bytes());
         }
         w.put(&self.settlement_window_s.to_le_bytes());
-        for v in [self.extra_unit_lamports, self.setup_cap_max, self.admission_min_slots, self.deploy_guard_slots] {
+        for v in [
+            self.extra_unit_lamports,
+            self.setup_cap_max,
+            self.admission_min_slots,
+            self.deploy_guard_slots,
+        ] {
             w.put(&v.to_le_bytes());
         }
         w.put(&[self.channel]);
         w.put(&self.max_conf_bps.to_le_bytes());
-        for v in [self.max_staleness_us, self.max_price_mantissa, self.max_abs_return_ppb] {
+        for v in [
+            self.max_staleness_us,
+            self.max_price_mantissa,
+            self.max_abs_return_ppb,
+        ] {
             w.put(&v.to_le_bytes());
         }
-        for v in [self.settlement_policy, self.mining_policy, self.queue_policy] {
+        for v in [
+            self.settlement_policy,
+            self.mining_policy,
+            self.queue_policy,
+        ] {
             w.put(&v.to_le_bytes());
         }
         w.put(&[self.map_version, self.asset_count]);
@@ -186,10 +217,10 @@ impl RulesV2 {
     /// fixed; operational bounds must be present and coherent.
     pub fn validate_launch_profile(&self) -> Result<(), SpecError> {
         let n = self.asset_count as usize;
-        let ok = self.version >= 1
+        let ok = self.version == RULES_VERSION_BETA
             && self.entry_lamports == ENTRY_LAMPORTS
-            && self.min_players == 3
-            && self.max_players == MAX_SEATS
+            && self.min_players == MIN_PLAYERS
+            && (MIN_PLAYERS..=MAX_SEATS).contains(&self.max_players)
             && self.max_market_shots as usize == MAX_MARKET_SHOTS
             && self.max_extras as usize == MAX_EXTRAS
             && self.offer_s == 15
@@ -213,7 +244,7 @@ impl RulesV2 {
             && self.max_abs_return_ppb <= math::R as u64
             && self.settlement_policy == SETTLEMENT_POLICY_V1
             && self.mining_policy == crate::package::MINING_POLICY_SHARED_BUDGET_V1
-            && self.queue_policy == QUEUE_POLICY_V1
+            && self.queue_policy == QUEUE_POLICY_V2
             && self.map_version == crate::map::MAP_VERSION
             && (MIN_ASSETS..=MAX_ASSETS).contains(&n);
         if !ok {
@@ -223,7 +254,10 @@ impl RulesV2 {
             return Err(SpecError::InvalidRules);
         }
         for (i, a) in self.assets().iter().enumerate() {
-            if !(-12..=0).contains(&a.exponent) || a.ticker.iter().all(|&b| b == 0) || a.lazer_feed_id == 0 {
+            if !(-12..=0).contains(&a.exponent)
+                || a.ticker.iter().all(|&b| b == 0)
+                || a.lazer_feed_id == 0
+            {
                 return Err(SpecError::InvalidRules);
             }
             if !(math::MIN_STEP_PPB..=math::MAX_STEP_PPB).contains(&a.cell_step_ppb) {
@@ -232,7 +266,10 @@ impl RulesV2 {
             if i > 0 && self.assets[i - 1].asset_id >= a.asset_id {
                 return Err(SpecError::InvalidRules);
             }
-            if self.assets[..i].iter().any(|p| p.lazer_feed_id == a.lazer_feed_id) {
+            if self.assets[..i]
+                .iter()
+                .any(|p| p.lazer_feed_id == a.lazer_feed_id)
+            {
                 return Err(SpecError::InvalidRules);
             }
         }
@@ -240,14 +277,20 @@ impl RulesV2 {
     }
 }
 
-/// Reference launch profile used by tests and fixtures. Asset feed IDs and
+/// Private-beta profile (rules v3): 2–5 seats. Used by tests and fixtures. Asset feed IDs and
 /// steps come from the six certified devnet profiles (ORB-ENG-002); they must
 /// be reverified for the target cluster before publishing.
 pub fn launch_profile_example() -> RulesV2 {
     let asset = |id: u16, t: &[u8], feed: u32, step: u64| {
         let mut ticker = [0u8; 8];
         ticker[..t.len()].copy_from_slice(t);
-        Asset { asset_id: id, ticker, lazer_feed_id: feed, exponent: -8, cell_step_ppb: step }
+        Asset {
+            asset_id: id,
+            ticker,
+            lazer_feed_id: feed,
+            exponent: -8,
+            cell_step_ppb: step,
+        }
     };
     let mut assets = [Asset::default(); MAX_ASSETS];
     let list = [
@@ -260,10 +303,10 @@ pub fn launch_profile_example() -> RulesV2 {
     ];
     assets[..list.len()].copy_from_slice(&list);
     RulesV2 {
-        version: 1,
+        version: RULES_VERSION_BETA,
         entry_lamports: ENTRY_LAMPORTS,
-        min_players: 3,
-        max_players: MAX_SEATS,
+        min_players: MIN_PLAYERS,
+        max_players: BETA_MAX_SEATS,
         max_market_shots: MAX_MARKET_SHOTS as u8,
         max_extras: MAX_EXTRAS as u8,
         offer_s: 15,
@@ -283,10 +326,20 @@ pub fn launch_profile_example() -> RulesV2 {
         max_abs_return_ppb: 100_000_000,
         settlement_policy: SETTLEMENT_POLICY_V1,
         mining_policy: crate::package::MINING_POLICY_SHARED_BUDGET_V1,
-        queue_policy: QUEUE_POLICY_V1,
+        queue_policy: QUEUE_POLICY_V2,
         map_version: crate::map::MAP_VERSION,
         asset_count: list.len() as u8,
         assets,
+    }
+}
+
+/// Isolated non-beta configuration: the same rules with the internal
+/// capacity of 20 seats. Never published for the beta; used to prove the
+/// program's capacity and that the beta profile rejects seat six.
+pub fn capacity_profile_example() -> RulesV2 {
+    RulesV2 {
+        max_players: MAX_SEATS,
+        ..launch_profile_example()
     }
 }
 
@@ -307,9 +360,18 @@ mod tests {
     #[test]
     fn profile_is_enforced() {
         let base = launch_profile_example();
-        let bad: [fn(&mut RulesV2); 10] = [
+        capacity_profile_example()
+            .validate_launch_profile()
+            .unwrap();
+        assert_eq!(base.max_players, 5);
+        let bad: [fn(&mut RulesV2); 15] = [
             |r| r.entry_lamports = 50_000_000,
             |r| r.max_players = 21,
+            |r| r.max_players = 1,
+            |r| r.min_players = 3,
+            |r| r.min_players = 1,
+            |r| r.version = 2,
+            |r| r.queue_policy = QUEUE_POLICY_V1,
             |r| r.prediction_s = 11,
             |r| r.offer_s = 10,
             |r| r.max_extras = 4,

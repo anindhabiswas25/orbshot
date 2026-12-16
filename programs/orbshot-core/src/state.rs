@@ -409,6 +409,24 @@ pub struct WalletMiner {
 }
 layout!(WalletMiner, 9);
 
+// ================================================================ Allow
+
+/// On-chain beta allowlist entry, one per wallet (PDA `["allow", wallet]`).
+/// `join_round` requires `allowed == 1`. Removal blocks new joins only: it
+/// never touches a funded entry, its refunds or its payouts.
+#[repr(C)]
+pub struct Allow {
+    pub tag: u8,
+    pub version: u8,
+    pub bump: u8,
+    pub allowed: u8,
+    pub _pad: [u8; 4],
+    pub wallet: Key,
+    pub updated_slot: U64,
+    pub rent_payer: Key,
+}
+layout!(Allow, 10);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -424,6 +442,7 @@ mod tests {
         assert_eq!(Shot::LEN, 220);
         assert_eq!(Evidence::LEN, 248);
         assert_eq!(WalletMiner::LEN, 112);
+        assert_eq!(Allow::LEN, 80);
         assert_eq!(core::mem::align_of::<Round>(), 1);
         assert_eq!(core::mem::align_of::<Entry>(), 1);
     }

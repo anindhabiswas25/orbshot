@@ -33,7 +33,11 @@ fn err_name(e: SpecError) -> &'static str {
         _ => "Other",
     }
 }
-fn check<T: PartialEq + std::fmt::Debug>(got: Result<T, SpecError>, expect: &Value, f: impl Fn(&Value) -> T) {
+fn check<T: PartialEq + std::fmt::Debug>(
+    got: Result<T, SpecError>,
+    expect: &Value,
+    f: impl Fn(&Value) -> T,
+) {
     if let Some(e) = expect.get("error") {
         assert_eq!(err_name(got.unwrap_err()), e.as_str().unwrap());
     } else {
@@ -45,38 +49,77 @@ fn check<T: PartialEq + std::fmt::Debug>(got: Result<T, SpecError>, expect: &Val
 fn scoring_vectors() {
     let v = load("fixtures/scoring_vectors.json");
     for c in v["coordinate"].as_array().unwrap() {
-        let got = math::coordinate(c["open"].as_i64().unwrap(), c["close"].as_i64().unwrap(), c["step_ppb"].as_u64().unwrap());
+        let got = math::coordinate(
+            c["open"].as_i64().unwrap(),
+            c["close"].as_i64().unwrap(),
+            c["step_ppb"].as_u64().unwrap(),
+        );
         check(got, &c["expect"], |x| x.as_i64().unwrap());
     }
     for c in v["cell_center"].as_array().unwrap() {
         let got = math::cell_center(c["cell"].as_u64().unwrap() as u8);
-        check(got, &c["expect"], |x| (x[0].as_i64().unwrap(), x[1].as_i64().unwrap()));
+        check(got, &c["expect"], |x| {
+            (x[0].as_i64().unwrap(), x[1].as_i64().unwrap())
+        });
     }
     for c in v["entry_score"].as_array().unwrap() {
-        let cells: Vec<u8> = c["cells"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u8).collect();
+        let cells: Vec<u8> = c["cells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap() as u8)
+            .collect();
         let got = math::entry_score(&cells, c["x"].as_i64().unwrap(), c["y"].as_i64().unwrap());
         check(got, &c["expect"], |x| x.as_u64().unwrap());
     }
     for c in v["entitlements"].as_array().unwrap() {
         let n = c["n"].as_u64().unwrap() as u8;
-        let bits = |k: &str| c[k].as_array().unwrap().iter().enumerate().fold(0u32, |m, (i, b)| m | ((b.as_bool().unwrap() as u32) << i));
+        let bits = |k: &str| {
+            c[k].as_array()
+                .unwrap()
+                .iter()
+                .enumerate()
+                .fold(0u32, |m, (i, b)| m | ((b.as_bool().unwrap() as u32) << i))
+        };
         for (s, want) in c["expect"].as_array().unwrap().iter().enumerate() {
-            let got = math::finalized_entitlement(s as u8, low_mask(n), c["entry"].as_u64().unwrap(), bits("valid"), bits("winners")).unwrap();
+            let got = math::finalized_entitlement(
+                s as u8,
+                low_mask(n),
+                c["entry"].as_u64().unwrap(),
+                bits("valid"),
+                bits("winners"),
+            )
+            .unwrap();
             assert_eq!(got, want.as_u64().unwrap());
         }
     }
     for c in v["pair"].as_array().unwrap() {
-        let ids: Vec<u16> = c["asset_ids"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u16).collect();
-        let got = pair::select_pair::<HostSha>(&hex32(c["round_hex"].as_str().unwrap()), &hex32(c["randomness_hex"].as_str().unwrap()), &ids);
+        let ids: Vec<u16> = c["asset_ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap() as u16)
+            .collect();
+        let got = pair::select_pair::<HostSha>(
+            &hex32(c["round_hex"].as_str().unwrap()),
+            &hex32(c["randomness_hex"].as_str().unwrap()),
+            &ids,
+        );
         let e = &c["expect"];
         if e.is_null() {
             assert_eq!(got, None);
         } else {
-            assert_eq!(got, Some((e[0].as_u64().unwrap() as u16, e[1].as_u64().unwrap() as u16)));
+            assert_eq!(
+                got,
+                Some((e[0].as_u64().unwrap() as u16, e[1].as_u64().unwrap() as u16))
+            );
         }
     }
     for c in v["vrf_caller_seed"].as_array().unwrap() {
-        let got = pair::vrf_caller_seed::<HostSha>(&hex32(c["round_hex"].as_str().unwrap()), &hex32(c["rules_hash_hex"].as_str().unwrap()));
+        let got = pair::vrf_caller_seed::<HostSha>(
+            &hex32(c["round_hex"].as_str().unwrap()),
+            &hex32(c["rules_hash_hex"].as_str().unwrap()),
+        );
         assert_eq!(got, hex32(c["expect_hex"].as_str().unwrap()));
     }
 }
@@ -89,27 +132,60 @@ fn round_vectors_any_order() {
     for c in v["rounds"].as_array().unwrap() {
         let name = c["name"].as_str().unwrap();
         let e = &c["expect"];
-        let seats: Vec<Vec<u8>> = c["seats"].as_array().unwrap().iter().map(|s| s.as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u8).collect()).collect();
+        let seats: Vec<Vec<u8>> = c["seats"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| {
+                s.as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|x| x.as_u64().unwrap() as u8)
+                    .collect()
+            })
+            .collect();
         let n = seats.len() as u8;
         let entry = c["entry_lamports"].as_u64().unwrap();
         let min = c["min_players"].as_u64().unwrap() as u8;
-        let ax = |k: &str| (c[k]["open"].as_i64().unwrap(), c[k]["close"].as_i64().unwrap(), c[k]["step_ppb"].as_u64().unwrap());
-        let ents: Vec<u64> = e["entitlements"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap()).collect();
+        let ax = |k: &str| {
+            (
+                c[k]["open"].as_i64().unwrap(),
+                c[k]["close"].as_i64().unwrap(),
+                c[k]["step_ppb"].as_u64().unwrap(),
+            )
+        };
+        let ents: Vec<u64> = e["entitlements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap())
+            .collect();
         if n < min {
             assert_eq!(e["status"], "cancelled", "{name}");
             assert!(ents.iter().all(|&x| x == entry));
             continue;
         }
         let (a, b) = (ax("asset_a"), ax("asset_b"));
-        let (x, y) = match (math::coordinate(a.0, a.1, a.2), math::coordinate(b.0, b.1, b.2)) {
+        let (x, y) = match (
+            math::coordinate(a.0, a.1, a.2),
+            math::coordinate(b.0, b.1, b.2),
+        ) {
             (Ok(x), Ok(y)) => (x, y),
             _ => {
                 assert_eq!(e["status"], "cancelled", "{name}");
                 continue;
             }
         };
-        assert_eq!((x, y), (e["x"].as_i64().unwrap(), e["y"].as_i64().unwrap()), "{name}");
-        let orders: Vec<Vec<u8>> = if n <= 5 { permutations(n) } else { vec![(0..n).collect(), (0..n).rev().collect()] };
+        assert_eq!(
+            (x, y),
+            (e["x"].as_i64().unwrap(), e["y"].as_i64().unwrap()),
+            "{name}"
+        );
+        let orders: Vec<Vec<u8>> = if n <= 5 {
+            permutations(n)
+        } else {
+            vec![(0..n).collect(), (0..n).rev().collect()]
+        };
         for order in orders {
             let (mut ws, mut valid) = (WinnerSet::default(), 0u32);
             for &s in &order {
@@ -124,10 +200,23 @@ fn round_vectors_any_order() {
                 assert_eq!(e["status"], "cancelled", "{name}");
                 continue;
             }
-            assert_eq!(ws.winner_bitmap as u64, e["winner_bitmap"].as_u64().unwrap(), "{name}");
-            let got: Vec<u64> = (0..n).map(|s| math::finalized_entitlement(s, low_mask(n), entry, valid, ws.winner_bitmap).unwrap()).collect();
+            assert_eq!(
+                ws.winner_bitmap as u64,
+                e["winner_bitmap"].as_u64().unwrap(),
+                "{name}"
+            );
+            let got: Vec<u64> = (0..n)
+                .map(|s| {
+                    math::finalized_entitlement(s, low_mask(n), entry, valid, ws.winner_bitmap)
+                        .unwrap()
+                })
+                .collect();
             assert_eq!(got, ents, "{name}");
-            assert_eq!(got.iter().sum::<u64>(), entry * n as u64, "{name}: conservation");
+            assert_eq!(
+                got.iter().sum::<u64>(),
+                entry * n as u64,
+                "{name}: conservation"
+            );
         }
     }
 }
@@ -156,13 +245,38 @@ fn mapping_golden_vectors_match_python_reference() {
     let cases = v["cases"].as_array().unwrap();
     assert!(cases.len() >= 16);
     for c in cases {
-        let (p, g, r, o) = (hex32(c["program_id"].as_str().unwrap()), hex32(c["genesis_hash"].as_str().unwrap()), hex32(c["rules_hash"].as_str().unwrap()), hex32(c["vrf_output"].as_str().unwrap()));
-        let mi = MapInput { program_id: &p, cluster: &g, orbshot_round: c["orbshot_round"].as_u64().unwrap(), official_round: c["official_round"].as_u64().unwrap(), rules_hash: &r, vrf_output: &o };
-        assert_eq!(map::seed::<HostSha>(&mi), hex32(c["seed"].as_str().unwrap()));
+        let (p, g, r, o) = (
+            hex32(c["program_id"].as_str().unwrap()),
+            hex32(c["genesis_hash"].as_str().unwrap()),
+            hex32(c["rules_hash"].as_str().unwrap()),
+            hex32(c["vrf_output"].as_str().unwrap()),
+        );
+        let mi = MapInput {
+            program_id: &p,
+            cluster: &g,
+            orbshot_round: c["orbshot_round"].as_u64().unwrap(),
+            official_round: c["official_round"].as_u64().unwrap(),
+            rules_hash: &r,
+            vrf_output: &o,
+        };
+        assert_eq!(
+            map::seed::<HostSha>(&mi),
+            hex32(c["seed"].as_str().unwrap())
+        );
         let m = map::map::<HostSha>(&mi).unwrap();
-        let want: Vec<u8> = c["map"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u8).collect();
+        let want: Vec<u8> = c["map"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap() as u8)
+            .collect();
         assert_eq!(m.to_vec(), want);
-        let sel: Vec<u8> = c["selection"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u8).collect();
+        let sel: Vec<u8> = c["selection"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap() as u8)
+            .collect();
         assert_eq!(map::mask(&m, &sel) as u64, c["mask"].as_u64().unwrap());
     }
 }

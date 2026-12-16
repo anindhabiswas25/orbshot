@@ -74,7 +74,14 @@ pub type Result<T> = core::result::Result<T, SpecError>;
 pub const GRID: u8 = 9;
 pub const CELLS: u8 = 81;
 pub const CENTER_CELL: u8 = 40;
+/// Internal roster capacity (state arrays, masks). Not the beta seat limit.
 pub const MAX_SEATS: u8 = 20;
+/// Private-beta seat limit (rules v3 `max_players`).
+pub const BETA_MAX_SEATS: u8 = 5;
+/// Fewest funded wallets that may play a paid round.
+pub const MIN_PLAYERS: u8 = 2;
+/// Fewest valid predictors for a market result; fewer refunds every seat.
+pub const MIN_VALID_PREDICTORS: u32 = 2;
 pub const MAX_MARKET_SHOTS: usize = 2;
 pub const MAX_EXTRAS: usize = 3;
 /// Empty slot marker in fixed-width cell arrays.
