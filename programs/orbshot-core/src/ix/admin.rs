@@ -14,6 +14,7 @@ use pinocchio::{AccountView, ProgramResult};
 /// `[authority (s,w), config (w), arena (w), program_data, system]`
 /// args: admin[32] admission_signer[32] cluster[32] ore_programdata[32] ore_program_slot u64.
 /// Only this program's upgrade authority may initialize (no front-running).
+#[inline(never)]
 pub fn initialize_config(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [authority, config, arena, program_data, _system, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -84,6 +85,7 @@ fn admin_cfg<'a>(admin: &AccountView, config: &'a AccountView) -> R<&'a mut Conf
 
 /// `[admin (s,w), config (w), rules (w), system]` args: encoded RulesV2.
 /// Validates the single launch profile and makes it active for new rounds.
+#[inline(never)]
 pub fn publish_rules(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, rules, _system, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -113,6 +115,7 @@ pub fn publish_rules(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 
 /// `[admin (s), config (w)]` args: flags u8 (bit0 admissions, bit1 deployments).
 /// Pausing never blocks claims, releases, checkpoints or recovery.
+#[inline(never)]
 pub fn set_pause(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -129,6 +132,7 @@ pub fn set_pause(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 }
 
 /// `[admin (s), config (w)]` args: new_admin[32] (zero cancels).
+#[inline(never)]
 pub fn propose_admin(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -140,6 +144,7 @@ pub fn propose_admin(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 }
 
 /// `[pending_admin (s), config (w)]`
+#[inline(never)]
 pub fn accept_admin(a: &mut [AccountView]) -> ProgramResult {
     let [pending, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -156,6 +161,7 @@ pub fn accept_admin(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[admin (s), config (w)]` args: admission_signer[32]. Outstanding grants
 /// signed by the old key stop verifying immediately.
+#[inline(never)]
 pub fn set_admission_signer(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -174,6 +180,7 @@ pub fn set_admission_signer(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// `[admin (s), config (w)]` args: ore_program_slot u64 (0 disables mining).
 /// Re-pinning after an upstream upgrade is a governance decision taken only
 /// after the compatibility revalidation in the runbook.
+#[inline(never)]
 pub fn set_ore_pin(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -188,6 +195,7 @@ pub fn set_ore_pin(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// Creates the wallet's allowlist entry on first use (admin pays its rent)
 /// and sets it. Removal (`allowed = 0`) only blocks future joins; funded
 /// entries keep every refund and payout right.
+#[inline(never)]
 pub fn set_allowed(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admin, config, allow, _system, ..] = a else {
         return Err(E::InvalidAccount.into());

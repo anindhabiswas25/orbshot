@@ -28,7 +28,35 @@ pub fn coordinate(open: i64, close: i64, step_ppb: u64) -> Result<i64> {
     let den = open
         .checked_mul(step_ppb as i128)
         .ok_or(SpecError::Overflow)?;
-    i64::try_from(num / den).map_err(|_| SpecError::Overflow)
+    // Truncation toward zero, exactly `num / den` (den > 0 here).
+    let q = div_u128(num.unsigned_abs(), den as u128).ok_or(SpecError::Overflow)?;
+    let q = i128::try_from(q).map_err(|_| SpecError::Overflow)?;
+    i64::try_from(if num < 0 { -q } else { q }).map_err(|_| SpecError::Overflow)
+}
+
+/// Truncating unsigned 128-bit division by shift-and-subtract; `None` for a
+/// zero divisor. Bit-for-bit equal to `n / d` (tested against it). Used
+/// instead of `/` so the SBF image carries no compiler-builtins u128
+/// division routine (~5 KiB of ProgramData rent).
+#[inline(never)]
+pub fn div_u128(n: u128, d: u128) -> Option<u128> {
+    if d == 0 {
+        return None;
+    }
+    if n < d {
+        return Some(0);
+    }
+    let shift = d.leading_zeros() - n.leading_zeros();
+    let (mut d, mut r, mut q) = (d << shift, n, 0u128);
+    for _ in 0..=shift {
+        q <<= 1;
+        if r >= d {
+            r -= d;
+            q |= 1;
+        }
+        d >>= 1;
+    }
+    Some(q)
 }
 
 /// `|close - open| / open <= max_abs_return_ppb / R`.
@@ -183,5 +211,77 @@ mod tests {
         );
         assert_eq!(finalized_entitlement(2, funded, e, v, w).unwrap(), 0);
         assert!(finalized_entitlement(3, funded, e, v, w).is_err());
+    }
+}
+
+#[cfg(test)]
+mod div_tests {
+    use super::*;
+
+    #[test]
+    fn div_u128_matches_native_division() {
+        // Edge cases plus a deterministic xorshift sweep over all magnitudes.
+        let edge = [
+            0u128,
+            1,
+            2,
+            3,
+            7,
+            10,
+            u64::MAX as u128,
+            (u64::MAX as u128) + 1,
+            u128::MAX - 1,
+            u128::MAX,
+            1 << 127,
+            (1 << 127) - 1,
+        ];
+        for &n in &edge {
+            for &d in &edge {
+                assert_eq!(div_u128(n, d), n.checked_div(d), "{n} / {d}");
+            }
+        }
+        let mut s = 0x9E37_79B9_7F4A_7C15_u64;
+        let mut next = || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
+        };
+        for i in 0..200_000u32 {
+            let n = ((next() as u128) << 64 | next() as u128) >> (i % 128);
+            let d = ((next() as u128) << 64 | next() as u128) >> ((i / 7) % 128);
+            assert_eq!(div_u128(n, d), n.checked_div(d), "{n} / {d}");
+        }
+    }
+
+    #[test]
+    fn coordinate_matches_reference_i128_division() {
+        let reference = |open: i64, close: i64, step: u64| -> i128 {
+            ((close as i128 - open as i128) * R * U) / (open as i128 * step as i128)
+        };
+        let mut s = 0x2545_F491_4F6C_DD1D_u64;
+        let mut next = || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
+        };
+        for _ in 0..100_000 {
+            let open = (next() % MAX_PRICE as u64) as i64 + 1;
+            let close = (open as i128 + ((next() % (2 * open as u64 + 1)) as i128 - open as i128))
+                .clamp(1, MAX_PRICE as i128) as i64;
+            let step = MIN_STEP_PPB + next() % (MAX_STEP_PPB - MIN_STEP_PPB + 1);
+            match coordinate(open, close, step) {
+                Ok(v) => assert_eq!(v as i128, reference(open, close, step)),
+                Err(e) => {
+                    let r = reference(open, close, step);
+                    assert!(
+                        i64::try_from(r).is_err()
+                            || (close as i128 - open as i128).abs() > open as i128,
+                        "{e:?} for {open} {close} {step}"
+                    );
+                }
+            }
+        }
     }
 }

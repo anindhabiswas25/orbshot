@@ -23,6 +23,7 @@ const PERMISSION_LEN: u32 = 1 + 1 + 32 + 4 + 33 + 1;
 
 /// `[payer (s,w), round (w), entry, shot (w), system]` Permissionless while
 /// PREPARING: one blank record per funded seat. Payer is the storage sponsor.
+#[inline(never)]
 pub fn init_shot(a: &mut [AccountView]) -> ProgramResult {
     let [payer, round, entry, shot, _system, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -74,6 +75,7 @@ pub fn init_shot(a: &mut [AccountView]) -> ProgramResult {
 /// Permissionless once SCHEDULED and before t0. Arms the record with the
 /// schedule, the entry's session key and package, then delegates it to the
 /// TEE validator with periodic commits disabled.
+#[inline(never)]
 pub fn delegate_shot(a: &mut [AccountView]) -> ProgramResult {
     if a.len() < 10 {
         return Err(E::InvalidAccount.into());
@@ -118,6 +120,7 @@ pub fn delegate_shot(a: &mut [AccountView]) -> ProgramResult {
 /// Verified from chain state only: canonical record PDA, delegated by this
 /// program to the TEE validator with periodic commits off, snapshot armed,
 /// blank and carrying this round's schedule.
+#[inline(never)]
 pub fn mark_ready(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let (round, rest) = a.split_first().ok_or(E::InvalidAccount)?;
     let mut x = Args::new(d);
@@ -199,6 +202,7 @@ fn shot_seeds<'a>(s: &'a Shot, b: &'a [u8; 1]) -> [Seed<'a>; 4] {
 ///   ephemeral_vault (w), magic_program]` Permissionless, idempotent. The
 /// record pays and signs, so the content is fixed by the program: private,
 /// the owning wallet the only member, no authority flag.
+#[inline(never)]
 pub fn init_permission(a: &mut [AccountView]) -> ProgramResult {
     let [_payer, shot, permission, permission_program, vault, magic, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -257,6 +261,7 @@ fn require_private(permission: &AccountView, shot: &Address) -> ProgramResult {
 /// Owner or the entry-bound session key; only inside `[t0, t_lock)` on the
 /// PER clock; revision must be previous + 1; full atomic replacement.
 /// A revision keeping fewer than two market shots clears the extras.
+#[inline(never)]
 pub fn replace_selection(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [sig, shot, permission, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -302,6 +307,7 @@ pub fn replace_selection(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 
 /// `[wallet (s), entry_or_shot (w)]` The owning wallet revokes the session
 /// key: on base (Entry, and an unarmed Shot) or inside the PER (Shot).
+#[inline(never)]
 pub fn revoke_session(a: &mut [AccountView]) -> ProgramResult {
     let [wallet, target, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -327,6 +333,7 @@ pub fn revoke_session(a: &mut [AccountView]) -> ProgramResult {
 /// PER: `[payer (s,w), shot (w), magic_context (w), magic_program]`
 /// Permissionless at or after t_end on the PER clock: seal and return the
 /// record to base by this program's own commit+undelegate.
+#[inline(never)]
 pub fn seal_and_return_shot(a: &mut [AccountView]) -> ProgramResult {
     let [payer, shot, magic_context, magic_program, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -358,6 +365,7 @@ pub fn seal_and_return_shot(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// Delegation program → owner callback when a record is returned to base.
+#[inline(never)]
 pub fn undelegate_callback(a: &mut [AccountView], args: &[u8]) -> ProgramResult {
     let [delegated, buffer, payer, _system, ..] = a else {
         return Err(E::InvalidAccount.into());

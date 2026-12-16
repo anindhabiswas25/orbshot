@@ -15,6 +15,7 @@ use pinocchio::{AccountView, ProgramResult};
 /// `[round (w), entry (w), shot]` Permissionless once the sealed record is
 /// back on base (owned by this program). Copies the final private picks
 /// into the Entry. Unsealed or never-armed records reveal no shot.
+#[inline(never)]
 pub fn register_reveal(a: &mut [AccountView]) -> ProgramResult {
     let [round, entry, shot, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -65,6 +66,7 @@ pub fn register_reveal(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// `[round (w), entry (w)]` Permissionless after the orb is fixed.
+#[inline(never)]
 pub fn score_entry(a: &mut [AccountView]) -> ProgramResult {
     let [round, entry, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -111,6 +113,7 @@ pub fn score_entry(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w)]` Permissionless once every funded seat is scored, before the
 /// settlement deadline. Fewer than two valid predictors → all-refund cancellation.
+#[inline(never)]
 pub fn finalize_round(a: &mut [AccountView]) -> ProgramResult {
     let [round, ..] = a else {
         return Err(E::InvalidAccount.into());

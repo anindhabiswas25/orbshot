@@ -30,6 +30,7 @@ use pinocchio_system::instructions::Transfer;
 ///   slot_hashes, system, config]` Permissionless, once, after FINALIZED when
 /// any seat mines. The caller seed binds round, official round and the
 /// folded final selections, so the map cannot be drawn before picks lock.
+#[inline(never)]
 pub fn request_mapping(a: &mut [AccountView]) -> ProgramResult {
     let [payer, round, queue, identity, vrf_program, slot_hashes, system, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -65,6 +66,7 @@ pub fn request_mapping(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// `[vrf_identity (s), round (w), config]` data: vrf_output[32]. No-op when unexpected.
+#[inline(never)]
 pub fn consume_mapping(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [identity, round, config, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -199,6 +201,7 @@ fn sys_transfer(
 /// Deploys `unit` lamports on every official tile mapped from the seat's
 /// final cells, measures the actual position and setup from chain state,
 /// and returns the unused reserve to the wallet in the same instruction.
+#[inline(never)]
 pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
     let [payer, config, rules, round, entry, wallet, wallet_miner, ore_auth, automation, board, ore_config, miner, ore_round, treasury, system, ore_program, var, entropy, programdata, ..] =
         a
@@ -318,6 +321,7 @@ pub fn deploy_ore(a: &mut [AccountView]) -> ProgramResult {
 ///   board, ore_programdata, system]` Permissionless terminal skip: records the
 /// immutable reason and returns the whole authority balance (principal,
 /// setup reserve, floor) to the wallet. Refused while the seat can deploy.
+#[inline(never)]
 pub fn release_unused(a: &mut [AccountView]) -> ProgramResult {
     let [config, rules, round, entry, wallet, wallet_miner, ore_auth, board, programdata, system, ..] =
         a
@@ -366,6 +370,7 @@ pub fn release_unused(a: &mut [AccountView]) -> ProgramResult {
 ///   ore_round (w), treasury (w), system, ore_program]`
 /// Permissionless official checkpoint of the bound round (skipped when
 /// someone already checkpointed directly on ORE); verified from the miner.
+#[inline(never)]
 pub fn checkpoint(a: &mut [AccountView]) -> ProgramResult {
     let [payer, round, entry, ore_auth, automation, board, miner, ore_round, treasury, system, ore_program, ..] =
         a
@@ -425,6 +430,7 @@ fn maybe_settled(r: &mut Round, e: &mut Entry, wm: &mut WalletMiner) {
 ///   miner (w), system, ore_program]` Permissionless after the checkpoint:
 /// official ClaimSOL into the authority, then the whole authority balance
 /// (winnings, returned SOL, floor, any donation) to the wallet.
+#[inline(never)]
 pub fn settle_mining_sol(a: &mut [AccountView]) -> ProgramResult {
     let [round, entry, wallet, wallet_miner, ore_auth, board, miner, system, ore_program, ..] = a
     else {
@@ -474,6 +480,7 @@ pub fn settle_mining_sol(a: &mut [AccountView]) -> ProgramResult {
 /// the authority's token account. The payer fronts the token-account rent
 /// and the wallet ATA rent if missing; it is refunded on close (the ATA rent
 /// is the approved cranker cost).
+#[inline(never)]
 pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
     let [payer, round, entry, wallet, wallet_miner, ore_auth, board, miner, mint, auth_ata, treasury, treasury_ata, system, token_prog, ata_program, ore_program, wallet_ata, ..] =
         a
@@ -553,6 +560,7 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
 /// already closed the account, the closure itself is recorded
 /// (`OUTCOME_EXPIRED`, no square) so the arena can complete; no payout
 /// reads the square.
+#[inline(never)]
 pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
     let [round, board, ore_round, ..] = a else {
         return Err(E::InvalidAccount.into());

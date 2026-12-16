@@ -24,6 +24,7 @@ pub const KIND_CLOSE: u8 = 1;
 /// selected pair in (x, y) order, timestamped exactly at the boundary
 /// (`t0` open, `t_end` close), with fresh feed updates, the asset's
 /// exponent, positive bounded prices and acceptable confidence.
+#[inline(never)]
 pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [payer, round, rules, evidence, pyth_program, storage, treasury, system, ix_sysvar, ..] = a
     else {
@@ -141,6 +142,7 @@ pub fn submit_snapshot(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     Ok(())
 }
 
+#[inline(never)]
 fn check_payload(rv: &RulesV2, p: &pyth::Payload, want_us: u64, ax: u16, ay: u16) -> ProgramResult {
     if p.timestamp_us != want_us {
         return Err(E::WrongTimestamp.into());
@@ -173,6 +175,7 @@ fn check_payload(rv: &RulesV2, p: &pyth::Payload, want_us: u64, ax: u16, ay: u16
 }
 
 /// Both boundaries verified: compute the orb or cancel on an out-of-policy move.
+#[inline(never)]
 fn settle_orb(r: &mut Round, rv: &RulesV2) -> ProgramResult {
     let (ax, ay) = (
         rv.asset(r.asset_x.get()).ok_or(E::InvalidRules)?,

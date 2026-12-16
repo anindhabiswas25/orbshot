@@ -12,6 +12,7 @@ use pinocchio::{AccountView, ProgramResult};
 
 /// `[payer (s,w), round (w), rules, vrf_queue (w), program_identity, vrf_program,
 ///   slot_hashes, system]` Permissionless, once, while PREPARING.
+#[inline(never)]
 pub fn request_pair(a: &mut [AccountView]) -> ProgramResult {
     let [payer, round, rules, queue, identity, vrf_program, slot_hashes, system, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -52,6 +53,7 @@ pub fn request_pair(a: &mut [AccountView]) -> ProgramResult {
 /// `[vrf_identity (s), round (w), rules]` data: randomness[32].
 /// Unexpected callbacks (late, duplicate, round no longer PREPARING) are
 /// no-ops, never state changes.
+#[inline(never)]
 pub fn consume_pair(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [identity, round, rules, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -86,6 +88,7 @@ pub fn consume_pair(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// `[round (w), rules]` Permissionless once the pair is fixed and every
 /// funded seat has its blank shot record. `t0 = now + start_lead`; the rest
 /// follows the frozen rules and never moves.
+#[inline(never)]
 pub fn schedule_round(a: &mut [AccountView]) -> ProgramResult {
     let [round, rules, ..] = a else {
         return Err(E::InvalidAccount.into());

@@ -12,3 +12,15 @@ codegen-units = 1
 opt-level = 3
 incremental = false
 codegen-units = 1
+
+# orbshot-core deployable: size-optimized (ProgramData rent dominates the
+# deployment cost). Every instruction handler is #[inline(never)] so no
+# frame exceeds the 4 KiB SBF limit; scripts/build-core.sh fails the build
+# on any frame-overflow diagnostic. Other workspace programs (Anchor v1)
+# keep the default release profile.
+[profile.release.package.orbshot-core-program]
+opt-level = "z"
+[profile.release.package.orbshot-core]
+opt-level = "z"
+[profile.release.package.orbshot-spec]
+opt-level = "z"

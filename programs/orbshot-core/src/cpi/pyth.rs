@@ -39,6 +39,7 @@ pub struct Verifier<'a> {
 }
 
 /// Runs the official verifier and returns (signer, payload bytes hash, parsed payload).
+#[inline(never)]
 pub fn verify(v: &Verifier, message: &[u8], ed25519_ix: u16) -> R<([u8; 32], [u8; 32], Payload)> {
     is(v.pyth, &PYTH_PROGRAM)?;
     is(v.storage, &PYTH_STORAGE)?;

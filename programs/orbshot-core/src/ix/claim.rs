@@ -10,6 +10,7 @@ use pinocchio::{AccountView, ProgramResult};
 
 /// `[round (w), vault (w), entry (w), wallet (w)]` Permissionless push of the
 /// seat's market entitlement to its wallet (zero entitlements are recorded).
+#[inline(never)]
 pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
     let [round, vault, entry, wallet, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -65,6 +66,7 @@ pub fn claim_for(a: &mut [AccountView]) -> ProgramResult {
 /// market terminal, every seat cleared from its component masks, no
 /// outstanding liability, and (unless cancelled before any deployment) the
 /// bound ORE round's outcome verified. Frees the arena for the next round.
+#[inline(never)]
 pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
     let [round, arena, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -136,6 +138,7 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
 /// `[round (w), shot (w), rent_payer (w)]` After the market is terminal and
 /// the seat's reveal is registered (or the round was cancelled), for a
 /// record that is back on base.
+#[inline(never)]
 pub fn close_shot(a: &mut [AccountView]) -> ProgramResult {
     let [round, shot, rent_payer, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -155,6 +158,7 @@ pub fn close_shot(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// `[round (w), entry (w), wallet (w)]` After the result is published.
+#[inline(never)]
 pub fn close_entry(a: &mut [AccountView]) -> ProgramResult {
     let [round, entry, wallet, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -173,6 +177,7 @@ pub fn close_entry(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// `[round (w), evidence (w), rent_payer (w)]` args: kind u8. After the result.
+#[inline(never)]
 pub fn close_evidence(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [round, evidence, rent_payer, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -196,6 +201,7 @@ pub fn close_evidence(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 
 /// `[round (w), vault (w), rent_payer (w)]` After the result: rent and any
 /// rounding remainder (never a player's entitlement) back to the sponsor.
+#[inline(never)]
 pub fn close_vault(a: &mut [AccountView]) -> ProgramResult {
     let [round, vault, rent_payer, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -214,6 +220,7 @@ pub fn close_vault(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w), rent_payer (w)]` Last: every entry, the vault and every
 /// evidence record closed.
+#[inline(never)]
 pub fn close_round(a: &mut [AccountView]) -> ProgramResult {
     let [round, rent_payer, ..] = a else {
         return Err(E::InvalidAccount.into());

@@ -1,257 +1,242 @@
 {
   "evidence_class": "LOCAL build artifact",
-  "generated_at": "2026-12-16T09:32:02+00:00",
+  "generated_at": "2026-12-16T10:39:17+00:00",
   "deploy_artifact": {
     "path": "target/deploy/orbshot_core_program.so",
-    "bytes": 152984,
-    "sha256": "0cb7740b1ef729877ce66700bcbebd2b167eb687642370f9d8938b1ac15574f4"
+    "bytes": 133824,
+    "sha256": "83d40df683d7a919ebe342852435f08df5e3359905061eb4c362178fabeed1bc"
   },
   "unstripped": {
     "path": "target/sbpfv3-solana-solana/release/orbshot_core_program.so",
-    "bytes": 172344
+    "bytes": 157512
   },
   "sections": {
-    ".rodata": 3224,
-    ".text": 149240
+    ".rodata": 5032,
+    ".text": 128272
   },
-  "symbols_attributed_bytes": 151155,
+  "symbols_attributed_bytes": 131233,
   "by_owner": [
     {
       "owner": "orbshot_core::ix::mining",
-      "bytes": 21640,
-      "pct_of_text": 14.5
-    },
-    {
-      "owner": "orbshot_core::cpi",
-      "bytes": 21128,
-      "pct_of_text": 14.2
-    },
-    {
-      "owner": "orbshot_core::ix::lobby",
-      "bytes": 14224,
-      "pct_of_text": 9.5
+      "bytes": 25728,
+      "pct_of_text": 20.1
     },
     {
       "owner": "orbshot_core::ix::shots",
-      "bytes": 11752,
-      "pct_of_text": 7.9
+      "bytes": 19448,
+      "pct_of_text": 15.2
     },
     {
-      "owner": "ephemeral-rollups-pinocchio",
-      "bytes": 10160,
-      "pct_of_text": 6.8
-    },
-    {
-      "owner": "entrypoint (dispatch, inlined handlers)",
-      "bytes": 8976,
-      "pct_of_text": 6.0
-    },
-    {
-      "owner": "orbshot_core::ix::claim",
-      "bytes": 8720,
-      "pct_of_text": 5.8
+      "owner": "orbshot_core::ix::lobby",
+      "bytes": 15096,
+      "pct_of_text": 11.8
     },
     {
       "owner": "orbshot_core::ix::admin",
-      "bytes": 7816,
-      "pct_of_text": 5.2
+      "bytes": 11864,
+      "pct_of_text": 9.2
     },
     {
-      "owner": "orbshot_core::ix::oracle",
-      "bytes": 7632,
-      "pct_of_text": 5.1
+      "owner": "orbshot_core::cpi",
+      "bytes": 11512,
+      "pct_of_text": 9.0
     },
     {
       "owner": "orbshot_core::validate",
-      "bytes": 6688,
+      "bytes": 8016,
+      "pct_of_text": 6.2
+    },
+    {
+      "owner": "orbshot_core::ix::claim",
+      "bytes": 6240,
+      "pct_of_text": 4.9
+    },
+    {
+      "owner": "orbshot_core::ix::oracle",
+      "bytes": 5808,
       "pct_of_text": 4.5
     },
     {
-      "owner": "orbshot_spec::rules",
-      "bytes": 5288,
-      "pct_of_text": 3.5
-    },
-    {
-      "owner": "compiler_builtins",
-      "bytes": 5216,
-      "pct_of_text": 3.5
-    },
-    {
-      "owner": "orbshot_core::ix::pair",
-      "bytes": 4792,
-      "pct_of_text": 3.2
-    },
-    {
-      "owner": "orbshot_core::ix::settle",
-      "bytes": 4224,
-      "pct_of_text": 2.8
+      "owner": "entrypoint (dispatch, inlined handlers)",
+      "bytes": 5048,
+      "pct_of_text": 3.9
     },
     {
       "owner": "other",
-      "bytes": 3315,
-      "pct_of_text": 2.2
+      "bytes": 4033,
+      "pct_of_text": 3.1
+    },
+    {
+      "owner": "orbshot_core::ix::pair",
+      "bytes": 3968,
+      "pct_of_text": 3.1
+    },
+    {
+      "owner": "orbshot_core::ix::settle",
+      "bytes": 3664,
+      "pct_of_text": 2.9
     },
     {
       "owner": "orbshot_spec::math",
-      "bytes": 1720,
-      "pct_of_text": 1.2
+      "bytes": 2992,
+      "pct_of_text": 2.3
     },
     {
-      "owner": "orbshot_spec::map",
-      "bytes": 1568,
-      "pct_of_text": 1.1
+      "owner": "orbshot_spec::rules",
+      "bytes": 2488,
+      "pct_of_text": 1.9
     },
     {
       "owner": "core (other)",
-      "bytes": 1192,
-      "pct_of_text": 0.8
+      "bytes": 1216,
+      "pct_of_text": 0.9
     },
     {
       "owner": "orbshot_spec::selection",
-      "bytes": 1176,
-      "pct_of_text": 0.8
-    },
-    {
-      "owner": "orbshot_spec::pair",
-      "bytes": 904,
-      "pct_of_text": 0.6
+      "bytes": 1208,
+      "pct_of_text": 0.9
     },
     {
       "owner": "pinocchio/solana runtime",
-      "bytes": 864,
-      "pct_of_text": 0.6
+      "bytes": 936,
+      "pct_of_text": 0.7
+    },
+    {
+      "owner": "ephemeral-rollups-pinocchio",
+      "bytes": 840,
+      "pct_of_text": 0.7
     },
     {
       "owner": "orbshot_core::ix::rules_for",
-      "bytes": 592,
-      "pct_of_text": 0.4
+      "bytes": 360,
+      "pct_of_text": 0.3
     },
     {
-      "owner": "orbshot_spec::package",
-      "bytes": 448,
-      "pct_of_text": 0.3
+      "owner": "orbshot_spec::grant",
+      "bytes": 312,
+      "pct_of_text": 0.2
     },
     {
       "owner": "orbshot_core::ix::entry_of",
-      "bytes": 416,
-      "pct_of_text": 0.3
-    },
-    {
-      "owner": "orbshot_spec::ledger",
-      "bytes": 360,
+      "bytes": 200,
       "pct_of_text": 0.2
     },
     {
       "owner": "orbshot_core::ix::cancel",
-      "bytes": 288,
-      "pct_of_text": 0.2
+      "bytes": 160,
+      "pct_of_text": 0.1
+    },
+    {
+      "owner": "orbshot_core::ix::bit",
+      "bytes": 64,
+      "pct_of_text": 0.0
     },
     {
       "owner": "core (fmt/panic paths)",
-      "bytes": 56,
+      "bytes": 32,
       "pct_of_text": 0.0
     }
   ],
   "largest_symbols": [
     {
-      "bytes": 8976,
-      "symbol": "entrypoint"
-    },
-    {
-      "bytes": 8504,
+      "bytes": 11008,
       "symbol": "orbshot_core::ix::lobby::join_round"
     },
     {
-      "bytes": 5216,
-      "symbol": "compiler_builtins::int::specialized_div_rem::u128_div_rem"
-    },
-    {
-      "bytes": 5088,
-      "symbol": "orbshot_core::ix::mining::deploy_ore"
-    },
-    {
-      "bytes": 3944,
-      "symbol": "orbshot_core::ix::oracle::submit_snapshot"
-    },
-    {
-      "bytes": 3728,
+      "bytes": 6608,
       "symbol": "orbshot_core::ix::mining::claim_ore"
     },
     {
-      "bytes": 3464,
-      "symbol": "orbshot_core::ix::lobby::create_round"
+      "bytes": 6224,
+      "symbol": "orbshot_core::ix::shots::delegate_shot"
     },
     {
-      "bytes": 3320,
-      "symbol": "orbshot_core::ix::admin::initialize_config"
+      "bytes": 5944,
+      "symbol": "orbshot_core::ix::mining::deploy_ore"
     },
     {
-      "bytes": 3128,
-      "symbol": "orbshot_core::ix::shots::mark_ready"
+      "bytes": 5048,
+      "symbol": "entrypoint"
     },
     {
-      "bytes": 2848,
-      "symbol": "ephemeral_rollups_pinocchio::instruction::delegate::delegate_account"
-    },
-    {
-      "bytes": 2608,
-      "symbol": "orbshot_core::ix::mining::release_unused"
-    },
-    {
-      "bytes": 2592,
-      "symbol": "ephemeral_rollups_pinocchio::utils::cpi_delegate_with_discriminator"
-    },
-    {
-      "bytes": 2496,
-      "symbol": "orbshot_core::validate::create_raw"
-    },
-    {
-      "bytes": 2456,
-      "symbol": "orbshot_core::ix::shots::init_shot"
-    },
-    {
-      "bytes": 2440,
-      "symbol": "orbshot_core::ix::oracle::settle_orb"
-    },
-    {
-      "bytes": 2400,
+      "bytes": 4936,
       "symbol": "orbshot_core::cpi::pyth::verify"
     },
     {
-      "bytes": 2224,
-      "symbol": "orbshot_core::cpi::ore::deploy"
+      "bytes": 4192,
+      "symbol": "orbshot_core::ix::admin::publish_rules"
     },
     {
-      "bytes": 2176,
-      "symbol": "orbshot_core::cpi::ore::claim_ore"
+      "bytes": 3888,
+      "symbol": "orbshot_core::ix::oracle::submit_snapshot"
     },
     {
-      "bytes": 2144,
-      "symbol": "<orbshot_spec::rules::RulesV2>::decode"
+      "bytes": 3520,
+      "symbol": "orbshot_core::ix::admin::initialize_config"
     },
     {
-      "bytes": 2104,
-      "symbol": "<orbshot_spec::rules::RulesV2>::hash::<orbshot_core::validate::SolSha>"
+      "bytes": 2992,
+      "symbol": "orbshot_core::ix::lobby::create_round"
     },
     {
-      "bytes": 1968,
-      "symbol": "orbshot_core::ix::claim::claim_for"
+      "bytes": 2968,
+      "symbol": "orbshot_core::ix::shots::mark_ready"
     },
     {
-      "bytes": 1952,
+      "bytes": 2656,
+      "symbol": "orbshot_core::ix::shots::undelegate_callback"
+    },
+    {
+      "bytes": 2456,
+      "symbol": "orbshot_core::ix::mining::checkpoint"
+    },
+    {
+      "bytes": 2432,
+      "symbol": "orbshot_core::validate::create_raw"
+    },
+    {
+      "bytes": 2392,
       "symbol": "orbshot_core::ix::mining::settle_mining_sol"
     },
     {
-      "bytes": 1920,
-      "symbol": "orbshot_core::ix::claim::publish_result"
+      "bytes": 2224,
+      "symbol": "orbshot_spec::math::div_u128"
     },
     {
-      "bytes": 1800,
-      "symbol": "orbshot_core::ix::settle::register_reveal"
+      "bytes": 2168,
+      "symbol": "orbshot_core::ix::claim::claim_for"
     },
     {
-      "bytes": 1784,
-      "symbol": "orbshot_core::ix::pair::schedule_round"
+      "bytes": 2144,
+      "symbol": "orbshot_core::ix::mining::consume_mapping"
+    },
+    {
+      "bytes": 2128,
+      "symbol": "orbshot_core::ix::shots::init_shot"
+    },
+    {
+      "bytes": 2016,
+      "symbol": "orbshot_core::cpi::vrf::request"
+    },
+    {
+      "bytes": 1968,
+      "symbol": "orbshot_core::ix::pair::consume_pair"
+    },
+    {
+      "bytes": 1752,
+      "symbol": "orbshot_core::ix::admin::set_allowed"
+    },
+    {
+      "bytes": 1728,
+      "symbol": "orbshot_core::ix::mining::release_unused"
+    },
+    {
+      "bytes": 1712,
+      "symbol": "orbshot_core::ix::shots::init_permission"
+    },
+    {
+      "bytes": 1584,
+      "symbol": "orbshot_core::ix::shots::replace_selection"
     }
   ],
   "history": [

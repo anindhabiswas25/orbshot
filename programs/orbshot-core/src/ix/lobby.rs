@@ -22,6 +22,7 @@ use pinocchio_system::instructions::Transfer;
 /// only if its window is active and finite with at least
 /// `rules.admission_min_slots` remaining, and only if that ORE round is newer
 /// than every previous binding (one game per ORE round, never re-bound).
+#[inline(never)]
 pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [admission_signer, payer, config, arena, rules, round, vault, board, programdata, _system, ..] =
         a
@@ -129,6 +130,7 @@ pub fn create_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 /// entry to the vault, Entry rent, and (extras > 0) the mining cap plus the
 /// chain-read setup to the wallet's ORE authority. The total wallet debit is
 /// checked against the grant's `max_debit`.
+#[inline(never)]
 pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
     let [wallet, config, round, vault, entry, rules, ix_sysvar, _system, wallet_miner, ore_auth, ore_miner, programdata, allow, ..] =
         a
@@ -359,6 +361,7 @@ pub fn join_round(a: &mut [AccountView], d: &[u8]) -> ProgramResult {
 
 /// `[config, round (w), rules]` Permissionless. Freezes the roster when the
 /// lobby is full or the offer window has ended; cancels below the minimum.
+#[inline(never)]
 pub fn seal_lobby(a: &mut [AccountView]) -> ProgramResult {
     let [_config, round, rules, ..] = a else {
         return Err(E::InvalidAccount.into());
@@ -386,6 +389,7 @@ pub fn seal_lobby(a: &mut [AccountView]) -> ProgramResult {
 
 /// `[round (w)]` Permissionless all-refund cancel once a deadline is missed.
 /// At exactly the settlement deadline the timeout wins over finalize.
+#[inline(never)]
 pub fn cancel_timeout(a: &mut [AccountView]) -> ProgramResult {
     let [round, ..] = a else {
         return Err(E::InvalidAccount.into());

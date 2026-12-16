@@ -40,6 +40,14 @@ pub fn fold_selection<H: Sha256>(
     H::hashv(&[SELECTION_COMMIT_DOMAIN, prev, &[seat], market, extras])
 }
 
+/// Largest accepted 64-bit word for rejection sampling over `m` outcomes:
+/// accept `w` iff `w < floor(2^64 / m) * m`, i.e. `w <= 2^64 - 1 - (2^64 mod m)`.
+/// Computed in u64 (no 128-bit division); identical to the u128 form.
+fn accept_max(m: u64) -> u64 {
+    let rem = (u64::MAX % m + 1) % m; // 2^64 mod m
+    u64::MAX - rem
+}
+
 /// Uniform unordered pair from sorted distinct `asset_ids`, lower ID on X.
 pub fn select_pair<H: Sha256>(
     round: &[u8; 32],
@@ -51,13 +59,13 @@ pub fn select_pair<H: Sha256>(
         return None;
     }
     let m = n * (n - 1) / 2;
-    let limit: u128 = ((1u128 << 64) / m as u128) * m as u128;
+    let max_accept = accept_max(m);
     for counter in 0..PAIR_MAX_ATTEMPTS {
         let h = H::hashv(&[PAIR_DOMAIN, round, randomness, &counter.to_le_bytes()]);
         let mut w = [0u8; 8];
         w.copy_from_slice(&h[..8]);
         let word = u64::from_le_bytes(w);
-        if word as u128 >= limit {
+        if word > max_accept {
             continue;
         }
         let mut idx = word % m;
@@ -102,7 +110,7 @@ pub fn select_ordered_pair<H: Sha256>(
         return None;
     }
     let m = n * (n - 1);
-    let limit: u128 = ((1u128 << 64) / m as u128) * m as u128;
+    let max_accept = accept_max(m);
     for counter in 0..PAIR_MAX_ATTEMPTS {
         let h = H::hashv(&[
             ORDERED_PAIR_DOMAIN,
@@ -113,7 +121,7 @@ pub fn select_ordered_pair<H: Sha256>(
         let mut w = [0u8; 8];
         w.copy_from_slice(&h[..8]);
         let word = u64::from_le_bytes(w);
-        if word as u128 >= limit {
+        if word > max_accept {
             continue;
         }
         let (i, j) = ordered_index(n, word % m)?;
@@ -171,5 +179,18 @@ mod ordered_tests {
             select_ordered_pair::<HostSha>(&[3u8; 32], &[9u8; 32], &SIX[..1]),
             None
         );
+    }
+}
+
+#[cfg(test)]
+mod accept_tests {
+    use super::accept_max;
+
+    #[test]
+    fn u64_limit_equals_u128_limit() {
+        for m in (1u64..5_000).chain([u64::MAX, u64::MAX - 1, 1 << 63, (1 << 32) + 1, 30, 15, 6]) {
+            let limit = ((1u128 << 64) / m as u128) * m as u128;
+            assert_eq!(accept_max(m) as u128, limit - 1, "m = {m}");
+        }
     }
 }
