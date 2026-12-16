@@ -34,8 +34,29 @@ const publicUrl = env("API_PUBLIC_URL", `http://${host}:${port}`);
 const chain = new SolanaChain(env("SOLANA_RPC_URL"));
 const pre = await chain.preflight();
 const db = connect();
+
+// ORB-ENG-004 /v2 (orbshot-core), opt-in: ORBSHOT_V2_PROGRAM_ID + GRANT_ISSUER_KEYPAIR.
+async function v2Config() {
+  const id = process.env.ORBSHOT_V2_PROGRAM_ID;
+  if (!id) return undefined;
+  const { Connection, Keypair, PublicKey } = await import("@solana/web3.js");
+  const { CoreReader } = await import("@orbshot/sdk/v2");
+  const conn = new Connection(env("SOLANA_RPC_URL"), "confirmed");
+  const genesisHash = await conn.getGenesisHash();
+  const issuer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env("GRANT_ISSUER_KEYPAIR"), "utf8"))));
+  return {
+    key: { cluster: genesisHash, programId: id }, reader: new CoreReader(conn, new PublicKey(id)), grantIssuer: issuer, authSecret: secret,
+    genesisHash, network: env("ORB_NETWORK", "devnet"), blockhash: () => conn.getLatestBlockhash("confirmed"),
+    txStatus: async (sig: string) => {
+      const st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
+      return st ? { status: st.err ? "failed" : (st.confirmationStatus ?? "processed"), slot: st.slot, err: st.err } : { status: "unknown", slot: null, err: null };
+    },
+  };
+}
+const secret = authSecret();
 const { app } = await buildApp(db, chain, {
-  auth: { secret: authSecret(), domain: new URL(publicUrl).host, uri: publicUrl, chainId: "solana:devnet" },
+  v2: await v2Config(),
+  auth: { secret, domain: new URL(publicUrl).host, uri: publicUrl, chainId: "solana:devnet" },
   corsOrigins: (process.env.API_ORIGIN_ALLOWLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   endpoints: {
     tee_rpc: env("MAGIC_TEE_RPC_URL", "https://devnet-tee.magicblock.app").replace(/\/$/, ""),

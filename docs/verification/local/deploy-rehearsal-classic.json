@@ -1,0 +1,121 @@
+{
+  "evidence_class": "LOCAL \u2014 solana-test-validator, not devnet or mainnet",
+  "generated_at": "2026-12-16T07:40:30.532Z",
+  "toolchain": {
+    "cli": "solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)",
+    "loader": "BPFLoaderUpgradeab1e11111111111111111111111 (v3)"
+  },
+  "rent_mode": "classic (SIMD-0437 inactive: default solana-test-validator genesis)",
+  "lamports_per_byte": 6960,
+  "elf_bytes": 152984,
+  "elf_sha256": "0cb7740b1ef729877ce66700bcbebd2b167eb687642370f9d8938b1ac15574f4",
+  "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+  "steps": [
+    {
+      "step": "start",
+      "balance": 5000000000
+    },
+    {
+      "step": "buffer written",
+      "balance": 3933312960
+    },
+    {
+      "step": "deployed",
+      "balance": 3932105840
+    },
+    {
+      "step": "initialize_config",
+      "balance": 3928036200
+    },
+    {
+      "step": "publish_rules",
+      "balance": 3924857440
+    }
+  ],
+  "accounts": {
+    "buffer": {
+      "data_len": 153021,
+      "lamports": 1065917040,
+      "after_deploy": "closed (drained to payer by the loader)"
+    },
+    "programdata": {
+      "address": "BcSqS37Wuqp1N8bnxMeBxARRmNCH1PVrZxrEonH2dinr",
+      "data_len": 153029,
+      "lamports": 1065972720,
+      "rent_exempt_min": 1065972720
+    },
+    "program": {
+      "data_len": 36,
+      "lamports": 1141440
+    },
+    "init": {
+      "config": 2616960,
+      "arena": 1447680,
+      "rules": 3173760
+    }
+  },
+  "transactions": {
+    "count": 156,
+    "total_fees": 790000,
+    "total_cu": 384872,
+    "largest_single_debit": -1065927040
+  },
+  "capital": {
+    "peak_drawdown": 1075142560,
+    "final_spent": 1075142560,
+    "locked_in_accounts": 1074352560,
+    "fees": 790000,
+    "conserved": true
+  },
+  "cli_minimum_starting_balance": {
+    "minimum": 1069315370,
+    "resolution": 1000000,
+    "runs": [
+      {
+        "lamports": 1666470968,
+        "ok": true
+      },
+      {
+        "lamports": 1317049636,
+        "ok": true
+      },
+      {
+        "lamports": 1142338970,
+        "ok": true
+      },
+      {
+        "lamports": 1054983637,
+        "ok": false
+      },
+      {
+        "lamports": 1098661303,
+        "ok": true
+      },
+      {
+        "lamports": 1076822470,
+        "ok": true
+      },
+      {
+        "lamports": 1065903053,
+        "ok": false
+      },
+      {
+        "lamports": 1071362761,
+        "ok": true
+      },
+      {
+        "lamports": 1068632907,
+        "ok": false
+      },
+      {
+        "lamports": 1069997834,
+        "ok": true
+      },
+      {
+        "lamports": 1069315370,
+        "ok": true
+      }
+    ]
+  },
+  "note": "Recorded under the label \"current\" by the first run; the validator charged 6,960 lamports/byte because a default test-validator genesis does not activate SIMD-0437. Relabelled classic; values unchanged."
+}

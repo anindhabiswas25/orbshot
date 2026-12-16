@@ -1,0 +1,3038 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Orbshot API v2 (orbshot-core)",
+    "version": "2.0.0",
+    "description": "ORB-ENG-004 §7. Money is u64 decimal strings. Mutations need Idempotency-Key (same key + different body → 422). Errors carry `recovery`. Picks never pass through this API: replace_selection is signed client-side and sent to the MagicBlock PER. WebSocket: GET /v2/stream (ws-v2.schema.json). Auth: /v1/auth/challenge + /v1/auth/verify."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "walletToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "15-minute token from /v1/auth/verify"
+      }
+    }
+  },
+  "paths": {
+    "/v2/config": {
+      "get": {
+        "summary": "Program, active rules, pause flags, ORE pin, timing",
+        "operationId": "v2GetConfig",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Config"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/arena": {
+      "get": {
+        "summary": "Synchronized arena: phase, blocking reason, active round, settlement barrier, ORE window, queue totals",
+        "operationId": "v2GetArena",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Arena"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/queue": {
+      "post": {
+        "summary": "Join the fund-free queue (idempotent per wallet)",
+        "operationId": "v2PostQueue",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Ticket"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/QueueJoinRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/queue/me": {
+      "get": {
+        "summary": "My ticket, rank and any seat offer",
+        "operationId": "v2GetQueueMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Ticket"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Leave the queue",
+        "operationId": "v2DeleteQueueMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/QueueLeave"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/queue/heartbeat": {
+      "post": {
+        "summary": "Extend presence (missed heartbeats drop the ticket)",
+        "operationId": "v2PostQueueHeartbeat",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Ticket"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/arena/replay": {
+      "post": {
+        "summary": "Re-queue after a confirmed entry, once results are public",
+        "operationId": "v2PostArenaReplay",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Ticket"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/QueueJoinRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/quote": {
+      "post": {
+        "summary": "Exact debit quote and signed admission grant for an offered seat",
+        "operationId": "v2PostRoundsIdQuote",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/QuoteResponse"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/QuoteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/join": {
+      "post": {
+        "summary": "Unsigned join_round transaction for a quote (debit ≤ max_wallet_debit_lamports)",
+        "operationId": "v2PostTxJoin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/JoinTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/JoinRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/transactions/{sig}": {
+      "get": {
+        "summary": "Chain status of a signature, with recovery guidance",
+        "operationId": "v2GetTransactionsSig",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/TxStatus"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sig",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/Signature"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/current": {
+      "get": {
+        "summary": "Active round, else the last result",
+        "operationId": "v2GetRoundsCurrent",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Round"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/rounds": {
+      "get": {
+        "summary": "Recent rounds (chain discovery)",
+        "operationId": "v2GetRounds",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "$ref": "./schemas/v2.schema.json#/$defs/RoundListItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}": {
+      "get": {
+        "summary": "Public round state",
+        "operationId": "v2GetRoundsId",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Round"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/entries": {
+      "get": {
+        "summary": "Seats and deposits; picks only after reveal",
+        "operationId": "v2GetRoundsIdEntries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "$ref": "./schemas/v2.schema.json#/$defs/PublicEntry"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/market": {
+      "get": {
+        "summary": "Boundary prices and coordinate",
+        "operationId": "v2GetRoundsIdMarket",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Market"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/result": {
+      "get": {
+        "summary": "Terminal result; 409 SETTLEMENT_PENDING before",
+        "operationId": "v2GetRoundsIdResult",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Result"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/proof": {
+      "get": {
+        "summary": "Verification bundle: rules, selection commitment, map, ORE outcome, evidence accounts, archived payloads",
+        "operationId": "v2GetRoundsIdProof",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Proof"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/mining": {
+      "get": {
+        "summary": "Map, ORE outcome and per-seat mining positions",
+        "operationId": "v2GetRoundsIdMining",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Mining"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/me": {
+      "get": {
+        "summary": "My entry, private-record location and pending recovery",
+        "operationId": "v2GetRoundsIdMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Me"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ],
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/rounds/{id}/receipt": {
+      "get": {
+        "summary": "My settlement components (market, mining release, mining SOL, ORE)",
+        "operationId": "v2GetRoundsIdReceipt",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Receipt"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ],
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/wallets/{wallet}/entries": {
+      "get": {
+        "summary": "My history by round (owner only)",
+        "operationId": "v2GetWalletsWalletEntries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "$ref": "./schemas/v2.schema.json#/$defs/WalletRound"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/Pubkey"
+            }
+          }
+        ],
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/claim": {
+      "post": {
+        "summary": "Unsigned permissionless claim transaction (or already_resolved)",
+        "operationId": "v2PostTxClaim",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/cancel-timeout": {
+      "post": {
+        "summary": "Unsigned permissionless cancel-timeout transaction (or already_resolved)",
+        "operationId": "v2PostTxCancelTimeout",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/checkpoint": {
+      "post": {
+        "summary": "Unsigned permissionless checkpoint transaction (or already_resolved)",
+        "operationId": "v2PostTxCheckpoint",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/release": {
+      "post": {
+        "summary": "Unsigned permissionless release transaction (or already_resolved)",
+        "operationId": "v2PostTxRelease",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/settle-sol": {
+      "post": {
+        "summary": "Unsigned permissionless settle-sol transaction (or already_resolved)",
+        "operationId": "v2PostTxSettleSol",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/tx/claim-ore": {
+      "post": {
+        "summary": "Unsigned permissionless claim-ore transaction (or already_resolved)",
+        "operationId": "v2PostTxClaimOre",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/RecoveryTransaction"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas/v2.schema.json#/$defs/RecoveryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "walletToken": []
+          }
+        ]
+      }
+    },
+    "/v2/events": {
+      "get": {
+        "summary": "Durable events of a topic after a sequence (stream resume)",
+        "operationId": "v2GetEvents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 500,
+                      "items": {
+                        "$ref": "./schemas/v2.schema.json#/$defs/TypedEvent"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "./schemas/v2.schema.json#/$defs/U64"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

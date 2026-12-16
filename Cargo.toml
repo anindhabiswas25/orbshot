@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/*"]
+members = ["programs/*", "crates/*"]
 exclude = ["spikes"]
 resolver = "2"
 

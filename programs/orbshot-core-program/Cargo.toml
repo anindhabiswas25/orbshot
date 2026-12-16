@@ -1,0 +1,16 @@
+[package]
+name = "orbshot-core-program"
+version = "2.0.0"
+edition = "2021"
+description = "Deployable SBF artifact of orbshot-core (entrypoint only). A cdylib-only crate so the release profile's fat LTO applies; all logic lives in programs/orbshot-core."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+orbshot-core = { path = "../orbshot-core" }
+pinocchio = { version = "=0.11.2", default-features = false, features = ["cpi", "copy"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

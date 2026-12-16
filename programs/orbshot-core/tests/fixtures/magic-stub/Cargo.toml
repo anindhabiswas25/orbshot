@@ -1,0 +1,17 @@
+# Test-only stand-in for the MagicBlock Magic program in LiteSVM: accepts
+# any instruction. Used to execute `seal_and_return_shot` (whose real
+# commit+undelegate effect only exists on a MagicBlock validator); the test
+# harness then applies the undelegation to base state itself.
+[package]
+name = "magic-stub"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "=0.11.2", default-features = false }
+
+[workspace]

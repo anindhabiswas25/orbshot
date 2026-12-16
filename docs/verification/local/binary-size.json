@@ -1,0 +1,271 @@
+{
+  "evidence_class": "LOCAL build artifact",
+  "generated_at": "2026-12-16T09:32:02+00:00",
+  "deploy_artifact": {
+    "path": "target/deploy/orbshot_core_program.so",
+    "bytes": 152984,
+    "sha256": "0cb7740b1ef729877ce66700bcbebd2b167eb687642370f9d8938b1ac15574f4"
+  },
+  "unstripped": {
+    "path": "target/sbpfv3-solana-solana/release/orbshot_core_program.so",
+    "bytes": 172344
+  },
+  "sections": {
+    ".rodata": 3224,
+    ".text": 149240
+  },
+  "symbols_attributed_bytes": 151155,
+  "by_owner": [
+    {
+      "owner": "orbshot_core::ix::mining",
+      "bytes": 21640,
+      "pct_of_text": 14.5
+    },
+    {
+      "owner": "orbshot_core::cpi",
+      "bytes": 21128,
+      "pct_of_text": 14.2
+    },
+    {
+      "owner": "orbshot_core::ix::lobby",
+      "bytes": 14224,
+      "pct_of_text": 9.5
+    },
+    {
+      "owner": "orbshot_core::ix::shots",
+      "bytes": 11752,
+      "pct_of_text": 7.9
+    },
+    {
+      "owner": "ephemeral-rollups-pinocchio",
+      "bytes": 10160,
+      "pct_of_text": 6.8
+    },
+    {
+      "owner": "entrypoint (dispatch, inlined handlers)",
+      "bytes": 8976,
+      "pct_of_text": 6.0
+    },
+    {
+      "owner": "orbshot_core::ix::claim",
+      "bytes": 8720,
+      "pct_of_text": 5.8
+    },
+    {
+      "owner": "orbshot_core::ix::admin",
+      "bytes": 7816,
+      "pct_of_text": 5.2
+    },
+    {
+      "owner": "orbshot_core::ix::oracle",
+      "bytes": 7632,
+      "pct_of_text": 5.1
+    },
+    {
+      "owner": "orbshot_core::validate",
+      "bytes": 6688,
+      "pct_of_text": 4.5
+    },
+    {
+      "owner": "orbshot_spec::rules",
+      "bytes": 5288,
+      "pct_of_text": 3.5
+    },
+    {
+      "owner": "compiler_builtins",
+      "bytes": 5216,
+      "pct_of_text": 3.5
+    },
+    {
+      "owner": "orbshot_core::ix::pair",
+      "bytes": 4792,
+      "pct_of_text": 3.2
+    },
+    {
+      "owner": "orbshot_core::ix::settle",
+      "bytes": 4224,
+      "pct_of_text": 2.8
+    },
+    {
+      "owner": "other",
+      "bytes": 3315,
+      "pct_of_text": 2.2
+    },
+    {
+      "owner": "orbshot_spec::math",
+      "bytes": 1720,
+      "pct_of_text": 1.2
+    },
+    {
+      "owner": "orbshot_spec::map",
+      "bytes": 1568,
+      "pct_of_text": 1.1
+    },
+    {
+      "owner": "core (other)",
+      "bytes": 1192,
+      "pct_of_text": 0.8
+    },
+    {
+      "owner": "orbshot_spec::selection",
+      "bytes": 1176,
+      "pct_of_text": 0.8
+    },
+    {
+      "owner": "orbshot_spec::pair",
+      "bytes": 904,
+      "pct_of_text": 0.6
+    },
+    {
+      "owner": "pinocchio/solana runtime",
+      "bytes": 864,
+      "pct_of_text": 0.6
+    },
+    {
+      "owner": "orbshot_core::ix::rules_for",
+      "bytes": 592,
+      "pct_of_text": 0.4
+    },
+    {
+      "owner": "orbshot_spec::package",
+      "bytes": 448,
+      "pct_of_text": 0.3
+    },
+    {
+      "owner": "orbshot_core::ix::entry_of",
+      "bytes": 416,
+      "pct_of_text": 0.3
+    },
+    {
+      "owner": "orbshot_spec::ledger",
+      "bytes": 360,
+      "pct_of_text": 0.2
+    },
+    {
+      "owner": "orbshot_core::ix::cancel",
+      "bytes": 288,
+      "pct_of_text": 0.2
+    },
+    {
+      "owner": "core (fmt/panic paths)",
+      "bytes": 56,
+      "pct_of_text": 0.0
+    }
+  ],
+  "largest_symbols": [
+    {
+      "bytes": 8976,
+      "symbol": "entrypoint"
+    },
+    {
+      "bytes": 8504,
+      "symbol": "orbshot_core::ix::lobby::join_round"
+    },
+    {
+      "bytes": 5216,
+      "symbol": "compiler_builtins::int::specialized_div_rem::u128_div_rem"
+    },
+    {
+      "bytes": 5088,
+      "symbol": "orbshot_core::ix::mining::deploy_ore"
+    },
+    {
+      "bytes": 3944,
+      "symbol": "orbshot_core::ix::oracle::submit_snapshot"
+    },
+    {
+      "bytes": 3728,
+      "symbol": "orbshot_core::ix::mining::claim_ore"
+    },
+    {
+      "bytes": 3464,
+      "symbol": "orbshot_core::ix::lobby::create_round"
+    },
+    {
+      "bytes": 3320,
+      "symbol": "orbshot_core::ix::admin::initialize_config"
+    },
+    {
+      "bytes": 3128,
+      "symbol": "orbshot_core::ix::shots::mark_ready"
+    },
+    {
+      "bytes": 2848,
+      "symbol": "ephemeral_rollups_pinocchio::instruction::delegate::delegate_account"
+    },
+    {
+      "bytes": 2608,
+      "symbol": "orbshot_core::ix::mining::release_unused"
+    },
+    {
+      "bytes": 2592,
+      "symbol": "ephemeral_rollups_pinocchio::utils::cpi_delegate_with_discriminator"
+    },
+    {
+      "bytes": 2496,
+      "symbol": "orbshot_core::validate::create_raw"
+    },
+    {
+      "bytes": 2456,
+      "symbol": "orbshot_core::ix::shots::init_shot"
+    },
+    {
+      "bytes": 2440,
+      "symbol": "orbshot_core::ix::oracle::settle_orb"
+    },
+    {
+      "bytes": 2400,
+      "symbol": "orbshot_core::cpi::pyth::verify"
+    },
+    {
+      "bytes": 2224,
+      "symbol": "orbshot_core::cpi::ore::deploy"
+    },
+    {
+      "bytes": 2176,
+      "symbol": "orbshot_core::cpi::ore::claim_ore"
+    },
+    {
+      "bytes": 2144,
+      "symbol": "<orbshot_spec::rules::RulesV2>::decode"
+    },
+    {
+      "bytes": 2104,
+      "symbol": "<orbshot_spec::rules::RulesV2>::hash::<orbshot_core::validate::SolSha>"
+    },
+    {
+      "bytes": 1968,
+      "symbol": "orbshot_core::ix::claim::claim_for"
+    },
+    {
+      "bytes": 1952,
+      "symbol": "orbshot_core::ix::mining::settle_mining_sol"
+    },
+    {
+      "bytes": 1920,
+      "symbol": "orbshot_core::ix::claim::publish_result"
+    },
+    {
+      "bytes": 1800,
+      "symbol": "orbshot_core::ix::settle::register_reveal"
+    },
+    {
+      "bytes": 1784,
+      "symbol": "orbshot_core::ix::pair::schedule_round"
+    }
+  ],
+  "history": [
+    {
+      "step": "baseline (thin LTO via rlib, unwrap/expect on ProgramError)",
+      "bytes": 190592
+    },
+    {
+      "step": "no Debug/fmt panic paths (unwrap/expect -> error returns)",
+      "bytes": 171944
+    },
+    {
+      "step": "cdylib-only deploy crate so fat LTO applies; VRF request encoded without the panicking serializer (tests/vrf_wire.rs checks it byte for byte)",
+      "bytes": 152984
+    }
+  ]
+}

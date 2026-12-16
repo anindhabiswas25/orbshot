@@ -1,0 +1,19 @@
+[package]
+name = "orbshot-spec"
+version = "2.0.0"
+edition = "2021"
+description = "ORB-ENG-004 shared no_std specification: scoring, selection groups, pair and ORE map sampling, package terms, ledger and completion identities, rules v2 and admission-grant encodings."
+publish = false
+
+[features]
+default = []
+host-sha = ["dep:sha2"]
+
+[dependencies]
+sha2 = { version = "0.10", default-features = false, optional = true }
+
+[dev-dependencies]
+sha2 = { version = "0.10" }
+proptest = "1"
+serde_json = "1"
+orbshot-spec = { path = ".", features = ["host-sha"] }

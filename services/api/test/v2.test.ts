@@ -1,0 +1,229 @@
+// /v2 API (ORB-ENG-004 §7.1) against real Postgres and a fake chain built
+// from parity-pinned account encodings: queue → offer → quote → join
+// template, idempotency, owner-only access, replay barrier, permissionless
+// recovery templates and the durable event stream.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import nacl from "tweetnacl";
+import type { FastifyInstance } from "fastify";
+import { CoreReader, CORE_PROGRAM_ID, decodeRules, EXT, GRANT_LEN, hex, launchProfile, TAG, verifyQuote, type Quote } from "@orbshot/sdk/v2";
+import { encodeEntry, encodeRound, world } from "@orbshot/sdk/v2/testkit";
+import { buildApp } from "../src/app.ts";
+import { issueToken } from "../src/auth.ts";
+import type { Db } from "../src/db.ts";
+import { acquireLease, openSigning, publishResults, reconcileRoster } from "../../worker/src/v2/arena.ts";
+import { config, hasDb, testDb } from "./helpers.ts";
+import { readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
+
+// Contract check: every /v2 response these tests receive must match openapi-v2.json.
+const contracts = new URL("../../../packages/contracts/", import.meta.url);
+const ajv = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
+for (const f of ["v2.schema.json", "ws-v2.schema.json"]) ajv.addSchema(JSON.parse(readFileSync(new URL(`schemas/${f}`, contracts), "utf8")));
+const openapi = JSON.parse(readFileSync(new URL("openapi-v2.json", contracts), "utf8").replaceAll("./schemas/", "https://orbshot.dev/schemas/"));
+const checked = new Set<string>();
+function conforms(method: string, url: string, status: number, body: unknown) {
+  const path = url.split("?")[0]!;
+  const entry = Object.entries<any>(openapi.paths).find(([p]) => new RegExp(`^${p.replace(/\{\w+\}/g, "[^/]+")}$`).test(path));
+  assert.ok(entry, `undocumented route ${method} ${path}`);
+  const op = entry![1][method.toLowerCase()];
+  assert.ok(op, `undocumented method ${method} ${entry![0]}`);
+  const res = op.responses[String(status)];
+  assert.ok(res, `${method} ${entry![0]} returned undocumented status ${status}: ${JSON.stringify(body)}`);
+  const validate = ajv.compile(res.content["application/json"].schema);
+  assert.ok(validate(body), `${method} ${entry![0]} ${status} violates contract: ${ajv.errorsText(validate.errors)}\n${JSON.stringify(body).slice(0, 600)}`);
+  checked.add(`${method} ${entry![0]} ${status}`);
+}
+
+const SECRET = Buffer.alloc(32, 7);
+const GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const key = { cluster: GENESIS, programId: CORE_PROGRAM_ID.toBase58() };
+const issuer = Keypair.generate();
+const players = Array.from({ length: 4 }, () => Keypair.generate());
+const tok = (k: Keypair) => `Bearer ${issueToken(SECRET, k.publicKey.toBase58()).access_token}`;
+const rules = launchProfile();
+const NOW = 1_800_000_000n;
+
+let db: Db;
+let app: FastifyInstance;
+const W = world({ rules, admissionSigner: issuer.publicKey, nextRoundId: 7n, board: { roundId: 509207n, endSlot: 5_000n }, clock: { slot: 1_000n, unix: NOW }, arena: { hasActive: true, activeRound: 7n, bindingHighWater: 509207n } });
+const round7 = W.pdas.round(7n);
+const putRound = (o: Partial<Parameters<typeof encodeRound>[0]> = {}) =>
+  W.f.set(round7, encodeRound({ status: "OPEN", roundId: 7n, officialRound: 509207n, rulesHash: W.hash, offerDeadline: NOW + 15n, rentPayer: players[0]!.publicKey, ...o }));
+
+async function call(method: string, url: string, who?: Keypair, body?: unknown, idem?: string) {
+  const headers: Record<string, string> = {};
+  if (who) headers.authorization = tok(who);
+  if (idem) headers["idempotency-key"] = idem;
+  const r = await app.inject({ method: method as any, url, payload: body as any, headers });
+  const out = { status: r.statusCode, body: r.json() as any };
+  conforms(method, url, out.status, out.body);
+  return out;
+}
+
+before(async () => {
+  if (!hasDb) return;
+  db = await testDb();
+  putRound();
+  ({ app } = await buildApp(db, { network: "devnet" } as any, config({
+    auth: { secret: SECRET, domain: "api.test", uri: "https://api.test", chainId: "solana:devnet" },
+    v2: {
+      key, reader: new CoreReader(W.f), grantIssuer: issuer, authSecret: SECRET, genesisHash: GENESIS, network: "devnet",
+      blockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 99 }),
+      txStatus: async () => ({ status: "unknown", slot: null, err: null }),
+    },
+  })));
+});
+after(async () => {
+  if (hasDb) console.log(`contract-checked ${checked.size} (route, status) pairs`);
+  await app?.close();
+  await db?.end();
+});
+
+test("v2: config and arena read straight from chain", { skip: !hasDb }, async () => {
+  const c = await call("GET", "/v2/config");
+  assert.equal(c.status, 200);
+  assert.equal(c.body.data.program_id, CORE_PROGRAM_ID.toBase58());
+  assert.equal(c.body.data.rules_hash, hex(W.hash));
+  assert.equal(c.body.data.rules.entryLamports, "100000000");
+  const a = await call("GET", "/v2/arena");
+  assert.equal(a.body.data.active_round.round_id, "7");
+  assert.equal(a.body.data.ore.remaining_slots, "4000");
+  assert.equal(a.body.data.replay_allowed, false);
+  assert.equal(a.body.meta.commitment, "confirmed");
+});
+
+test("v2: queue, offer, quote, join template; idempotency and ownership", { skip: !hasDb }, async () => {
+  assert.equal((await call("POST", "/v2/queue", undefined, {}, "q")).status, 401, "personal operations need auth");
+  assert.equal((await call("POST", "/v2/queue", players[0], {})).status, 400, "Idempotency-Key required");
+  for (const [i, p] of players.entries()) {
+    const r = await call("POST", "/v2/queue", p, { extras: i % 4 }, `join-${i}`);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.data.rank, i + 1);
+  }
+  const again = await call("POST", "/v2/queue", players[0], { extras: 0 }, "join-0");
+  assert.equal(again.body.data.ticket_id, (await call("GET", "/v2/queue/me", players[0])).body.data.ticket_id);
+  const clash = await call("POST", "/v2/queue", players[0], { extras: 3 }, "join-0");
+  assert.equal(clash.status, 422);
+  assert.equal(clash.body.error.code, "IDEMPOTENCY_MISMATCH");
+
+  const epoch = (await acquireLease(db, key, "worker", 60_000))!;
+  await openSigning(db, key, epoch, { roundId: 7n, officialRound: 509207n, rulesHash: hex(W.hash), deployBeforeSlot: 4_992n, seats: 20 });
+  const me = (await call("GET", "/v2/queue/me", players[1])).body.data;
+  assert.equal(me.state, "offered");
+  const offer = me.offer;
+
+  // Someone else's offer is not quotable.
+  const stolen = await call("POST", "/v2/rounds/7/quote", players[2], { offer_id: offer.offer_id, extras: 0, rules_hash: hex(W.hash) }, "x");
+  assert.equal(stolen.status, 403);
+  assert.ok(stolen.body.error.recovery, "errors carry a recovery action");
+  const wrongRules = await call("POST", "/v2/rounds/7/quote", players[1], { offer_id: offer.offer_id, extras: 2, rules_hash: "00".repeat(32) }, "w");
+  assert.equal(wrongRules.body.error.code, "QUOTE_CHANGED");
+
+  const session = Keypair.generate().publicKey.toBase58();
+  const qr = await call("POST", "/v2/rounds/7/quote", players[1], { offer_id: offer.offer_id, extras: 2, rules_hash: hex(W.hash), session_signer: session }, "quote-1");
+  assert.equal(qr.status, 200, JSON.stringify(qr.body));
+  const q = qr.body.data.quote as Quote;
+  assert.ok(verifyQuote(q));
+  assert.equal(q.seat, offer.seat);
+  assert.equal(q.official_round_id, "509207");
+  assert.equal(q.mining_cap_lamports, "20000000");
+  assert.equal(q.unit_lamports, "5000000");
+  assert.equal(q.session_signer, session);
+  assert.ok(BigInt(q.max_wallet_debit_lamports) > BigInt(q.subtotal_lamports));
+  assert.ok(qr.body.data.disclosures.length >= 3);
+  const same = await call("POST", "/v2/rounds/7/quote", players[1], { offer_id: offer.offer_id, extras: 2, rules_hash: hex(W.hash), session_signer: session }, "quote-1");
+  assert.equal(same.body.data.quote.quote_hash, q.quote_hash, "idempotent repeat returns the same quote");
+
+  const jr = await call("POST", "/v2/tx/join", players[1], { quote_hash: q.quote_hash }, "tx-join-1");
+  assert.equal(jr.status, 200, JSON.stringify(jr.body));
+  const tx = Transaction.from(Buffer.from(jr.body.data.transaction, "base64"));
+  assert.equal(tx.feePayer!.toBase58(), players[1]!.publicKey.toBase58());
+  assert.deepEqual(jr.body.data.required_signers, [players[1]!.publicKey.toBase58()], "only the wallet signs");
+  assert.equal(tx.instructions.length, 2);
+  const [ed, join] = tx.instructions;
+  assert.ok(ed!.programId.equals(EXT.ed25519));
+  // The precompile carries a valid issuer signature over the 219-byte grant.
+  const d = ed!.data;
+  const grant = d.subarray(112, 112 + GRANT_LEN);
+  assert.ok(nacl.sign.detached.verify(grant, d.subarray(48, 112), issuer.publicKey.toBytes()));
+  assert.ok(Buffer.from(d.subarray(16, 48)).equals(issuer.publicKey.toBuffer()));
+  assert.ok(join!.programId.equals(CORE_PROGRAM_ID));
+  assert.equal(join!.data[0], TAG.join_round);
+  assert.equal(join!.data[1], q.seat);
+  assert.equal(join!.data[2], 2);
+  assert.equal(new DataView(join!.data.buffer, join!.data.byteOffset).getBigUint64(19, true).toString(), q.grant_max_debit_lamports, "grant max_debit is the quoted bound");
+  assert.equal(new PublicKey(join!.data.subarray(27, 59)).toBase58(), session);
+
+  // Another wallet cannot use this quote.
+  assert.equal((await call("POST", "/v2/tx/join", players[2], { quote_hash: q.quote_hash }, "t")).body.error.code, "QUOTE_CHANGED");
+});
+
+test("v2: replay waits for the finalized result; participants only", { skip: !hasDb }, async () => {
+  const pending = await call("POST", "/v2/arena/replay", players[0], {}, "r1");
+  assert.equal(pending.status, 409);
+  assert.equal(pending.body.error.code, "SETTLEMENT_PENDING");
+  const epoch = (await acquireLease(db, key, "worker", 60_000))!;
+  await reconcileRoster(db, key, 7n, players.slice(0, 3).map((p) => p.publicKey.toBase58()));
+  await publishResults(db, key, epoch, 7n, { kind: "FINALIZED" }, true);
+  const ok = await call("POST", "/v2/arena/replay", players[0], { extras: 1 }, "r2");
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  assert.equal(ok.body.data.replay, true);
+  const outsider = await call("POST", "/v2/arena/replay", Keypair.generate(), {}, "r3");
+  assert.equal(outsider.status, 403);
+});
+
+test("v2: permissionless recovery templates; resolved seats move nothing", { skip: !hasDb }, async () => {
+  const [a, b] = players;
+  const roster = [a!.publicKey, b!.publicKey, players[2]!.publicKey];
+  putRound({ status: "CANCELLED", roster, masks: { funded: 0b111, market: 0b010, release: 0b111, resolved: 0b111, no_deploy: 0b111 } });
+  roster.forEach((w, seat) => W.f.set(W.pdas.entry(round7, w), encodeEntry({ seat, wallet: w, round: round7 })));
+
+  const claim = await call("POST", "/v2/tx/claim", b, { round_id: "7", wallet: a!.publicKey.toBase58() }, "c1");
+  assert.equal(claim.status, 200, JSON.stringify(claim.body));
+  assert.equal(claim.body.data.action, "claim_for");
+  assert.equal(claim.body.data.recipient, a!.publicKey.toBase58(), "recipient is the recorded wallet, never the caller");
+  const tx = Transaction.from(Buffer.from(claim.body.data.transaction, "base64"));
+  assert.equal(tx.instructions[0]!.data[0], TAG.claim_for);
+  assert.ok(tx.instructions[0]!.keys[3]!.pubkey.equals(a!.publicKey));
+
+  const done = await call("POST", "/v2/tx/claim", b, { round_id: "7" }, "c2");
+  assert.equal(done.body.data.already_resolved, true, "seat 1 market already paid");
+
+  const r = await call("GET", "/v2/rounds/7/result");
+  assert.equal(r.body.data.kind, "CANCELLED");
+  assert.deepEqual(r.body.data.outstanding_seats, [0, 2]);
+  const me = await call("GET", "/v2/rounds/7/me", a);
+  assert.deepEqual(me.body.data.recovery_actions, ["claim_for"]);
+  assert.equal((await call("GET", "/v2/rounds/7/me", Keypair.generate())).status, 404);
+  assert.equal((await call("GET", `/v2/wallets/${b!.publicKey.toBase58()}/entries`, a)).status, 403, "wallet history is owner-only");
+});
+
+test("v2: picks are withheld before reveal", { skip: !hasDb }, async () => {
+  const w = players[0]!.publicKey;
+  putRound({ status: "SCHEDULED", flags: ["READY", "PAIR_SELECTED"], roster: [w], masks: { funded: 1 }, assets: [1, 2] });
+  W.f.set(W.pdas.entry(round7, w), encodeEntry({ seat: 0, wallet: w, round: round7, market: [10, 20] }));
+  const e = await call("GET", "/v2/rounds/7/entries");
+  assert.equal(e.body.data[0].market, null);
+  const m = await call("GET", "/v2/rounds/7/mining");
+  assert.equal(m.body.data.map, null);
+  assert.equal(m.body.data.positions, null);
+});
+
+test("v2: durable events resume by sequence; private topics are owner-only", { skip: !hasDb }, async () => {
+  const pub = await call("GET", "/v2/events?topic=arena&after=0");
+  assert.ok(pub.body.data.length >= 2);
+  const types = pub.body.data.map((e: any) => e.type);
+  assert.ok(types.indexOf("arena.results") < types.indexOf("replay.available"));
+  for (const e of pub.body.data) {
+    for (const f of ["schema_version", "event_id", "topic", "sequence", "round_id", "server_time_ms", "stage", "commitment", "payload"]) assert.ok(f in e, f);
+  }
+  const last = pub.body.data.at(-1).sequence;
+  assert.equal((await call("GET", `/v2/events?topic=arena&after=${last}`)).body.data.length, 0);
+  const topic = `queue.me:${players[1]!.publicKey.toBase58()}`;
+  assert.equal((await call("GET", `/v2/events?topic=${topic}`, players[2])).status, 403);
+  const mine = await call("GET", `/v2/events?topic=${topic}`, players[1]);
+  assert.ok(mine.body.data.some((e: any) => e.type === "seat.offered"));
+  void decodeRules;
+});

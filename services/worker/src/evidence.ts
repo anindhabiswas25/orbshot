@@ -31,7 +31,10 @@ export const FAST_RETRY_MS = 150;
 /** Fast retries for this long after the boundary, then exponential backoff. */
 export const FAST_WINDOW_MS = 6_000;
 
-export async function fetchSigned(chain: Chain, timestampUs: bigint, feeds: number[], deadlineMs: number): Promise<Signed> {
+/** Only the Pyth endpoint and key are read (the v2 oracle route passes just these). */
+export type PythSource = { cfg: { pythUrl: string; pythKey: string | undefined } };
+
+export async function fetchSigned(chain: PythSource, timestampUs: bigint, feeds: number[], deadlineMs: number): Promise<Signed> {
   const started = Date.now();
   const done = (status: string) => evidenceFetch.observe({ status }, (Date.now() - started) / 1000);
   const key = chain.cfg.pythKey;

@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Orbshot client SDK: scoring math, rules/config hash, PDAs, errors, proofs; ./client adds builders and PER access",
+  "description": "Orbshot client SDK: scoring math, rules/config hash, PDAs, errors, proofs; ./client adds builders and PER access; ./v2 is the orbshot-core (ORB-ENG-004) client",
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client/index.ts",
-    "./idl/orbshot.json": "./idl/orbshot.json"
+    "./idl/orbshot.json": "./idl/orbshot.json",
+    "./v2": "./src/v2/index.ts",
+    "./v2/testkit": "./src/v2/testkit.ts"
   },
   "scripts": {
     "test": "tsx --test test/*.test.ts",

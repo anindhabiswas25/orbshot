@@ -1,0 +1,100 @@
+{
+  "evidence_class": "LOCAL \u2014 PostgreSQL in Docker (orbshot-postgres-1), not devnet or mainnet",
+  "at": "2026-12-16T09:31:07Z",
+  "git": "54599cf+dirty",
+  "postgres": "16.16",
+  "runner": "services/worker/src/migrate.ts (each file in its own transaction)",
+  "versions": [
+    "0001_init.sql",
+    "0002_api.sql",
+    "0003_rebroadcast.sql",
+    "0004_indexes.sql",
+    "0005_arena.sql",
+    "0006_mining.sql",
+    "0007_reliability.sql"
+  ],
+  "empty_to_head": {
+    "applied": "applied: 0001_init.sql, 0002_api.sql, 0003_rebroadcast.sql, 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql"
+  },
+  "v1_0003_to_head": {
+    "applied": "applied: 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql",
+    "v1_rows_copied_from_dev_db": 3686,
+    "v1_rows_preserved": true,
+    "tables": {
+      "alerts": {
+        "before": "0115f86c59790b9d43d0139553013a31:7",
+        "after": "0115f86c59790b9d43d0139553013a31:7"
+      },
+      "assets": {
+        "before": "d41d8cd98f00b204e9800998ecf8427e:0",
+        "after": "d41d8cd98f00b204e9800998ecf8427e:0"
+      },
+      "audit_log": {
+        "before": "d41d8cd98f00b204e9800998ecf8427e:0",
+        "after": "d41d8cd98f00b204e9800998ecf8427e:0"
+      },
+      "auth_challenges": {
+        "before": "8e405a056a5a5724f410c068945b7994:38",
+        "after": "8e405a056a5a5724f410c068945b7994:38"
+      },
+      "auth_revocations": {
+        "before": "46dd360a6c28163a370edc4ccc68a687:29",
+        "after": "46dd360a6c28163a370edc4ccc68a687:29"
+      },
+      "chain_events": {
+        "before": "2c552feb507c079096c7385e7477fa48:1113",
+        "after": "2c552feb507c079096c7385e7477fa48:1113"
+      },
+      "entries": {
+        "before": "f158abb42a441d73ac540980ad351809:168",
+        "after": "f158abb42a441d73ac540980ad351809:168"
+      },
+      "index_cursors": {
+        "before": "9d170c6fcf954d44c3c2e7c8d131c258:1",
+        "after": "9d170c6fcf954d44c3c2e7c8d131c258:1"
+      },
+      "jobs": {
+        "before": "605addcce5663c54a9724359b038b5bd:1000",
+        "after": "605addcce5663c54a9724359b038b5bd:1000"
+      },
+      "market_latest": {
+        "before": "aaeb6bf6ab6373570148492f6ad23024:12",
+        "after": "aaeb6bf6ab6373570148492f6ad23024:12"
+      },
+      "rounds": {
+        "before": "f3a7026927d9ecc551df2c8940f17cc6:68",
+        "after": "f3a7026927d9ecc551df2c8940f17cc6:68"
+      },
+      "rule_versions": {
+        "before": "d41d8cd98f00b204e9800998ecf8427e:0",
+        "after": "d41d8cd98f00b204e9800998ecf8427e:0"
+      },
+      "snapshots": {
+        "before": "5c79a9e66b8deb82f44513b2a2b03a9e:32",
+        "after": "5c79a9e66b8deb82f44513b2a2b03a9e:32"
+      },
+      "system_state": {
+        "before": "56d54518e57eda805d3c91dbc1a1a33a:1",
+        "after": "56d54518e57eda805d3c91dbc1a1a33a:1"
+      },
+      "tx_attempts": {
+        "before": "a04ff67c22b1d89544a8d040224f74c9:1217",
+        "after": "a04ff67c22b1d89544a8d040224f74c9:1217"
+      }
+    }
+  },
+  "schema_sha256": {
+    "empty": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80",
+    "upgraded": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80",
+    "live_dev_db": "0a2166367351739759ff544da5f5d8b0a3619ad04e5fce906766ab98961f9c80"
+  },
+  "schema_identical": {
+    "empty_vs_upgraded": true,
+    "empty_vs_live_dev_db": true
+  },
+  "second_run": {
+    "empty": "up to date",
+    "upgraded": "up to date"
+  },
+  "ok": true
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbshot.dev/schemas/ws-v2.schema.json",
+  "title": "GET /v2/stream messages (ORB-ENG-004 §7.2)",
+  "description": "Durable, per-topic ordered stream. Resume by re-subscribing with `after` = last sequence seen, or read GET /v2/events. Private topics (queue.me:<wallet>, wallet.me:<wallet>) need op=auth first. At most 8 subscriptions per socket.",
+  "$defs": {
+    "Topic": {
+      "type": "string",
+      "pattern": "^(arena|round:[0-9]{1,20}|queue\\.me:[1-9A-HJ-NP-Za-km-z]{32,44}|wallet\\.me:[1-9A-HJ-NP-Za-km-z]{32,44})$"
+    },
+    "ClientAuth": {
+      "type": "object",
+      "required": [
+        "op",
+        "token"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "auth"
+        },
+        "token": {
+          "type": "string"
+        }
+      }
+    },
+    "ClientSubscribe": {
+      "type": "object",
+      "required": [
+        "op",
+        "topic"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "subscribe"
+        },
+        "topic": {
+          "$ref": "#/$defs/Topic"
+        },
+        "after": {
+          "$ref": "v2.schema.json#/$defs/U64"
+        }
+      }
+    },
+    "ClientMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ClientAuth"
+        },
+        {
+          "$ref": "#/$defs/ClientSubscribe"
+        }
+      ]
+    },
+    "ServerError": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "FORBIDDEN",
+                "INVALID_REQUEST"
+              ]
+            },
+            "topic": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "ServerMessage": {
+      "oneOf": [
+        {
+          "$ref": "v2.schema.json#/$defs/TypedEvent"
+        },
+        {
+          "$ref": "#/$defs/ServerError"
+        }
+      ]
+    }
+  }
+}

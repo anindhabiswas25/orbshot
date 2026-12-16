@@ -96,6 +96,8 @@ export class Sender {
     signers?: Keypair[];
     /** Base preflight bank (default: the connection's, confirmed). */
     preflightCommitment?: "processed" | "confirmed";
+    /** ORB-ENG-004 §6.1 idempotency key: cluster:program:round:op:seat:official. */
+    actionKey?: string;
   }): Promise<string> {
     const { blockhash, lastValidBlockHeight } = await this.blockhash();
     const tx = new Transaction({ feePayer: opts.payer.publicKey, blockhash, lastValidBlockHeight }).add(...opts.ixs);
@@ -104,9 +106,9 @@ export class Sender {
     // (1) durable record before the network sees it
     const raw = tx.serialize();
     await this.db.query(
-      `insert into tx_attempts (signature, job_id, round_pubkey, action, layer, blockhash, last_valid_height, status, raw_tx)
-       values ($1,$2,$3,$4,$5,$6,$7,'sent',$8)`,
-      [signature, opts.jobId, opts.round, opts.action, this.layer, blockhash, lastValidBlockHeight, raw],
+      `insert into tx_attempts (signature, job_id, round_pubkey, action, layer, blockhash, last_valid_height, status, raw_tx, action_key)
+       values ($1,$2,$3,$4,$5,$6,$7,'sent',$8,$9)`,
+      [signature, opts.jobId, opts.round, opts.action, this.layer, blockhash, lastValidBlockHeight, raw, opts.actionKey ?? null],
     );
     if (opts.jobId) await this.db.query("update jobs set tx_sig = $2, updated_at = now() where id = $1", [opts.jobId, signature]);
     // (2) send; preflight on base surfaces program errors without landing

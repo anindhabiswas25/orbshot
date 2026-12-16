@@ -3,9 +3,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 
 const dir = new URL("../schemas/", import.meta.url);
 const ajv = new Ajv2020({ strict: true, allErrors: true });
+(addFormats as unknown as (a: Ajv2020) => void)(ajv);
 for (const f of readdirSync(dir)) ajv.addSchema(JSON.parse(readFileSync(new URL(f, dir), "utf8")));
 const v = (ref: string) => ajv.getSchema(`https://orbshot.dev/schemas/${ref}`)!;
 
@@ -122,4 +124,46 @@ test("openapi.json is generated and current", () => {
       for (const p of op.parameters ?? []) if (p.in === "path") assert.ok(path.includes(`{${p.name}}`));
     }
   }
+});
+
+// ------------------------------------------------------------ ORB-ENG-004 /v2
+
+test("openapi-v2.json and v2 schemas are generated and current", () => {
+  execFileSync(process.execPath, ["--import", "tsx", new URL("../scripts/build-openapi-v2.ts", import.meta.url).pathname, "--check"], { stdio: "inherit" });
+});
+
+test("every /v2 route the API registers is documented, and nothing undocumented is claimed", () => {
+  const src = readFileSync(new URL("../../../services/api/src/v2.ts", import.meta.url), "utf8");
+  const registered = new Set<string>();
+  for (const m of src.matchAll(/app\.(get|post|delete)\("(\/v2\/[^"]+)"/g)) registered.add(`${m[1]} ${m[2]!.replace(/:(\w+)/g, "{$1}")}`);
+  const tx = src.match(/const RECOVERY[^{]*\{([^}]+)\}/)![1]!;
+  for (const m of tx.matchAll(/"?([a-z-]+)"?:\s*\[/g)) registered.add(`post /v2/tx/${m[1]}`);
+  registered.delete("get /v2/stream"); // WebSocket: ws-v2.schema.json
+  const doc = JSON.parse(readFileSync(new URL("../openapi-v2.json", import.meta.url), "utf8"));
+  const documented = new Set(Object.entries<any>(doc.paths).flatMap(([p, ops]) => Object.keys(ops).map((m) => `${m} ${p}`)));
+  assert.deepEqual([...registered].sort(), [...documented].sort());
+  for (const [path, ops] of Object.entries<any>(doc.paths)) {
+    for (const [m, op] of Object.entries<any>(ops)) {
+      if (m !== "get") assert.ok(op.parameters?.some((p: any) => p.name === "Idempotency-Key") || path === "/v2/queue/heartbeat", `${m} ${path} requires Idempotency-Key`);
+    }
+  }
+});
+
+test("v2 schemas: money is a decimal string; events and stream messages validate", () => {
+  const u64 = v("v2.schema.json#/$defs/U64");
+  assert.ok(u64("18446744073709551615"));
+  assert.equal(u64(100000000), false);
+  assert.equal(u64("01"), false);
+  const quote = v("v2.schema.json#/$defs/Quote");
+  assert.equal(quote({}), false);
+  const ev = v("v2.schema.json#/$defs/TypedEvent");
+  const base = { schema_version: 2, event_id: "3f1f0c39-2d7a-4a59-9a49-5e1a4f4f2b11", topic: "arena", sequence: "4", round_id: "7", server_time_ms: 1, stage: "signing", commitment: "confirmed", source_slot: null, signature: null };
+  assert.ok(ev({ ...base, type: "round.offering", payload: { seats: 5, offer_deadline: "2026-12-16T00:00:15.000Z" } }), JSON.stringify(ev.errors));
+  assert.ok(ev({ ...base, type: "arena.awaiting_ore", payload: { blocking_reason: "ORE round 12 not resolved" } }), JSON.stringify(ev.errors));
+  assert.equal(ev({ ...base, type: "seat.offered", payload: { seat: 3 } }), false, "seat.offered needs its offer");
+  assert.equal(ev({ ...base, type: "nope", payload: {} }), false);
+  const client = v("ws-v2.schema.json#/$defs/ClientMessage");
+  assert.ok(client({ op: "subscribe", topic: "round:7", after: "0" }));
+  assert.ok(client({ op: "auth", token: "t" }));
+  assert.equal(client({ op: "subscribe", topic: "queue.me:not-a-key" }), false);
 });

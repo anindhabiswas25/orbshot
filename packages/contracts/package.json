@@ -6,10 +6,11 @@
   "description": "JSON Schemas, OpenAPI 3.1 and WebSocket contracts (PRD §12)",
   "exports": {
     "./schemas/*": "./schemas/*",
-    "./openapi.json": "./openapi.json"
+    "./openapi.json": "./openapi.json",
+    "./openapi-v2.json": "./openapi-v2.json"
   },
   "scripts": {
-    "build": "tsx scripts/build-openapi.ts",
+    "build": "tsx scripts/build-openapi.ts && tsx scripts/build-openapi-v2.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },

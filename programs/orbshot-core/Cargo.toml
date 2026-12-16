@@ -1,0 +1,46 @@
+[package]
+name = "orbshot-core"
+version = "2.0.0"
+edition = "2021"
+description = "ORB-ENG-004 production candidate: native Rust / Pinocchio market + ORE mining program. Not deployed."
+publish = false
+
+[lib]
+crate-type = ["lib"]
+
+[features]
+default = []
+# Kept for compatibility: the library never defines an entrypoint.
+no-entrypoint = []
+
+[dependencies]
+pinocchio = { version = "=0.11.2", default-features = false, features = ["cpi", "copy"] }
+pinocchio-system = { version = "=0.6.1", default-features = false }
+ephemeral-rollups-pinocchio = { version = "=0.20.1" }
+solana-address = { version = "2.8", default-features = false, features = ["decode", "sha2"] }
+orbshot-spec = { path = "../../crates/orbshot-spec" }
+
+[dev-dependencies]
+orbshot-spec = { path = "../../crates/orbshot-spec", features = ["host-sha"] }
+orbshot-core = { path = ".", features = ["no-entrypoint"] }
+litesvm = { version = "=0.18.4", features = ["precompiles"] }
+solana-keypair = "3"
+solana-signer = "3"
+solana-transaction = { version = "4", features = ["wincode"] }
+solana-message = "4"
+solana-account = "4"
+solana-clock = "3"
+solana-instruction = "3"
+solana-pubkey = "3"
+solana-sdk-ids = "=3.1.0"
+pyth-lazer-solana-contract = { version = "=0.10.0" }
+anchor-lang = { version = "=1.2.2" }
+ed25519-dalek = "=2.2.0"
+base64 = "0.22"
+byteorder = "1"
+serde_json = "1"
+solana-rent = "~4.4.0"
+sha2 = "0.10"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

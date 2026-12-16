@@ -1,0 +1,42 @@
+# EXPLAIN ANALYZE for migrations/0004_indexes.sql
+# PostgreSQL 16.16; synthetic data: 500 rounds, 2,000 entries, 10,000 chain_events; captured 2026-12-16T07:24:27Z
+== wallet history (entries_wallet_round)
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=17.12..17.13 rows=5 width=141) (actual time=0.037..0.038 rows=5 loops=1)
+   Sort Key: round_pubkey
+   Sort Method: quicksort  Memory: 25kB
+   ->  Bitmap Heap Scan on entries  (cost=4.32..17.06 rows=5 width=141) (actual time=0.015..0.019 rows=5 loops=1)
+         Recheck Cond: (wallet = 'W7'::text)
+         Heap Blocks: exact=5
+         ->  Bitmap Index Scan on entries_wallet_round  (cost=0.00..4.31 rows=5 width=0) (actual time=0.012..0.012 rows=5 loops=1)
+               Index Cond: (wallet = 'W7'::text)
+ Planning Time: 0.464 ms
+ Execution Time: 0.200 ms
+(10 rows)
+
+== events by round (chain_events_round)
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=57.90..57.95 rows=20 width=41) (actual time=0.037..0.037 rows=20 loops=1)
+   Sort Key: slot, signature, event_index
+   Sort Method: quicksort  Memory: 26kB
+   ->  Bitmap Heap Scan on chain_events  (cost=4.44..57.47 rows=20 width=41) (actual time=0.013..0.028 rows=20 loops=1)
+         Recheck Cond: ((data ->> 'roundId'::text) = '42'::text)
+         Heap Blocks: exact=20
+         ->  Bitmap Index Scan on chain_events_round  (cost=0.00..4.44 rows=20 width=0) (actual time=0.009..0.009 rows=20 loops=1)
+               Index Cond: ((data ->> 'roundId'::text) = '42'::text)
+ Planning Time: 0.217 ms
+ Execution Time: 0.055 ms
+(10 rows)
+
+== ordered slot scan (chain_events_slot)
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..65.94 rows=50 width=61) (actual time=0.024..0.030 rows=50 loops=1)
+   ->  Index Scan using chain_events_slot on chain_events  (cost=0.29..131.60 rows=100 width=61) (actual time=0.024..0.027 rows=50 loops=1)
+         Index Cond: ((cluster = 'c'::text) AND (slot > 9900))
+ Planning Time: 0.077 ms
+ Execution Time: 0.038 ms
+(5 rows)
+

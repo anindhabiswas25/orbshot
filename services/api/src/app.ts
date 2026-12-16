@@ -29,6 +29,8 @@ export interface AppConfig {
   /** Requests per minute per IP: [reads, auth, tx]. */
   rateLimits?: [number, number, number];
   startStream?: boolean;
+  /** ORB-ENG-004 orbshot-core routes under /v2 (absent: v1 only). */
+  v2?: import("./v2.ts").V2Config;
 }
 
 // ------------------------------------------------------------- schemas
@@ -90,7 +92,7 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   const limiter = new Limiter();
   const [readRpm, authRpm, txRpm] = cfg.rateLimits ?? [600, 20, 30];
   app.addHook("onRequest", async (req) => {
-    const group = req.url.startsWith("/v1/auth") ? "auth" : req.url.startsWith("/v1/tx") ? "tx" : "read";
+    const group = /^\/v[12]\/auth/.test(req.url) ? "auth" : /^\/v[12]\/(tx|queue|arena\/replay|rounds\/\d+\/quote)/.test(req.url) ? "tx" : "read";
     const limit = group === "auth" ? authRpm : group === "tx" ? txRpm : readRpm;
     if (!limiter.allow(`${group}:${req.ip}`, limit)) throw new ApiError(429, "RateLimited", `too many ${group} requests`, true);
   });
@@ -104,9 +106,11 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
     else if (/fetch failed|ECONNREFUSED|timeout|429/i.test(String(err.message))) e = new ApiError(503, "Unavailable", "upstream dependency unavailable", true);
     else {
       req.log?.error?.(err);
+      if (process.env.API_DEBUG) console.error(err);
       e = new ApiError(500, "Internal", "internal error", true);
     }
-    reply.status(e.status).send({ error: { code: e.code, message: e.message, retryable: e.retryable, request_id: req.id } });
+    const recovery = (e as { recovery?: string }).recovery;
+    reply.status(e.status).send({ error: { code: e.code, message: e.message, retryable: e.retryable, request_id: req.id, ...(recovery ? { recovery } : {}) } });
   });
   app.setNotFoundHandler((req, reply) => {
     reply.status(404).send({ error: { code: "NotFound", message: "no such route", retryable: false, request_id: req.id } });
@@ -467,6 +471,9 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   // ---------------------------------------------------------- websocket
 
   app.get("/v1/stream", { websocket: true }, (socket, req) => void hub.attach(socket, req.ip));
+
+  // Dynamic import: v2.ts extends ApiError from this module.
+  if (cfg.v2) (await import("./v2.ts")).registerV2(app, db, cfg.v2);
 
   return { app, hub };
 }

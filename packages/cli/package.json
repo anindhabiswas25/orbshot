@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Headless Orbshot client on @orbshot/sdk (PRD §12.4): join, private shots via the TEE, watch, verify, claim",
-  "bin": { "orbshot": "./bin/orbshot" },
+  "description": "Headless Orbshot client on @orbshot/sdk (PRD \u00a712.4): join, private shots via the TEE, watch, verify, claim",
+  "bin": {
+    "orbshot": "./bin/orbshot",
+    "orbshot2": "./bin/orbshot2"
+  },
   "scripts": {
     "orbshot": "tsx --env-file-if-exists=../../.env src/main.ts",
     "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "orbshot2": "tsx --env-file-if-exists=../../.env src/v2.ts"
   },
   "dependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
     "@orbshot/sdk": "workspace:*",
     "@solana/web3.js": "1.98.4",
     "tweetnacl": "1.0.3",
