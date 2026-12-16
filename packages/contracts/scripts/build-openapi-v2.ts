@@ -218,7 +218,7 @@ const ws = {
     ClientAuth: obj({ op: { const: "auth" }, token: str }),
     ClientSubscribe: obj({ op: { const: "subscribe" }, topic: { $ref: "#/$defs/Topic" }, after: { $ref: "v2.schema.json#/$defs/U64" } }, ["after"]),
     ClientMessage: { oneOf: [{ $ref: "#/$defs/ClientAuth" }, { $ref: "#/$defs/ClientSubscribe" }] },
-    ServerError: obj({ error: obj({ code: en("FORBIDDEN", "INVALID_REQUEST"), topic: str }, ["topic"]) }),
+    ServerError: obj({ error: obj({ code: en("FORBIDDEN", "INVALID_REQUEST", "UNAUTHENTICATED"), topic: str }, ["topic"]) }),
     ServerMessage: { oneOf: [{ $ref: "v2.schema.json#/$defs/TypedEvent" }, { $ref: "#/$defs/ServerError" }] },
   },
 };

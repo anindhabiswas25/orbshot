@@ -92,7 +92,11 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   const limiter = new Limiter();
   const [readRpm, authRpm, txRpm] = cfg.rateLimits ?? [600, 20, 30];
   app.addHook("onRequest", async (req) => {
-    const group = /^\/v[12]\/auth/.test(req.url) ? "auth" : /^\/v[12]\/(tx|queue|arena\/replay|rounds\/\d+\/quote)/.test(req.url) ? "tx" : "read";
+    // Classify by the route the router matched (its pattern, e.g. /v2/rounds/:id/quote),
+    // never the raw URL: encoded or doubled-slash variants that still reach a
+    // handler cannot fall into a looser group. Unmatched requests count as reads.
+    const route = req.routeOptions.url ?? "";
+    const group = /^\/v[12]\/auth\//.test(route) ? "auth" : /^\/v[12]\/(tx\/|queue(\/|$)|arena\/replay$|rounds\/:id\/quote$)/.test(route) ? "tx" : "read";
     const limit = group === "auth" ? authRpm : group === "tx" ? txRpm : readRpm;
     if (!limiter.allow(`${group}:${req.ip}`, limit)) throw new ApiError(429, "RateLimited", `too many ${group} requests`, true);
   });

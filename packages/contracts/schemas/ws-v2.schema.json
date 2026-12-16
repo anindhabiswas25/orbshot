@@ -71,7 +71,8 @@
               "type": "string",
               "enum": [
                 "FORBIDDEN",
-                "INVALID_REQUEST"
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED"
               ]
             },
             "topic": {

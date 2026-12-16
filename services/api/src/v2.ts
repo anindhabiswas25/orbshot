@@ -449,8 +449,33 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   app.get("/v2/stream", { websocket: true }, (socket, req) => {
     const subs = new Map<string, bigint>();
     let who: string | null = null;
+    // The token is re-validated while the socket lives: expiry before every
+    // delivery, revocation (DB) at least every 30 s. On failure the identity
+    // and every owner-only subscription are dropped.
+    let session: { token: string; exp: number; checkedAt: number } | null = null;
     let timer: NodeJS.Timeout | null = null;
+    const isPrivate = (t: string) => t.startsWith("queue.me:") || t.startsWith("wallet.me:");
+    const dropSession = () => {
+      who = null;
+      session = null;
+      for (const t of [...subs.keys()]) if (isPrivate(t)) subs.delete(t);
+      socket.send(JSON.stringify({ error: { code: "UNAUTHENTICATED", topic: "*" } }));
+    };
+    const sessionValid = async () => {
+      if (!session) return;
+      const now = Date.now();
+      if (session.exp * 1000 <= now) return dropSession();
+      if (now - session.checkedAt >= 30_000) {
+        try {
+          await authenticate(db, cfg.authSecret, `Bearer ${session.token}`);
+          session.checkedAt = now;
+        } catch {
+          dropSession();
+        }
+      }
+    };
     const pump = async () => {
+      await sessionValid();
       for (const [topic, after] of subs) {
         const ev = await since(db, topic, after, who, 100).catch(() => []);
         for (const e of ev) {
@@ -462,9 +487,19 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     socket.on("message", async (raw: Buffer) => {
       try {
         const m = JSON.parse(raw.toString()) as { op: string; topic?: string; after?: string; token?: string };
-        if (m.op === "auth" && m.token) who = (await authenticate(db, cfg.authSecret, `Bearer ${m.token}`)).sub;
+        if (m.op === "auth" && m.token) {
+          const c = await authenticate(db, cfg.authSecret, `Bearer ${m.token}`).catch(() => null);
+          if (!c) {
+            if (session) dropSession();
+            else socket.send(JSON.stringify({ error: { code: "UNAUTHENTICATED", topic: "*" } }));
+            return;
+          }
+          who = c.sub;
+          session = { token: m.token, exp: c.exp, checkedAt: Date.now() };
+        }
         else if (m.op === "subscribe" && m.topic && /^[a-z.]+(:[A-Za-z0-9]+)?$/.test(m.topic)) {
-          if ((m.topic.startsWith("queue.me:") || m.topic.startsWith("wallet.me:")) && m.topic.split(":")[1] !== who) {
+          await sessionValid();
+          if (isPrivate(m.topic) && m.topic.split(":")[1] !== who) {
             socket.send(JSON.stringify({ error: { code: "FORBIDDEN", topic: m.topic } }));
             return;
           }

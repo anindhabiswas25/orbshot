@@ -227,3 +227,76 @@ test("v2: durable events resume by sequence; private topics are owner-only", { s
   assert.ok(mine.body.data.some((e: any) => e.type === "seat.offered"));
   void decodeRules;
 });
+
+test("v2 stream: an expired or revoked token stops private delivery and drops private subscriptions", { skip: !hasDb }, async () => {
+  const { emit } = await import("../../worker/src/v2/outbox.ts");
+  const { default: WebSocket } = await import("ws");
+  const serverMessage = ajv.getSchema("https://orbshot.dev/schemas/ws-v2.schema.json#/$defs/ServerMessage")!;
+  await app.listen({ port: 0, host: "127.0.0.1" });
+  const port = (app.server.address() as import("node:net").AddressInfo).port;
+  const wallet = players[3]!.publicKey.toBase58();
+  const topic = `queue.me:${wallet}`;
+  const open = async (token: string) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/v2/stream`);
+    const msgs: any[] = [];
+    ws.on("message", (d) => {
+      const m = JSON.parse(d.toString());
+      assert.ok(serverMessage(m), `stream message violates ws-v2 contract: ${ajv.errorsText(serverMessage.errors)} ${d}`);
+      msgs.push(m);
+    });
+    await new Promise((r) => ws.once("open", r));
+    ws.send(JSON.stringify({ op: "auth", token }));
+    await new Promise((r) => setTimeout(r, 100));
+    ws.send(JSON.stringify({ op: "subscribe", topic }));
+    return { ws, msgs };
+  };
+  const until = async (f: () => boolean, what: string) => {
+    for (const end = Date.now() + 5000; !f(); await new Promise((r) => setTimeout(r, 25))) if (Date.now() > end) throw new Error(`timed out: ${what}`);
+  };
+  const delivered = (msgs: any[], marker: string) => msgs.some((m) => m.payload?.ticket_id === marker);
+
+  // 1. Token expiring in ~2 s: delivered before, not after.
+  const { TOKEN_TTL_S } = await import("../src/auth.ts");
+  const short = issueToken(SECRET, wallet, Math.floor(Date.now() / 1000) - TOKEN_TTL_S + 2).access_token;
+  const a = await open(short);
+  await emit(db, { topic, type: "queue.updated", privateTo: wallet, payload: { state: "waiting", ticket_id: "before" } });
+  await until(() => delivered(a.msgs, "before"), "private event while the token is valid");
+  await new Promise((r) => setTimeout(r, 2600));
+  await emit(db, { topic, type: "queue.updated", privateTo: wallet, payload: { state: "waiting", ticket_id: "after-expiry" } });
+  await until(() => a.msgs.some((m) => m.error?.code === "UNAUTHENTICATED"), "UNAUTHENTICATED on expiry");
+  await new Promise((r) => setTimeout(r, 700));
+  assert.ok(!delivered(a.msgs, "after-expiry"), "no private event after expiry");
+  a.ws.close();
+
+  // 2. Revoked token: dropped at the next revalidation (forced here by backdating the last check).
+  const t = issueToken(SECRET, wallet);
+  const b = await open(t.access_token);
+  await emit(db, { topic, type: "queue.updated", privateTo: wallet, payload: { state: "waiting", ticket_id: "pre-revoke" } });
+  await until(() => delivered(b.msgs, "pre-revoke"), "private event before revocation");
+  const jti = JSON.parse(Buffer.from(t.access_token.split(".")[1]!, "base64url").toString()).jti;
+  await db.query("insert into auth_revocations (jti, expires_at) values ($1, now() + interval '1 hour')", [jti]);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 31_000; // next pump treats the last check as > 30 s old
+  try {
+    await emit(db, { topic, type: "queue.updated", privateTo: wallet, payload: { state: "waiting", ticket_id: "post-revoke" } });
+    await until(() => b.msgs.some((m) => m.error?.code === "UNAUTHENTICATED"), "UNAUTHENTICATED on revocation");
+  } finally {
+    Date.now = realNow;
+  }
+  await new Promise((r) => setTimeout(r, 700));
+  assert.ok(!delivered(b.msgs, "post-revoke"), "no private event after revocation");
+  b.ws.close();
+});
+
+test("rate limits classify by matched route, not the raw URL", { skip: !hasDb }, async () => {
+  const { app: limited } = await buildApp(db, { network: "devnet" } as any, config({ rateLimits: [1000, 1000, 1] }));
+  try {
+    const first = await limited.inject({ method: "POST", url: "/v1/tx/join", payload: {} });
+    assert.notEqual(first.statusCode, 429);
+    // Percent-encoded variant of the same route: the router still matches /v1/tx/join.
+    const encoded = await limited.inject({ method: "POST", url: "/v1/%74x/join", payload: {} });
+    assert.equal(encoded.statusCode, 429, `encoded path must share the tx bucket (got ${encoded.statusCode})`);
+  } finally {
+    await limited.close();
+  }
+});
