@@ -1,0 +1,534 @@
+{
+  "run": "main-20261217T033847Z-http-baseline",
+  "generated_at": "2026-12-17T05:44:50.745Z",
+  "windows": {
+    "total": 3,
+    "live": 3,
+    "completed": 3,
+    "by_scenario": {
+      "two": 2,
+      "tie": 1
+    },
+    "fault_windows": 0
+  },
+  "tick_counts": {
+    "observer": 2054,
+    "player0": 1896,
+    "player1": 1896,
+    "player2": 1896,
+    "player3": 1896,
+    "player4": 1896,
+    "player5": 1896,
+    "browser-desktop": 2063,
+    "browser-mobile": 2064
+  },
+  "L1": {
+    "browser_desktop_receipt_ms": {
+      "n": 3,
+      "min": 1393,
+      "p50": 1822.2,
+      "p95": 2991.5,
+      "p99": 2991.5,
+      "max": 2992
+    },
+    "browser_desktop_paint_ms": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "browser_mobile_receipt_ms": {
+      "n": 3,
+      "min": 1395,
+      "p50": 1822.8,
+      "p95": 2991.5,
+      "p99": 2991.5,
+      "max": 2992
+    },
+    "browser_mobile_paint_ms": {
+      "n": 3,
+      "min": 1410,
+      "p50": 1825.2,
+      "p95": 3002.4,
+      "p99": 3002.4,
+      "max": 3002
+    },
+    "observer_receipt_ms": {
+      "n": 3,
+      "min": 1393,
+      "p50": 1821.8,
+      "p95": 2991.6,
+      "p99": 2991.6,
+      "max": 2992
+    },
+    "observer_chain_confirmed_ms": {
+      "n": 3,
+      "min": 4867,
+      "p50": 5511.9,
+      "p95": 6005.6,
+      "p99": 6005.6,
+      "max": 6006
+    },
+    "browser_desktop_chain_confirmed_ms": {
+      "n": 3,
+      "min": 4867,
+      "p50": 5511.7,
+      "p95": 6005.4,
+      "p99": 6005.4,
+      "max": 6005
+    },
+    "first_point_from_provisional_baseline": 3,
+    "rounds_with_point": 0,
+    "rounds_live": 3,
+    "missed_rounds": [
+      "26",
+      "27",
+      "28"
+    ]
+  },
+  "L2": {
+    "rounds_with_real_movement": 3,
+    "flat_rounds": [],
+    "max_distinct_points": 52,
+    "recompute": {
+      "checked": 23948,
+      "mismatched": 0,
+      "examples": []
+    },
+    "parity": {
+      "sequences_seen_by_2plus": 1896,
+      "identical": 1896,
+      "differing": 0,
+      "examples": []
+    },
+    "browser_parity": {
+      "checked": 546,
+      "mismatched": 0
+    }
+  },
+  "L3": {
+    "accepted_edits": 142,
+    "attempted_edits": 143,
+    "rejected_in_window": {
+      "InvalidDelegation": 1
+    },
+    "edit_ack_ms": {
+      "n": 142,
+      "min": 208,
+      "p50": 234.7,
+      "p95": 417.4,
+      "p99": 671.8,
+      "max": 690
+    },
+    "edit_send_ms": {
+      "n": 142,
+      "min": 104,
+      "p50": 120,
+      "p95": 243.3,
+      "p99": 549.8,
+      "max": 568
+    },
+    "by_client": {
+      "player0": {
+        "n": 25,
+        "min": 208,
+        "p50": 230.7,
+        "p95": 281.1,
+        "p99": 485.5,
+        "max": 485
+      },
+      "player1": {
+        "n": 51,
+        "min": 215,
+        "p50": 233.5,
+        "p95": 301.3,
+        "p99": 671.8,
+        "max": 672
+      },
+      "player2": {
+        "n": 49,
+        "min": 220,
+        "p50": 240.4,
+        "p95": 527.1,
+        "p99": 690.1,
+        "max": 690
+      },
+      "player3": {
+        "n": 17,
+        "min": 217,
+        "p50": 257.9,
+        "p95": 536.3,
+        "p99": 536.3,
+        "max": 536
+      }
+    },
+    "owner_readback_ms": {
+      "n": 39,
+      "min": 100,
+      "p50": 113.9,
+      "p95": 205.7,
+      "p99": 208.5,
+      "max": 208
+    },
+    "lock_probes": {
+      "n": 2,
+      "rejected_picks_locked": 2,
+      "accepted": 0,
+      "at_exact_t_lock": 2,
+      "examples": [
+        {
+          "round": "26",
+          "at_per_unix": 1797478791,
+          "t_lock": 1797478791,
+          "rejected": "PicksLocked",
+          "accepted": false
+        },
+        {
+          "round": "27",
+          "at_per_unix": 1797478897,
+          "t_lock": 1797478897,
+          "rejected": "PicksLocked",
+          "accepted": false
+        }
+      ]
+    },
+    "privacy": {
+      "reads": 21,
+      "leaks": [],
+      "owner_control_visible": 3,
+      "owner_control_total": 3,
+      "readers": [
+        "owner-session",
+        "opponent-session",
+        "owner-wallet",
+        "anonymous",
+        "opponent",
+        "observer",
+        "operator:keeper"
+      ]
+    },
+    "wallet_tx_signatures_per_entry": {
+      "min": 1,
+      "max": 1,
+      "entries": 6
+    },
+    "per_edit_wallet_prompts": 0
+  },
+  "L4": {
+    "finalized": 3,
+    "cancelled": 0,
+    "position_ok": 3,
+    "scores_ok": 3,
+    "winners_ok": 3,
+    "payouts_ok": 3,
+    "ties": [],
+    "refunds_in_finalized": [],
+    "cancelled_full_refunds_ok": 0,
+    "next_offer_ms": {
+      "n": 2,
+      "min": 25140,
+      "p50": 25139.6,
+      "p95": 26907,
+      "p99": 26907,
+      "max": 26907
+    },
+    "consecutive_finalized_pairs": 2,
+    "rounds": [
+      {
+        "round": "26",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "227998",
+          "y": "375132",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "0"
+          },
+          {
+            "seat": 1,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": null
+      },
+      {
+        "round": "27",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "151595",
+          "y": "447285",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 25139.601318359375
+      },
+      {
+        "round": "28",
+        "scenario": "tie",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-245274",
+          "y": "193024",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 26907.03515625
+      }
+    ]
+  },
+  "L5": {
+    "faults": [],
+    "fault_windows": [],
+    "waiting_wallet": [],
+    "window_errors": [],
+    "quality_by_round": {
+      "26": {
+        "LIVE": 197,
+        "BASELINE_PENDING": 13,
+        "VERIFYING_RESULT": 45,
+        "VERIFIED_CLOSE": 425
+      },
+      "27": {
+        "LIVE": 203,
+        "BASELINE_PENDING": 17,
+        "VERIFYING_RESULT": 85,
+        "VERIFIED_CLOSE": 448
+      },
+      "28": {
+        "LIVE": 184,
+        "BASELINE_PENDING": 27,
+        "VERIFYING_RESULT": 51,
+        "VERIFIED_CLOSE": 359
+      }
+    }
+  },
+  "first_pick_readback_ms": {
+    "n": 6,
+    "min": 106,
+    "p50": 109.4,
+    "p95": 203,
+    "p99": 203,
+    "max": 203
+  },
+  "first_accept_rel_t0_ms": {
+    "n": 6,
+    "min": 764,
+    "p50": 976.2,
+    "p95": 4508.7,
+    "p99": 4508.7,
+    "max": 4509
+  },
+  "live_pairs": {
+    "2->3": 1,
+    "5->1": 1,
+    "1->3": 1
+  },
+  "per_window": [
+    {
+      "window": 0,
+      "round": "26",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 230.8,
+      "ack_p95": 281.1,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 1393.372314453125,
+      "chain_confirmed_ms": 5511.860595703125,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 281.1
+        },
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 245.6
+        }
+      }
+    },
+    {
+      "window": 1,
+      "round": "27",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 233.6,
+      "ack_p95": 301.3,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 1821.8251953125,
+      "chain_confirmed_ms": 4867.084716796875,
+      "by_client": {
+        "player1": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 301.3
+        },
+        "player2": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 259.7
+        }
+      }
+    },
+    {
+      "window": 2,
+      "round": "28",
+      "scenario": "tie",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 41,
+      "ack_p50": 299.7,
+      "ack_p95": 527.1,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 2991.614013671875,
+      "chain_confirmed_ms": 6005.552978515625,
+      "by_client": {
+        "player2": {
+          "accepted": 24,
+          "failed": 0,
+          "ack_p95": 527.1
+        },
+        "player3": {
+          "accepted": 17,
+          "failed": 1,
+          "ack_p95": 536.3
+        }
+      }
+    }
+  ],
+  "clock": {
+    "measured_at": "2026-12-17T04:08:01.322Z",
+    "samples": 20,
+    "devnet": {
+      "median_offset_ms": -1481,
+      "min_offset_ms": -1959,
+      "max_offset_ms": -1050,
+      "median_rtt_ms": 616,
+      "uncertainty_ms": 808,
+      "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+    },
+    "per": {
+      "median_offset_ms": -472,
+      "min_offset_ms": -968,
+      "max_offset_ms": -347,
+      "median_rtt_ms": 240,
+      "uncertainty_ms": 620,
+      "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+    },
+    "host_ntp": [
+      "Timezone=Asia/Kolkata",
+      "NTP=yes",
+      "NTPSynchronized=yes"
+    ]
+  }
+}

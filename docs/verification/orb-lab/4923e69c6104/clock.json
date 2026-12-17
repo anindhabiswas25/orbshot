@@ -1,0 +1,25 @@
+{
+  "measured_at": "2026-12-17T04:08:01.322Z",
+  "samples": 20,
+  "devnet": {
+    "median_offset_ms": -1481,
+    "min_offset_ms": -1959,
+    "max_offset_ms": -1050,
+    "median_rtt_ms": 616,
+    "uncertainty_ms": 808,
+    "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+  },
+  "per": {
+    "median_offset_ms": -472,
+    "min_offset_ms": -968,
+    "max_offset_ms": -347,
+    "median_rtt_ms": 240,
+    "uncertainty_ms": 620,
+    "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+  },
+  "host_ntp": [
+    "Timezone=Asia/Kolkata",
+    "NTP=yes",
+    "NTPSynchronized=yes"
+  ]
+}

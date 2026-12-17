@@ -1,0 +1,8 @@
+packages/sdk exit 0 ℹ tests 69 ℹ pass 69 ℹ fail 0 
+packages/cli exit 0 ℹ tests 9 ℹ pass 9 ℹ fail 0 
+packages/contracts exit 0 ℹ tests 10 ℹ pass 10 ℹ fail 0 
+services/api exit 0 ℹ tests 30 ℹ pass 30 ℹ fail 0 
+services/market-gateway exit 0 ℹ tests 19 ℹ pass 19 ℹ fail 0 
+services/worker exit 0 ℹ tests 51 ℹ pass 51 ℹ fail 0
+scripts exit 0 ℹ tests 10 ℹ pass 10 ℹ fail 0 
+Code commit: 4923e69c61046396ef169d9c13dcd9346091a707. Since 6a72f89 only scripts/src/lab/run.ts (c43b2c8) and services/worker/src/v2/scheduler.ts + test (4923e69) changed; the scripts and worker suites and the full typecheck were re-run at this commit, the other suites ran at 6a72f89.

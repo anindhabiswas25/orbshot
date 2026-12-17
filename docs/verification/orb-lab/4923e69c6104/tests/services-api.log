@@ -1,0 +1,40 @@
+$ tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts
+✔ health: live, ready, and 503 when the chain is unreachable (697.209145ms)
+✔ config: network, programs, rules and their hash (3.316338ms)
+✔ rounds: current, by key, history with cursor and status filter (49.266193ms)
+✔ errors: shared envelope for bad input and unknown resources (34.238237ms)
+✔ T22: no shot cells before t_end, from any route (47.726371ms)
+✔ result and proof: terminal outcome, payouts and incomplete evidence listed (72.997869ms)
+✔ market: unavailable without a tick; gateway quality as published; STALE when the row stops updating (44.428421ms)
+✔ transactions: base-layer status lookup (6.938746ms)
+✔ auth: SIWS challenge, single use, exact bytes, logout revokes (137.516169ms)
+✔ tx/join: authenticated wallet only, guarded by phase, rules hash and roster (115.748282ms)
+✔ tx/claim: pays only the entry's own wallet, and only what is owed (33.871141ms)
+✔ tx/cancel-timeout: offered only when the program would accept it (23.703183ms)
+✔ rate limits answer 429 in the error envelope (16.162837ms)
+✔ coverage: every route in openapi.json was exercised (0.34381ms)
+✔ request metrics by route template; ws gauges; no raw paths or wallets (621.33514ms)
+✔ subscribe: snapshot, market quality and ticks, roster changes, heartbeat (733.049385ms)
+✔ resubscribe: same epoch replays the gap, a stale epoch gets a snapshot (173.676214ms)
+✔ protocol errors and limits (60.756267ms)
+✔ T22: nothing about shots is streamed before close; the result follows finalization (221.034219ms)
+✔ backpressure: superseded ticks are dropped, other events never; overflow disconnects (0.848064ms)
+✔ market hub: LISTENs only on orb_market_v2; snapshot then live ticks in order (3.771128ms)
+✔ market hub: a slow socket gets the latest tick only (bounded) (64.687665ms)
+✔ v2: config and arena read straight from chain (552.542508ms)
+✔ v2: queue, offer, quote, join template; idempotency and ownership (281.633647ms)
+✔ v2: replay waits for the finalized result; participants only (44.215215ms)
+✔ v2: permissionless recovery templates; resolved seats move nothing (79.567798ms)
+✔ v2: picks are withheld before reveal (24.211244ms)
+✔ v2: durable events resume by sequence; private topics are owner-only (43.700023ms)
+✔ v2 stream: an expired or revoked token stops private delivery and drops private subscriptions (5296.762003ms)
+contract-checked 25 (route, status) pairs
+✔ rate limits classify by matched route, not the raw URL (14.051743ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13930.230008

@@ -1,0 +1,2480 @@
+{
+ "note": "Observer (read-only, no wallet) ticks from t0-1 s up to the first PER-accepted private edit of each confirmation-run round. Coordinates are public market data; no selection is included.",
+ "rounds": [
+  {
+   "round": "81",
+   "first_accepted_edit": {
+    "player": "player1",
+    "rev": 1,
+    "sent_rel_t0_ms": 3112,
+    "per_accepted_rel_t0_ms": 3391,
+    "signature": "5zicfZrvzDkwc1jqPqmvVzXZHcTvwjBCAh7EDCuAg3mKgdAthFdWNRsytfjCM53XiLWh2qvh9XSuitRFz4oBJusR"
+   },
+   "observer_points_before_first_acceptance": 28,
+   "distinct_coordinates_before": 15,
+   "first_point_rel_t0_ms": 389,
+   "ticks": [
+    {
+     "observer_received_rel_t0_ms": -941,
+     "seq": "48",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463898",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -767,
+     "seq": "49",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463898",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -743,
+     "seq": "50",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463601",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -533,
+     "seq": "51",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463575",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43384872405",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -516,
+     "seq": "52",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463575",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43384872405",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -342,
+     "seq": "53",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463965",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -267,
+     "seq": "54",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74463965",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -147,
+     "seq": "55",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461590",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -12,
+     "seq": "56",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461590",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 52,
+     "seq": "57",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461404",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 236,
+     "seq": "58",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461404",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 264,
+     "seq": "59",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74462595",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 389,
+     "seq": "60",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74462595",
+      "open": "74461404",
+      "coordinate": "19993"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 453,
+     "seq": "61",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460519",
+      "open": "74461404",
+      "coordinate": "-14856"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 485,
+     "seq": "62",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460519",
+      "open": "74461404",
+      "coordinate": "-14856"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 657,
+     "seq": "63",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74459998",
+      "open": "74461404",
+      "coordinate": "-23602"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 735,
+     "seq": "64",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74459998",
+      "open": "74461404",
+      "coordinate": "-23602"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 854,
+     "seq": "65",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460333",
+      "open": "74461404",
+      "coordinate": "-17979"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 987,
+     "seq": "66",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460333",
+      "open": "74461404",
+      "coordinate": "-17979"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1052,
+     "seq": "67",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460333",
+      "open": "74461404",
+      "coordinate": "-17979"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1244,
+     "seq": "68",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460333",
+      "open": "74461404",
+      "coordinate": "-17979"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1251,
+     "seq": "69",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461176",
+      "open": "74461404",
+      "coordinate": "-3827"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1458,
+     "seq": "70",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461178",
+      "open": "74461404",
+      "coordinate": "-3793"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1486,
+     "seq": "71",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461178",
+      "open": "74461404",
+      "coordinate": "-3793"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1658,
+     "seq": "72",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460034",
+      "open": "74461404",
+      "coordinate": "-22998"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1742,
+     "seq": "73",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460034",
+      "open": "74461404",
+      "coordinate": "-22998"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1852,
+     "seq": "74",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460182",
+      "open": "74461404",
+      "coordinate": "-20513"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1988,
+     "seq": "75",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460182",
+      "open": "74461404",
+      "coordinate": "-20513"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43387697400",
+      "open": "43385000000",
+      "coordinate": "124347"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2051,
+     "seq": "76",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460331",
+      "open": "74461404",
+      "coordinate": "-18012"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43384871681",
+      "open": "43385000000",
+      "coordinate": "-5915"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2238,
+     "seq": "77",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460331",
+      "open": "74461404",
+      "coordinate": "-18012"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43384871681",
+      "open": "43385000000",
+      "coordinate": "-5915"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2252,
+     "seq": "78",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460257",
+      "open": "74461404",
+      "coordinate": "-19254"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43384871681",
+      "open": "43385000000",
+      "coordinate": "-5915"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2460,
+     "seq": "79",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461285",
+      "open": "74461404",
+      "coordinate": "-1997"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2495,
+     "seq": "80",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74461285",
+      "open": "74461404",
+      "coordinate": "-1997"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2681,
+     "seq": "81",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460294",
+      "open": "74461404",
+      "coordinate": "-18633"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2744,
+     "seq": "82",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460294",
+      "open": "74461404",
+      "coordinate": "-18633"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2849,
+     "seq": "83",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460033",
+      "open": "74461404",
+      "coordinate": "-23015"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 2990,
+     "seq": "84",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460033",
+      "open": "74461404",
+      "coordinate": "-23015"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 3053,
+     "seq": "85",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460220",
+      "open": "74461404",
+      "coordinate": "-19876"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 3245,
+     "seq": "86",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460220",
+      "open": "74461404",
+      "coordinate": "-19876"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385063576",
+      "open": "43385000000",
+      "coordinate": "2930"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 3265,
+     "seq": "87",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74460332",
+      "open": "74461404",
+      "coordinate": "-17995"
+     },
+     "y": {
+      "ticker": "BNB",
+      "price": "43385000000",
+      "open": "43385000000",
+      "coordinate": "0"
+     }
+    }
+   ]
+  },
+  {
+   "round": "82",
+   "first_accepted_edit": {
+    "player": "player1",
+    "rev": 1,
+    "sent_rel_t0_ms": 1332,
+    "per_accepted_rel_t0_ms": 1559,
+    "signature": "4Ty6m7JbBsZTY1L3G2EMjyuXu3auabLcE1fnfGDyFg4YXwEkbL4DtZrvTTxUaJm514XvQzVCFZ4mGA5zCkHi281Q"
+   },
+   "observer_points_before_first_acceptance": 10,
+   "distinct_coordinates_before": 6,
+   "first_point_rel_t0_ms": 640,
+   "ticks": [
+    {
+     "observer_received_rel_t0_ms": -944,
+     "seq": "48",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252228",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139943907841",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -816,
+     "seq": "49",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252228",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139943907841",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -743,
+     "seq": "50",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139943000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -566,
+     "seq": "51",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139943000000",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -532,
+     "seq": "52",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -347,
+     "seq": "53",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252340",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -315,
+     "seq": "54",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252340",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -141,
+     "seq": "55",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252340",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -63,
+     "seq": "56",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252340",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 56,
+     "seq": "57",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 184,
+     "seq": "58",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938896835",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 267,
+     "seq": "59",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241443",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938462174",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 434,
+     "seq": "60",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241443",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139938462174",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 484,
+     "seq": "61",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252228",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139934630053",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 640,
+     "seq": "62",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252228",
+      "open": "5555252421",
+      "coordinate": "-49"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139934630053",
+      "open": "139938896835",
+      "coordinate": "-60980"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 655,
+     "seq": "63",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241442",
+      "open": "5555252421",
+      "coordinate": "-2823"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139932649275",
+      "open": "139938896835",
+      "coordinate": "-89289"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 683,
+     "seq": "64",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241442",
+      "open": "5555252421",
+      "coordinate": "-2823"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139932649275",
+      "open": "139938896835",
+      "coordinate": "-89289"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 862,
+     "seq": "65",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241439",
+      "open": "5555252421",
+      "coordinate": "-2824"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 933,
+     "seq": "66",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241439",
+      "open": "5555252421",
+      "coordinate": "-2824"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1055,
+     "seq": "67",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": "5555252421",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1188,
+     "seq": "68",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555252421",
+      "open": "5555252421",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1256,
+     "seq": "69",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241445",
+      "open": "5555252421",
+      "coordinate": "-2822"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1436,
+     "seq": "70",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241445",
+      "open": "5555252421",
+      "coordinate": "-2822"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139930867150",
+      "open": "139938896835",
+      "coordinate": "-114759"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1453,
+     "seq": "71",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5555241442",
+      "open": "5555252421",
+      "coordinate": "-2823"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "139929422352",
+      "open": "139938896835",
+      "coordinate": "-135408"
+     }
+    }
+   ]
+  },
+  {
+   "round": "83",
+   "first_accepted_edit": {
+    "player": "player1",
+    "rev": 1,
+    "sent_rel_t0_ms": 4,
+    "per_accepted_rel_t0_ms": 449,
+    "signature": "3xo7YzZQMDijuzo4dHpiTkQYJZ2WivqkX2zqz5RVpxjJ72JiwiDDrAUGxT8LTjcMvK6Hb3xLPMV26bcvuYLiN1oi"
+   },
+   "observer_points_before_first_acceptance": 4,
+   "distinct_coordinates_before": 2,
+   "first_point_rel_t0_ms": 206,
+   "ticks": [
+    {
+     "observer_received_rel_t0_ms": -940,
+     "seq": "51",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74478516",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140123822400",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -881,
+     "seq": "52",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74478516",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140123822400",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -751,
+     "seq": "53",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74477749",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140124388559",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -634,
+     "seq": "54",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74477749",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140124388559",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -554,
+     "seq": "55",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74479202",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140125263627",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -383,
+     "seq": "56",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74479202",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140125263627",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -351,
+     "seq": "57",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74481814",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140125116790",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -153,
+     "seq": "58",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483279",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140126389611",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -134,
+     "seq": "59",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483279",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140126389611",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 53,
+     "seq": "60",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140126389611",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 117,
+     "seq": "61",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140126389611",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 206,
+     "seq": "62",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": "74483698",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140126389611",
+      "open": "140126389611",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 260,
+     "seq": "63",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": "74483698",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140127342976",
+      "open": "140126389611",
+      "coordinate": "13607"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 371,
+     "seq": "64",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": "74483698",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140127342976",
+      "open": "140126389611",
+      "coordinate": "13607"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 445,
+     "seq": "65",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74483698",
+      "open": "74483698",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "ETH",
+      "price": "140127342971",
+      "open": "140126389611",
+      "coordinate": "13607"
+     }
+    }
+   ]
+  },
+  {
+   "round": "84",
+   "first_accepted_edit": {
+    "player": "player2",
+    "rev": 1,
+    "sent_rel_t0_ms": 1364,
+    "per_accepted_rel_t0_ms": 1667,
+    "signature": "4VRRHbUwt99k5QPx8tPFXEkFvctWxJS4Y441xua6uAZXLA88HCbAYv82tCWBY7wf79WBfEvHBRvDAHdQuMJ4ZDed"
+   },
+   "observer_points_before_first_acceptance": 15,
+   "distinct_coordinates_before": 9,
+   "first_point_rel_t0_ms": 240,
+   "ticks": [
+    {
+     "observer_received_rel_t0_ms": -963,
+     "seq": "50",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488418",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4507153454673",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -950,
+     "seq": "51",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488433",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506911758337",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -749,
+     "seq": "52",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488433",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506831234578",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -712,
+     "seq": "53",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488433",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506831234578",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -549,
+     "seq": "54",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488433",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506669266889",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -461,
+     "seq": "55",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488433",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506669266889",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -344,
+     "seq": "56",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488437",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506683551413",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -212,
+     "seq": "57",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488437",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506683551413",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -151,
+     "seq": "58",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488530",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506584174941",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 40,
+     "seq": "59",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488530",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506584174941",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 57,
+     "seq": "60",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506694882800",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 240,
+     "seq": "61",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": "74488456",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506694882800",
+      "open": "4506694882800",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 250,
+     "seq": "62",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": "74488456",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506584924941",
+      "open": "4506694882800",
+      "coordinate": "-60996"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 290,
+     "seq": "63",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": "74488456",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506584924941",
+      "open": "4506694882800",
+      "coordinate": "-60996"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 470,
+     "seq": "64",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": "74488456",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506619429086",
+      "open": "4506694882800",
+      "coordinate": "-41856"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 543,
+     "seq": "65",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488456",
+      "open": "74488456",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506619429086",
+      "open": "4506694882800",
+      "coordinate": "-41856"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 654,
+     "seq": "66",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74487401",
+      "open": "74488456",
+      "coordinate": "-17704"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506617456400",
+      "open": "4506694882800",
+      "coordinate": "-42950"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 791,
+     "seq": "67",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74487401",
+      "open": "74488456",
+      "coordinate": "-17704"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506617456400",
+      "open": "4506694882800",
+      "coordinate": "-42950"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 851,
+     "seq": "68",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74487285",
+      "open": "74488456",
+      "coordinate": "-19650"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506571135691",
+      "open": "4506694882800",
+      "coordinate": "-68646"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1040,
+     "seq": "69",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74487285",
+      "open": "74488456",
+      "coordinate": "-19650"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506571135691",
+      "open": "4506694882800",
+      "coordinate": "-68646"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1053,
+     "seq": "70",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488372",
+      "open": "74488456",
+      "coordinate": "-1409"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506542769035",
+      "open": "4506694882800",
+      "coordinate": "-84382"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1252,
+     "seq": "71",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488372",
+      "open": "74488456",
+      "coordinate": "-1409"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506596580744",
+      "open": "4506694882800",
+      "coordinate": "-54531"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1291,
+     "seq": "72",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488372",
+      "open": "74488456",
+      "coordinate": "-1409"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506596580744",
+      "open": "4506694882800",
+      "coordinate": "-54531"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1452,
+     "seq": "73",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488447",
+      "open": "74488456",
+      "coordinate": "-151"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506527796468",
+      "open": "4506694882800",
+      "coordinate": "-92687"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1543,
+     "seq": "74",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488447",
+      "open": "74488456",
+      "coordinate": "-151"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506527796468",
+      "open": "4506694882800",
+      "coordinate": "-92687"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 1650,
+     "seq": "75",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "XRP",
+      "price": "74488447",
+      "open": "74488456",
+      "coordinate": "-151"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4506533436989",
+      "open": "4506694882800",
+      "coordinate": "-89558"
+     }
+    }
+   ]
+  },
+  {
+   "round": "85",
+   "first_accepted_edit": {
+    "player": "player3",
+    "rev": 1,
+    "sent_rel_t0_ms": 7,
+    "per_accepted_rel_t0_ms": 447,
+    "signature": "QBAMXoNwLmPma3KC76SwJhaiXtFzzeUTtTTQzmcZ7Dn7eBvGS59TUfgNDf4S3Ed3EeUrqqGEVbEev9xj8wnYneb"
+   },
+   "observer_points_before_first_acceptance": 2,
+   "distinct_coordinates_before": 2,
+   "first_point_rel_t0_ms": 318,
+   "ticks": [
+    {
+     "observer_received_rel_t0_ms": -945,
+     "seq": "54",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553725455",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504615772559",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -815,
+     "seq": "55",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553725455",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504615772559",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -753,
+     "seq": "56",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553723699",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504600584927",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -565,
+     "seq": "57",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553723699",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504600584927",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -550,
+     "seq": "58",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504617064959",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -351,
+     "seq": "59",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553728270",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -315,
+     "seq": "60",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553728270",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -143,
+     "seq": "61",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504617064886",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": -62,
+     "seq": "62",
+     "epoch": "a00c491f9291492d",
+     "phase": "PRE_START",
+     "quality": "LIVE",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504617064886",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 54,
+     "seq": "63",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 188,
+     "seq": "64",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "BASELINE_PENDING",
+     "baseline": "pending",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": null,
+      "coordinate": null
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": null,
+      "coordinate": null
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 318,
+     "seq": "65",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": "5553687285",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": "4504628485925",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 318,
+     "seq": "66",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553740850",
+      "open": "5553687285",
+      "coordinate": "13778"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": "4504628485925",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 447,
+     "seq": "67",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553740850",
+      "open": "5553687285",
+      "coordinate": "13778"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504628485925",
+      "open": "4504628485925",
+      "coordinate": "0"
+     }
+    },
+    {
+     "observer_received_rel_t0_ms": 452,
+     "seq": "68",
+     "epoch": "a00c491f9291492d",
+     "phase": "PICKING",
+     "quality": "LIVE",
+     "baseline": "provisional",
+     "x": {
+      "ticker": "SOL",
+      "price": "5553687285",
+      "open": "5553687285",
+      "coordinate": "0"
+     },
+     "y": {
+      "ticker": "BTC",
+      "price": "4504590909903",
+      "open": "4504628485925",
+      "coordinate": "-20854"
+     }
+    }
+   ]
+  }
+ ]
+}

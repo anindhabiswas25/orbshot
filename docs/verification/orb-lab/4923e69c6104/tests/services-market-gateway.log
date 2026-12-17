@@ -1,0 +1,28 @@
+$ tsx --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.ts
+✔ pair mapping must match the round's pair (1.399152ms)
+✔ rejects look-alike, malformed, non-positive and out-of-order updates (54.370087ms)
+✔ no coordinate before t0 or before the verified opening: no provisional baseline (5.159279ms)
+✔ ER fallback is INDICATIVE with no source time; Pyth wins when fresh (2.904513ms)
+✔ 10 Hz cap for price-only changes; quality changes go out at once; stale freezes (1.529484ms)
+✔ at t_end: frozen VERIFYING_RESULT, then VERIFIED_CLOSE from the chain only (1.378594ms)
+✔ a cancelled round without a close is UNAVAILABLE (0.414325ms)
+✔ metrics: one-hot quality/phase, tick age, idle clears (48.074367ms)
+✔ publish: latest row, NOTIFY payload and per-round seq (80.862758ms)
+✔ health: market_stale after 2 s mid-round, once, resolved on recovery (7.733874ms)
+✔ pre-start and BASELINE_PENDING carry no coordinate; a verified baseline gives the settlement's integer coordinate (3.230574ms)
+✔ baseline mismatch withdraws the coordinate (UNAVAILABLE) (1.087228ms)
+✔ feed stops: STALE (last observation kept, visible) then UNAVAILABLE (withdrawn); clock keeps running (0.537728ms)
+✔ duplicates and reversed updates are dropped; nothing is interpolated (0.291311ms)
+✔ t_end freezes the last pre-boundary observation (VERIFYING_RESULT); VERIFIED_CLOSE only from chain evidence (0.58828ms)
+✔ cancelled round: UNAVAILABLE, no coordinate (0.273488ms)
+✔ two players and an observer at the same sequence see byte-identical ticks (pure function of inputs) (0.313034ms)
+✔ Pyth stream parse keeps confidence and publish time; malformed feeds are dropped, never filled (0.34984ms)
+✔ followed after t_end (gateway restart in settlement): VERIFYING_RESULT without a coordinate, never a point from post-boundary prices (0.559666ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1400.204413

@@ -81,9 +81,36 @@ RUN=../var/lab/runs/main-$(date -u +%Y%m%dT%H%M%SZ)
 Scenarios (`run.ts`): `two`, `tie`, `five6` (five players plus a sixth
 allowlisted wallet that must wait for free), `noshot2`, `noshot3`, `drop`
 (client stream loss), `apirestart`, `expire` (an offered wallet never
-consents), `sourceloss` (the gateway loses its Pyth stream mid-window). Raw
-evidence stays in `var/lab/runs/` (gitignored); `analyze.ts` writes metrics,
-compact traces and the edit samples.
+consents), `gating` (the gateway is stopped while the roster queues: no offer
+may appear until it is ready again), `sourceloss` (the gateway restarts
+against an unreachable Pyth stream mid-window), `feedstop` (the feed stops
+inside a running gateway; needs the relay below). `--start-index N` continues
+the window numbering of an interrupted run. Raw evidence stays in
+`var/lab/runs/` (gitignored); `analyze.ts` writes metrics, compact traces and
+the edit samples. `clock.ts` measures the devnet and PER clock offsets
+against the host clock (write it to `$RUN/clock.json` before analysing).
+
+### Feed stop inside a running gateway
+
+```sh
+cd scripts && ./node_modules/.bin/tsx src/lab/pyth-relay.ts --port 9478 &   # lab only; never logs the key
+PYTH_STREAM_URLS=ws://127.0.0.1:9478/v1/stream/0,ws://127.0.0.1:9478/v1/stream/1,ws://127.0.0.1:9478/v1/stream/2 \
+  ../scripts/lab/lab-local.sh restart-gateway
+PYTH_STREAM_URLS=ws://127.0.0.1:9478/v1/stream/0,ws://127.0.0.1:9478/v1/stream/1,ws://127.0.0.1:9478/v1/stream/2 \
+  ./node_modules/.bin/tsx --env-file=../.env src/lab/run.ts --out $RUN --plan feedstop,sourceloss,two
+../scripts/lab/lab-local.sh restart-gateway                                   # back to Pyth directly
+pkill -f src/lab/pyth-relay.ts
+```
+
+`GET http://127.0.0.1:9478/pause?ms=7000` drops upstream frames for 7 s while
+both sockets stay open; `/health` reports forwarded and dropped frames.
+
+### Service control during a run
+
+`scripts/lab/lab-local.sh restart-api | restart-gateway | restart-worker |
+stop-gateway | start-gateway`. Log every manual restart in `$RUN/log.jsonl`
+as a `"step":"fault"` line so the analysis lists it. The worker releases
+its lease on a clean stop, so a restarted worker leads at once.
 
 ## Shut down
 

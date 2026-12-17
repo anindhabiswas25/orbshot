@@ -1,0 +1,49 @@
+{
+ "code_commit": "4923e69c61046396ef169d9c13dcd9346091a707",
+ "deployment": {
+  "name": "orb-lab-devnet-harness-v3",
+  "cluster": "devnet",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "program_id": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+  "elf_sha256": "4bf966a842eeb3d28991c8337e65567d738c63f9440f7f2224a9e40139d1c32f",
+  "elf_bytes": 130616,
+  "build": "scripts/build-harness.sh (--features privacy-harness, separate program id)",
+  "verified": "ProgramData bytes 45..45+130616 hashed live by the lab preflight at the start of every run (logged as step=preflight in each run's log.jsonl); reused, not redeployed",
+  "tee": "https://devnet-tee.magicblock.app"
+ },
+ "wire": {
+  "tick_schema": "orbshot.market.v2",
+  "tick_schema_version": 1,
+  "openapi_version": "2.0.0",
+  "migration": "0009_market_v2.sql",
+  "tick_type": "market.tick",
+  "topic": "market:<round_id>"
+ },
+ "files": {
+  "packages/contracts/openapi-v2.json": "26e1e1e437a63d06e632186f97caf16ee19822bb5ded28b32f0948c13b09a0fb",
+  "packages/contracts/schemas/ws-v2.schema.json": "796010452a8339df78cfa832007b83b6c38f1cfa3fb1d2fadaf843de16673032",
+  "packages/contracts/schemas/v2.schema.json": "10ba449de0d63d9b7c3a5b6e10b359636b19719ef8c75d37f56160279fab4e40",
+  "packages/contracts/examples/market-tick.json": "84c450f1992b983ff49f12562c74e849cc4a6df896412a4b1723bef7a31257fe",
+  "migrations/0009_market_v2.sql": "218d8bbf0c58da44af452b5ed184475daa7a6f9b5efd939c18dd6b67c151775c",
+  "fixtures/scoring_vectors.json": "db0a380d94419ace97b77409951dc1fd944584ad74020d245f2ed6447331abc6",
+  "infra/compose/lab.yml": "a617228cad37c8556336cc3909526ec48cbf5f08d91bbe31760f12253e649a3e",
+  "infra/docker/Dockerfile": "945f48f804d56a88ebaeb494520b05eea5ca77fd7b45ea12efb29d72220ba905",
+  "infra/docker/prune-production.sh": "fcc0c633eb75caf6a940e355df944f634eed7c4262123928243d2f97a7e62329",
+  "packages/sdk/src/v2/market.ts": "11d6f42157948fb906a1c21fd7e3478e1a53e4b89b2205cb1efdbad994ffbcab",
+  "packages/sdk/src/v2/market-client.ts": "7aa82b181528935aacd00fb9b01b5ca6303fc6871ac76e04dff647ef0d7d0911",
+  "packages/sdk/src/v2/lab/index.ts": "61f455a29b091f88f35012c8b5a4a04c498f871e7dac113223fd89737fc4b77c",
+  "services/market-gateway/src/v2/orb.ts": "f5bd4f16bd1b42392d5d49b09be5e3296199522ba4439c88fbc2b0c89e7f2771",
+  "services/market-gateway/src/v2/main.ts": "3f842dd5fb9dcdcc3068536855e5e2acb38aeef39d462bdcca58901b53a3cce4",
+  "services/market-gateway/src/v2/baseline.ts": "d653445f1aac6f5c8f892886b14711a136ceff52a92bf7086926cfc33290247c",
+  "services/api/src/market-v2.ts": "1d39ce4317695824f64f2d0a8379cbe2f8f139b029ec59e1cc9ce0c748cb55ce",
+  "services/worker/src/v2/keeper.ts": "724226997add00d200358a7ebddceade122b5e4860c0dd8877a0c3858a256137",
+  "services/worker/src/v2/scheduler.ts": "1ec6d726b7d6902b8b122cdeb0fdf818fc852ca778ca1004772835250c66aa00",
+  "services/worker/src/v2/arena.ts": "293481f2e4a05af8d87789cf038a8cc8323199335189e72c9427bbd2d31f0753",
+  "services/worker/src/rpc-fetch.ts": "af150594b9055b6637140719d6910d3ed5963b3f5fc4682ea74ebae0eb8821a0",
+  "services/worker/src/tx.ts": "b93ce3446c17abfbb1bc2c6e68191b8e68d7f04817cc341b1ee50961c2531192",
+  "services/api/src/lab/client.ts": "2cb8a563cd94cdb9e7c3f8946debe570638de3008578231037fee17198195ccd",
+  "services/api/src/lab/orb.html": "09a93ec9257baa180c0d5aaf18abd926db790bd42715d48fd29e73cebc82453f",
+  "scripts/src/lab/pyth-relay.ts": "44f8f8da6078e1f076dc6c8a2d6b28c2351bd5efe8366a637a119dd26e99c890",
+  "docs/orb-lab-runbook.md": "01cfc506c667915b00f0f2a5a927138cbb7696f31f13f44eaae17a66da76bf8f"
+ }
+}
