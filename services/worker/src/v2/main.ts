@@ -77,9 +77,16 @@ const marketReady = async () => {
 const deps = {
   db, key: { cluster, programId: programId.toBase58() }, leader: env("WORKER_ID", `${hostname()}:${process.pid}`), reader, leaseMs: Number(env("WORKER_LEASE_MS", "60000")),
   finalizedReader: new CoreReader(fin, programId), keeper, admission: kp(env("ADMISSION_KEYPAIR")),
+  // Defaults are the measured p99 stage times (scripts/src/timing-budget.ts,
+  // devnet lab keeper attempts, 2026-12-18) and the fastest mainnet slot
+  // sample (0.211 s). Summed sequentially they need ~684 slots against a
+  // 300-slot ORE board, so a production worker admits nothing until the
+  // critical path is shortened: it fails closed (ORE_WINDOW_UNSAFE).
   budget: {
-    preparationS: Number(env("BUDGET_PREP_S", "10")), marketFinalizeS: Number(env("BUDGET_FINALIZE_S", "8")), mappingReadyS: Number(env("BUDGET_MAPPING_S", "6")),
-    deployBatchS: Number(env("BUDGET_DEPLOY_S", "8")), retryAllowanceS: Number(env("BUDGET_RETRY_S", "6")), fastSlotS: Number(env("FAST_SLOT_S", "0.38")),
+    sealS: Number(env("BUDGET_SEAL_S", "3.57")),
+    preparationS: Number(env("BUDGET_PREP_S", "36.3")), marketFinalizeS: Number(env("BUDGET_FINALIZE_S", "48.8")), mappingReadyS: Number(env("BUDGET_MAPPING_S", "11.2")),
+    deployBatchS: Number(env("BUDGET_DEPLOY_S", "4.7")), retryAllowanceS: Number(env("BUDGET_RETRY_S", "5.3")), fastSlotS: Number(env("FAST_SLOT_S", "0.211")),
+    contentionPerWalletS: Number(env("BUDGET_CONTENTION_S", "0")),
     guardSlots: BigInt(env("GUARD_SLOTS", "8")),
   },
   lab,

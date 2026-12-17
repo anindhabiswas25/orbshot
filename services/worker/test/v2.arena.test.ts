@@ -82,8 +82,11 @@ test("allocator: ties break by oldest prior admission, then wallet bytes", () =>
 
 test("admission budget and deploy guard (§2.1)", () => {
   const b = { preparationS: 10, marketFinalizeS: 8, mappingReadyS: 6, deployBatchS: 8, retryAllowanceS: 6, fastSlotS: 0.4, guardSlots: 8n };
-  // (15 + 10 + 18 + max(8,6) + 8 + 6) / 0.4 = 162.5 → 163 + 8
-  assert.equal(requiredSlots(b), 171n);
+  // Sequential: mapping is requested after FINALIZED. (15 + 10 + 18 + 8 + 6 + 8 + 6) / 0.4 = 177.5 → 178 + 8
+  assert.equal(requiredSlots(b), 186n);
+  assert.equal(requiredSlots({ ...b, mappingConcurrent: true }), 171n, "max only when concurrency is evidenced");
+  // Seal landing (+1 s) and contention of 4 extra mining wallets at 0.5 s each (+2 s): 74 s / 0.4 = 185 + 8.
+  assert.equal(requiredSlots({ ...b, sealS: 1, contentionPerWalletS: 0.5, miningWallets: 5 }), 193n);
   assert.equal(requiredSlots(b, 20), 58n, "recalculated with remaining work");
   assert.deepEqual(admissionWindow({ endSlot: U64_MAX }, 1n, 171n).ok, false, "unset end slot has no countdown");
   assert.equal((admissionWindow({ endSlot: U64_MAX }, 1n, 171n) as any).reason, "BOARD_UNSET");
