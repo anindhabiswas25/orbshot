@@ -4,6 +4,7 @@
 import { Connection, type Keypair, PublicKey } from "@solana/web3.js";
 import { getAuthToken, permissionPdaFromAccount } from "@magicblock-labs/ephemeral-rollups-sdk";
 import nacl from "tweetnacl";
+import { timedFetch } from "./rpc-fetch.ts";
 
 const TOKEN_TTL_MS = 10 * 60_000;
 
@@ -24,7 +25,7 @@ export class Per {
         const { token } = await getAuthToken(this.url, this.keeper.publicKey, (m: Uint8Array) =>
           Promise.resolve(nacl.sign.detached(m, this.keeper.secretKey)),
         );
-        this.conn = new Connection(`${this.url}?token=${token}`, "confirmed");
+        this.conn = new Connection(`${this.url}?token=${token}`, { commitment: "confirmed", fetch: timedFetch });
         this.tokenAt = Date.now();
         return this.conn;
       } catch (e) {

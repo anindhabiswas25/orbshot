@@ -21,6 +21,7 @@ import { hostname } from "node:os";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { assertProductionTarget, CoreReader, requestedProfile, type PlanPolicy } from "@orbshot/sdk/v2";
 import { connect, migrate } from "../db.ts";
+import { timedFetch } from "../rpc-fetch.ts";
 import { ProofArchive } from "../archive.ts";
 import { serveMetrics } from "../metrics.ts";
 import { releaseLease } from "./arena.ts";
@@ -38,8 +39,8 @@ const kp = (path: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(re
 
 const programId = new PublicKey(env("ORBSHOT_V2_PROGRAM_ID"));
 const rpc = env("SOLANA_RPC_URL");
-const conn = new Connection(rpc, "confirmed");
-const fin = new Connection(rpc, "finalized");
+const conn = new Connection(rpc, { commitment: "confirmed", fetch: timedFetch });
+const fin = new Connection(rpc, { commitment: "finalized", fetch: timedFetch });
 const db = connect();
 await migrate(db);
 const cluster = await conn.getGenesisHash();
