@@ -41,10 +41,11 @@ export interface SchedulerDeps {
 export type TickOutcome =
   | { kind: "not_leader" }
   | { kind: "fenced" }
-  | { kind: "waiting"; reason: string }
+  | { kind: "waiting"; reason: string; swept?: unknown }
   | { kind: "signing"; roundId: bigint; offers: number }
   | { kind: "progress"; roundId: bigint; status: string; sent: number; actions?: string[]; failed?: string[]; external?: string[]; planned?: string[]; permissions?: Record<string, boolean> }
   | { kind: "results"; roundId: bigint };
+// (a "waiting" outcome may carry `swept`: the rent-reclaim pass of that tick)
 
 export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
   // The lease must outlive the longest tick: a confirmation may wait 45 s
@@ -178,7 +179,45 @@ async function idle(d: SchedulerDeps, epoch: string, reason: string): Promise<Ti
   const a = await arenaState(d.db, d.key);
   const phase = a?.phase === "results" ? "results" : "waiting"; // keep replay open while idle
   await setPhase(d.db, d.key, epoch, phase, reason);
-  return { kind: "waiting", reason };
+  const swept = await sweepClosures(d).catch((e) => ({ error: (e as Error).message.slice(0, 120) }));
+  return swept ? { kind: "waiting", reason, swept } : { kind: "waiting", reason };
+}
+
+/**
+ * Rent reclaim for finished rounds. The planner plans close_shot,
+ * close_entry, close_evidence, close_vault and close_round once a round is
+ * COMPLETED, but nothing stepped a round after its result was published, so
+ * every round left its rent locked (devnet lab: about 0.017 SOL of keeper
+ * rent per round). Runs only while the arena is idle, one round per tick, a
+ * single keeper pass; a round whose account is gone is remembered as closed.
+ */
+const closed = new Map<string, Set<string>>();
+export async function sweepClosures(d: SchedulerDeps): Promise<{ round: string; actions: string[]; failed: string[] } | { closed: string[] } | null> {
+  const known = closed.get(d.key.programId) ?? new Set<string>();
+  closed.set(d.key.programId, known);
+  const rows = (
+    await d.db.query(
+      `select round_id from arena_rounds where cluster=$1 and program_id=$2 and state in ('completed','cancelled') order by round_id limit 200`,
+      [d.key.cluster, d.key.programId],
+    )
+  ).rows.map((r) => String(r.round_id)).filter((id) => !known.has(id));
+  const gone: string[] = [];
+  for (const id of rows.slice(0, 5)) {
+    const snap = await d.reader.snapshot(BigInt(id));
+    if (!snap) {
+      known.add(id);
+      gone.push(id);
+      continue;
+    }
+    if (!snap.round.has("COMPLETED")) continue;
+    const step = await d.keeper.step(BigInt(id), 1);
+    return {
+      round: id,
+      actions: step.results.map((r) => `${r.action.kind}${r.action.seat !== undefined ? `#${r.action.seat}` : ""}:${r.result.status}`),
+      failed: step.results.filter((r) => r.result.status === "failed").map((r) => `${r.action.kind}:${String(r.result.error ?? "").slice(0, 60)}`),
+    };
+  }
+  return gone.length ? { closed: gone } : null;
 }
 
 /** Round aux bit: ORE closed the bound round before its outcome was captured. */
