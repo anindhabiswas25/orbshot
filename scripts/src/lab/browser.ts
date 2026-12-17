@@ -87,7 +87,7 @@ const views = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false },
   mobile: { width: 390, height: 844, deviceScaleFactor: 3, mobile: true },
 } as const;
-const pages: Record<string, { cdp: Cdp; seen: number; shots: Set<string>; closeShot: Set<string> }> = {};
+const pages: Record<string, { cdp: Cdp; seen: number; shots: Set<string>; closeShot: Set<string>; degradedShots: Set<string> }> = {};
 for (const [name, m] of Object.entries(views)) {
   const cdp = await newPage();
   await cdp.send("Page.enable");
@@ -95,7 +95,7 @@ for (const [name, m] of Object.entries(views)) {
   await cdp.send("Emulation.setDeviceMetricsOverride", m);
   if (m.mobile) await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await cdp.send("Page.navigate", { url: `${API}/lab/orb` });
-  pages[name] = { cdp, seen: 0, shots: new Set(), closeShot: new Set() };
+  pages[name] = { cdp, seen: 0, shots: new Set(), closeShot: new Set(), degradedShots: new Set<string>() };
 }
 const ua = await pages.desktop!.cdp.eval<string>("navigator.userAgent");
 writeFileSync(join(OUT, "browser-meta.json"), JSON.stringify({ chrome: CHROME, user_agent: ua, views, url: `${API}/lab/orb`, started_at: new Date().toISOString() }, null, 2));
@@ -115,7 +115,18 @@ while (Date.now() < end && !existsSync(join(OUT, "stop"))) {
     const ready = (recs ?? []).filter((r, i, a) => r.painted_ms !== null || i < a.length - 1);
     for (const r of ready) appendFileSync(join(OUT, `ticks-browser-${name}.jsonl`), JSON.stringify(r) + "\n");
     p.seen += ready.length;
-    const meta = await p.cdp.eval<{ reconnects: number; errors: string[] }>("window.__lab ? { reconnects: window.__lab.reconnects, errors: window.__lab.errors.slice(-5) } : null").catch(() => null);
+    const meta = await p.cdp.eval<{ reconnects: number; errors: string[]; watchdog: { state: string; at_ms: number; round: string | null; silent_ms: number }[] }>("window.__lab ? { reconnects: window.__lab.reconnects, errors: window.__lab.errors.slice(-5), watchdog: window.__lab.watchdog || [] } : null").catch(() => null);
+    // Degraded states: the gateway's own STALE/UNAVAILABLE ticks and the page
+    // watchdog (no ticks at all). One screenshot per kind per round, at most 4.
+    const degraded = ready.find((r) => r.quality === "STALE" || r.quality === "UNAVAILABLE");
+    const wd = meta?.watchdog?.[meta.watchdog.length - 1];
+    for (const [kind, round] of [[degraded ? `tick-${degraded.quality}` : null, degraded?.round], [wd && wd.state !== "OK" ? `watchdog-${wd.state}` : null, wd?.round]] as const) {
+      if (!kind || p.degradedShots.has(`${kind}:${round}`) || p.degradedShots.size >= 4) continue;
+      p.degradedShots.add(`${kind}:${round}`);
+      await shot(name, `${name}-${kind}-round${round}.png`);
+      log({ step: "screenshot", view: name, kind, round });
+    }
+    if (meta?.watchdog?.length) writeFileSync(join(OUT, `watchdog-${name}.json`), JSON.stringify(meta.watchdog));
     const last = ready[ready.length - 1];
     if (last && last.x !== null && last.quality === "LIVE" && !p.shots.has(last.round) && liveShots < 6) {
       p.shots.add(last.round);

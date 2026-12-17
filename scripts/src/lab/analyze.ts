@@ -41,7 +41,7 @@ const stats = (xs: number[]) => ({ n: xs.length, min: xs.length ? Math.round(Mat
 // ------------------------------------------------------------------ windows
 const windows: any[] = [];
 for await (const w of lines(join(RUN, "windows.jsonl"))) windows.push(w);
-const FAULT = new Set(["drop", "apirestart", "expire", "sourceloss"]);
+const FAULT = new Set(["drop", "apirestart", "expire", "sourceloss", "feedstop", "gating"]);
 const live = windows.filter((w) => w.final && Number(w.final.t0) > 0);
 const completed = live.filter((w) => w.final.status === "FINALIZED" || w.final.status === "CANCELLED");
 

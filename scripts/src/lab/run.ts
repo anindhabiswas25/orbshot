@@ -83,7 +83,7 @@ async function rebalance(idx: number[], need = 118_000_000) {
 
 // ------------------------------------------------------------------ scenarios
 type Role = { p: number; cells: "random" | "tie" | "none"; ignoreOffer?: boolean; lockProbe?: boolean; dropAt?: number };
-interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number }
+interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number; feedPause?: [number, number] }
 const rnd = (n: number) => Array.from({ length: n }, () => {
   const a = Math.floor(Math.random() * 81);
   if (Math.random() < 0.5) return [a];
@@ -110,6 +110,8 @@ function scenario(name: string): Scenario {
     case "sourceloss": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], sourceLossAt: [3000, 9000] }; }
     // Readiness gating: the market gateway is down while the roster queues; no offer may appear until it is back.
     case "gating": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], gateMs: 25_000 }; }
+    // Feed stop inside a running gateway (needs scripts/src/lab/pyth-relay.ts in front of Pyth).
+    case "feedstop": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], feedPause: [3000, 7000] }; }
     case "expire": return { name, roles: [{ p: 3, cells: "random" }, { p: 4, cells: "random" }, { p: 5, cells: "random", ignoreOffer: true }] };
     default: throw new Error(`unknown scenario ${name}`);
   }
@@ -270,6 +272,23 @@ async function window(idx: number, sc: Scenario) {
 async function withFaults(idx: number, sc: Scenario) {
   currentRound = null; // fault timers wait for this window's own round
   const faults: Promise<void>[] = [];
+  if (sc.feedPause) {
+    const [at, ms] = sc.feedPause;
+    const relay = process.env.ORB_LAB_RELAY ?? "http://127.0.0.1:9478";
+    faults.push((async () => {
+      for (let i = 0; i < 6000; i++) {
+        const last = obsTicks[obsTicks.length - 1];
+        const t0 = last && last.round === currentRound ? Number(last.tick.timing.t0) : 0;
+        if (t0) {
+          await sleep(Math.max(0, t0 * 1000 + at - now()));
+          const r = await fetch(`${relay}/pause?ms=${ms}`).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+          log({ step: "fault", kind: "market_feed_paused", window: idx, rel_t0_ms: Math.round(now() - t0 * 1000), ms, relay: r });
+          return;
+        }
+        await sleep(100);
+      }
+    })());
+  }
   if (sc.sourceLossAt) {
     const [lose, restore] = sc.sourceLossAt;
     faults.push((async () => {
