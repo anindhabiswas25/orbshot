@@ -1,0 +1,23 @@
+packages/contracts test: ℹ tests 10
+packages/contracts test: ℹ pass 10
+packages/contracts test: ℹ fail 0
+packages/sdk test: ℹ tests 69
+packages/sdk test: ℹ pass 69
+packages/sdk test: ℹ fail 0
+scripts test: ℹ tests 10
+scripts test: ℹ pass 10
+scripts test: ℹ fail 0
+packages/cli test: ℹ tests 9
+packages/cli test: ℹ pass 9
+packages/cli test: ℹ fail 0
+apps/web test:  Test Files  5 passed (5)
+apps/web test:       Tests  40 passed (40)
+services/market-gateway test: ℹ tests 19
+services/market-gateway test: ℹ pass 19
+services/market-gateway test: ℹ fail 0
+services/api test: ℹ tests 30
+services/api test: ℹ pass 30
+services/api test: ℹ fail 0
+services/worker test: ℹ tests 51
+services/worker test: ℹ pass 51
+services/worker test: ℹ fail 0

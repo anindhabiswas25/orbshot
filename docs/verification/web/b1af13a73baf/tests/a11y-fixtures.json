@@ -1,0 +1,434 @@
+[
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "idle",
+  "path": "/",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "idle",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "queued",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "confirming",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "preparing",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "picking-pending",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "locked",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "lost-edit",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "stale",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "unavailable",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "offboard",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "session-lost",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "spectator",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "results",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "cancelled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "combined-offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "combined-picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "combined-mining",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "combined-settled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "recovery",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "wrong-network",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "idle",
+  "path": "/how-it-works",
+  "violations": []
+ },
+ {
+  "viewport": "desktop-1440x900",
+  "scenario": "idle",
+  "path": "/recovery",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "idle",
+  "path": "/",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "idle",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "queued",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "confirming",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "preparing",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "picking-pending",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "locked",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "lost-edit",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "stale",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "unavailable",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "offboard",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "session-lost",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "spectator",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "results",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "cancelled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "combined-offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "combined-picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "combined-mining",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "combined-settled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "recovery",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "wrong-network",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "idle",
+  "path": "/how-it-works",
+  "violations": []
+ },
+ {
+  "viewport": "phone-390x844",
+  "scenario": "idle",
+  "path": "/recovery",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "idle",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "queued",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "confirming",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "preparing",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "picking-pending",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "locked",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "lost-edit",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "stale",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "unavailable",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "offboard",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "session-lost",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "spectator",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "results",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "cancelled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "combined-offered",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "combined-picking",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "combined-mining",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "combined-settled",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "recovery",
+  "path": "/play",
+  "violations": []
+ },
+ {
+  "viewport": "phone-320x700",
+  "scenario": "wrong-network",
+  "path": "/play",
+  "violations": []
+ }
+]
