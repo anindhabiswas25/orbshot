@@ -9,7 +9,7 @@ import type { Db } from "../db.ts";
 import { alert } from "../db.ts";
 import { admissionWindow, requiredSlots, type StageBudget } from "./allocator.ts";
 import {
-  abandonRound, acquireLease, arenaState, expireOffers, Fenced, openSigning, QueueError, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
+  abandonRound, acquireLease, activateOffers, arenaState, expireOffers, Fenced, openSigning, QueueError, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
 } from "./arena.ts";
 import type { Keeper } from "./keeper.ts";
 
@@ -26,6 +26,16 @@ export interface SchedulerDeps {
   /** Optional operator cap; never above the active rules' max_players. */
   seats?: number;
   leaseMs?: number;
+  /**
+   * Market readiness gate (ORB-LAB-001 §A.1): no paid offer is issued unless
+   * the V2 market gateway reports ready (fresh row, no open incident).
+   */
+  marketReady?: () => Promise<{ ready: boolean; reason: string | null }>;
+  /**
+   * Devnet lab composition (resolved from the chain-pinned lab profile, never
+   * from a request): no official ORE, binds binding_high_water + 1, extras 0.
+   */
+  lab?: { officialRoundFor(bindingHighWater: bigint): bigint };
 }
 
 export type TickOutcome =
@@ -33,11 +43,14 @@ export type TickOutcome =
   | { kind: "fenced" }
   | { kind: "waiting"; reason: string }
   | { kind: "signing"; roundId: bigint; offers: number }
-  | { kind: "progress"; roundId: bigint; status: string; sent: number }
+  | { kind: "progress"; roundId: bigint; status: string; sent: number; actions?: string[]; failed?: string[]; external?: string[]; planned?: string[]; permissions?: Record<string, boolean> }
   | { kind: "results"; roundId: bigint };
 
 export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
-  const epoch = await acquireLease(d.db, d.key, d.leader, d.leaseMs ?? 15_000);
+  // The lease must outlive the longest tick: a confirmation may wait 45 s
+  // (Keeper confirmMs) and the preparation chain runs several passes. A 15 s
+  // lease fenced the only leader mid create_round (devnet lab, 2026-12-17).
+  const epoch = await acquireLease(d.db, d.key, d.leader, d.leaseMs ?? 60_000);
   if (!epoch) return { kind: "not_leader" };
   try {
     const g = await d.reader.global();
@@ -51,13 +64,22 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
       if (s) {
         await reconcileRoster(d.db, d.key, rid, s.round.roster.filter((w) => !!w).map((w) => w!.toBase58()));
         if (s.round.status !== "OPEN") await expireOffers(d.db, d.key, epoch, rid);
+        // A leader that died between create_round and delivery: deliver now (idempotent, chain deadline).
+        else await activateOffers(d.db, d.key, epoch, rid, s.round.offerDeadline, s.round.officialRound);
         const rec = recoveryReason(s.round, g.clock, g.board);
         const phase = rec ? { phase: "recovery", reason: rec } : phaseOf(s.round.status, s.round.has("OUTCOME"), s.round.miningDeployed > 0n);
         if (rec && a?.phase !== "recovery") await alert(d.db, "arena_recovery", "critical", `round ${rid}: ${rec}`);
         await setPhase(d.db, d.key, epoch, phase.phase, phase.reason);
       }
       const step = await d.keeper.step(rid);
-      return { kind: "progress", roundId: rid, status: step.status, sent: step.results.filter((r) => r.result.signature).length };
+      return {
+        kind: "progress", roundId: rid, status: step.status, sent: step.results.filter((r) => r.result.signature).length,
+        actions: step.results.map((r) => `${r.action.kind}${r.action.seat !== undefined ? `#${r.action.seat}` : ""}`),
+        failed: step.results.filter((r) => r.result.status === "failed").map((r) => `${r.action.kind}:${String(r.result.error ?? r.result.stage ?? "").slice(0, 80)}`),
+        external: step.external.map((a) => a.kind),
+        planned: step.actions.map((a) => a.kind),
+        permissions: step.permissions,
+      };
     }
 
     // 2. Chain shows no active round but DB does: wait for the barrier at finalized.
@@ -70,7 +92,12 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
         return { kind: "results", roundId: dbActive };
       }
       if (!fin.arena.hasActive && fin.config.nextRoundId <= dbActive) {
-        // create_round never landed: offers die, nobody was debited.
+        // create_round never landed: offers die, nobody was debited. A leader
+        // fenced mid-send may leave the transaction in flight, and finalized
+        // lags confirmation: abandon only after the attempt's own deadline
+        // (offer window + 60 s, past any blockhash it could have used).
+        const row = (await d.db.query(`select offer_deadline < now() as past from arena_rounds where cluster=$1 and program_id=$2 and round_id=$3`, [d.key.cluster, d.key.programId, dbActive.toString()])).rows[0];
+        if (row && !row.past) return { kind: "waiting", reason: "create_round unconfirmed" };
         await abandonRound(d.db, d.key, epoch, dbActive, "create_round did not land");
         return { kind: "waiting", reason: "create_round did not land" };
       }
@@ -79,26 +106,41 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
 
     // 3. Idle: admit only on demand, safe ORE window, healthy pin, no pause.
     if (g.config.pause & 1) return idle(d, epoch, "PAUSED");
-    const pin = await d.reader.orePin(g.config.oreProgramSlot);
-    if (!pin.ok) {
-      await alert(d.db, "ore_pin_drift", "critical", `ORE ProgramData slot ${pin.slot} != pinned ${g.config.oreProgramSlot}`);
-      return idle(d, epoch, "PROVIDER_CHANGED");
-    }
+    let officialRound: bigint;
+    let deployBeforeSlot: bigint;
     const rules = await d.reader.activeRules();
+    if (d.lab) {
+      // Market-only lab binary: no ORE pin, board or mining window exists.
+      officialRound = d.lab.officialRoundFor(g.arena.bindingHighWater);
+      deployBeforeSlot = 0n;
+    } else {
+      const pin = await d.reader.orePin(g.config.oreProgramSlot);
+      if (!pin.ok) {
+        await alert(d.db, "ore_pin_drift", "critical", `ORE ProgramData slot ${pin.slot} != pinned ${g.config.oreProgramSlot}`);
+        return idle(d, epoch, "PROVIDER_CHANGED");
+      }
+      if (!g.board) return idle(d, epoch, "BOARD_UNSET");
+      if (g.board.roundId <= g.arena.bindingHighWater) return idle(d, epoch, "ORE_ROUND_ALREADY_BOUND");
+      const need = requiredSlots(d.budget);
+      const w = admissionWindow(g.board, g.clock.slot, need);
+      if (!w.ok) return idle(d, epoch, w.reason);
+      officialRound = g.board.roundId;
+      deployBeforeSlot = g.board.endSlot - d.budget.guardSlots;
+    }
     const totals = await queueTotals(d.db, d.key);
     if (totals.waiting < rules.minPlayers) return idle(d, epoch, "INSUFFICIENT_DEMAND");
-    if (!g.board) return idle(d, epoch, "BOARD_UNSET");
-    if (g.board.roundId <= g.arena.bindingHighWater) return idle(d, epoch, "ORE_ROUND_ALREADY_BOUND");
-    const need = requiredSlots(d.budget);
-    const w = admissionWindow(g.board, g.clock.slot, need);
-    if (!w.ok) return idle(d, epoch, w.reason);
+    if (d.marketReady) {
+      const m = await d.marketReady();
+      if (!m.ready) return idle(d, epoch, `MARKET_NOT_READY${m.reason ? `: ${m.reason}` : ""}`);
+    }
 
     const roundId = g.config.nextRoundId;
     const opened = await openSigning(d.db, d.key, epoch, {
-      roundId, officialRound: g.board.roundId, rulesHash: hex(g.config.activeRules), deployBeforeSlot: g.board.endSlot - d.budget.guardSlots,
+      roundId, officialRound, rulesHash: hex(g.config.activeRules), deployBeforeSlot,
       seats: Math.min(d.seats ?? rules.maxPlayers, rules.maxPlayers),
       minPlayers: rules.minPlayers,
       allowlisted: (wallets) => d.reader.allowlisted(wallets),
+      defer: true,
     }).catch((e) => {
       if (e instanceof QueueError && e.code === "INSUFFICIENT_DEMAND") return null;
       throw e;
@@ -106,9 +148,21 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
     if (!opened) return idle(d, epoch, "INSUFFICIENT_DEMAND");
     const ix = d.reader.ix.createRound({ admissionSigner: d.admission.publicKey, payer: d.keeper.opts.payer.publicKey, roundId, rulesHash: g.config.activeRules });
     try {
-      const sig = await d.keeper.sender.send({ jobId: null, round: null, action: "create_round", ixs: [ix], payer: d.keeper.opts.payer, signers: [d.admission], actionKey: `${d.key.cluster}:${d.key.programId}:${roundId}:create_round:-:${g.board.roundId}` });
+      const sig = await d.keeper.sender.send({ jobId: null, round: null, action: "create_round", ixs: [ix], payer: d.keeper.opts.payer, signers: [d.admission], actionKey: `${d.key.cluster}:${d.key.programId}:${roundId}:create_round:-:${officialRound}` });
       const st = await d.keeper.sender.confirm(sig, 30_000);
-      if (st === "failed" || st === "expired") await abandonRound(d.db, d.key, epoch, roundId, `create_round ${st}`);
+      if (st === "failed" || st === "expired") {
+        await abandonRound(d.db, d.key, epoch, roundId, `create_round ${st}`);
+        return { kind: "waiting", reason: `create_round ${st}` };
+      }
+      // The window opens now that the round exists: deliver the offers with
+      // the chain's own offer_deadline (the program enforces the same value).
+      const s = await d.reader.snapshot(roundId);
+      if (!s) {
+        await abandonRound(d.db, d.key, epoch, roundId, "create_round not visible");
+        return { kind: "waiting", reason: "create_round not visible" };
+      }
+      if (s.round.officialRound !== officialRound) throw new Error(`round ${roundId} bound ${s.round.officialRound}, expected ${officialRound}`);
+      await activateOffers(d.db, d.key, epoch, roundId, s.round.offerDeadline, s.round.officialRound);
     } catch (e) {
       await abandonRound(d.db, d.key, epoch, roundId, `create_round rejected: ${(e as Error).message.slice(0, 120)}`);
       return { kind: "waiting", reason: "create_round rejected" };

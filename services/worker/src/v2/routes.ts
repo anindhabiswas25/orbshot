@@ -6,7 +6,7 @@
 // the exact boundary timestamp, feeds, staleness and confidence.
 import { createPublicKey, verify } from "node:crypto";
 import { Connection, type Keypair, PublicKey } from "@solana/web3.js";
-import { CorePdas, parsePythMessage, type ExternalRoutes, type RoundAccount } from "@orbshot/sdk/v2";
+import { CorePdas, parsePythMessage, permissionPda, type ExternalRoutes, type RoundAccount } from "@orbshot/sdk/v2";
 import { ProofArchive } from "../archive.ts";
 import type { Db } from "../db.ts";
 import { fetchSigned, type PythSource } from "../evidence.ts";
@@ -90,5 +90,18 @@ export function perNet(url: string, keeper: Keypair, permissionProgram: PublicKe
     sendRawTransaction: (async (...a: Parameters<Connection["sendRawTransaction"]>) => (await c()).sendRawTransaction(...a)) as Connection["sendRawTransaction"],
     getSignatureStatuses: (async (...a: Parameters<Connection["getSignatureStatuses"]>) => (await c()).getSignatureStatuses(...a)) as Connection["getSignatureStatuses"],
     getBlockHeight: (async (...a: Parameters<Connection["getBlockHeight"]>) => (await c()).getBlockHeight(...a)) as Connection["getBlockHeight"],
+  };
+}
+
+/**
+ * Whether each delegated record's private permission exists on the PER (read
+ * with the keeper's token; the permission account itself carries no picks).
+ * Owner must be the ACL program; anything else counts as missing.
+ */
+export function permissionRoute(net: { per: Per }, acl: PublicKey): NonNullable<ExternalRoutes["permissions"]> {
+  return async (shots) => {
+    const c = await net.per.connection();
+    const accs = await c.getMultipleAccountsInfo(shots.map((s) => permissionPda(s)), "confirmed");
+    return accs.map((a) => !!a && a.owner.equals(acl));
   };
 }

@@ -174,3 +174,29 @@ test("an untrusted Pyth signer costs no transaction and is recorded for recovery
   assert.ok(rec[0].outstanding && rec[0].error_class === "retryable" && /not trusted/.test(rec[0].last_error));
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("ORB-LAB-001: one keeper step delegates each record and creates its PER permission before t0 (no step in between)", { skip: !hasDb }, async () => {
+  const rules = launchProfile();
+  const payer = Keypair.generate();
+  const wallets = [Keypair.generate().publicKey, Keypair.generate().publicKey];
+  // Chain clock 2 s before t0: the whole delegate -> permission chain must land now.
+  const W = world({ rules, admissionSigner: payer.publicKey, nextRoundId: 9n, board: { roundId: 10n, endSlot: 9_000n }, clock: { slot: 500n, unix: 998n }, arena: { hasActive: true, activeRound: 8n } });
+  const key = W.pdas.round(8n);
+  W.f.set(key, encodeRound({
+    status: "SCHEDULED", flags: ["PAIR_SELECTED"], roundId: 8n, officialRound: 10n, rulesHash: W.hash, roster: wallets, rentPayer: payer.publicKey,
+    t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [1, 2], masks: { funded: 0b11, shot: 0b11, delegated: 0 },
+  }));
+  wallets.forEach((w, seat) => {
+    W.f.set(W.pdas.entry(key, w), encodeEntry({ seat, wallet: w, round: key, marketPaid: 0n }));
+    W.f.set(W.pdas.shot(key, w), new Uint8Array(LEN.Shot)); // still on the base layer, owned by the program
+  });
+  const base = new FakeNet();
+  const perNet = new FakeNet();
+  const k = new Keeper(db, new CoreReader(W.f), base as any, { cluster: "c-perm", programId: W.pdas.programId, payer, confirmMs: 50 }, { perNet: perNet as any });
+  const r = await k.step(8n);
+  const ok = (kind: string) => r.results.filter((x) => x.action.kind === kind && x.result.status === "confirmed").map((x) => x.action.seat).sort();
+  assert.deepEqual(ok("delegate_shot"), [0, 1]);
+  assert.deepEqual(ok("per:init_permission"), [0, 1], "permission follows its delegation in the same step");
+  assert.equal(perNet.sent.length, 2);
+  assert.ok(perNet.sent.every((raw) => Transaction.from(raw).instructions[0]!.data[0] === TAG.init_permission), "init_permission goes to the PER endpoint");
+});

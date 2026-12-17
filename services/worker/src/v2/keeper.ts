@@ -6,7 +6,7 @@
 import { Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import {
-  apiErrorForProgram, CoreReader, encodeGrant, executeStep, programErrorName, type Action, type ExternalRoutes, type Grant, type StepReport, type Submit,
+  apiErrorForProgram, CoreReader, encodeGrant, executeStep, programErrorName, type Action, type ExternalRoutes, type Grant, type PlanPolicy, type StepReport, type Submit,
 } from "@orbshot/sdk/v2";
 import type { Db } from "../db.ts";
 import { json } from "../db.ts";
@@ -20,12 +20,17 @@ export interface KeeperOpts {
   payer: Keypair;
   /** How long one submit waits for confirmation before reporting pending. */
   confirmMs?: number;
+  /** Planner policy from the resolved deployment profile (lab: market-only). */
+  policy?: PlanPolicy;
 }
 
 const names = (code: number) => programErrorName(code) ?? undefined;
 
 /** Fatal program errors: retrying cannot succeed until state changes. */
 const TERMINAL = new Set(["AlreadySettled", "NoEntitlement", "WrongPhase", "InvalidAccount", "Unauthorized"]);
+
+/** Preparation steps that must chain without delay: schedule_round fixes t0 = now + start_lead. */
+const PREP_CHAIN = new Set<Action["kind"]>(["seal_lobby", "request_pair", "init_shot", "schedule_round", "delegate_shot", "mark_ready", "per:init_permission"]);
 
 export class Keeper {
   readonly sender: Sender;
@@ -38,7 +43,7 @@ export class Keeper {
     readonly reader: CoreReader,
     net: ConstructorParameters<typeof Sender>[1],
     readonly opts: KeeperOpts,
-    readonly routes: { oracle?: ExternalRoutes["oracle"]; perNet?: ConstructorParameters<typeof Sender>[1] } = {},
+    readonly routes: { oracle?: ExternalRoutes["oracle"]; perNet?: ConstructorParameters<typeof Sender>[1]; permissions?: ExternalRoutes["permissions"] } = {},
   ) {
     this.sender = new Sender(db, net, "base", names);
     this.perSender = routes.perNet ? new Sender(db, routes.perNet, "er", names) : null;
@@ -68,7 +73,7 @@ export class Keeper {
     if (due && new Date(due.next_retry_at).getTime() > Date.now()) return { signature: null, status: "skipped" };
     try {
       const sig = await sender.send({ jobId: null, round: null, action: action.kind, ixs, payer: this.opts.payer, actionKey: key });
-      const st = await sender.confirm(sig, this.opts.confirmMs ?? 45_000);
+      const st = await this.confirmLanding(sender, sig, this.opts.confirmMs ?? 45_000);
       await this.record(rid, action, seat, st === "confirmed" ? null : `tx ${st}`, st === "confirmed" ? null : "unknown", due?.attempts ?? 0);
       return { signature: sig, status: st === "confirmed" ? "confirmed" : st === "pending" ? "pending" : "failed" };
     } catch (e) {
@@ -77,6 +82,26 @@ export class Keeper {
       return { signature: null, status: "failed", error: code };
     }
   };
+
+  /**
+   * Waits for a signature, re-sending the identical signed bytes every 2 s
+   * while it is pending and its blockhash valid. A single dropped broadcast
+   * otherwise waits out the blockhash (devnet lab round 33: schedule_round
+   * expired after 33 s and the round timed out in preparation).
+   */
+  private async confirmLanding(sender: Sender, sig: string, timeoutMs: number) {
+    const start = Date.now();
+    let last = start;
+    for (;;) {
+      const st = await sender.status(sig);
+      if (st !== "pending" || Date.now() - start > timeoutMs) return st;
+      if (Date.now() - last >= 2_000) {
+        last = Date.now();
+        await sender.rebroadcast(sig).catch(() => false);
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
 
   private async record(roundId: string, a: Action, seat: number, err: string | null, cls: string | null, attempts: number) {
     const next = err ? new Date(Date.now() + backoff(attempts + 1, 30_000)) : new Date();
@@ -95,11 +120,37 @@ export class Keeper {
     }
   }
 
-  async step(roundId: bigint): Promise<StepReport> {
+  /**
+   * One planning pass, repeated at once (no scheduler round-trip) while the
+   * round is in its time-critical stretch: PREPARING or SCHEDULED, and the
+   * last pass confirmed a step of the preparation chain (PREP_CHAIN). schedule_round fixes t0 at
+   * now + start_lead, and delegate + ready + permission must all land before
+   * t0; a 1 s scheduler sleep plus a second snapshot per pass did not fit
+   * (devnet lab, 2026-12-17). Reports are merged; at most `maxPasses`.
+   */
+  async step(roundId: bigint, maxPasses = 4): Promise<StepReport> {
+    let merged: StepReport | null = null;
+    for (let i = 0; i < maxPasses; i++) {
+      const r = await this.stepOnce(roundId);
+      merged = merged
+        ? { ...r, results: [...merged.results, ...r.results], actions: r.actions, external: r.external, permissions: r.permissions ?? merged.permissions }
+        : r;
+      const critical = r.status === "PREPARING" || r.status === "SCHEDULED";
+      const progressed = r.results.some((x) => x.result.status === "confirmed" && PREP_CHAIN.has(x.action.kind));
+      if (!critical || !progressed || r.done) break;
+    }
+    return merged!;
+  }
+
+  private async stepOnce(roundId: bigint): Promise<StepReport> {
     const r = await executeStep(this.reader, roundId, this.submit, {
+      // Every seat's delegation must go out in one batch: a second batch of a
+      // five-seat round missed t0 by < 1 s at concurrency 4 (devnet lab, round 32).
+      concurrency: 8,
       cluster: this.opts.cluster,
       payer: this.opts.payer.publicKey,
-      routes: { oracle: this.routes.oracle, per: this.perSubmit },
+      routes: { oracle: this.routes.oracle, per: this.perSubmit, permissions: this.routes.permissions },
+      policy: this.opts.policy,
     });
     // Build-stage failures (e.g. an oracle payload refused before sending) get the same backoff and alerting.
     for (const x of r.results) {

@@ -198,6 +198,13 @@ export interface OpenSigning {
    * are never offered a seat and keep waiting.
    */
   allowlisted?: (wallets: string[]) => Promise<Set<string>>;
+  /**
+   * Seat window (ORB-LAB-001 §A.5): create the offers 'pending' (not
+   * delivered, not quotable) and deliver them with activateOffers() once
+   * create_round is confirmed, with expires_at = the on-chain offer
+   * deadline. The scheduler always defers; false keeps the direct form.
+   */
+  defer?: boolean;
 }
 
 /**
@@ -225,23 +232,33 @@ export async function openSigning(db: Db, key: ArenaKey, epoch: string, o: OpenS
     const eligible = listed ? cands.filter((c) => listed.has(c.wallet)) : cands;
     if (eligible.length < (o.minPlayers ?? 2)) throw new QueueError("INSUFFICIENT_DEMAND", `${eligible.length} ready allowlisted wallets`);
     const alloc = allocate(eligible, o.seats);
-    const expires = new Date(Date.now() + (o.offerSeconds ?? 15) * 1000);
-    await c.query(
+    // Deferred offers get their real deadline from chain at activation; until then they are invisible.
+    const expires = new Date(Date.now() + ((o.offerSeconds ?? 15) + (o.defer ? 60 : 0)) * 1000);
+    // An abandoned attempt (create_round never landed, state 'cancelled') leaves
+    // the chain's next round id unused: the retry takes that row over. A live
+    // row for this id is never replaced.
+    const ins = await c.query(
       `insert into arena_rounds (cluster, program_id, round_id, official_round, rules_hash, epoch, offer_deadline, deploy_before_slot)
-       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8)
+       on conflict (cluster, program_id, round_id) do update
+         set official_round = excluded.official_round, rules_hash = excluded.rules_hash, epoch = excluded.epoch,
+             offer_deadline = excluded.offer_deadline, deploy_before_slot = excluded.deploy_before_slot, state = 'signing', created_at = now()
+       where arena_rounds.state = 'cancelled'
+       returning round_id`,
       [key.cluster, key.programId, o.roundId.toString(), o.officialRound.toString(), o.rulesHash, epoch, expires, o.deployBeforeSlot.toString()],
     );
+    if (!ins.rows[0]) throw new QueueError("CONFLICT", `round ${o.roundId} already has a live arena row`, 409);
     const offers: { offerId: string; wallet: string; seat: number; nonce: bigint; ticketId: string }[] = [];
     for (const [seat, cand] of alloc.offered.entries()) {
       const nonce = randomBytes(8).readBigUInt64LE() & ((1n << 63n) - 1n);
       const offerId = randomUUID();
       await c.query(
         `insert into offers (id, cluster, program_id, round_id, ticket_id, wallet, seat, grant_nonce, state, expires_at, epoch)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,'offered',$9,$10)`,
-        [offerId, key.cluster, key.programId, o.roundId.toString(), cand.ticketId, cand.wallet, seat, nonce.toString(), expires, epoch],
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [offerId, key.cluster, key.programId, o.roundId.toString(), cand.ticketId, cand.wallet, seat, nonce.toString(), o.defer ? "pending" : "offered", expires, epoch],
       );
       await c.query(`update queue_tickets set state='offered', updated_at=now() where id=$1`, [cand.ticketId]);
-      await emit(c, {
+      if (!o.defer) await emit(c, {
         topic: `queue.me:${cand.wallet}`, type: "seat.offered", privateTo: cand.wallet, roundId: o.roundId,
         payload: { offer_id: offerId, seat, expires_at: expires.toISOString(), official_round_id: o.officialRound.toString() },
       });
@@ -256,8 +273,35 @@ export async function openSigning(db: Db, key: ArenaKey, epoch: string, o: OpenS
     await c.query(`insert into audit_events (actor, action, target, epoch, detail) values ($1,'open_signing',$2,$3,$4)`, [
       a.leader, o.roundId.toString(), epoch, JSON.stringify({ official_round: o.officialRound.toString(), seats: offers.length }),
     ]);
-    await emit(c, { topic: "arena", type: "round.offering", roundId: o.roundId, stage: "signing", payload: { seats: offers.length, offer_deadline: expires.toISOString() } });
+    if (!o.defer) await emit(c, { topic: "arena", type: "round.offering", roundId: o.roundId, stage: "signing", payload: { seats: offers.length, offer_deadline: expires.toISOString() } });
     return { offers, displaced: alloc.displaced.map((d) => d.wallet), expiresAt: expires };
+  });
+}
+
+/**
+ * Deliver the pending offers of a round whose create_round is confirmed:
+ * the window is exactly the chain's [now, offer_deadline) — one
+ * authoritative deadline, never shortened by confirmation time on our side
+ * (the offer is first usable when the round exists). Idempotent.
+ */
+export async function activateOffers(db: Db, key: ArenaKey, epoch: string, roundId: bigint, offerDeadlineUnix: bigint, officialRound: bigint) {
+  return inTx(db, async (c) => {
+    await fence(c, key, epoch);
+    const deadline = new Date(Number(offerDeadlineUnix) * 1000);
+    await c.query(`update arena_rounds set offer_deadline=$4 where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, roundId.toString(), deadline]);
+    const rows = (
+      await c.query(
+        `update offers set state='offered', expires_at=$4, updated_at=now() where cluster=$1 and program_id=$2 and round_id=$3 and state='pending' returning id, wallet, seat`,
+        [key.cluster, key.programId, roundId.toString(), deadline],
+      )
+    ).rows;
+    for (const r of rows)
+      await emit(c, {
+        topic: `queue.me:${r.wallet}`, type: "seat.offered", privateTo: r.wallet, roundId,
+        payload: { offer_id: r.id, seat: r.seat, expires_at: deadline.toISOString(), official_round_id: officialRound.toString() },
+      });
+    if (rows.length) await emit(c, { topic: "arena", type: "round.offering", roundId, stage: "signing", payload: { seats: rows.length, offer_deadline: deadline.toISOString() } });
+    return { activated: rows.length, deadline };
   });
 }
 
@@ -272,6 +316,7 @@ export async function offerFor(db: Db, key: ArenaKey, offerId: string, wallet: s
   ).rows[0];
   if (!o) throw new QueueError("NOT_FOUND", "offer not found", 404);
   if (o.wallet !== wallet) throw new QueueError("FORBIDDEN", "offer belongs to another wallet", 403);
+  if (o.state === "pending") throw new QueueError("CONFLICT", "offer is not active until the round is confirmed on chain");
   if (o.state === "expired" || o.state === "declined" || new Date(o.expires_at).getTime() <= Date.now()) throw new QueueError("OFFER_EXPIRED", "offer expired; no debit was taken");
   return o;
 }
@@ -285,7 +330,7 @@ export async function expireOffers(db: Db, key: ArenaKey, epoch: string, roundId
     await fence(c, key, epoch);
     const r = await c.query(
       `update offers set state='expired', updated_at=now()
-        where cluster=$1 and program_id=$2 and round_id=$3 and state in ('offered','quoted','signed') and expires_at <= now() returning ticket_id, wallet, seat`,
+        where cluster=$1 and program_id=$2 and round_id=$3 and state in ('pending','offered','quoted','signed') and expires_at <= now() returning ticket_id, wallet, seat`,
       [key.cluster, key.programId, roundId.toString()],
     );
     for (const o of r.rows) {
@@ -304,10 +349,15 @@ export async function expireOffers(db: Db, key: ArenaKey, epoch: string, roundId
 export async function reconcileRoster(db: Db, key: ArenaKey, roundId: bigint, chainWallets: string[]) {
   return inTx(db, async (c) => {
     const rows = (
-      await c.query(`select id, ticket_id, wallet, state from offers where cluster=$1 and program_id=$2 and round_id=$3 for update`, [key.cluster, key.programId, roundId.toString()])
+      await c.query(`select id, ticket_id, wallet, state from offers where cluster=$1 and program_id=$2 and round_id=$3 order by created_at desc for update`, [key.cluster, key.programId, roundId.toString()])
     ).rows;
     const funded = new Set(chainWallets);
+    // Only each wallet's latest offer: an abandoned attempt for the same round
+    // id leaves expired rows that must not be revived (devnet lab 2026-12-17).
+    const seen = new Set<string>();
     for (const o of rows) {
+      if (seen.has(o.wallet)) continue;
+      seen.add(o.wallet);
       if (funded.has(o.wallet) && o.state !== "confirmed") {
         await c.query(`update offers set state='confirmed', updated_at=now() where id=$1`, [o.id]);
         await c.query(
@@ -365,7 +415,7 @@ export async function abandonRound(db: Db, key: ArenaKey, epoch: string, roundId
     await c.query(`update arena_rounds set state='cancelled' where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, roundId.toString()]);
     const offers = (
       await c.query(
-        `update offers set state='expired', updated_at=now() where cluster=$1 and program_id=$2 and round_id=$3 and state in ('offered','quoted','signed') returning ticket_id`,
+        `update offers set state='expired', updated_at=now() where cluster=$1 and program_id=$2 and round_id=$3 and state in ('pending','offered','quoted','signed') returning ticket_id`,
         [key.cluster, key.programId, roundId.toString()],
       )
     ).rows;
