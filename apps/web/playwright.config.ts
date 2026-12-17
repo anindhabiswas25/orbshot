@@ -2,8 +2,11 @@
 //   fixtures: deterministic fixture page, labelled screenshots, a11y, keyboard
 //   live:     the real app against the local lab services on devnet
 //             (two wallets, observer, refresh, expiry, rejection, wrong network)
-// Uses the installed Google Chrome (channel "chrome"); no browser download.
+// Uses the installed Google Chrome (channel "chrome"); CI sets
+// PW_BUNDLED_CHROMIUM=1 and installs Playwright's own Chromium instead.
 import { defineConfig, devices } from "@playwright/test";
+
+const channel = process.env.PW_BUNDLED_CHROMIUM ? undefined : "chrome";
 
 const out = process.env.ORB_WEB_EVIDENCE ?? "test-results";
 
@@ -15,7 +18,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"], ["json", { outputFile: `${out}/playwright-report.json` }]],
-  use: { channel: "chrome", baseURL: "http://127.0.0.1:5173", trace: "retain-on-failure", actionTimeout: 30_000 },
+  use: { channel, baseURL: "http://127.0.0.1:5173", trace: "retain-on-failure", actionTimeout: 30_000 },
   webServer: [
     { command: "pnpm exec vite", url: "http://127.0.0.1:5173/", reuseExistingServer: true, timeout: 60_000 },
     {
@@ -28,7 +31,7 @@ export default defineConfig({
     },
   ],
   projects: [
-    { name: "fixtures", testMatch: /fixtures\.spec\.ts/, use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-    { name: "live", testMatch: /live\.spec\.ts/, timeout: 600_000, use: { ...devices["Desktop Chrome"], channel: "chrome" } },
+    { name: "fixtures", testMatch: /fixtures\.spec\.ts/, use: { ...devices["Desktop Chrome"], channel } },
+    { name: "live", testMatch: /live\.spec\.ts/, timeout: 600_000, use: { ...devices["Desktop Chrome"], channel } },
   ],
 });

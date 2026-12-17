@@ -42,6 +42,38 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: idl, path: target/idl/orbshot.json }
 
+  core:
+    name: orbshot-core (Pinocchio v2 candidate)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.1
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: fmt (v2 crates only; Anchor v1 formatting is unchanged)
+        run: cargo fmt -p orbshot-core -p orbshot-spec -p orbshot-core-program -- --check
+      - name: clippy, production and devnet-harness feature sets
+        run: |
+          cargo clippy -p orbshot-core --all-targets --locked -- -D warnings
+          cargo clippy -p orbshot-core --features privacy-harness --locked -- -D warnings
+      - name: Candidate ELF (fails on any stack-frame overflow diagnostic)
+        run: scripts/build-core.sh
+      - name: Candidate is SBPF v3
+        run: |
+          readelf -h target/deploy/orbshot_core_program.so | grep -q 'Flags:.*0x3'
+      - name: Magic stub for LiteSVM
+        run: cargo build-sbf --manifest-path programs/orbshot-core/tests/fixtures/magic-stub/Cargo.toml
+      - name: spec and core suites (LiteSVM, real ORE/entropy/VRF/DLP/Pyth binaries)
+        run: |
+          cargo test -p orbshot-spec --locked
+          cargo test -p orbshot-core --locked
+      - name: SDK parity fixture is current
+        run: PARITY_CHECK=1 cargo test -p orbshot-core --test parity_fixture --locked
+
   ts:
     name: SDK, contracts and services (TypeScript)
     needs: rust
@@ -66,6 +98,26 @@ jobs:
         with: { name: idl, path: target/idl }
       - run: pnpm -r typecheck
       - run: pnpm -r test
+
+  web:
+    name: web app (unit, build, fixture browser tests)
+    runs-on: ubuntu-24.04
+    env: { PW_BUNDLED_CHROMIUM: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @orbshot/web typecheck
+      - run: pnpm --filter @orbshot/web test
+      - name: Production bundle carries no server, test or secret code
+        run: |
+          pnpm --filter @orbshot/web build
+          ! grep -lE "fastify|pg-protocol|keys/harness|__orbTestWallet|e2e/fixtures|PYTH_API_KEY" apps/web/dist/assets/*.js
+      - run: pnpm --filter @orbshot/web exec playwright install --with-deps chromium
+      - name: Fixture browser tests (FIXTURE-labelled, axe, keyboard, three viewports)
+        run: pnpm --filter @orbshot/web e2e:fixtures
 
   deploy:
     name: images, compose, alerts, secret scan
