@@ -47,9 +47,15 @@ for p in packages/sdk packages/cli packages/contracts services/worker services/a
   echo "$p: $r" | tee -a "$OUT/run.log"
   case "$r" in *"fail 0"*) ;; *) echo "FAIL in $p" >&2; exit 1 ;; esac
 done
+r=$( (cd apps/web && pnpm -s test 2>&1) | grep -E "Tests +[0-9]+" | tr -s ' ' | tr '\n' ' ')
+echo "apps/web: $r" | tee -a "$OUT/run.log"
+case "$r" in *" passed"*) case "$r" in *failed*) echo "FAIL in apps/web" >&2; exit 1 ;; esac ;; *) echo "FAIL in apps/web" >&2; exit 1 ;; esac
 pnpm -r -s typecheck >/dev/null
 
-log "manifest"
+# run.log is complete from here on: the manifest is the last write and
+# hashes every file in its final state (an earlier version hashed run.log
+# and then appended "done", so its checksum never matched).
+log "manifest; done -> $OUT"
 python3 - "$OUT" <<'EOF'
 import hashlib, json, sys, glob, os, subprocess
 out = sys.argv[1]
@@ -68,4 +74,14 @@ m = {
 json.dump(m, open(f"{out}/manifest.json", "w"), indent=2)
 print(json.dumps({k: m[k] for k in ("candidate", "elf", "rehearsal_ore_source", "rehearsal_ore_mainnet")}, indent=1))
 EOF
-log "done -> $OUT"
+# Verify every checksum after all writes (nothing may touch $OUT after this).
+python3 - "$OUT" <<'EOF'
+import hashlib, json, sys, os
+out = sys.argv[1]
+m = json.load(open(f"{out}/manifest.json"))
+bad = [n for n, h in m["files"].items() if hashlib.sha256(open(os.path.join(out, n), "rb").read()).hexdigest() != h]
+extra = sorted(set(os.listdir(out)) - set(m["files"]) - {"manifest.json"})
+if bad or extra:
+    sys.exit(f"manifest verification FAILED: changed={bad} unlisted={extra}")
+print(f"manifest verified: {len(m['files'])} files")
+EOF
