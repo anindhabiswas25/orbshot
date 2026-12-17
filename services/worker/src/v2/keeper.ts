@@ -6,13 +6,14 @@
 import { Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import {
-  apiErrorForProgram, CoreReader, encodeGrant, executeStep, programErrorName, type Action, type ExternalRoutes, type Grant, type PlanPolicy, type StepReport, type Submit,
+  apiErrorForProgram, CoreReader, encodeGrant, executeStep, programErrorName, type Action, type ExternalRoutes, type Grant, type PlanPolicy, type RoundSnapshot, type StepReport, type Submit,
 } from "@orbshot/sdk/v2";
 import type { Db } from "../db.ts";
-import { json } from "../db.ts";
+import { inTx, json } from "../db.ts";
 import { errorCode, Sender } from "../tx.ts";
 import { backoff } from "../jobs.ts";
 import { emit } from "./outbox.ts";
+import { projectionFailures } from "./metrics.ts";
 
 export interface KeeperOpts {
   cluster: string;
@@ -166,56 +167,155 @@ export class Keeper {
       );
       await this.record(roundId.toString(), x.action, seat, (x.result.error ?? "build failed").slice(0, 200), "retryable", prev.rows[0]?.attempts ?? 0);
     }
-    await this.project(roundId).catch(() => {});
+    // A failed projection is never silent: the chain stays authoritative and
+    // the next pass rebuilds the rows, but the failure is logged, counted
+    // and, while the database accepts writes, alerted.
+    await this.project(roundId).catch(async (e) => {
+      const message = (e as Error).message.slice(0, 200);
+      projectionFailures.inc();
+      console.error(JSON.stringify({ error: "projection_failed", round: roundId.toString(), message }));
+      await this.db
+        .query(`insert into alerts (kind, severity, round_pubkey, message) values ('projection_failed','warning',$1,$2) on conflict do nothing`, [roundId.toString(), message])
+        .catch(() => undefined);
+    });
     return r;
   }
 
-  /** §4.4 component projection: one row per (round, wallet, component). */
+  /**
+   * §4.4 component projection: one row per (round, wallet, component), at
+   * `confirmed`. A resolved row records the action key and signature that
+   * paid it (null when another keeper or the CLI paid), the slot it was
+   * observed at and, for ORE, the raw token units. `finalizeReceipts`
+   * promotes it once a finalized snapshot shows the same effect.
+   */
   async project(roundId: bigint) {
     const s = await this.reader.snapshot(roundId);
     if (!s) return;
     const r = s.round;
     const base = [this.opts.cluster, this.opts.programId.toBase58(), roundId.toString()];
-    const bit = (m: number, seat: number) => (m & (1 << seat)) !== 0;
-    for (const e of s.entries) {
-      const w = e.wallet.toBase58();
-      const rows: [string, bigint | null, bigint, boolean, string | null][] = [
-        ["market", null, e.marketPaid, bit(r.masks.market, e.seat), r.status === "CANCELLED" ? "refund" : null],
-      ];
-      if (e.extras > 0) {
-        rows.push(["mining_release", null, e.released, bit(r.masks.release, e.seat), e.skipReason === "NONE" ? null : e.skipReason]);
-        if (!bit(r.masks.noDeploy, e.seat)) {
-          rows.push(["mining_sol", null, e.solPaid, bit(r.masks.sol, e.seat), null]);
-          rows.push(["ore", null, e.orePaid, bit(r.masks.ore, e.seat), null]);
-        }
-      }
-      for (const [component, due, paid, resolved, reason] of rows) {
-        await this.db.query(
-          `insert into settlement_components (cluster, program_id, round_id, wallet, component, amount_due, amount_paid, reason, evidence_slot, resolved, commitment)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'confirmed')
-           on conflict (cluster, program_id, round_id, wallet, component) do update
-             set amount_paid = excluded.amount_paid, reason = excluded.reason, evidence_slot = excluded.evidence_slot, resolved = excluded.resolved, updated_at = now()
+    for (const c of componentRows(s)) {
+      const paidBy = c.resolved ? await this.paidBy(roundId, c.action, c.seat) : null;
+      await this.db.query(
+        `insert into settlement_components (cluster, program_id, round_id, wallet, component, amount_due, amount_paid, raw_units, reason, evidence_slot, resolved, commitment, signature, action_key, confirmed_slot)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'confirmed',$12,$13,$14)
+         on conflict (cluster, program_id, round_id, wallet, component) do update
+           set amount_paid = excluded.amount_paid, raw_units = excluded.raw_units, reason = excluded.reason, evidence_slot = excluded.evidence_slot,
+               resolved = excluded.resolved, signature = excluded.signature, action_key = excluded.action_key, confirmed_slot = excluded.confirmed_slot, updated_at = now()
            where not settlement_components.resolved`,
-          [...base, w, component, due?.toString() ?? null, paid.toString(), reason, s.now.slot.toString(), resolved],
-        );
-      }
+        [
+          ...base, c.wallet, c.component, null, c.paid.toString(), c.component === "ore" ? c.paid.toString() : null, c.reason, s.now.slot.toString(), c.resolved,
+          paidBy?.signature ?? null, paidBy?.action_key ?? null, c.resolved ? s.now.slot.toString() : null,
+        ],
+      );
     }
     if (r.has("COMPLETED")) {
       const exists = await this.db.query(`select 1 from round_results where cluster=$1 and program_id=$2 and round_id=$3`, base);
       if (!exists.rowCount) {
+        const pub = await this.paidBy(roundId, "publish_result", -1);
         await this.db.query(
           `insert into round_results (cluster, program_id, round_id, kind, official_round, winning_square, winners, market_paid, mining_sol_paid, ore_paid, snapshot, signature, slot, commitment)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'',$12,'confirmed')`,
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'confirmed')`,
           [
             ...base, r.status === "CANCELLED" ? "cancelled" : "normal", r.officialRound.toString(), r.winningSquare, r.winnerCount,
             r.claimedTotal.toString(), r.miningSolPaid.toString(), r.orePaid.toString(),
-            json({ x: r.x, y: r.y, best_score: r.bestScore, valid: r.validCount, masks: r.masks }), s.now.slot.toString(),
+            json({ x: r.x, y: r.y, best_score: r.bestScore, valid: r.validCount, masks: r.masks }), pub?.signature ?? "", s.now.slot.toString(),
           ],
         );
         await emit(this.db, { topic: `round:${roundId}`, type: "arena.results", roundId, commitment: "confirmed", sourceSlot: s.now.slot, payload: { kind: r.status } });
       }
     }
   }
+
+  /** Latest confirmed attempt for an action of this round and seat (any official round suffix). */
+  private async paidBy(roundId: bigint, action: string, seat: number): Promise<{ signature: string; action_key: string; slot: string | null } | null> {
+    const prefix = `${this.opts.cluster}:${this.opts.programId.toBase58()}:${roundId}:${action}:${seat < 0 ? "-" : seat}`;
+    const r = await this.db.query(
+      `select signature, action_key, slot from tx_attempts where action_key = $1 or action_key like $2 escape '\\'
+        order by (status = 'confirmed') desc, created_at desc limit 1`,
+      [prefix, `${prefix.replace(/[\\%_]/g, (c) => `\\${c}`)}:%`],
+    );
+    const row = r.rows[0];
+    return row ? { signature: row.signature, action_key: row.action_key, slot: row.slot } : null;
+  }
+
+  /**
+   * Promote confirmed receipts once a finalized snapshot shows the same
+   * effect. A row that finalized state contradicts, after the confirmed slot
+   * itself is final, is a fork rollback: it is reopened (audited) and an
+   * alert is raised. Nothing is credited twice: the on-chain masks decide.
+   * A round account already closed at finalized implies COMPLETED, so every
+   * component was settled before closure.
+   */
+  async finalizeReceipts(finalized: CoreReader, roundId: bigint, forkMarginSlots = 32n): Promise<{ promoted: number; rolledBack: number; closed: boolean }> {
+    const base = [this.opts.cluster, this.opts.programId.toBase58(), roundId.toString()];
+    const pending = (await this.db.query(`select * from settlement_components where cluster=$1 and program_id=$2 and round_id=$3 and coalesce(commitment,'confirmed') = 'confirmed'`, base)).rows;
+    const s = await finalized.snapshot(roundId);
+    if (!s) {
+      const done = await this.db.query(`select 1 from round_results where cluster=$1 and program_id=$2 and round_id=$3`, base);
+      if (!done.rowCount) return { promoted: 0, rolledBack: 0, closed: true };
+      const p = await this.db.query(
+        `update settlement_components set commitment='finalized', finalized_at=now(), reason = coalesce(reason, 'round closed after completion')
+          where cluster=$1 and program_id=$2 and round_id=$3 and resolved and coalesce(commitment,'confirmed') = 'confirmed'`,
+        base,
+      );
+      await this.db.query(`update round_results set commitment='finalized', finalized_at=coalesce(finalized_at, now()) where cluster=$1 and program_id=$2 and round_id=$3`, base);
+      return { promoted: p.rowCount ?? 0, rolledBack: 0, closed: true };
+    }
+    const fin = new Map(componentRows(s).map((c) => [`${c.wallet}:${c.component}`, c]));
+    let promoted = 0;
+    let rolledBack = 0;
+    for (const row of pending) {
+      const f = fin.get(`${row.wallet}:${row.component}`);
+      if (!f) continue;
+      if (row.resolved && f.resolved && f.paid.toString() === String(row.amount_paid)) {
+        await this.db.query(
+          `update settlement_components set commitment='finalized', finalized_slot=$6, finalized_at=now(), updated_at=now()
+            where cluster=$1 and program_id=$2 and round_id=$3 and wallet=$4 and component=$5`,
+          [...base, row.wallet, row.component, s.now.slot.toString()],
+        );
+        promoted++;
+      } else if (row.resolved && !f.resolved && row.confirmed_slot !== null && s.now.slot > BigInt(row.confirmed_slot) + forkMarginSlots) {
+        await inTx(this.db, async (c) => {
+          await c.query(`select set_config('orbshot.fork_rollback', 'on', true)`);
+          await c.query(
+            `update settlement_components set resolved=false, amount_paid=$6, signature=null, confirmed_slot=null, reason='rolled back: not in finalized state', updated_at=now()
+              where cluster=$1 and program_id=$2 and round_id=$3 and wallet=$4 and component=$5`,
+            [...base, row.wallet, row.component, f.paid.toString()],
+          );
+        });
+        await this.db.query(
+          `insert into alerts (kind, severity, round_pubkey, message, data) values ('settlement_rollback','critical',$1,$2,$3) on conflict do nothing`,
+          [roundId.toString(), `${row.component} for ${row.wallet} was confirmed at slot ${row.confirmed_slot} but is absent at finalized slot ${s.now.slot}`, json({ component: row.component })],
+        );
+        rolledBack++;
+      }
+    }
+    if (s.round.has("COMPLETED")) {
+      await this.db.query(`update round_results set commitment='finalized', finalized_at=coalesce(finalized_at, now()), slot=$4 where cluster=$1 and program_id=$2 and round_id=$3 and commitment='confirmed'`, [...base, s.now.slot.toString()]);
+    }
+    return { promoted, rolledBack, closed: false };
+  }
+}
+
+type Component = { wallet: string; seat: number; component: "market" | "mining_release" | "mining_sol" | "ore"; action: string; paid: bigint; resolved: boolean; reason: string | null };
+
+/** Components owed per seat, as the chain shows them in one snapshot. */
+export function componentRows(s: RoundSnapshot): Component[] {
+  const r = s.round;
+  const bit = (m: number, seat: number) => (m & (1 << seat)) !== 0;
+  const out: Component[] = [];
+  for (const e of s.entries) {
+    const w = e.wallet.toBase58();
+    out.push({ wallet: w, seat: e.seat, component: "market", action: "claim_for", paid: e.marketPaid, resolved: bit(r.masks.market, e.seat), reason: r.status === "CANCELLED" ? "refund" : null });
+    if (e.extras > 0) {
+      out.push({ wallet: w, seat: e.seat, component: "mining_release", action: "release_unused", paid: e.released, resolved: bit(r.masks.release, e.seat), reason: e.skipReason === "NONE" ? null : e.skipReason });
+      if (!bit(r.masks.noDeploy, e.seat)) {
+        out.push({ wallet: w, seat: e.seat, component: "mining_sol", action: "settle_mining_sol", paid: e.solPaid, resolved: bit(r.masks.sol, e.seat), reason: null });
+        out.push({ wallet: w, seat: e.seat, component: "ore", action: "claim_ore", paid: e.orePaid, resolved: bit(r.masks.ore, e.seat), reason: null });
+      }
+    }
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ admission grants

@@ -16,6 +16,12 @@ export const ticks = new Counter({
   registers,
 });
 
+export const projectionFailures = new Counter({
+  name: "orbshot_v2_projection_failures_total",
+  help: "Settlement component projections that failed (database or RPC); the next pass rebuilds them from chain",
+  registers,
+});
+
 export interface V2Key {
   cluster: string;
   programId: string;

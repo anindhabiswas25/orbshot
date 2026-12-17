@@ -9,7 +9,7 @@ import { Keypair, PublicKey, Transaction, type TransactionInstruction } from "@s
 import nacl from "tweetnacl";
 import {
   actionInstructions, API_ERRORS, buildQuote, canonicalJson, CoreReader, decodeOreMiner, decodeWalletMiner, encodeGrant, ed25519InlineData,
-  EXT, fromHex, hex, LEN, ore, outstandingSeats, planRound, seatList, verifyQuote, type Action, type ApiErrorCode, type Quote, type RoundSnapshot,
+  EXT, fromHex, hex, LEN, ore, outstandingSeats, planRound, restoreSnapshot, seatList, verifyQuote, type RoundArchive, type Action, type ApiErrorCode, type Quote, type RoundSnapshot,
 } from "@orbshot/sdk/v2";
 import {
   arenaState, heartbeat, joinQueue, leaveQueue, myTicket, offerFor, QueueError, queueTotals, replay, type ArenaKey,
@@ -81,11 +81,16 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     if (!/^\d{1,20}$/.test(raw)) throw v2err("INVALID_REQUEST", "round id must be a u64");
     return BigInt(raw);
   };
-  const snap = async (id: bigint) => {
+  // A round closed by the rent sweep is served from its archived account
+  // bytes (round_archive), decoded exactly as the live accounts would be.
+  const snap = async (id: bigint): Promise<RoundSnapshot & { roundKey: PublicKey; archived?: boolean }> => {
     const sn = await reader.snapshot(id);
-    if (!sn) throw v2err("NOT_FOUND", `round ${id} not found on chain`);
-    return sn;
+    if (sn) return sn;
+    const row = (await db.query(`select archive from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, id.toString()])).rows[0];
+    if (!row) throw v2err("NOT_FOUND", `round ${id} not found on chain or in the archive`);
+    return restoreSnapshot(row.archive as RoundArchive, reader.programId);
   };
+  const source = (sn: { archived?: boolean }) => (sn.archived ? { source: "archive" } : { source: "chain" });
 
   // DB-backed throttle (shared by replicas) for personal mutations.
   const throttle = async (bucket: string, limit: number) => {
@@ -375,7 +380,10 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     const list = await reader.discover(BigInt(Math.min(Number((req.query as any)?.limit ?? 20), 100)));
     return ok(req, list.reverse().map((r) => ({ round_id: r.id, status: r.status, completed: r.completed })), { page: { next_cursor: null } });
   });
-  app.get("/v2/rounds/:id", async (req) => ok(req, publicRound(await snap(roundIdOf((req.params as any).id))), { commitment: "confirmed" }));
+  app.get("/v2/rounds/:id", async (req) => {
+    const sn = await snap(roundIdOf((req.params as any).id));
+    return ok(req, publicRound(sn), { commitment: sn.archived ? "finalized" : "confirmed", ...source(sn) });
+  });
   app.get("/v2/rounds/:id/entries", async (req) => {
     const sn = await snap(roundIdOf((req.params as any).id));
     const revealed = sn.round.status === "FINALIZED" || sn.round.status === "CANCELLED" || sn.round.status === "SETTLING";
@@ -434,7 +442,7 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     const sn = await snap(roundIdOf((req.params as any).id));
     const e = sn.entries.find((x) => x.wallet.toBase58() === w);
     if (!e) throw v2err("NOT_FOUND", "no entry for this wallet");
-    const recovery = planRound(sn).filter((a) => a.wallet?.toBase58() === w).map((a) => a.kind);
+    const recovery = sn.archived ? [] : planRound(sn).filter((a) => a.wallet?.toBase58() === w).map((a) => a.kind);
     // Private cells are read by the owner straight from PER / the SDK, never via this API.
     return ok(req, { entry: e, shot_location: sn.shots[w], recovery_actions: recovery });
   });
@@ -442,12 +450,12 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     const w = await wallet(req);
     const id = roundIdOf((req.params as any).id);
     const comps = (await db.query(`select component, amount_due, amount_paid, raw_units, reason, signature, commitment, resolved from settlement_components where cluster=$1 and program_id=$2 and round_id=$3 and wallet=$4 order by component`, [key.cluster, key.programId, id.toString(), w])).rows;
-    const sn = await reader.snapshot(id);
+    const sn = await snap(id).catch(() => null);
     const e = sn?.entries.find((x) => x.wallet.toBase58() === w) ?? null;
     return ok(req, {
       round_id: id, wallet: w, components: comps.map((c) => ({ ...c, amount_due: big(c.amount_due), amount_paid: big(c.amount_paid), raw_units: big(c.raw_units) })),
       chain: e ? { deposit: e.deposit, market_paid: e.marketPaid, released: e.released, deployed: e.deployed, sol_paid: e.solPaid, ore_paid: e.orePaid, setup_actual: e.setupActual } : null,
-      pending: sn ? planRound(sn).filter((a) => a.wallet?.toBase58() === w).map((a) => a.kind) : [],
+      pending: sn && !sn.archived ? planRound(sn).filter((a) => a.wallet?.toBase58() === w).map((a) => a.kind) : [],
     });
   });
   app.get("/v2/wallets/:wallet/entries", async (req) => {

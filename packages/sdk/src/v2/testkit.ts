@@ -62,6 +62,8 @@ export function encodeRulesAccount(r: RulesV2) {
 export interface RoundInit {
   status: RoundStatus;
   flags?: (keyof typeof RFLAG)[];
+  /** Raw aux bits (RAUX). */
+  aux?: number;
   roundId: bigint;
   officialRound: bigint;
   rulesHash: Uint8Array;
@@ -85,7 +87,7 @@ export interface RoundInit {
 export function encodeRound(r: RoundInit) {
   const o = OFFSETS.Round;
   const w = new W(LEN.Round, ACCOUNT_TAG.Round)
-    .n(o.status, STATUS.indexOf(r.status), 1).n(o.flags, (r.flags ?? []).reduce((a, f) => a | RFLAG[f], 0), 1)
+    .n(o.status, STATUS.indexOf(r.status), 1).n(o.flags, (r.flags ?? []).reduce((a, f) => a | RFLAG[f], 0), 1).n(o.aux, r.aux ?? 0, 1)
     .n(o.round_id, r.roundId, 8).n(o.official_round, r.officialRound, 8).b(o.rules_hash, r.rulesHash)
     .n(o.offer_deadline, r.offerDeadline ?? 0n, 8, true).n(o.prep_deadline, r.prepDeadline ?? 0n, 8, true).n(o.t0, r.t0 ?? 0n, 8, true)
     .n(o.t_lock, r.tLock ?? 0n, 8, true).n(o.t_end, r.tEnd ?? 0n, 8, true).n(o.settle_deadline, r.settleDeadline ?? 0n, 8, true)

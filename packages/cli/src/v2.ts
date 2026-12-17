@@ -8,6 +8,10 @@
 //   orbshot2 watch-market [--api URL] [--round N] [--seconds S] [--json]
 //     read-only market observer (ORB-LAB-001 §B): follows the arena's active
 //     round on /v2/stream market:<round_id>, one line per accepted tick.
+//   orbshot2 rescue-keeper --keypair RESCUE_PAYER [--interval S] [--grace S] [--urgent-grace S] [--once] [--archive DIR] [--tee URL]
+//     independent rescue keeper (RPC only, its own key): sends payouts, refunds,
+//     outcome capture and checkpoints the primary keeper left pending past the
+//     grace period; prints deadline alerts as JSON lines.
 //   orbshot2 <command> <round> --keypair PAYER [--wallet W] [--dry-run]
 //     command: finish-round | cancel-timeout | register-reveal | score | finalize | claim
 //              | release | checkpoint | settle-sol | claim-ore | close-eligible
@@ -23,6 +27,7 @@ import { CORE_PROGRAM_ID, CoreReader, type Submit } from "@orbshot/sdk/v2";
 import { loadKeypair } from "./lib.ts";
 import { archiveOracle, teeSubmit, verifyArchive } from "./archive.ts";
 import { directSubmit, inspect, RECOVERY_COMMANDS, revealOrderFromHistory, runRecovery, verifyProof } from "./recover.ts";
+import { rescuePass } from "./rescue.ts";
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -40,6 +45,10 @@ const { values: o, positionals } = parseArgs({
     help: { type: "boolean", short: "h", default: false },
     api: { type: "string", default: process.env.ORB_API_URL ?? "http://127.0.0.1:8090" },
     seconds: { type: "string", default: "0" },
+    interval: { type: "string", default: "5" },
+    grace: { type: "string", default: "30" },
+    "urgent-grace": { type: "string", default: "10" },
+    once: { type: "boolean", default: false },
   },
 });
 const [cmd, arg] = positionals;
@@ -105,6 +114,34 @@ if (cmd === "discover") {
   const v = await verifyArchive(arg!, conn, { programId: reader.programId, rounds: o.round });
   out(v);
   process.exit(v.ok ? 0 : 1);
+} else if (cmd === "rescue-keeper") {
+  if (!o.keypair) fail("--keypair <rescue payer> is required");
+  const payer = loadKeypair(o.keypair!);
+  const cluster = await conn.getGenesisHash();
+  const routes = {
+    oracle: o.archive ? archiveOracle(o.archive, conn, { programId: reader.programId }) : undefined,
+    per: o.tee ? await teeSubmit(o.tee, payer) : undefined,
+  };
+  const state = new Map<string, number>();
+  const submit = directSubmit(conn, payer);
+  let stop = false;
+  for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => (stop = true));
+  console.error(JSON.stringify({ rescue_keeper: "started", cluster, program: reader.programId.toBase58(), payer: payer.publicKey.toBase58() }));
+  while (!stop) {
+    try {
+      const passes = await rescuePass(reader, conn, submit, state, {
+        cluster, payer: payer.publicKey, routes, window: BigInt(o.window!), graceS: Number(o.grace), urgentGraceS: Number(o["urgent-grace"]),
+      });
+      for (const p of passes) {
+        for (const a of p.alerts) console.log(JSON.stringify({ at: new Date().toISOString(), alert: a.kind, ...a }));
+        if (p.ran.length) console.log(JSON.stringify({ at: new Date().toISOString(), rescue: p.round, status: p.status, ran: p.ran, results: p.results }));
+      }
+    } catch (e) {
+      console.error(JSON.stringify({ at: new Date().toISOString(), error: (e as Error).message.slice(0, 200) }));
+    }
+    if (o.once) break;
+    await new Promise((r) => setTimeout(r, Number(o.interval) * 1000));
+  }
 } else if (cmd in RECOVERY_COMMANDS) {
   if (!o.keypair) fail("--keypair <payer> is required");
   const payer = loadKeypair(o.keypair!);

@@ -69,6 +69,13 @@
         "source_slot": {
           "$ref": "#/$defs/U64"
         },
+        "source": {
+          "type": "string",
+          "enum": [
+            "chain",
+            "archive"
+          ]
+        },
         "page": {
           "type": "object",
           "required": [

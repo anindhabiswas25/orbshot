@@ -219,6 +219,33 @@ test("v2: picks are withheld before reveal", { skip: !hasDb }, async () => {
   assert.equal(m.body.data.positions, null);
 });
 
+test("v2: a round closed by the rent sweep is served from its archived accounts", { skip: !hasDb }, async () => {
+  const [a, b] = players;
+  const roster = [a!.publicKey, b!.publicKey];
+  putRound({ status: "FINALIZED", flags: ["READY", "PAIR_SELECTED", "OUTCOME", "COMPLETED"], roster, assets: [1, 2], masks: { funded: 0b11, market: 0b11, release: 0b11, resolved: 0b11, no_deploy: 0b11 } });
+  roster.forEach((w, seat) => W.f.set(W.pdas.entry(round7, w), encodeEntry({ seat, wallet: w, round: round7, market: [10, 20], marketPaid: 100_000_000n })));
+  const live = await call("GET", "/v2/rounds/7");
+  const liveResult = await call("GET", "/v2/rounds/7/result");
+  assert.equal(live.body.meta.source, "chain");
+  // The worker archives the raw accounts, then the sweep closes them.
+  const archive = await new CoreReader(W.f).archive(7n);
+  await db.query(`insert into round_archive (cluster, program_id, round_id, archive, slot) values ($1,$2,7,$3,$4) on conflict do nothing`, [key.cluster, key.programId, JSON.stringify(archive), archive!.slot]);
+  const saved = W.f.map.get(round7.toBase58());
+  W.f.map.delete(round7.toBase58());
+  try {
+    const gone = await call("GET", "/v2/rounds/7");
+    assert.equal(gone.status, 200);
+    assert.equal(gone.body.meta.source, "archive");
+    assert.deepEqual(gone.body.data, live.body.data, "same public view after closure");
+    assert.deepEqual((await call("GET", "/v2/rounds/7/result")).body.data, liveResult.body.data);
+    const me = await call("GET", "/v2/rounds/7/me", a);
+    assert.deepEqual(me.body.data.recovery_actions, [], "nothing is planned from an archive");
+    assert.equal((await call("GET", "/v2/rounds/8")).status, 404, "never archived: still not found");
+  } finally {
+    W.f.map.set(round7.toBase58(), saved!);
+  }
+});
+
 test("v2: durable events resume by sequence; private topics are owner-only", { skip: !hasDb }, async () => {
   const pub = await call("GET", "/v2/events?topic=arena&after=0");
   assert.ok(pub.body.data.length >= 2);

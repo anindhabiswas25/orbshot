@@ -403,6 +403,7 @@ export async function publishResults(db: Db, key: ArenaKey, epoch: string, round
         where cluster=$1 and program_id=$2 and arena=$3`,
       [...k(key), roundId.toString()],
     );
+    await enqueueCleanup(c, key, roundId, "completed");
     await emit(c, { topic: "arena", type: "arena.results", roundId, stage: "results", commitment: "finalized", payload: result });
     await emit(c, { topic: "arena", type: "replay.available", roundId, stage: "results", commitment: "finalized", payload: {} });
   });
@@ -421,6 +422,7 @@ export async function abandonRound(db: Db, key: ArenaKey, epoch: string, roundId
     ).rows;
     for (const o of offers) await c.query(`update queue_tickets set state='waiting', updated_at=now() where id=$1 and state='offered'`, [o.ticket_id]);
     await c.query(`update arena_state set phase='waiting', active_round_id=null, blocking_reason=$4, updated_at=now() where cluster=$1 and program_id=$2 and arena=$3`, [...k(key), reason]);
+    await enqueueCleanup(c, key, roundId, "abandoned");
     await emit(c, { topic: "arena", type: "round.cancelled", roundId, stage: "waiting", payload: { reason } });
   });
 }
@@ -433,4 +435,31 @@ export async function queueTotals(db: Db, key: ArenaKey) {
     k(key),
   );
   return r.rows[0] as { waiting: number; offered: number };
+}
+
+/**
+ * Durable cleanup queue (round_cleanup): every completed or abandoned round
+ * is queued in the same transaction that clears the active pointer, so a
+ * crash right after publication cannot lose its rent reclaim.
+ */
+export async function enqueueCleanup(c: Db | Tx, key: ArenaKey, roundId: bigint, reason: string) {
+  await c.query(`insert into round_cleanup (cluster, program_id, round_id, reason) values ($1,$2,$3,$4) on conflict do nothing`, [key.cluster, key.programId, roundId.toString(), reason]);
+}
+
+export async function dueCleanup(db: Db, key: ArenaKey, limit = 5): Promise<{ round_id: string; attempts: number }[]> {
+  return (
+    await db.query(
+      `select round_id::text, attempts from round_cleanup where cluster=$1 and program_id=$2 and state='pending' and next_attempt_at <= now() order by round_id limit $3`,
+      [key.cluster, key.programId, limit],
+    )
+  ).rows;
+}
+
+export async function markCleanup(db: Db, key: ArenaKey, roundId: string, u: { state: "pending" | "done" | "blocked"; error?: string | null; retryMs?: number; detail?: unknown }) {
+  await db.query(
+    `update round_cleanup set state=$4, attempts = attempts + 1, last_error=$5, next_attempt_at = now() + ($6 || ' milliseconds')::interval,
+            done_at = case when $4 = 'done' then now() else done_at end, detail = coalesce($7::jsonb, detail)
+      where cluster=$1 and program_id=$2 and round_id=$3`,
+    [key.cluster, key.programId, roundId, u.state, u.error ?? null, String(u.retryMs ?? 0), u.detail === undefined ? null : JSON.stringify(u.detail)],
+  );
 }

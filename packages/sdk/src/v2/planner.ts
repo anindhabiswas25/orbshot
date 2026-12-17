@@ -95,14 +95,26 @@ export function planRound(s: RoundSnapshot, policy: PlanPolicy = {}): Action[] {
   const shotOf = (e: EntryAccount) => s.shots[e.wallet.toBase58()] ?? "absent";
 
   if (r.has("COMPLETED")) {
-    for (const e of s.entries) {
-      if (shotOf(e) === "base" || shotOf(e) === "returned") add({ kind: "close_shot", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "reclaim record rent" });
-      add({ kind: "close_entry", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "return entry rent to wallet" });
+    // Records are keyed by the roster, which outlives the entries. A record
+    // still delegated after the result (a round cancelled after delegation)
+    // is sealed and returned first, once its t_end has passed on the PER;
+    // otherwise its rent stays locked in the delegation program for good
+    // (devnet round 2, beta-v3 finding). close_shot needs the round account,
+    // so close_round waits until no record is left on chain.
+    const roster = r.roster.map((w, seat) => ({ w, seat })).filter((x): x is { w: PublicKey; seat: number } => !!x.w);
+    let recordsLeft = false;
+    for (const { w, seat } of roster) {
+      const loc = s.shots[w.toBase58()] ?? "absent";
+      if (loc === "absent") continue;
+      recordsLeft = true;
+      if (loc === "base" || loc === "returned") add({ kind: "close_shot", wallet: w, seat, priority: P.close, reason: "reclaim record rent" });
+      else if (r.tEnd > 0n && now >= r.tEnd) add({ kind: "per:seal_and_return_shot", wallet: w, seat, priority: P.close, reason: "return delegated record before closing" });
     }
+    for (const e of s.entries) add({ kind: "close_entry", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "return entry rent to wallet" });
     if (s.open?.evidenceOpen) add({ kind: "close_evidence", kind01: 0, priority: P.close, reason: "reclaim evidence rent" });
     if (s.open?.evidenceClose) add({ kind: "close_evidence", kind01: 1, priority: P.close, reason: "reclaim evidence rent" });
     if (s.open?.vault) add({ kind: "close_vault", priority: P.close, reason: "reclaim vault rent" });
-    if (s.entries.length === 0 && !s.open?.vault && !s.open?.evidenceOpen && !s.open?.evidenceClose) add({ kind: "close_round", priority: P.close, reason: "all children closed" });
+    if (s.entries.length === 0 && !recordsLeft && !s.open?.vault && !s.open?.evidenceOpen && !s.open?.evidenceClose) add({ kind: "close_round", priority: P.close, reason: "all children closed" });
     return out;
   }
 

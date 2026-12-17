@@ -167,6 +167,26 @@ export class CoreReader {
     };
   }
 
+  /**
+   * Raw account bytes of a finished round (round, rules, entries) plus its
+   * record locations and evidence flags, taken before the rent sweep closes
+   * the accounts. `restoreSnapshot` rebuilds the same read views from it, so
+   * the API can serve a round after closure without trusting a summary.
+   */
+  async archive(roundId: bigint): Promise<RoundArchive | null> {
+    const s = await this.snapshot(roundId);
+    if (!s) return null;
+    const wallets = s.round.roster.filter((w): w is PublicKey => !!w);
+    const [ra, rules, ...es] = await this.many([s.roundKey, this.p.rules(s.round.rulesHash), ...wallets.map((w) => this.p.entry(s.roundKey, w))]);
+    if (!ra || !rules) return null;
+    const b64 = (d: Uint8Array) => Buffer.from(d).toString("base64");
+    return {
+      version: 1, round_id: roundId.toString(), round: b64(ra.data), rules: b64(rules.data),
+      entries: es.filter((e): e is AccountInfoLite => !!e).map((e) => b64(e.data)),
+      evidence: s.evidence, shots: s.shots, slot: s.now.slot.toString(), unix: s.now.unix.toString(),
+    };
+  }
+
   /** Round ids worth inspecting: the active one plus a window of recent ids. */
   async discover(window = 20n): Promise<{ id: bigint; key: PublicKey; status: string; completed: boolean }[]> {
     const g = await this.global();
@@ -409,4 +429,29 @@ export async function executeStep(
   }
   const done = s.round.has("COMPLETED") && actions.length === 0;
   return { roundId, status: s.round.status, actions, results, external, done, permissions: s.permissions };
+}
+
+export interface RoundArchive {
+  version: 1;
+  round_id: string;
+  /** base64 account data */
+  round: string;
+  rules: string;
+  entries: string[];
+  evidence: { open: boolean; close: boolean };
+  shots: Record<string, ShotLocation>;
+  slot: string;
+  unix: string;
+}
+
+/** Rebuild a read-only snapshot from an archive (no board: nothing is planned from it). */
+export function restoreSnapshot(a: RoundArchive, programId: PublicKey = CORE_PROGRAM_ID): RoundSnapshot & { roundKey: PublicKey; archived: true } {
+  const u = (x: string) => new Uint8Array(Buffer.from(x, "base64"));
+  const round = decodeRound(u(a.round));
+  const { rules } = decodeRulesAccount(u(a.rules));
+  const ix = new CoreIx(programId);
+  return {
+    roundKey: ix.pdas.round(round.roundId), round, rules, entries: a.entries.map((e) => decodeEntry(u(e))), shots: a.shots, evidence: a.evidence,
+    board: null, now: { unix: BigInt(a.unix), slot: BigInt(a.slot) }, deploymentsPaused: false, orePinOk: true, archived: true,
+  };
 }

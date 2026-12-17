@@ -41,8 +41,9 @@ const defs: Record<string, S> = {
   RoundStatus: en(...ROUND_STATUS),
   Commitment: en("provisional", "confirmed", "finalized"),
   Meta: obj(
-    { request_id: str, server_time_ms: int(), commitment: ref("Commitment"), source_slot: ref("U64"), page: obj({ next_cursor: nul(str) }) },
-    ["commitment", "source_slot", "page"],
+    // source: "archive" when a finished round is served from its archived accounts after the rent sweep closed them.
+    { request_id: str, server_time_ms: int(), commitment: ref("Commitment"), source_slot: ref("U64"), source: en("chain", "archive"), page: obj({ next_cursor: nul(str) }) },
+    ["commitment", "source_slot", "source", "page"],
   ),
   Error: obj({
     error: obj(

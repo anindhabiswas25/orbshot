@@ -9,7 +9,7 @@ import type { Db } from "../db.ts";
 import { alert } from "../db.ts";
 import { admissionWindow, requiredSlots, type StageBudget } from "./allocator.ts";
 import {
-  abandonRound, acquireLease, activateOffers, arenaState, expireOffers, Fenced, openSigning, QueueError, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
+  abandonRound, acquireLease, activateOffers, arenaState, dueCleanup, expireOffers, Fenced, markCleanup, openSigning, QueueError, publishResults, queueTotals, reconcileRoster, setPhase, type ArenaKey,
 } from "./arena.ts";
 import type { Keeper } from "./keeper.ts";
 
@@ -87,6 +87,8 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
     if (dbActive !== null) {
       const fin = await d.finalizedReader.global();
       if (!fin.arena.hasActive && fin.arena.lastResultRound >= dbActive) {
+        // Receipts first: every component the result covers is promoted to finalized.
+        await d.keeper.finalizeReceipts(d.finalizedReader, dbActive);
         const s = await d.finalizedReader.snapshot(dbActive);
         const r = s?.round;
         await publishResults(d.db, d.key, epoch, dbActive, r ? { kind: r.status, winning_square: r.winningSquare, winners: r.winnerCount, market_paid: r.claimedTotal, mining_sol_paid: r.miningSolPaid, ore_paid: r.orePaid } : { kind: "closed" }, true);
@@ -184,38 +186,55 @@ async function idle(d: SchedulerDeps, epoch: string, reason: string): Promise<Ti
 }
 
 /**
- * Rent reclaim for finished rounds. The planner plans close_shot,
- * close_entry, close_evidence, close_vault and close_round once a round is
- * COMPLETED, but nothing stepped a round after its result was published, so
- * every round left its rent locked (devnet lab: about 0.017 SOL of keeper
- * rent per round). Runs only while the arena is idle, one round per tick, a
- * single keeper pass; a round whose account is gone is remembered as closed.
+ * Rent reclaim for finished rounds, from the durable round_cleanup queue
+ * (completed and abandoned rounds are queued in the same transaction that
+ * clears the active pointer). Runs only while the arena is idle, one round
+ * per tick, a single keeper pass. Before closing anything it promotes the
+ * round's receipts to finalized, so the proof of payment is kept first.
+ * A round whose account is gone is done; one the planner cannot advance
+ * (nothing to send, account still open) or that keeps failing is marked
+ * blocked and alerted, never retried silently forever.
  */
-const closed = new Map<string, Set<string>>();
+export const CLEANUP_MAX_ATTEMPTS = 60;
 export async function sweepClosures(d: SchedulerDeps): Promise<{ round: string; actions: string[]; failed: string[] } | { closed: string[] } | null> {
-  const known = closed.get(d.key.programId) ?? new Set<string>();
-  closed.set(d.key.programId, known);
-  const rows = (
-    await d.db.query(
-      `select round_id from arena_rounds where cluster=$1 and program_id=$2 and state in ('completed','cancelled') order by round_id limit 200`,
-      [d.key.cluster, d.key.programId],
-    )
-  ).rows.map((r) => String(r.round_id)).filter((id) => !known.has(id));
   const gone: string[] = [];
-  for (const id of rows.slice(0, 5)) {
-    const snap = await d.reader.snapshot(BigInt(id));
+  for (const row of await dueCleanup(d.db, d.key, 5)) {
+    const id = BigInt(row.round_id);
+    const receipts = d.finalizedReader ? await d.keeper.finalizeReceipts(d.finalizedReader, id) : undefined;
+    const snap = await d.reader.snapshot(id);
     if (!snap) {
-      known.add(id);
-      gone.push(id);
+      await markCleanup(d.db, d.key, row.round_id, { state: "done", detail: { closed: true, receipts } });
+      gone.push(row.round_id);
       continue;
     }
-    if (!snap.round.has("COMPLETED")) continue;
-    const step = await d.keeper.step(BigInt(id), 1);
-    return {
-      round: id,
+    if (!snap.round.has("COMPLETED")) {
+      await markCleanup(d.db, d.key, row.round_id, { state: "pending", error: `round ${snap.round.status}, result not published`, retryMs: 30_000 });
+      continue;
+    }
+    // Keep the round readable after closure: raw account bytes first, then close.
+    const archived = await d.db.query(`select 1 from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [d.key.cluster, d.key.programId, row.round_id]);
+    if (!archived.rowCount) {
+      const a = await d.reader.archive(id);
+      if (a) await d.db.query(`insert into round_archive (cluster, program_id, round_id, archive, slot) values ($1,$2,$3,$4,$5) on conflict do nothing`, [d.key.cluster, d.key.programId, row.round_id, JSON.stringify(a), a.slot]);
+    }
+    const step = await d.keeper.step(id, 1);
+    const failed = step.results.filter((r) => r.result.status === "failed").map((r) => `${r.action.kind}:${String(r.result.error ?? "").slice(0, 60)}`);
+    const runnable = step.actions.filter((a) => a.kind !== "wait");
+    const out = {
+      round: row.round_id,
       actions: step.results.map((r) => `${r.action.kind}${r.action.seat !== undefined ? `#${r.action.seat}` : ""}:${r.result.status}`),
-      failed: step.results.filter((r) => r.result.status === "failed").map((r) => `${r.action.kind}:${String(r.result.error ?? "").slice(0, 60)}`),
+      failed,
     };
+    if (runnable.length === 0 && step.results.length === 0) {
+      await markCleanup(d.db, d.key, row.round_id, { state: "blocked", error: "no permissionless close step can run", detail: { external: step.external.map((x) => x.kind) } });
+      await alert(d.db, "cleanup_blocked", "warning", `round ${row.round_id}: account open but nothing can close it`);
+    } else if (failed.length && row.attempts + 1 >= CLEANUP_MAX_ATTEMPTS) {
+      await markCleanup(d.db, d.key, row.round_id, { state: "blocked", error: failed.join("; ").slice(0, 300) });
+      await alert(d.db, "cleanup_blocked", "warning", `round ${row.round_id}: ${failed.join("; ").slice(0, 200)}`);
+    } else {
+      await markCleanup(d.db, d.key, row.round_id, { state: "pending", error: failed.length ? failed.join("; ").slice(0, 300) : null, retryMs: failed.length ? Math.min(60_000, 2_000 * (row.attempts + 1)) : 0 });
+    }
+    return out;
   }
   return gone.length ? { closed: gone } : null;
 }
