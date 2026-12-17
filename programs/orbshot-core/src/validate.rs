@@ -252,6 +252,8 @@ pub mod ev {
     pub const ARENA_RESULTS: u8 = 23;
     pub const ACCOUNT_CLOSED: u8 = 24;
     pub const SESSION_REVOKED: u8 = 25;
+    /// The bound official round was already closed at capture: RECOVERY.
+    pub const ORE_OUTCOME_MISSING: u8 = 26;
 }
 
 /// Reads for instruction data.

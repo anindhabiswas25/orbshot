@@ -100,6 +100,15 @@ test("planner: mining, barrier and result", () => {
   assert.deepEqual(kinds(snap(done)), ["publish_result"]);
   const cancelled = round({ status: "CANCELLED", masks: { market: 0b111 } });
   assert.deepEqual(kinds(snap(cancelled)), ["publish_result"], "cancelled before deployment needs no ORE outcome");
+  // A normal result needs the verified outcome even with nothing deployed.
+  const noDeploy = round({ status: "FINALIZED", flags: 0xff & ~128 & ~64, masks: { market: 0b111 } });
+  assert.deepEqual(kinds(snap(noDeploy)), ["wait"], "zero deployments still wait for the official reset");
+  assert.deepEqual(kinds(snap(noDeploy, { board: { roundId: 101n, endSlot: 2000n } })), ["record_ore_outcome"]);
+  // Missing evidence (ORE closed the round before capture): RECOVERY, never retried, never published.
+  const missing = round({ status: "FINALIZED", flags: 0xff & ~128 & ~64, aux: 64, masks: { market: 0b111 } });
+  const plan = planRound(snap(missing, { board: { roundId: 101n, endSlot: 2000n } }));
+  assert.deepEqual(plan.map((a) => a.kind), ["wait"]);
+  assert.match(plan[0]!.reason, /RECOVERY: official outcome missing/);
 });
 
 test("planner: close-eligible after the result", () => {

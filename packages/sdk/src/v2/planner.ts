@@ -5,7 +5,7 @@
 // RPC reads. It never decides outcomes: every action is validated on chain.
 
 import type { PublicKey } from "@solana/web3.js";
-import type { EntryAccount, RoundAccount } from "./layout.ts";
+import { RAUX, type EntryAccount, type RoundAccount } from "./layout.ts";
 import type { RulesV2 } from "./rules.ts";
 import { NO_CELL, seatList, tileMask } from "./spec.ts";
 
@@ -186,10 +186,14 @@ export function planRound(s: RoundSnapshot, policy: PlanPolicy = {}): Action[] {
         }
       }
       const needOutcome = policy.marketOnlyLab ? r.miningDeployed > 0n : r.status === "FINALIZED" || r.miningDeployed > 0n;
-      if (needOutcome && !r.has("OUTCOME") && ended) add({ kind: "record_ore_outcome", priority: P.checkpoint, reason: "official outcome" });
+      // Missing evidence (ORE closed the round before capture) is recorded on
+      // chain and is final: never retried as an outcome, never published as a result.
+      const missing = (r.aux & RAUX.OUTCOME_MISSING) !== 0;
+      if (needOutcome && !r.has("OUTCOME") && !missing && ended) add({ kind: "record_ore_outcome", priority: P.checkpoint, reason: "official outcome" });
       const pending = out.length > 0;
       if (!pending) {
-        if (needOutcome && !r.has("OUTCOME")) add({ kind: "wait", priority: P.wait, reason: "awaiting official ORE reset" });
+        if (needOutcome && missing) add({ kind: "wait", priority: P.wait, reason: "RECOVERY: official outcome missing (ORE round closed before capture)" });
+        else if (needOutcome && !r.has("OUTCOME")) add({ kind: "wait", priority: P.wait, reason: "awaiting official ORE reset" });
         else add({ kind: "publish_result", priority: P.payout, reason: "every seat cleared" });
       }
       return out.sort((a, b) => a.priority - b.priority);

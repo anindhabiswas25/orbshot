@@ -10,7 +10,7 @@ import {
   reconcileRoster, replay, setPhase,
 } from "../src/v2/arena.ts";
 import { since } from "../src/v2/outbox.ts";
-import { AUX_OUTCOME_EXPIRED, CAPTURE_OVERDUE_SLOTS, phaseOf, recoveryReason } from "../src/v2/scheduler.ts";
+import { AUX_OUTCOME_MISSING, CAPTURE_OVERDUE_SLOTS, phaseOf, recoveryReason } from "../src/v2/scheduler.ts";
 import type { Db } from "../src/db.ts";
 import { hasDb, testDb } from "./helpers.ts";
 
@@ -98,6 +98,8 @@ test("phase mapping follows chain status", () => {
   assert.equal(phaseOf("FINALIZED", false, true).phase, "awaiting_ore");
   assert.equal(phaseOf("FINALIZED", true, true).phase, "settling");
   assert.equal(phaseOf("CANCELLED", false, false).phase, "settling", "cancelled before deploy needs no ORE outcome");
+  assert.equal(phaseOf("FINALIZED", false, false).phase, "awaiting_ore", "a normal result waits for the outcome even with no deployment");
+  assert.equal(phaseOf("FINALIZED", false, false, true).phase, "settling", "devnet lab binds no official round");
 });
 
 test("RECOVERY: stalled, expired and uncertain rounds are classified; healthy ones are not", () => {
@@ -116,8 +118,10 @@ test("RECOVERY: stalled, expired and uncertain rounds are classified; healthy on
   assert.equal(recoveryReason(fin, at(999n, 1_000n), { roundId: 12n, startSlot: 1_000n }), "ORE_OUTCOME_CAPTURE_OVERDUE", "a further reset is overdue");
   assert.equal(recoveryReason(fin, at(999n, 5_000n), { roundId: 10n, startSlot: 0n }), null, "official round still running: awaiting_ore, not recovery");
   assert.equal(recoveryReason({ ...fin, has: () => true }, at(999n, 99_999n), board), null, "outcome captured");
-  assert.equal(recoveryReason({ ...fin, miningDeployed: 0n }, at(999n, 99_999n), board), null, "nothing deployed: no ORE dependency");
-  assert.equal(recoveryReason({ ...fin, aux: AUX_OUTCOME_EXPIRED, has: () => true }, at(999n), board), "ORE_ROUND_EXPIRED_BEFORE_CAPTURE");
+  // Rules v3 / ORB-QA-003: a normal result needs the verified outcome even with zero deployments.
+  assert.equal(recoveryReason({ ...fin, miningDeployed: 0n }, at(999n, 99_999n), board), "ORE_OUTCOME_CAPTURE_OVERDUE", "finalized with nothing deployed still needs the outcome");
+  assert.equal(recoveryReason({ ...fin, status: "CANCELLED", miningDeployed: 0n }, at(999n, 99_999n), board), null, "cancelled before any deployment: no ORE dependency");
+  assert.equal(recoveryReason({ ...fin, aux: AUX_OUTCOME_MISSING, has: () => true }, at(999n), board), "ORE_OUTCOME_MISSING");
   assert.equal(recoveryReason({ ...base, status: "UNKNOWN" }, at(0n), board), "UNKNOWN_ROUND_STATUS", "fail closed on unknown state");
 });
 

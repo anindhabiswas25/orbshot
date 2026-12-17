@@ -68,7 +68,7 @@ export async function schedulerTick(d: SchedulerDeps): Promise<TickOutcome> {
         // A leader that died between create_round and delivery: deliver now (idempotent, chain deadline).
         else await activateOffers(d.db, d.key, epoch, rid, s.round.offerDeadline, s.round.officialRound);
         const rec = recoveryReason(s.round, g.clock, g.board);
-        const phase = rec ? { phase: "recovery", reason: rec } : phaseOf(s.round.status, s.round.has("OUTCOME"), s.round.miningDeployed > 0n);
+        const phase = rec ? { phase: "recovery", reason: rec } : phaseOf(s.round.status, s.round.has("OUTCOME"), s.round.miningDeployed > 0n, d.keeper.marketOnlyLab);
         if (rec && a?.phase !== "recovery") await alert(d.db, "arena_recovery", "critical", `round ${rid}: ${rec}`);
         await setPhase(d.db, d.key, epoch, phase.phase, phase.reason);
       }
@@ -220,8 +220,8 @@ export async function sweepClosures(d: SchedulerDeps): Promise<{ round: string; 
   return gone.length ? { closed: gone } : null;
 }
 
-/** Round aux bit: ORE closed the bound round before its outcome was captured. */
-export const AUX_OUTCOME_EXPIRED = 64;
+/** Round aux bit (on chain): ORE closed the bound round before capture; outcome MISSING. */
+export const AUX_OUTCOME_MISSING = 64;
 /** Slots after the official reset by which the ORE outcome must be on chain. */
 export const CAPTURE_OVERDUE_SLOTS = 150n;
 /** Grace after the offer deadline before an unsealed lobby counts as stalled. */
@@ -246,7 +246,8 @@ interface RecoveryRound {
  * cancellation does, on chain).
  */
 export function recoveryReason(r: RecoveryRound, clock: { slot: bigint; unix: bigint }, board: { roundId: bigint; startSlot: bigint } | null): string | null {
-  if (r.aux & AUX_OUTCOME_EXPIRED) return "ORE_ROUND_EXPIRED_BEFORE_CAPTURE";
+  // On-chain basis, not a worker label: record_ore_outcome set OUTCOME_MISSING.
+  if (r.aux & AUX_OUTCOME_MISSING) return "ORE_OUTCOME_MISSING";
   switch (r.status) {
     case "OPEN":
       return clock.unix > r.offerDeadline + SEAL_GRACE_S ? "LOBBY_SEAL_OVERDUE" : null;
@@ -257,7 +258,10 @@ export function recoveryReason(r: RecoveryRound, clock: { slot: bigint; unix: bi
       return clock.unix > r.settleDeadline ? "SETTLEMENT_DEADLINE_PASSED" : null;
     case "FINALIZED":
     case "CANCELLED": {
-      if (r.has("OUTCOME") || r.miningDeployed === 0n || !board || board.roundId <= r.officialRound) return null;
+      // A normal combined result needs the verified outcome even with zero deployments;
+      // only a cancellation with nothing deployed may complete without it.
+      const needsOutcome = r.status === "FINALIZED" || r.miningDeployed > 0n;
+      if (r.has("OUTCOME") || !needsOutcome || !board || board.roundId <= r.officialRound) return null;
       // The official round has reset: capture is due now, long before ORE's
       // closes_at (end + 1 day). Overdue means the primary keeper is stuck.
       const overdue = board.roundId > r.officialRound + 1n || clock.slot > board.startSlot + CAPTURE_OVERDUE_SLOTS;
@@ -268,7 +272,8 @@ export function recoveryReason(r: RecoveryRound, clock: { slot: bigint; unix: bi
   }
 }
 
-export function phaseOf(status: string, outcome: boolean, deployed: boolean): { phase: string; reason: string | null } {
+/** `marketOnlyLab`: the devnet lab binds no official round, so only a deployment waits for ORE. */
+export function phaseOf(status: string, outcome: boolean, deployed: boolean, marketOnlyLab = false): { phase: string; reason: string | null } {
   switch (status) {
     case "OPEN": return { phase: "signing", reason: null };
     case "PREPARING": return { phase: "preparing", reason: null };
@@ -276,7 +281,7 @@ export function phaseOf(status: string, outcome: boolean, deployed: boolean): { 
     case "SETTLING": return { phase: "live", reason: null };
     case "FINALIZED":
     case "CANCELLED":
-      return deployed && !outcome ? { phase: "awaiting_ore", reason: "awaiting official ORE reset" } : { phase: "settling", reason: null };
+      return ((status === "FINALIZED" && !marketOnlyLab) || deployed) && !outcome ? { phase: "awaiting_ore", reason: "awaiting official ORE reset" } : { phase: "settling", reason: null };
     default: return { phase: "waiting", reason: `unknown status ${status}` };
   }
 }

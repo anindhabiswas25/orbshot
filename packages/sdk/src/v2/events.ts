@@ -10,7 +10,7 @@ export const EVENT = {
   7: "round.ready", 8: "snapshot.accepted", 9: "snapshot.conflict", 10: "orb.settled", 11: "reveal.registered", 12: "entry.scored",
   13: "market.finalized", 14: "market.paid", 15: "mapping.published", 16: "mining.deployed", 17: "mining.skipped",
   18: "reserve.released", 19: "ore.reset", 20: "mining.checkpointed", 21: "mining.sol_paid", 22: "ore.paid", 23: "arena.results",
-  24: "account.closed", 25: "session.revoked",
+  24: "account.closed", 25: "session.revoked", 26: "ore.outcome_missing",
 } as const;
 export type EventName = (typeof EVENT)[keyof typeof EVENT];
 
@@ -48,6 +48,7 @@ function fieldsOf(code: number, p: Uint8Array[]): Record<string, string | number
     case 19: return { official_round: u(p[1], 8).toString(), winning_square: p[2]?.[0] ?? 255, entropy: hex(p[3]) };
     case 20: return { seat: seat(), slot: u(p[2], 8).toString() };
     case 21: case 22: return { seat: seat(), amount: u(p[2], 8).toString() };
+    case 26: return { official_round: u(p[1], 8).toString() };
     case 23: return { kind: p[1]?.[0] === 1 ? "normal" : "cancelled", winning_square: p[1]?.[1] ?? 255, winners: Number(u(p[2], 4)), market_paid: u(p[3], 8).toString(), mining_sol_paid: u(p[4], 8).toString(), ore_paid: u(p[5], 8).toString() };
     default: return {};
   }

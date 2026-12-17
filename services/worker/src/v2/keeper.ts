@@ -33,6 +33,10 @@ const TERMINAL = new Set(["AlreadySettled", "NoEntitlement", "WrongPhase", "Inva
 const PREP_CHAIN = new Set<Action["kind"]>(["seal_lobby", "request_pair", "init_shot", "schedule_round", "delegate_shot", "mark_ready", "per:init_permission"]);
 
 export class Keeper {
+  /** Devnet lab (market-only binary): no official round is bound. */
+  get marketOnlyLab(): boolean {
+    return !!this.opts.policy?.marketOnlyLab;
+  }
   readonly sender: Sender;
   /** PER (TEE) sender: same durable-attempt rules, layer "er". */
   readonly perSender: Sender | null;

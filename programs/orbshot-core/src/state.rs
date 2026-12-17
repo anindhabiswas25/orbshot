@@ -144,9 +144,11 @@ pub mod aux {
     pub const OUTCOME_EMPTY: u8 = 8;
     pub const EVIDENCE_OPEN: u8 = 16;
     pub const EVIDENCE_CLOSE: u8 = 32;
-    /// The bound ORE round was closed by ORE (expired) before capture:
-    /// no official square exists any more; mining seats forfeit per ORE.
-    pub const OUTCOME_EXPIRED: u8 = 64;
+    /// The canonical ORE round account was already closed (expired) when
+    /// capture was attempted: the official outcome is MISSING, not verified.
+    /// `OUTCOME` stays clear; the round can only end through RECOVERY (no
+    /// normal result, no new funded round). Claims of what is owed stay open.
+    pub const OUTCOME_MISSING: u8 = 64;
 }
 
 /// Per-seat component bitmaps (bit = seat), PRD §4.4.

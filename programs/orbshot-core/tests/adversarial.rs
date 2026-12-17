@@ -531,7 +531,7 @@ fn one_valid_predictor_refunds_every_seat_with_no_mining_exposure() {
 /// the mining seat checkpoints (forfeits per ORE), its floor and returned
 /// SOL still flow back, the wallet obligation clears and the arena completes.
 #[test]
-fn ore_round_closed_before_capture_still_settles() {
+fn ore_round_closed_before_capture_is_recovery_not_a_result() {
     let mut h = H::new();
     h.init_config();
     let k = start_ore_round(&mut h);
@@ -596,21 +596,28 @@ fn ore_round_closed_before_capture_still_settles() {
     h.k(ix).expect("official ORE close after expiry");
     assert!(!h.exists(&ore_round(k)));
 
+    // Capture after closure records MISSING evidence, never a verified outcome.
     h.record_outcome(1, k)
-        .expect("closure recorded as the outcome");
+        .expect("closure recorded as missing evidence");
     let r = h.round(1);
-    assert!(r.has(rflag::OUTCOME));
-    assert_ne!(r.aux & aux::OUTCOME_EXPIRED, 0);
+    assert!(!r.has(rflag::OUTCOME), "missing evidence is not an outcome");
+    assert_ne!(r.aux & aux::OUTCOME_MISSING, 0);
+    assert_eq!(
+        r.aux & aux::OUTCOME_EMPTY,
+        0,
+        "not a verified empty result either"
+    );
     assert_eq!(
         r.winning_square,
         u8::MAX,
         "no official square survives expiry"
     );
     h.record_outcome(1, k)
-        .expect_err(E::AlreadySettled, "captured once");
+        .expect_err(E::AlreadySettled, "recorded once");
 
     h.publish_result(1)
         .expect_err(E::OutstandingLiability, "mining seat not yet settled");
+    // Authorized claims stay open: the seat's own position settles per ORE.
     let floor = h.rent(0);
     let w0 = h.lamports(&wa);
     let auth_before = h.lamports(&auth_pda(&wa));
@@ -621,7 +628,7 @@ fn ore_round_closed_before_capture_still_settles() {
     assert_eq!(
         h.entry(1, &wa).ore_paid.get(),
         0,
-        "expired round pays no ORE"
+        "expired round pays no ORE; nothing is invented"
     );
     assert!(
         h.lamports(&wa) - w0 >= auth_before.min(floor),
@@ -632,8 +639,12 @@ fn ore_round_closed_before_capture_still_settles() {
         0,
         "wallet obligation cleared"
     );
-    h.publish_result(1).expect("arena completes");
-    assert_eq!(h.arena().has_active, 0);
+    // Every seat is clear, yet there is no normal result: RECOVERY.
+    h.publish_result(1)
+        .expect_err(E::OutcomeMissing, "no verified outcome, no result");
+    assert_eq!(h.arena().has_active, 1, "the arena stays bound");
+    h.create_round(2)
+        .expect_err(E::WrongPhase, "no new funded round while in RECOVERY");
 }
 
 /// Live devnet finding (2026-12-16): schedule → delegate → mark_ready as three

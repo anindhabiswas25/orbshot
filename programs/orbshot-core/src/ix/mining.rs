@@ -555,18 +555,25 @@ pub fn claim_ore(a: &mut [AccountView]) -> ProgramResult {
 }
 
 /// `[round (w), board, ore_round]` Permissionless once the bound official
-/// round has ended: records its entropy and winning square (rng % 25).
-/// Keepers capture it well before ORE's `closes_at` (end + 1 day). If ORE
-/// already closed the account, the closure itself is recorded
-/// (`OUTCOME_EXPIRED`, no square) so the arena can complete; no payout
-/// reads the square.
+/// round has ended (board advanced past it). Three distinct results:
+///
+/// * verified outcome: canonical, ORE-owned, terminal round with RNG →
+///   `OUTCOME`, winning square = rng % 25;
+/// * verified empty: canonical terminal round without RNG (zero or all-ones
+///   entropy) → `OUTCOME` + `OUTCOME_EMPTY`, no square;
+/// * missing evidence: the canonical account was already closed by ORE →
+///   `OUTCOME_MISSING` only. `OUTCOME` is never set, so `complete_round`
+///   refuses a normal result and the arena stays bound (RECOVERY).
+///
+/// Keepers (primary and rescue) capture it well before ORE's `closes_at`
+/// (end + 1 day). Each result is recorded once.
 #[inline(never)]
 pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
     let [round, board, ore_round, ..] = a else {
         return Err(E::InvalidAccount.into());
     };
     let r: &mut Round = load_mut(round)?;
-    if r.has(rflag::OUTCOME) {
+    if r.has(rflag::OUTCOME) || r.aux & aux::OUTCOME_MISSING != 0 {
         return Err(E::AlreadySettled.into());
     }
     let official = r.official_round.get();
@@ -587,7 +594,12 @@ pub fn record_ore_outcome(a: &mut [AccountView]) -> ProgramResult {
         }
         None => {
             r.winning_square = u8::MAX;
-            r.aux |= aux::OUTCOME_EXPIRED;
+            r.aux |= aux::OUTCOME_MISSING;
+            emit(
+                ev::ORE_OUTCOME_MISSING,
+                &[&r.round_id.0, &r.official_round.0],
+            );
+            return Ok(());
         }
     }
     r.flags |= rflag::OUTCOME;
