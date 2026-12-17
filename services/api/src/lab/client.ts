@@ -5,7 +5,7 @@ import { MarketStreamClient, type TickEvent } from "@orbshot/sdk/v2/market-clien
 import type { MarketTickV2 } from "@orbshot/sdk/v2/market";
 
 type Rec = { seq: string; epoch: string; round: string; via: string; verdict: string; received_ms: number; painted_ms: number | null; phase: string; quality: string; baseline: string; x: string | null; y: string | null; px: string | null; py: string | null; server_time_ms: number };
-const lab = ((window as any).__lab = { ticks: [] as Rec[], reconnects: 0, errors: [] as string[], api: location.origin });
+const lab = ((window as any).__lab = { ticks: [] as Rec[], dropped: 0, reconnects: 0, errors: [] as string[], api: location.origin });
 const $ = (id: string) => document.getElementById(id)!;
 const set = (id: string, v: unknown) => ($(id).textContent = v === null || v === undefined ? "–" : String(v));
 const canvas = $("grid") as HTMLCanvasElement;
@@ -77,7 +77,11 @@ const client = new MarketStreamClient({
       px: e.tick.x.price, py: e.tick.y.price, server_time_ms: e.tick.timing.server_time_ms,
     };
     lab.ticks.push(rec);
-    if (lab.ticks.length > 20000) lab.ticks.splice(0, 5000);
+    if (lab.ticks.length > 20000) {
+      // Bounded buffer; `dropped` keeps absolute indices stable for readers.
+      lab.ticks.splice(0, 5000);
+      lab.dropped += 5000;
+    }
     if (e.verdict !== "accepted" && e.verdict !== "epoch_reset") return;
     if (trail.length && current && current.round_id !== e.tick.round_id) trail.length = 0;
     render(e.tick);

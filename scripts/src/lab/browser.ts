@@ -110,7 +110,7 @@ const end = Date.now() + MINUTES * 60_000;
 let liveShots = 0;
 while (Date.now() < end && !existsSync(join(OUT, "stop"))) {
   for (const [name, p] of Object.entries(pages)) {
-    const recs = await p.cdp.eval<any[]>(`(window.__lab ? window.__lab.ticks.slice(${p.seen}) : [])`).catch(() => []);
+    const recs = await p.cdp.eval<any[]>(`(window.__lab ? window.__lab.ticks.slice(Math.max(0, ${p.seen} - (window.__lab.dropped || 0))) : [])`).catch(() => []);
     // painted_ms is filled on the next animation frame: keep the last record back until it is painted.
     const ready = (recs ?? []).filter((r, i, a) => r.painted_ms !== null || i < a.length - 1);
     for (const r of ready) appendFileSync(join(OUT, `ticks-browser-${name}.jsonl`), JSON.stringify(r) + "\n");
