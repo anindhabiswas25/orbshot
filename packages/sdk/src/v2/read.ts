@@ -9,7 +9,7 @@ import { readLe } from "./bytes.ts";
 import { CORE_PROGRAM_ID, EXT, ore } from "./ids.ts";
 import { CoreIx } from "./instructions.ts";
 import { ACCOUNT_TAG, decodeArena, decodeBoard, decodeConfig, decodeEntry, decodeRound, decodeShot, LEN, OFFSETS, type EntryAccount, type RoundAccount } from "./layout.ts";
-import type { Action, RoundSnapshot, ShotLocation } from "./planner.ts";
+import type { Action, PlanPolicy, RoundSnapshot, ShotLocation } from "./planner.ts";
 import { decodeRules, RULES_LEN, type RulesV2 } from "./rules.ts";
 import { seatList } from "./spec.ts";
 
@@ -282,8 +282,10 @@ export interface ExternalRoutes {
     /** Pyth treasury, read from the Pyth storage account (never hard-coded). */
     treasury(): Promise<PublicKey>;
   };
-  /** Sends PER instructions (seal_and_return_shot) to the TEE endpoint; idempotent per key. */
+  /** Sends PER instructions (init_permission, seal_and_return_shot) to the TEE endpoint; idempotent per key. */
   per?: Submit;
+  /** Whether each delegated record's PER permission exists (read on the TEE). Enables per:init_permission. */
+  permissions?: (shots: PublicKey[]) => Promise<boolean[]>;
 }
 
 /** Boundary time (µs) and feed ids a price proof must carry. */
@@ -309,6 +311,8 @@ export interface StepReport {
   /** Actions needing input this executor cannot supply (oracle payloads, PER). */
   external: Action[];
   done: boolean;
+  /** PER permission presence per delegated record, when it was checked this step. */
+  permissions?: Record<string, boolean>;
 }
 
 /**
@@ -319,12 +323,20 @@ export async function executeStep(
   reader: CoreReader,
   roundId: bigint,
   submit: Submit,
-  opts: { cluster: string; payer: PublicKey; concurrency?: number; only?: Action["kind"][]; routes?: ExternalRoutes },
+  opts: { cluster: string; payer: PublicKey; concurrency?: number; only?: Action["kind"][]; routes?: ExternalRoutes; policy?: PlanPolicy },
 ): Promise<StepReport> {
   const s = await reader.snapshot(roundId);
   if (!s) return { roundId, status: "CLOSED", actions: [], results: [], external: [], done: true };
   const { planRound } = await import("./planner.ts");
-  let actions = planRound(s);
+  const perm = opts.routes?.permissions;
+  if (perm && (s.round.status === "SCHEDULED" || s.round.status === "SETTLING") && s.now.unix < s.round.tLock) {
+    const delegated = Object.entries(s.shots).filter(([, loc]) => loc === "delegated").map(([w]) => w);
+    if (delegated.length) {
+      const have = await perm(delegated.map((w) => reader.ix.pdas.shot(s.roundKey, new PublicKey(w))));
+      s.permissions = Object.fromEntries(delegated.map((w, i) => [w, have[i] === true]));
+    }
+  }
+  let actions = planRound(s, opts.policy);
   if (opts.only) actions = actions.filter((a) => opts.only!.includes(a.kind) || a.kind === "wait");
   const runnable: { action: Action; ixs: () => Promise<TransactionInstruction[]>; key: string; via: Submit }[] = [];
   const external: Action[] = [];
@@ -347,6 +359,8 @@ export async function executeStep(
           return snapshotInstructions(reader.ix, { payer: opts.payer, roundId, rulesHash: s.round.rulesHash, kind, message, pythTreasury: await oracle.treasury() });
         },
       });
+    } else if (a.kind === "per:init_permission" && routes.per) {
+      runnable.push({ action: a, key, via: routes.per, ixs: async () => [reader.ix.initPermission(opts.payer, roundId, a.wallet!)] });
     } else if (a.kind === "per:seal_and_return_shot" && routes.per) {
       runnable.push({ action: a, key, via: routes.per, ixs: async () => [reader.ix.sealAndReturnShot(opts.payer, roundId, a.wallet!)] });
     } else external.push(a);
@@ -375,6 +389,24 @@ export async function executeStep(
     );
     results.push(...out);
   }
+  // A delegated record is useless to its owner until its private PER
+  // permission exists (replace_selection checks it), and the whole
+  // delegate -> permission chain must fit before t0. Create the permission
+  // right after the delegation confirms instead of waiting a full step.
+  const per = routes.per;
+  if (per && s.round.status === "SCHEDULED") {
+    const delegated = results.filter((r) => r.action.kind === "delegate_shot" && r.result.status === "confirmed" && r.action.wallet);
+    const follow = await Promise.all(delegated.map(async (d) => {
+      const a: Action = { kind: "per:init_permission", wallet: d.action.wallet, seat: d.action.seat, priority: d.action.priority, reason: "private PER permission (after delegation)" };
+      const key = actionKey(opts.cluster, reader.programId, s, a);
+      try {
+        return { action: a, key, result: await per([reader.ix.initPermission(opts.payer, roundId, a.wallet!)], key, a) };
+      } catch (e) {
+        return { action: a, key, result: { signature: null, status: "failed" as const, error: (e as Error).message, stage: "submit" as const } };
+      }
+    }));
+    results.push(...follow);
+  }
   const done = s.round.has("COMPLETED") && actions.length === 0;
-  return { roundId, status: s.round.status, actions, results, external, done };
+  return { roundId, status: s.round.status, actions, results, external, done, permissions: s.permissions };
 }

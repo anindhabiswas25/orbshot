@@ -90,6 +90,76 @@
         }
       }
     },
+    "/v2/health/ready": {
+      "get": {
+        "summary": "Readiness: genesis, program/ELF (lab), schema, gateway status and tick age, chain; 503 when not ready",
+        "operationId": "v2GetHealthReady",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Readiness"
+                    },
+                    "meta": {
+                      "$ref": "./schemas/v2.schema.json#/$defs/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT, QUOTE_CHANGED, OFFER_EXPIRED, SEAT_TAKEN, SETUP_CAP_EXCEEDED, ORE_WINDOW_UNSAFE, ORE_POSITION_OPEN, SETTLEMENT_PENDING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE / PAUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/v2.schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/arena": {
       "get": {
         "summary": "Synchronized arena: phase, blocking reason, active round, settlement barrier, ORE window, queue totals",

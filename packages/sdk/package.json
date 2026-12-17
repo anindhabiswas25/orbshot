@@ -9,7 +9,10 @@
     "./client": "./src/client/index.ts",
     "./idl/orbshot.json": "./idl/orbshot.json",
     "./v2": "./src/v2/index.ts",
-    "./v2/testkit": "./src/v2/testkit.ts"
+    "./v2/testkit": "./src/v2/testkit.ts",
+    "./v2/lab": "./src/v2/lab/index.ts",
+    "./v2/market": "./src/v2/market.ts",
+    "./v2/market-client": "./src/v2/market-client.ts"
   },
   "scripts": {
     "test": "tsx --test test/*.test.ts",

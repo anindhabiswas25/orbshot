@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orbshot.dev/schemas/ws-v2.schema.json",
   "title": "GET /v2/stream messages (ORB-ENG-004 §7.2)",
-  "description": "Durable, per-topic ordered stream. Resume by re-subscribing with `after` = last sequence seen, or read GET /v2/events. Private topics (queue.me:<wallet>, wallet.me:<wallet>) need op=auth first. At most 8 subscriptions per socket.",
+  "description": "Durable, per-topic ordered stream. Resume by re-subscribing with `after` = last sequence seen, or read GET /v2/events. Private topics (queue.me:<wallet>, wallet.me:<wallet>) need op=auth first. At most 8 subscriptions per socket. market:<round_id> is live and non-durable (MarketTick, latest snapshot first, latest-only under backpressure, at most 4 per socket; `after` is ignored).",
   "$defs": {
     "Topic": {
       "type": "string",
-      "pattern": "^(arena|round:[0-9]{1,20}|queue\\.me:[1-9A-HJ-NP-Za-km-z]{32,44}|wallet\\.me:[1-9A-HJ-NP-Za-km-z]{32,44})$"
+      "pattern": "^(arena|round:[0-9]{1,20}|market:[0-9]{1,20}|queue\\.me:[1-9A-HJ-NP-Za-km-z]{32,44}|wallet\\.me:[1-9A-HJ-NP-Za-km-z]{32,44})$"
     },
     "ClientAuth": {
       "type": "object",
@@ -86,6 +86,9 @@
       "oneOf": [
         {
           "$ref": "v2.schema.json#/$defs/TypedEvent"
+        },
+        {
+          "$ref": "v2.schema.json#/$defs/MarketTick"
         },
         {
           "$ref": "#/$defs/ServerError"

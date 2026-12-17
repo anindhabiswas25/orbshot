@@ -1,0 +1,220 @@
+{
+  "_comment": "Frozen MarketTick v1 examples (schemas/v2.schema.json#/$defs/MarketTick). Values are illustrative, not live data.",
+  "live": {
+    "type": "market.tick",
+    "schema": "orbshot.market.v2",
+    "schema_version": 1,
+    "topic": "market:17",
+    "cluster": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "program_id": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+    "round_id": "17",
+    "round_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "rules_hash": "20bdbc665cab5720aa2434fbb86647df01d3d68569fdb71d6faf96548270a7da",
+    "epoch": "a1b2c3d4e5f60718",
+    "sequence": "42",
+    "timing": {
+      "unit": "unix_s",
+      "t0": "1797436468",
+      "t_lock": "1797436480",
+      "t_end": "1797436486",
+      "server_time_ms": 1797436470041
+    },
+    "x": {
+      "asset_id": 3,
+      "ticker": "SOL",
+      "feed_id": 6,
+      "exponent": -8,
+      "open_price": "15000000000",
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": "1800000",
+      "coordinate": "1800000",
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "y": {
+      "asset_id": 4,
+      "ticker": "DOGE",
+      "feed_id": 13,
+      "exponent": -8,
+      "open_price": "15000000000",
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": "-3",
+      "coordinate": "-3",
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "phase": "PICKING",
+    "source": "pyth_pro",
+    "quality": "LIVE",
+    "quality_reasons": [],
+    "freshness": {
+      "max_age_ms": 40,
+      "pair_skew_ms": 0,
+      "stale": false
+    },
+    "baseline": {
+      "status": "chain_confirmed",
+      "payload_sha256": "abababababababababababababababababababababababababababababababab",
+      "evidence_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "confirmed_slot": "533765279"
+    },
+    "close": null
+  },
+  "baseline_pending": {
+    "type": "market.tick",
+    "schema": "orbshot.market.v2",
+    "schema_version": 1,
+    "topic": "market:17",
+    "cluster": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "program_id": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+    "round_id": "17",
+    "round_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "rules_hash": "20bdbc665cab5720aa2434fbb86647df01d3d68569fdb71d6faf96548270a7da",
+    "epoch": "a1b2c3d4e5f60718",
+    "sequence": "3",
+    "timing": {
+      "unit": "unix_s",
+      "t0": "1797436468",
+      "t_lock": "1797436480",
+      "t_end": "1797436486",
+      "server_time_ms": 1797436470041
+    },
+    "x": {
+      "asset_id": 3,
+      "ticker": "SOL",
+      "feed_id": 6,
+      "exponent": -8,
+      "open_price": null,
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": null,
+      "coordinate": null,
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "y": {
+      "asset_id": 4,
+      "ticker": "DOGE",
+      "feed_id": 13,
+      "exponent": -8,
+      "open_price": null,
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": null,
+      "coordinate": null,
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "phase": "PICKING",
+    "source": "pyth_pro",
+    "quality": "BASELINE_PENDING",
+    "quality_reasons": [
+      "baseline_not_verified"
+    ],
+    "freshness": {
+      "max_age_ms": 40,
+      "pair_skew_ms": 0,
+      "stale": false
+    },
+    "baseline": {
+      "status": "pending",
+      "payload_sha256": null,
+      "evidence_pubkey": null,
+      "confirmed_slot": null
+    },
+    "close": null
+  },
+  "verified_close": {
+    "type": "market.tick",
+    "schema": "orbshot.market.v2",
+    "schema_version": 1,
+    "topic": "market:17",
+    "cluster": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "program_id": "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig",
+    "round_id": "17",
+    "round_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "rules_hash": "20bdbc665cab5720aa2434fbb86647df01d3d68569fdb71d6faf96548270a7da",
+    "epoch": "a1b2c3d4e5f60718",
+    "sequence": "120",
+    "timing": {
+      "unit": "unix_s",
+      "t0": "1797436468",
+      "t_lock": "1797436480",
+      "t_end": "1797436486",
+      "server_time_ms": 1797436470041
+    },
+    "x": {
+      "asset_id": 3,
+      "ticker": "SOL",
+      "feed_id": 6,
+      "exponent": -8,
+      "open_price": "15000000000",
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": "1800000",
+      "coordinate": "1800000",
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "y": {
+      "asset_id": 4,
+      "ticker": "DOGE",
+      "feed_id": 13,
+      "exponent": -8,
+      "open_price": "15000000000",
+      "price": "15027000000",
+      "confidence": "1000000",
+      "step_ppb": "1000000",
+      "return_ppb": "-3",
+      "coordinate": "-3",
+      "source_timestamp_us": "1797436470000000",
+      "publish_time_us": "1797436470000000",
+      "slot": null,
+      "received_ms": "1797436470040",
+      "age_ms": 40
+    },
+    "phase": "CLOSED",
+    "source": "signed_close",
+    "quality": "VERIFIED_CLOSE",
+    "quality_reasons": [],
+    "freshness": {
+      "max_age_ms": 40,
+      "pair_skew_ms": 0,
+      "stale": false
+    },
+    "baseline": {
+      "status": "chain_confirmed",
+      "payload_sha256": "abababababababababababababababababababababababababababababababab",
+      "evidence_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "confirmed_slot": "533765279"
+    },
+    "close": {
+      "status": "chain_confirmed",
+      "payload_sha256": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+      "evidence_pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "confirmed_slot": "533765301"
+    }
+  }
+}

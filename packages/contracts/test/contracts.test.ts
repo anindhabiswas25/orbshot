@@ -168,3 +168,21 @@ test("v2 schemas: money is a decimal string; events and stream messages validate
   assert.ok(client({ op: "auth", token: "t" }));
   assert.equal(client({ op: "subscribe", topic: "queue.me:not-a-key" }), false);
 });
+
+// ------------------------------------------------------------ ORB-LAB-001 market tick (frozen v1)
+
+test("MarketTick: frozen examples validate; stream topic and server message include market ticks", () => {
+  const ex = JSON.parse(readFileSync(new URL("../examples/market-tick.json", import.meta.url), "utf8"));
+  const tick = v("v2.schema.json#/$defs/MarketTick");
+  for (const k of ["live", "baseline_pending", "verified_close"]) assert.ok(tick(ex[k]), `${k}: ${JSON.stringify(tick.errors)}`);
+  assert.equal(tick({ ...ex.live, wallet: "x" }), false, "no extra (private) fields");
+  assert.equal(tick({ ...ex.live, sequence: 42 }), false, "sequence is a decimal string");
+  assert.equal(tick({ ...ex.live, x: { ...ex.live.x, coordinate: 1800000 } }), false, "large integers are strings");
+  const market = v("v2.schema.json#/$defs/Market");
+  assert.ok(market({ asset_x: 3, asset_y: 4, open_prices: null, close_prices: null, x: null, y: null, status: "BASELINE_PENDING", latest_tick: ex.baseline_pending }), JSON.stringify(market.errors));
+  const client = v("ws-v2.schema.json#/$defs/ClientMessage");
+  assert.ok(client({ op: "subscribe", topic: "market:17" }));
+  assert.equal(client({ op: "subscribe", topic: "market:abc" }), false);
+  const server = v("ws-v2.schema.json#/$defs/ServerMessage");
+  assert.ok(server(ex.live), JSON.stringify(server.errors));
+});

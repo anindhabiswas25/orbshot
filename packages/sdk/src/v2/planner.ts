@@ -26,6 +26,23 @@ export interface RoundSnapshot {
   open?: { vault: boolean; evidenceOpen: boolean; evidenceClose: boolean };
   /** Recorded rent payers of closable children ("shot:<wallet>", "evidence:<kind>"). */
   rentPayers?: Record<string, PublicKey>;
+  /**
+   * PER permission present for a delegated record, keyed by wallet base58
+   * (read on the TEE endpoint). Absent map = unknown: no init is planned.
+   */
+  permissions?: Record<string, boolean>;
+}
+
+/**
+ * Server-side planning policy, derived from the resolved deployment profile
+ * (never from a request). `marketOnlyLab`: the devnet lab binary
+ * (market-only build) binds no official ORE round, so with nothing deployed
+ * publish_result needs no ORE outcome — exactly what that binary accepts on
+ * chain. The production binary rejects the same publish (OutcomeUnverified),
+ * so a wrong policy can stall a round but never skip a check.
+ */
+export interface PlanPolicy {
+  marketOnlyLab?: boolean;
 }
 
 export type ActionKind =
@@ -67,7 +84,7 @@ export function miningDecision(s: RoundSnapshot, e: EntryAccount): MiningDecisio
   return { deploy: true, mask };
 }
 
-export function planRound(s: RoundSnapshot): Action[] {
+export function planRound(s: RoundSnapshot, policy: PlanPolicy = {}): Action[] {
   const r = s.round;
   const out: Action[] = [];
   const now = s.now.unix;
@@ -116,6 +133,17 @@ export function planRound(s: RoundSnapshot): Action[] {
           else if (loc === "delegated" && !bit(r.masks.delegated, seat)) add({ kind: "mark_ready", wallet: e.wallet, seat, priority: P.prep, reason: "verify delegation" });
         }
       }
+      // replace_selection requires the record's private PER permission
+      // (require_private): without it no edit is accepted. Created by the
+      // program on the PER once the record is delegated.
+      if (now < r.tLock && s.permissions) {
+        for (const seat of funded) {
+          const e = byseat.get(seat)!;
+          if (shotOf(e) === "delegated" && s.permissions[e.wallet.toBase58()] === false)
+            // Same batch as the open proof: neither may starve the other inside the edit window.
+            add({ kind: "per:init_permission", wallet: e.wallet, seat, priority: P.market, reason: "private PER permission" });
+        }
+      }
       if (now >= r.t0 && !s.evidence.open) add({ kind: "submit_snapshot", kind01: 0, priority: P.market, reason: "open boundary proof" });
       if (now >= r.tEnd) {
         if (!s.evidence.close) add({ kind: "submit_snapshot", kind01: 1, priority: P.market, reason: "close boundary proof" });
@@ -157,7 +185,7 @@ export function planRound(s: RoundSnapshot): Action[] {
           if (!bit(r.masks.ore, e.seat)) add({ kind: "claim_ore", wallet: e.wallet, seat: e.seat, priority: P.payout, reason: "deliver net ORE" });
         }
       }
-      const needOutcome = r.status === "FINALIZED" || r.miningDeployed > 0n;
+      const needOutcome = policy.marketOnlyLab ? r.miningDeployed > 0n : r.status === "FINALIZED" || r.miningDeployed > 0n;
       if (needOutcome && !r.has("OUTCOME") && ended) add({ kind: "record_ore_outcome", priority: P.checkpoint, reason: "official outcome" });
       const pending = out.length > 0;
       if (!pending) {

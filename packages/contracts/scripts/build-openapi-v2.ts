@@ -135,6 +135,39 @@ const defs: Record<string, S> = {
   Market: obj({
     asset_x: int(0, 7), asset_y: int(0, 7), open_prices: nul(arr(ref("I64"), 2)), close_prices: nul(arr(ref("I64"), 2)),
     x: nul(ref("I64")), y: nul(ref("I64")), status: en("BASELINE_PENDING", "LIVE", "VERIFIED_CLOSE"),
+    latest_tick: nul(ref("MarketTick")),
+  }),
+  // ---------------------------------------------------------- live market (ORB-LAB-001 §B), frozen tick v1
+  I128: { type: "string", pattern: "^(0|-?[1-9][0-9]{0,38})$", description: "signed integer as a decimal string (micro-cells, ppb)" },
+  MarketAxis: obj({
+    asset_id: int(1, 65535), ticker: str, feed_id: int(0), exponent: { type: "integer", minimum: -18, maximum: 18 },
+    open_price: nul(ref("I64")), price: nul(ref("I64")), confidence: nul(ref("I64")), step_ppb: ref("U64"),
+    return_ppb: nul(ref("I128")), coordinate: nul(ref("I128")),
+    source_timestamp_us: nul(ref("I64")), publish_time_us: nul(ref("I64")), slot: nul(ref("I64")), received_ms: nul(ref("I64")),
+    age_ms: nul({ type: "number" }),
+  }),
+  MarketTick: {
+    ...obj({
+      type: { const: "market.tick" }, schema: { const: "orbshot.market.v2" }, schema_version: { const: 1 },
+      topic: { type: "string", pattern: "^market:(0|[1-9][0-9]{0,19})$" },
+      cluster: ref("Pubkey"), program_id: ref("Pubkey"), round_id: ref("U64"), round_pubkey: ref("Pubkey"), rules_hash: ref("Hex32"),
+      epoch: { type: "string", pattern: "^[A-Za-z0-9-]{4,64}$" }, sequence: ref("U64"),
+      timing: obj({ unit: { const: "unix_s" }, t0: ref("I64"), t_lock: ref("I64"), t_end: ref("I64"), server_time_ms: int() }),
+      x: ref("MarketAxis"), y: ref("MarketAxis"),
+      phase: en("PRE_START", "PICKING", "LOCKED", "VERIFYING", "CLOSED", "CANCELLED"),
+      source: nul(en("pyth_pro", "magicblock_er", "signed_close")),
+      quality: en("BASELINE_PENDING", "LIVE", "INDICATIVE", "STALE", "UNAVAILABLE", "VERIFYING_RESULT", "VERIFIED_CLOSE"),
+      quality_reasons: arr(str, 16),
+      freshness: obj({ max_age_ms: nul({ type: "number" }), pair_skew_ms: nul({ type: "number" }), stale: bool }),
+      baseline: obj({ status: en("pending", "provisional", "chain_confirmed", "mismatch"), payload_sha256: nul(ref("Hex32")), evidence_pubkey: nul(ref("Pubkey")), confirmed_slot: nul(ref("U64")) }),
+      close: nul(obj({ status: { const: "chain_confirmed" }, payload_sha256: ref("Hex32"), evidence_pubkey: ref("Pubkey"), confirmed_slot: ref("U64") })),
+    }),
+    description:
+      "Public live market tick, non-durable (GET /v2/stream topic market:<round_id>; snapshot in GET /v2/rounds/{id}/market latest_tick). sequence is strictly increasing per (epoch, round); a new epoch resets client state. coordinate = trunc((price-open)*10^9*10^6/(open*step_ppb)) micro-cells, X right, Y up, centre cell 40; null until a verified baseline (provisional = signature-verified t0 payload before chain acceptance; chain_confirmed = equal payload hash on chain). Display only: the payout uses the on-chain snapshots. No private data.",
+  },
+  Readiness: obj({
+    ready: bool, reasons: arr(str, 64), genesis_hash: str, program_id: ref("Pubkey"), profile: en("production", "lab"), deployment: nul(str), elf_sha256: nul(ref("Hex32")),
+    schema: str, chain: bool, gateway: nul({ type: "object" }), market_stream: { type: "object" },
   }),
   Result: obj({
     kind: en("FINALIZED", "CANCELLED"), best_score: nul(ref("U64")), x: ref("I64"), y: ref("I64"), valid: int(0, 20),
@@ -212,14 +245,14 @@ const ws = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://orbshot.dev/schemas/ws-v2.schema.json",
   title: "GET /v2/stream messages (ORB-ENG-004 §7.2)",
-  description: "Durable, per-topic ordered stream. Resume by re-subscribing with `after` = last sequence seen, or read GET /v2/events. Private topics (queue.me:<wallet>, wallet.me:<wallet>) need op=auth first. At most 8 subscriptions per socket.",
+  description: "Durable, per-topic ordered stream. Resume by re-subscribing with `after` = last sequence seen, or read GET /v2/events. Private topics (queue.me:<wallet>, wallet.me:<wallet>) need op=auth first. At most 8 subscriptions per socket. market:<round_id> is live and non-durable (MarketTick, latest snapshot first, latest-only under backpressure, at most 4 per socket; `after` is ignored).",
   $defs: {
-    Topic: { type: "string", pattern: "^(arena|round:[0-9]{1,20}|queue\\.me:[1-9A-HJ-NP-Za-km-z]{32,44}|wallet\\.me:[1-9A-HJ-NP-Za-km-z]{32,44})$" },
+    Topic: { type: "string", pattern: "^(arena|round:[0-9]{1,20}|market:[0-9]{1,20}|queue\\.me:[1-9A-HJ-NP-Za-km-z]{32,44}|wallet\\.me:[1-9A-HJ-NP-Za-km-z]{32,44})$" },
     ClientAuth: obj({ op: { const: "auth" }, token: str }),
     ClientSubscribe: obj({ op: { const: "subscribe" }, topic: { $ref: "#/$defs/Topic" }, after: { $ref: "v2.schema.json#/$defs/U64" } }, ["after"]),
     ClientMessage: { oneOf: [{ $ref: "#/$defs/ClientAuth" }, { $ref: "#/$defs/ClientSubscribe" }] },
     ServerError: obj({ error: obj({ code: en("FORBIDDEN", "INVALID_REQUEST", "UNAUTHENTICATED"), topic: str }, ["topic"]) }),
-    ServerMessage: { oneOf: [{ $ref: "v2.schema.json#/$defs/TypedEvent" }, { $ref: "#/$defs/ServerError" }] },
+    ServerMessage: { oneOf: [{ $ref: "v2.schema.json#/$defs/TypedEvent" }, { $ref: "v2.schema.json#/$defs/MarketTick" }, { $ref: "#/$defs/ServerError" }] },
   },
 };
 
@@ -227,6 +260,7 @@ const ws = {
 type Route = { method: "get" | "post" | "delete"; path: string; summary: string; data?: string; list?: boolean; auth?: boolean; idem?: boolean; body?: string; params?: string[]; query?: string[]; errors?: number[] };
 const routes: Route[] = [
   { method: "get", path: "/v2/config", summary: "Program, active rules, pause flags, ORE pin, timing", data: "Config" },
+  { method: "get", path: "/v2/health/ready", summary: "Readiness: genesis, program/ELF (lab), schema, gateway status and tick age, chain; 503 when not ready", data: "Readiness", errors: [503] },
   { method: "get", path: "/v2/arena", summary: "Synchronized arena: phase, blocking reason, active round, settlement barrier, ORE window, queue totals", data: "Arena" },
   { method: "post", path: "/v2/queue", summary: "Join the fund-free queue (idempotent per wallet)", data: "Ticket", auth: true, idem: true, body: "QueueJoinRequest" },
   { method: "get", path: "/v2/queue/me", summary: "My ticket, rank and any seat offer", data: "Ticket", auth: true, errors: [404] },
