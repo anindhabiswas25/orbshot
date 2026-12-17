@@ -1,0 +1,191 @@
+# Orbshot V2 (orbshot-core) production stack (ORB-QA-003 §2).
+#
+# Its own database and volume (the V1 stack in docker-compose.yml keeps its
+# own: the two never share tables), a one-shot migration job, the market
+# gateway, the worker (fenced leader; scale to 2 for a warm standby), the
+# V2-only API, and the player web app on the same origin. The health probe
+# goes through the web origin, the path the browser uses.
+#
+#   docker compose --env-file infra/compose/v2.env -f infra/compose/v2.yml up -d --build --wait
+#   curl -fsS http://127.0.0.1:${ORB_V2_WEB_PORT:-8280}/v2/health/ready
+#   docker compose -f infra/compose/v2.yml down            (keeps volumes)
+#
+# ORB_V2_NETWORK_MODE=host runs every service on the host network (the local
+# combined chain listens on 127.0.0.1); then set ORB_V2_PG_HOST=127.0.0.1 and
+# distinct ORB_V2_*_PORT values (see infra/compose/v2.local.env.example).
+#
+# Required in the env file: ORB_NETWORK (devnet|localnet|mainnet),
+# SOLANA_RPC_URL, MAGIC_TEE_RPC_URL, PYTH_API_KEY, ORB_V2_PG_PASSWORD,
+# ORB_V2_SECRETS_DIR (keeper.json, admission.json, api-auth.secret),
+# ORB_WEB_DEPLOYMENT (the web build's pinned profile). Every service checks
+# the RPC genesis against ORB_NETWORK and the program at start.
+name: orbshot-v2
+
+x-svc: &svc
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 30s
+  network_mode: ${ORB_V2_NETWORK_MODE:-bridge}
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+  environment: &env
+    ORB_PROFILE: production
+    ORB_NETWORK: ${ORB_NETWORK:?set ORB_NETWORK}
+    ORB_API_V1: "off"
+    ORBSHOT_V2_PROGRAM_ID: ${ORBSHOT_V2_PROGRAM_ID:-EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N}
+    SOLANA_RPC_URL: ${SOLANA_RPC_URL:?set SOLANA_RPC_URL}
+    MAGIC_TEE_RPC_URL: ${MAGIC_TEE_RPC_URL:?set MAGIC_TEE_RPC_URL}
+    DATABASE_URL: postgres://orbshot:${ORB_V2_PG_PASSWORD}@${ORB_V2_PG_HOST:-postgres-v2}:${ORB_V2_PG_INNER_PORT:-5432}/orbshot_v2
+  depends_on:
+    postgres-v2: { condition: service_healthy }
+    migrate-v2: { condition: service_completed_successfully }
+
+x-build: &build
+  context: ../..
+  dockerfile: infra/docker/Dockerfile
+  args: { ORB_PROFILE: production }
+
+services:
+  postgres-v2:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    network_mode: ${ORB_V2_NETWORK_MODE:-bridge}
+    command: ["postgres", "-p", "${ORB_V2_PG_INNER_PORT:-5432}"]
+    environment:
+      POSTGRES_DB: orbshot_v2
+      POSTGRES_USER: orbshot
+      POSTGRES_PASSWORD: ${ORB_V2_PG_PASSWORD:?set ORB_V2_PG_PASSWORD}
+    ports:
+      - "127.0.0.1:${ORB_V2_PG_PORT:-54340}:${ORB_V2_PG_INNER_PORT:-5432}"
+    volumes:
+      - v2-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbshot -d orbshot_v2 -p ${ORB_V2_PG_INNER_PORT:-5432}"]
+      interval: 5s
+      retries: 10
+
+  migrate-v2:
+    image: orbshot-worker:v2
+    build: { <<: *build, args: { SERVICE: worker, ORB_PROFILE: production } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/migrate.ts"]
+    read_only: true
+    tmpfs: [/tmp]
+    network_mode: ${ORB_V2_NETWORK_MODE:-bridge}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgres://orbshot:${ORB_V2_PG_PASSWORD}@${ORB_V2_PG_HOST:-postgres-v2}:${ORB_V2_PG_INNER_PORT:-5432}/orbshot_v2
+    depends_on:
+      postgres-v2: { condition: service_healthy }
+    restart: "no"
+
+  market-gateway-v2:
+    <<: *svc
+    image: orbshot-market-gateway:v2
+    build: { <<: *build, args: { SERVICE: market-gateway, ORB_PROFILE: production } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/v2/main.ts"]
+    environment:
+      <<: *env
+      PYTH_API_KEY: ${PYTH_API_KEY:?set PYTH_API_KEY}
+      PYTH_SIGNED_PRICE_URL: ${PYTH_SIGNED_PRICE_URL:-https://pyth-lazer.dourolabs.app/v1/price}
+      GATEWAY_V2_HOST: ${ORB_V2_BIND_HOST:-0.0.0.0}
+      GATEWAY_V2_PORT: ${ORB_V2_GATEWAY_PORT:-9470}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${ORB_V2_GATEWAY_PORT:-9470}/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  worker-v2:
+    <<: *svc
+    image: orbshot-worker:v2
+    build: { <<: *build, args: { SERVICE: worker, ORB_PROFILE: production } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/v2/main.ts"]
+    environment:
+      <<: *env
+      PYTH_API_KEY: ${PYTH_API_KEY:?set PYTH_API_KEY}
+      PYTH_SIGNED_PRICE_URL: ${PYTH_SIGNED_PRICE_URL:-https://pyth-lazer.dourolabs.app/v1/price}
+      KEEPER_KEYPAIR: /run/secrets/v2_keeper_keypair
+      ADMISSION_KEYPAIR: /run/secrets/v2_admission_keypair
+      PROOF_DIR: /app/var/proofs
+      ARENA_SEATS: ${ARENA_SEATS:-5}
+      REQUIRE_MARKET_READY: "true"
+      WORKER_METRICS_HOST: ${ORB_V2_BIND_HOST:-0.0.0.0}
+      WORKER_METRICS_PORT: "0"
+      WORKER_LEASE_MS: ${WORKER_LEASE_MS:-60000}
+      # Admission budget (seconds): measured stage times for this network; see timing-budget.json.
+      BUDGET_SEAL_S: ${BUDGET_SEAL_S:-3.57}
+      BUDGET_PREP_S: ${BUDGET_PREP_S:-36.3}
+      BUDGET_FINALIZE_S: ${BUDGET_FINALIZE_S:-48.8}
+      BUDGET_MAPPING_S: ${BUDGET_MAPPING_S:-11.2}
+      BUDGET_DEPLOY_S: ${BUDGET_DEPLOY_S:-4.7}
+      BUDGET_RETRY_S: ${BUDGET_RETRY_S:-5.3}
+      FAST_SLOT_S: ${FAST_SLOT_S:-0.211}
+    secrets: [v2_keeper_keypair, v2_admission_keypair]
+    volumes:
+      - v2-proofs:/app/var/proofs
+
+  api-v2:
+    <<: *svc
+    image: orbshot-api:v2
+    build: { <<: *build, args: { SERVICE: api, ORB_PROFILE: production } }
+    environment:
+      <<: *env
+      API_HOST: ${ORB_V2_BIND_HOST:-0.0.0.0}
+      API_PORT: ${ORB_V2_API_PORT:-8080}
+      API_PUBLIC_URL: ${ORB_V2_PUBLIC_URL:-http://127.0.0.1:8280}
+      API_AUTH_SECRET_REF: /run/secrets/v2_api_auth_secret
+      API_TRUST_PROXY: ${API_TRUST_PROXY:-172.16.0.0/12}
+      API_METRICS_PORT: "0"
+      GRANT_ISSUER_KEYPAIR: /run/secrets/v2_admission_keypair
+      PROOF_DIR: /app/var/proofs
+    secrets: [v2_api_auth_secret, v2_admission_keypair]
+    volumes:
+      - v2-proofs:/app/var/proofs:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${ORB_V2_API_PORT:-8080}/v2/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+
+  web-v2:
+    image: orbshot-web:v2-${ORB_WEB_DEPLOYMENT:?set ORB_WEB_DEPLOYMENT}
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      args: { VITE_ORB_DEPLOYMENT: "${ORB_WEB_DEPLOYMENT}" }
+    restart: unless-stopped
+    network_mode: ${ORB_V2_NETWORK_MODE:-bridge}
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run, /etc/nginx/conf.d]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ORB_API_UPSTREAM: ${ORB_V2_API_UPSTREAM:-api-v2:8080}
+      ORB_WEB_LISTEN_PORT: ${ORB_V2_WEB_LISTEN:-8080}
+      NGINX_ENTRYPOINT_QUIET_LOGS: "1"
+    ports:
+      - "127.0.0.1:${ORB_V2_WEB_PORT:-8280}:8080"
+    depends_on:
+      api-v2: { condition: service_healthy }
+    healthcheck:
+      # The public path: the web origin's proxied V2 readiness.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:${ORB_V2_WEB_LISTEN:-8080}/v2/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+
+secrets:
+  v2_keeper_keypair: { file: "${ORB_V2_SECRETS_DIR:?set ORB_V2_SECRETS_DIR}/keeper.json" }
+  v2_admission_keypair: { file: "${ORB_V2_SECRETS_DIR}/admission.json" }
+  v2_api_auth_secret: { file: "${ORB_V2_SECRETS_DIR}/api-auth.secret" }
+
+volumes:
+  v2-pgdata:
+  v2-proofs:

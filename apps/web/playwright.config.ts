@@ -20,7 +20,7 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: `${out}/playwright-report.json` }]],
   use: { channel, baseURL: "http://127.0.0.1:5173", trace: "retain-on-failure", actionTimeout: 30_000 },
   webServer: [
-    { command: "pnpm exec vite", url: "http://127.0.0.1:5173/", reuseExistingServer: true, timeout: 60_000 },
+    { command: "pnpm exec vite --bypass-lock", url: "http://127.0.0.1:5173/", reuseExistingServer: true, timeout: 60_000 },
     {
       // Same API, but the build is pinned to the mainnet preview profile: the app must refuse it.
       command: "pnpm exec vite --port 5174 --bypass-lock",
@@ -33,5 +33,7 @@ export default defineConfig({
   projects: [
     { name: "fixtures", testMatch: /fixtures\.spec\.ts/, use: { ...devices["Desktop Chrome"], channel } },
     { name: "live", testMatch: /live\.spec\.ts/, timeout: 600_000, use: { ...devices["Desktop Chrome"], channel } },
+    // Track B: the local-combined build served by scripts/local/local-combined.sh (port 5180).
+    { name: "combined", testMatch: /combined\.spec\.ts/, timeout: 600_000, use: { ...devices["Desktop Chrome"], channel, baseURL: process.env.ORB_COMBINED_URL ?? "http://127.0.0.1:5180", trace: "on" } },
   ],
 });

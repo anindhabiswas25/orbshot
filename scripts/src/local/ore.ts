@@ -10,6 +10,8 @@
 // as the LiteSVM harness does).
 
 import { createHash } from "node:crypto";
+import bs58 from "bs58";
+const bs58encode = (b: Uint8Array) => bs58.encode(b);
 import { Connection, type Keypair, PublicKey, SYSVAR_SLOT_HASHES_PUBKEY, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { EXT, ore, ORE_LAYOUT } from "@orbshot/sdk/v2";
 import { BASE_RPC, setAccount } from "./env.ts";
@@ -117,7 +119,7 @@ function checkpointIx(authority: PublicKey, roundId: bigint) {
   });
 }
 
-function resetIx(payer: PublicKey, roundId: bigint, topMiner: PublicKey) {
+export function resetIx(payer: PublicKey, roundId: bigint, topMiner: PublicKey) {
   const w = (pubkey: PublicKey) => ({ pubkey, isSigner: false, isWritable: true });
   const r = (pubkey: PublicKey) => ({ pubkey, isSigner: false, isWritable: false });
   return new TransactionInstruction({
@@ -168,19 +170,34 @@ export async function crankStep(crank: Keypair, st: CrankState, log: (o: object)
   }
   if (slot <= b.endSlot + 61n) return;
   await reveal(b.roundId);
-  const roundAcc = await c.getAccountInfo(ore.round(b.roundId), "confirmed");
-  const top = roundAcc ? new PublicKey(roundAcc.data.subarray(664, 696)) : crank.publicKey;
+  // ORE samples the top miner itself during reset and, when the winning square
+  // has deployments, requires that miner's account. Find it the way a reset bot
+  // would: every miner account in this round, first one whose reset simulates.
+  const L = ORE_LAYOUT.miner;
+  const roundBytes = Buffer.alloc(8);
+  roundBytes.writeBigUInt64LE(b.roundId);
+  const inRound = await c.getProgramAccounts(EXT.ore, { commitment: "confirmed", filters: [{ dataSize: L.len }, { memcmp: { offset: L.roundId, bytes: bs58encode(roundBytes) } }] });
+  const cands = [miner(crank.publicKey), ...inRound.map((m) => m.pubkey).filter((k) => !k.equals(miner(crank.publicKey)))];
   let lastErr = "";
-  for (const cand of [top, crank.publicKey]) {
+  for (const cand of cands) {
+    const tx = new Transaction().add(resetIx(crank.publicKey, b.roundId, cand));
+    tx.feePayer = crank.publicKey;
+    tx.recentBlockhash = (await c.getLatestBlockhash("confirmed")).blockhash;
+    tx.sign(crank);
+    const sim = await c.simulateTransaction(tx);
+    if (sim.value.err) {
+      lastErr = (sim.value.logs ?? []).filter((l) => /panicked|invalid|Error|failed/i.test(l)).slice(-3).join(" / ") || JSON.stringify(sim.value.err);
+      continue;
+    }
     try {
       const sig = await send(c, crank, resetIx(crank.publicKey, b.roundId, cand));
       await freshVar();
       st.rounds.push({ id: b.roundId.toString(), winning_square: winningSquare(b.roundId).toString(), start_slot: b.startSlot.toString(), end_slot: b.endSlot.toString(), reset_sig: sig });
       if (st.rounds.length > 500) st.rounds.shift();
-      log({ step: "ore_round_reset", round: b.roundId.toString(), winning_square: winningSquare(b.roundId).toString(), sig });
+      log({ step: "ore_round_reset", round: b.roundId.toString(), winning_square: winningSquare(b.roundId).toString(), top_miner: cand.toBase58(), candidates: cands.length, sig });
       return;
     } catch (e) {
-      lastErr = (e as Error).message.slice(0, 300);
+      lastErr = (e as Error).message.slice(0, 400);
     }
   }
   throw new Error(`ORE reset failed for round ${b.roundId}: ${lastErr}`);

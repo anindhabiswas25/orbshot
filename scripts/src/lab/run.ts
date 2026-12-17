@@ -87,7 +87,7 @@ async function rebalance(idx: number[], need = 118_000_000) {
 
 // ------------------------------------------------------------------ scenarios
 type Role = { p: number; cells: "random" | "tie" | "none"; extras?: number; ignoreOffer?: boolean; lockProbe?: boolean; dropAt?: number };
-interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number; feedPause?: [number, number] }
+interface Scenario { name: string; roles: Role[]; waiting?: number[]; adapterFault?: { name: string; ms: number; when: "offered" | "sealed" | "pair" }; killWorkerAt?: "published"; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number; feedPause?: [number, number] }
 const rnd = (n: number) => Array.from({ length: n }, () => {
   const a = Math.floor(Math.random() * 81);
   if (Math.random() < 0.5) return [a];
@@ -127,6 +127,18 @@ function scenario(name: string): Scenario {
     case "gating": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], gateMs: 25_000 }; }
     // Feed stop inside a running gateway (needs scripts/src/lab/pyth-relay.ts in front of Pyth).
     case "feedstop": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], feedPause: [3000, 7000] }; }
+    // Cancellation cycles (ORB-QA-003 §2, local combined only): a controlled
+    // input fails in one preparation phase; the round must cancel and refund.
+    //   cxl_offer   OPEN: one seat signs, the other lets consent expire
+    //   cxl_pair    PREPARING, pair VRF requested: the oracle stalls
+    //   cxl_per     PREPARING, pair selected: the PER is unavailable (delegation, permissions)
+    //   cxl_pyth    PREPARING, pair selected: signed Pyth prices unavailable (baseline)
+    //   pubrestart  a normal mining game; the worker is SIGKILLed right after the result is published
+    case "cxl_offer": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", extras: 1 }, { p: b!, cells: "random", ignoreOffer: true }] }; }
+    case "cxl_pair": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", extras: 2 }, { p: b!, cells: "random", extras: 1 }], adapterFault: { name: "vrf_stall", ms: 150_000, when: "sealed" } }; }
+    case "cxl_per": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", extras: 1 }, { p: b!, cells: "random" }], adapterFault: { name: "per_unavailable", ms: 150_000, when: "pair" } }; }
+    case "cxl_pyth": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", extras: 3 }, { p: b!, cells: "random", extras: 1 }], adapterFault: { name: "pyth_unavailable", ms: 150_000, when: "pair" } }; }
+    case "pubrestart": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", extras: 2 }, { p: b!, cells: "random", extras: 1 }], killWorkerAt: "published" }; }
     case "expire": return { name, roles: [{ p: 3, cells: "random" }, { p: 4, cells: "random" }, { p: 5, cells: "random", ignoreOffer: true }] };
     default: throw new Error(`unknown scenario ${name}`);
   }
@@ -288,6 +300,44 @@ async function window(idx: number, sc: Scenario) {
 async function withFaults(idx: number, sc: Scenario) {
   currentRound = null; // fault timers wait for this window's own round
   const faults: Promise<void>[] = [];
+  if (sc.adapterFault || sc.killWorkerAt) {
+    const control = process.env.LOCAL_CONTROL_URL ?? "http://127.0.0.1:7790";
+    faults.push((async () => {
+      const deadline = now() + 600_000;
+      let faultDone = !sc.adapterFault;
+      while (now() < deadline) {
+        if (currentRound) {
+          const r: any = await fetch(`${API}/v2/rounds/${currentRound}`).then((x) => x.json()).then((j) => j.data).catch(() => null);
+          const f = sc.adapterFault;
+          if (f && !faultDone && r) {
+            const hit = f.when === "offered" || (f.when === "sealed" && r.status !== "OPEN") || (f.when === "pair" && r.asset_x !== null);
+            if (hit) {
+              const res = await fetch(`${control}/fault?name=${f.name}&ms=${f.ms}`, { method: "POST" }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+              log({ step: "fault", kind: f.name, window: idx, round: currentRound, at_status: r.status, pair_selected: r.asset_x !== null, ms: f.ms, control: res });
+              faultDone = true;
+            }
+          }
+          if (r && ["FINALIZED", "CANCELLED"].includes(r.status)) {
+            if (sc.adapterFault && faultDone) {
+              // Clear the fault as soon as the round has an outcome so the next window starts clean.
+              await fetch(`${control}/fault?name=${sc.adapterFault.name}&ms=0`, { method: "POST" }).catch(() => {});
+              log({ step: "fault_cleared", kind: sc.adapterFault.name, window: idx, round: currentRound, status: r.status, cancel_reason: r.cancel_reason });
+            }
+            if (sc.killWorkerAt === "published") {
+              const res: any = await fetch(`${API}/v2/rounds/${currentRound}/result`).then((x) => x.json()).catch(() => null);
+              if (!res?.data) { await sleep(150); continue; }
+              const t = now();
+              await run(STACK, ["stop-worker", "KILL"]);
+              await run(STACK, ["start-worker"]);
+              log({ step: "fault", kind: "worker_kill_after_publish", window: idx, round: currentRound, status: r.status, ms: Math.round(now() - t) });
+            }
+            return;
+          }
+        }
+        await sleep(150);
+      }
+    })());
+  }
   if (sc.feedPause) {
     const [at, ms] = sc.feedPause;
     const relay = process.env.ORB_LAB_RELAY ?? "http://127.0.0.1:9478";

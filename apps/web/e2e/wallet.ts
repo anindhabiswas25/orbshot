@@ -15,6 +15,11 @@ export function harnessKey(name: string): Keypair {
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(resolve(ROOT, `keys/harness/${name}.json`), "utf8"))));
 }
 
+/** Local combined chain keys (keys/local, gitignored): valueless local SOL only. */
+export function localKey(name: string): Keypair {
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(resolve(ROOT, `keys/local/${name}.json`), "utf8"))));
+}
+
 export interface WalletControl {
   /** Next transaction signature request is rejected as if the user declined. */
   rejectNextTx: boolean;

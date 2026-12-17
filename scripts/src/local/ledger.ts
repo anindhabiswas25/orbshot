@@ -27,7 +27,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Connection, PublicKey, type VersionedTransactionResponse } from "@solana/web3.js";
-import { CorePdas, EXT, finalizedEntitlement, miningTerms, ore, TAG } from "@orbshot/sdk/v2";
+import { CorePdas, dlp, EXT, finalizedEntitlement, miningTerms, ore, TAG } from "@orbshot/sdk/v2";
 import { BASE_RPC, ROOT } from "./env.ts";
 
 const arg = (k: string, d?: string) => {
@@ -44,6 +44,22 @@ const PROGRAM = new PublicKey(deployment.program_id);
 const pdas = new CorePdas(PROGRAM);
 const keeper = new PublicKey(deployment.keys.keeper.pubkey);
 const TAGNAME = new Map<number, string>(Object.entries(TAG).map(([k, v]) => [Number(v), k]));
+// Undelegation base effects applied by the local PER emulator (a labelled
+// controlled input: surfpool cheatcodes, no transaction). Real MagicBlock
+// closes the delegation record and metadata on the base layer to their payer.
+const emulatorReturns = new Map<string, { refund: bigint; to: string }>();
+// The record pays the permission's Magic rent on the PER, (101 + 60) * 32
+// lamports (devnet evidence), out of its keeper-funded rent: permanent.
+const PERMISSION_RENT = (101n + 60n) * 32n;
+const permissioned = new Set<string>();
+for (const line of (await import("node:fs")).readFileSync(resolve(ROOT, "var/local/adapters.jsonl"), "utf8").split("\n")) {
+  if (!line.includes('"step":"returned"') && !line.includes('"step":"permission_created"')) continue;
+  try {
+    const o = JSON.parse(line);
+    if (o.step === "returned") emulatorReturns.set(o.shot, { refund: BigInt(o.refund_lamports), to: o.refund_to });
+    else permissioned.add(o.shot);
+  } catch { /* partial line */ }
+}
 const j = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x));
 
 async function api(path: string) {
@@ -176,7 +192,7 @@ for (let id = FROM; id <= TO; id++) {
     const officialIn = sum(am.filter((x) => has(x, "checkpoint")).map((x) => x.delta));
     const sweptOut = -sum(am.filter((x) => has(x, "settle_mining_sol")).map((x) => x.delta));
     const authPre = am[0]?.pre ?? 0n;
-    const floorTopUp = authPre < floorRent ? floorRent - authPre : 0n;
+    const floorTopUp = e.extras > 0 && authPre < floorRent ? floorRent - authPre : 0n;
     const setupResidual = setup - minerRent - floorTopUp;
 
     const L = {
@@ -233,6 +249,80 @@ for (let id = FROM; id <= TO; id++) {
     if (a && !a.owner.equals(PROGRAM) && !a.owner.equals(EXT.system)) external.push({ account: k, owner: a.owner.toBase58(), rent: BigInt(a.lamports), payer: c.payer });
   }
   R.actors.external = external;
+
+  // ------------------------------------------------ rent reconciliation (separate from the wallet ledger)
+  // Every account created in the round's transactions, by who paid its rent:
+  // keeper (operator), wallet (player), sponsor (any other payer, e.g. the PER
+  // fee payer), vault, ORE-authority floor, external (third-party, permanent).
+  // A program-owned account still open after completion is an outstanding liability.
+  const walletSet = new Set(entries.map((e: any) => e.wallet as string));
+  const authSet = new Set(entries.map((e: any) => pdas.oreAuth(new PublicKey(e.wallet)).toBase58()));
+  const closedBy = new Map<string, bigint>();
+  for (const t of txs) for (const [k, v] of t.m) if (v.closed) closedBy.set(k, (closedBy.get(k) ?? 0n) + v.pre);
+  const rent: Record<string, { accounts: number; paid: bigint; refunded: bigint; open: string[]; permanent: bigint; refunded_by_emulator?: bigint }> = {};
+  // Delegation record + metadata of each seat's shot → the shot (emulator refunds both at once).
+  const delegationOf = new Map<string, string>();
+  for (const e of entries) {
+    const sh = pdas.shot(roundKey, new PublicKey(e.wallet));
+    delegationOf.set(dlp.record(sh).toBase58(), sh.toBase58());
+    delegationOf.set(dlp.metadata(sh).toBase58(), sh.toBase58());
+  }
+  const emulatorCounted = new Set<string>();
+  const cat = (k: string, payer: string) => k === vault.toBase58() ? "vault" : authSet.has(k) ? "miner_floor" : payer === keeper.toBase58() ? "keeper" : walletSet.has(payer) ? "wallet" : "sponsor";
+  for (const [k, c] of createdBy) {
+    const ext = external.find((x) => x.account === k);
+    const name = ext ? "external" : cat(k, c.payer);
+    const b = (rent[name] ??= { accounts: 0, paid: 0n, refunded: 0n, open: [], permanent: 0n });
+    b.accounts++;
+    b.paid += c.rent;
+    if (ext) { b.permanent += ext.rent; continue; }
+    const now = await conn.getAccountInfo(new PublicKey(k), "confirmed");
+    // Closed in a transaction that does not touch the round account (shot and
+    // delegation closes): follow the account's own history.
+    let back = closedBy.get(k) ?? 0n;
+    const shotOf = delegationOf.get(k);
+    if (!back && !now && shotOf && emulatorReturns.has(shotOf)) {
+      const er = emulatorReturns.get(shotOf)!;
+      if (er.to !== c.payer) b.open.push(`${k} (emulator refund to ${er.to}, payer ${c.payer})`);
+      if (!emulatorCounted.has(shotOf)) {
+        emulatorCounted.add(shotOf);
+        back += er.refund; // record + metadata together
+        b.refunded_by_emulator = (b.refunded_by_emulator ?? 0n) + er.refund;
+      }
+    } else if (!back && !now) {
+      for (const sig of await signaturesFor(new PublicKey(k))) {
+        const mv = moves(await tx(sig), sig).m;
+        const me = mv.get(k);
+        if (me?.closed) {
+          back += me.pre;
+          const to = [...mv.entries()].filter(([kk, v]) => kk !== k && v.delta + v.fee > 0n).map(([kk]) => kk);
+          if (c.payer !== "?" && !to.includes(c.payer)) b.open.push(`${k} (refund not to payer ${c.payer}: ${to.join(",")})`);
+        }
+      }
+    }
+    b.refunded += back;
+    if (now && now.owner.equals(PROGRAM)) {
+      // wallet_miner is a per-wallet account reused across rounds by design.
+      const isWalletMiner = entries.some((e: any) => pdas.walletMiner(new PublicKey(e.wallet)).toBase58() === k);
+      if (isWalletMiner) b.permanent += BigInt(now.lamports);
+      else b.open.push(k);
+    }
+  }
+  // ORE-authority floor: topped up at join (part of setup), returned by the settle sweep.
+  const floorIn = sum(R.wallets.map((w: any) => w.setup.authority_floor as bigint));
+  // Returned by the settle sweep, or with the whole unused setup by release_unused (skipped seat).
+  const floorBack = sum(R.wallets.map((w: any) => (w.mining.swept as bigint) > 0n || (w.setup.returned_unused as bigint) >= (w.setup.authority_floor as bigint) ? (w.setup.authority_floor as bigint) : 0n));
+  rent.miner_floor = { ...(rent.miner_floor ?? { accounts: 0, open: [], permanent: 0n }), paid: floorIn, refunded: floorBack };
+  R.rent = rent;
+  for (const [name, b] of Object.entries(rent)) {
+    if (name === "external") continue;
+    check(`rent: ${name} has no account left open after completion`, !completed || b.open.length === 0, { open: b.open });
+  }
+  const permRent = BigInt(entries.filter((e: any) => permissioned.has(pdas.shot(roundKey, new PublicKey(e.wallet)).toBase58())).length) * PERMISSION_RENT;
+  if (rent.keeper) rent.keeper.permanent += permRent;
+  check("rent: keeper rent paid = refunded + PER permission rent", !completed || (rent.keeper?.paid ?? 0n) === (rent.keeper?.refunded ?? 0n) + permRent, { ...(rent.keeper ?? {}), per_permission_rent: permRent });
+  check("rent: sponsor rent paid = refunded", !completed || (rent.sponsor?.paid ?? 0n) === (rent.sponsor?.refunded ?? 0n), rent.sponsor ?? null);
+  check("rent: miner floor returned", !completed || rent.miner_floor.paid === rent.miner_floor.refunded, rent.miner_floor);
   check("vault nets to zero and is closed", !completed || (vaultNet === 0n && !vaultNow), R.actors.vault);
   check("no outstanding seats", !completed || (result?.outstanding_seats ?? []).length === 0, result?.outstanding_seats);
   check("round account closed after completion", !completed || !(await conn.getAccountInfo(roundKey, "confirmed")), {});
@@ -279,6 +369,14 @@ const summary = {
   keeper_fees: done.reduce((a, r) => a + r.actors.keeper.fees, 0n),
   keeper_rent_paid: done.reduce((a, r) => a + r.actors.keeper.rent_paid, 0n),
   keeper_rent_refunded: done.reduce((a, r) => a + r.actors.keeper.rent_refunded, 0n),
+  rent: Object.fromEntries(["keeper", "sponsor", "wallet", "vault", "miner_floor", "external"].map((n) => [n, {
+    accounts: done.reduce((a, r) => a + (r.rent?.[n]?.accounts ?? 0), 0),
+    paid: done.reduce((a, r) => a + (r.rent?.[n]?.paid ?? 0n), 0n),
+    refunded: done.reduce((a, r) => a + (r.rent?.[n]?.refunded ?? 0n), 0n),
+    permanent: done.reduce((a, r) => a + (r.rent?.[n]?.permanent ?? 0n), 0n),
+    open_after_completion: done.reduce((a, r) => a + (r.rent?.[n]?.open?.length ?? 0), 0),
+    refunded_by_emulator_controlled: done.reduce((a, r) => a + (r.rent?.[n]?.refunded_by_emulator ?? 0n), 0n),
+  }])),
   failures,
 };
 writeFileSync(resolve(OUT, "ledger-summary.json"), j(summary) + "\n");

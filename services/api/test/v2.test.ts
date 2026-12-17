@@ -367,3 +367,20 @@ test("V2-only deployment (ORB_API_V1=off): /v1 game routes 404, shared sign-in a
     await v2Only.close();
   }
 });
+
+test("trustProxy: per-IP limits see the forwarded client only from the configured proxy", { skip: !hasDb }, async () => {
+  const mk = async (trustProxy?: string) => (await buildApp(db, { network: "devnet" } as any, config({ rateLimits: [1000, 1000, 1], trustProxy }))).app;
+  const behind = await mk("127.0.0.1");
+  const direct = await mk(undefined);
+  try {
+    const hit = (a: typeof behind, xff: string) => a.inject({ method: "POST", url: "/v1/tx/join", payload: {}, headers: { "x-forwarded-for": xff } });
+    assert.notEqual((await hit(behind, "198.51.100.1")).statusCode, 429);
+    assert.notEqual((await hit(behind, "198.51.100.2")).statusCode, 429, "a second player behind the proxy has its own bucket");
+    assert.equal((await hit(behind, "198.51.100.1")).statusCode, 429, "the same player is limited");
+    assert.notEqual((await hit(direct, "198.51.100.1")).statusCode, 429);
+    assert.equal((await hit(direct, "198.51.100.2")).statusCode, 429, "without trustProxy a client-sent header is ignored");
+  } finally {
+    await behind.close();
+    await direct.close();
+  }
+});

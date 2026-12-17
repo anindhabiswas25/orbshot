@@ -72,11 +72,18 @@ async function v2Config() {
     },
   };
 }
+/** API_TRUST_PROXY: unset/false = none; otherwise the proxy's address/CIDR list. Never "true" or a bare hop count. */
+function trustProxy(v: string | undefined): boolean | string {
+  if (!v || v === "false") return false;
+  if (v === "true" || /^\d+$/.test(v)) throw new Error("API_TRUST_PROXY must name the proxy address or CIDR (true/hop counts would trust a client-sent X-Forwarded-For)");
+  return v;
+}
 const secret = authSecret();
 const { app } = await buildApp(db, chain, {
   v2: await v2Config(),
   auth: { secret, domain: new URL(publicUrl).host, uri: publicUrl, chainId: `solana:${network}` },
   v1: v1On,
+  trustProxy: trustProxy(process.env.API_TRUST_PROXY),
   startStream: v1On,
   corsOrigins: (process.env.API_ORIGIN_ALLOWLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   endpoints: {

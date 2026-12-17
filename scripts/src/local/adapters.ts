@@ -369,7 +369,7 @@ async function perRpc(method: string, params: unknown[], token: { pubkey: string
 // key) and the control endpoint are server-to-server only. No wildcard CORS,
 // loopback Host only (DNS rebinding), and a browser Origin is refused unless
 // it is a local app origin on the PER emulator.
-const APP_ORIGINS = new Set((process.env.LOCAL_WEB_ORIGINS ?? "http://127.0.0.1:5174,http://localhost:5174").split(",").map((x) => x.trim()));
+const APP_ORIGINS = new Set((process.env.LOCAL_WEB_ORIGINS ?? "http://127.0.0.1:5180,http://localhost:5180").split(",").map((x) => x.trim()));
 function admit(req: IncomingMessage, res: ServerResponse, browser: boolean): boolean {
   const host = (req.headers.host ?? "").replace(/:\d+$/, "");
   if (host !== "127.0.0.1" && host !== "localhost") {

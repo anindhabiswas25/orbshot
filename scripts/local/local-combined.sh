@@ -38,7 +38,7 @@ export ADMISSION_KEYPAIR="$ROOT/keys/local/admission.json"
 export GRANT_ISSUER_KEYPAIR="$ROOT/keys/local/admission.json"
 export API_AUTH_SECRET_REF="var/local/api-auth.secret"
 export API_PORT="${LOCAL_API_PORT:-8091}" API_HOST=127.0.0.1
-export API_PUBLIC_URL="http://127.0.0.1:${LOCAL_WEB_PORT:-5174}"
+export API_PUBLIC_URL="http://127.0.0.1:${LOCAL_WEB_PORT:-5180}"
 export API_METRICS_PORT=9485 WORKER_METRICS_PORT=9486 GATEWAY_V2_PORT=9471
 export ARENA_SEATS="${LOCAL_ARENA_SEATS:-5}" REQUIRE_MARKET_READY=true
 export API_RATE_LIMITS="20000,600,6000"
@@ -66,7 +66,9 @@ stopsvc() { # name [signal]
   local f="$L/pids/$1" sig=${2:-TERM}
   [ -f "$f" ] || return 0
   local p; p=$(cat "$f")
-  if kill -0 "$p" 2>/dev/null; then kill -"$sig" "$p"; for _ in $(seq 1 40); do kill -0 "$p" 2>/dev/null || break; sleep 0.5; done; kill -0 "$p" 2>/dev/null && kill -KILL "$p"; fi
+  # tsx runs the service in a child node process: a KILL must reach it too
+  # (tsx forwards TERM/INT itself; a KILL to the wrapper alone would orphan it).
+  if kill -0 "$p" 2>/dev/null; then [ "$sig" = KILL ] && pkill -KILL -P "$p" 2>/dev/null; kill -"$sig" "$p"; for _ in $(seq 1 40); do kill -0 "$p" 2>/dev/null || break; sleep 0.5; done; kill -0 "$p" 2>/dev/null && kill -KILL "$p"; fi
   rm -f "$f"; echo "$1 stopped ($sig)"
 }
 wait_http() { for _ in $(seq 1 ${2:-60}); do curl -sf -m 2 "$1" >/dev/null && return 0; sleep 1; done; echo "timeout waiting for $1" >&2; return 1; }
@@ -81,7 +83,7 @@ case "${1:-}" in
     svc market-gateway services/market-gateway "$TSX" src/v2/main.ts
     svc api services/api "$TSX" src/main.ts
     svc worker services/worker "$TSX" src/v2/main.ts
-    VITE_ORB_DEPLOYMENT=local-combined ORB_WEB_API="http://127.0.0.1:$API_PORT" svc web apps/web ./node_modules/.bin/vite --port "${LOCAL_WEB_PORT:-5174}" --strictPort --host 127.0.0.1
+    VITE_ORB_DEPLOYMENT=local-combined ORB_WEB_API="http://127.0.0.1:$API_PORT" svc web apps/web ./node_modules/.bin/vite --port "${LOCAL_WEB_PORT:-5180}" --strictPort --bypass-lock --host 127.0.0.1
     wait_http "http://127.0.0.1:$API_PORT/v2/health/ready" 90 || true
     ;;
   down)
@@ -91,6 +93,7 @@ case "${1:-}" in
   restart-worker) stopsvc worker; svc worker services/worker "$TSX" src/v2/main.ts ;;
   restart-api) stopsvc api; svc api services/api "$TSX" src/main.ts ;;
   restart-gateway) stopsvc market-gateway; svc market-gateway services/market-gateway "$TSX" src/v2/main.ts ;;
+  restart-web) stopsvc web; VITE_ORB_DEPLOYMENT=local-combined ORB_WEB_API="http://127.0.0.1:$API_PORT" svc web apps/web ./node_modules/.bin/vite --port "${LOCAL_WEB_PORT:-5180}" --strictPort --bypass-lock --host 127.0.0.1 ;;
   restart-adapters) stopsvc adapters; ADAPTERS_QUIET=1 svc adapters scripts "$TSX" src/local/adapters.ts ;;
   stop-worker) stopsvc worker "${2:-TERM}" ;;
   start-worker) svc worker services/worker "$TSX" src/v2/main.ts ;;
@@ -106,5 +109,5 @@ case "${1:-}" in
     curl -s -m 3 "http://127.0.0.1:$GATEWAY_V2_PORT/health/ready" || true; echo
     curl -s -m 3 "http://127.0.0.1:$API_PORT/v2/health/ready" || true; echo
     ;;
-  *) echo "usage: $0 up|down|status|chain|env|restart-{worker,api,gateway,adapters}|stop-worker [SIG]|start-worker|stop-api|start-api" >&2; exit 2 ;;
+  *) echo "usage: $0 up|down|status|chain|env|restart-{worker,api,gateway,adapters,web}|stop-worker [SIG]|start-worker|stop-api|start-api" >&2; exit 2 ;;
 esac

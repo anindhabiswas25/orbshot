@@ -29,6 +29,8 @@ export interface AppConfig {
   /** Requests per minute per IP: [reads, auth, tx]. */
   rateLimits?: [number, number, number];
   startStream?: boolean;
+  /** Fastify trustProxy: false (default) or the proxy's address/CIDR list. */
+  trustProxy?: boolean | string;
   /** Serve the V1 (Anchor, devnet-only) surface. Default true. Off: only /v1/auth/* (shared sign-in) answers under /v1. */
   v1?: boolean;
   /** ORB-ENG-004 orbshot-core routes under /v2 (absent: v1 only). */
@@ -76,7 +78,10 @@ class Limiter {
 // --------------------------------------------------------------- app
 
 export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promise<{ app: FastifyInstance; hub: Hub }> {
-  const app = Fastify({ bodyLimit: 16 * 1024, genReqId: () => randomUUID(), logger: false, trustProxy: false });
+  // Behind the same-origin proxy every request arrives from the proxy: trust
+  // exactly the configured hop(s) so per-IP limits see the player's address.
+  // The proxy overwrites X-Forwarded-For with its peer (never appends).
+  const app = Fastify({ bodyLimit: 16 * 1024, genReqId: () => randomUUID(), logger: false, trustProxy: cfg.trustProxy ?? false });
   await app.register(cors, { origin: cfg.corsOrigins.length ? cfg.corsOrigins : false });
   await app.register(websocket, { options: { maxPayload: 1024 } });
 
