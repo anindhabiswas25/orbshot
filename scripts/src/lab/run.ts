@@ -159,23 +159,20 @@ async function window(idx: number, sc: Scenario) {
     await players[w]!.queue(false);
   }
   W.queued_at = now();
-  // Offers
-  const offers = await Promise.all(sc.roles.map(async (r) => ({ r, offer: await players[r.p]!.waitOffer(240_000) })));
-  const roundId = offers.find((o) => o.offer)?.offer?.round_id;
-  if (!roundId) {
-    W.error = "no offer within 240 s";
-    for (const r of sc.roles) await players[r.p]!.leave();
-    jl("windows.jsonl", W);
-    log({ step: "window_failed", window: idx, scenario: sc.name, error: W.error });
-    return null;
-  }
-  W.round_id = roundId;
-  currentRound = roundId;
-  W.next_offer_ms = lastFinalAt ? offers[0]!.offer!.seen_ms - lastFinalAt : null;
-  log({ step: "offered", window: idx, scenario: sc.name, round: roundId, seats: offers.map((o) => o.offer?.seat ?? null) });
-  // Joins (each a single wallet signature), in parallel
-  const joined = await Promise.all(offers.map(async ({ r, offer }) => {
+  // Offers. Every queued wallet (roster and waiting) is a candidate: the
+  // scheduler decides who is seated (a wallet that waited last round comes
+  // first), so each joins the moment its own offer appears. Once one offer
+  // is seen the others have the offer window (15 s) to appear.
+  const cands: Role[] = [...sc.roles, ...(sc.waiting ?? []).map((p) => ({ p, cells: "random" as const }))];
+  let firstSeen: number | null = null;
+  const joined = await Promise.all(cands.map(async (r) => {
     const p = players[r.p]!;
+    const t = now();
+    let offer: any = null;
+    while (!offer && now() - t < 240_000 && !(firstSeen !== null && now() - firstSeen > 15_000)) {
+      offer = await p.waitOffer(300);
+    }
+    if (offer) firstSeen ??= now();
     if (!offer || r.ignoreOffer) return { r, p, offer, j: null as any, err: offer ? "ignored (consent expires)" : "no offer" };
     try {
       return { r, p, offer, j: await p.join(offer, rulesHash), err: null };
@@ -183,10 +180,24 @@ async function window(idx: number, sc: Scenario) {
       return { r, p, offer, j: null, err: (e as Error).message.slice(0, 200) };
     }
   }));
+  const offers = joined.filter((x) => x.offer);
+  const roundId = offers[0]?.offer?.round_id;
+  if (!roundId) {
+    W.error = "no offer within 240 s";
+    for (const r of cands) await players[r.p]!.leave();
+    jl("windows.jsonl", W);
+    log({ step: "window_failed", window: idx, scenario: sc.name, error: W.error });
+    return null;
+  }
+  W.round_id = roundId;
+  currentRound = roundId;
+  W.next_offer_ms = lastFinalAt ? Math.min(...offers.map((o) => o.offer.seen_ms)) - lastFinalAt : null;
+  W.seated = offers.map((o) => ({ player: o.p.name, seat: o.offer.seat }));
+  log({ step: "offered", window: idx, scenario: sc.name, round: roundId, seats: offers.map((o) => `${o.p.name}:${o.offer.seat}`) });
   for (const x of joined) if (x.j) jl("signatures.jsonl", { kind: "join_round", round: roundId, player: x.p.name, wallet: x.p.pk.toBase58(), sig: x.j.sig });
   log({ step: "joined", window: idx, round: roundId, joins: joined.map((x) => ({ p: x.p.name, ok: !!x.j, err: x.err })) });
-  // Waiting wallet: must have no offer and no debit while the round runs.
-  W.waiting = await Promise.all((sc.waiting ?? []).map(async (w) => ({ player: `player${w}`, ticket: await players[w]!.ticket().catch(() => null) })));
+  // Waiting wallets (no offer this round): must have no offer and no debit while the round runs.
+  W.waiting = await Promise.all(joined.filter((x) => !x.offer).map(async (x) => ({ player: x.p.name, ticket: await x.p.ticket().catch(() => null) })));
 
   // Play
   let restart: Promise<unknown> | null = null;

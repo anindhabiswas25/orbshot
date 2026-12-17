@@ -239,7 +239,12 @@ for (const w of completed) {
       }
       return { seat: e.seat, score: s };
     });
-    row.checks.scores = scores.every((s: any) => (s.score === null ? ents.find((e: any) => e.seat === s.seat).score === null : String(s.score) === ents.find((e: any) => e.seat === s.seat).score));
+    // A seat without a shot is never scored: its score field stays at the
+    // account default (0) and the program excludes it through the valid mask.
+    row.checks.scores = scores.every((s: any) => {
+      const onChain = ents.find((e: any) => e.seat === s.seat).score;
+      return s.score === null ? onChain === null || onChain === "0" : String(s.score) === onChain;
+    });
     let winMask = 0;
     for (const s of scores) if (s.score !== null && s.score === best) winMask |= 1 << s.seat;
     const winners = [...Array(20).keys()].filter((i) => winMask & (1 << i));
