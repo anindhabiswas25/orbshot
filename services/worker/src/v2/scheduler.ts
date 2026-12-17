@@ -211,11 +211,23 @@ export async function sweepClosures(d: SchedulerDeps): Promise<{ round: string; 
       await markCleanup(d.db, d.key, row.round_id, { state: "pending", error: `round ${snap.round.status}, result not published`, retryMs: 30_000 });
       continue;
     }
-    // Keep the round readable after closure: raw account bytes first, then close.
+    // Keep the round readable after closure: archive the raw accounts from a
+    // finalized read of the COMPLETED round, and close nothing until that
+    // archive row exists. (Without a finalized reader, e.g. in unit tests,
+    // the archive is labelled confirmed.)
     const archived = await d.db.query(`select 1 from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [d.key.cluster, d.key.programId, row.round_id]);
     if (!archived.rowCount) {
-      const a = await d.reader.archive(id);
-      if (a) await d.db.query(`insert into round_archive (cluster, program_id, round_id, archive, slot) values ($1,$2,$3,$4,$5) on conflict do nothing`, [d.key.cluster, d.key.programId, row.round_id, JSON.stringify(a), a.slot]);
+      const src = d.finalizedReader ?? d.reader;
+      const done = d.finalizedReader ? (await d.finalizedReader.snapshot(id))?.round.has("COMPLETED") : true;
+      const a = done ? await src.archive(id) : null;
+      if (!a) {
+        await markCleanup(d.db, d.key, row.round_id, { state: "pending", error: "waiting for a finalized COMPLETED read to archive", retryMs: 5_000 });
+        continue;
+      }
+      await d.db.query(
+        `insert into round_archive (cluster, program_id, round_id, archive, slot, commitment) values ($1,$2,$3,$4,$5,$6) on conflict do nothing`,
+        [d.key.cluster, d.key.programId, row.round_id, JSON.stringify(a), a.slot, d.finalizedReader ? "finalized" : "confirmed"],
+      );
     }
     const step = await d.keeper.step(id, 1);
     const failed = step.results.filter((r) => r.result.status === "failed").map((r) => `${r.action.kind}:${String(r.result.error ?? "").slice(0, 60)}`);

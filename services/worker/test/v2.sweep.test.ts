@@ -63,6 +63,8 @@ test("idle sweep: a COMPLETED round's rent is reclaimed; a closed round is skipp
   const r2: any = await sweepClosures(d);
   assert.deepEqual(r2, { closed: ["11"] });
   assert.equal(await sweepClosures(d), null);
+  const arch = (await db.query(`select round_id::int id, commitment from round_archive where cluster=$1`, [k.cluster])).rows;
+  assert.deepEqual(arch, [{ id: 11, commitment: "confirmed" }], "archived before closing; no finalized reader here, so labelled confirmed");
   const q = (await db.query(`select round_id::int id, state from round_cleanup where cluster=$1 order by 1`, [k.cluster])).rows;
   assert.deepEqual(q, [{ id: 10, state: "done" }, { id: 11, state: "done" }], "the queue is durable: both rounds are recorded done");
 });

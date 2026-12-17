@@ -83,12 +83,12 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   };
   // A round closed by the rent sweep is served from its archived account
   // bytes (round_archive), decoded exactly as the live accounts would be.
-  const snap = async (id: bigint): Promise<RoundSnapshot & { roundKey: PublicKey; archived?: boolean }> => {
+  const snap = async (id: bigint): Promise<RoundSnapshot & { roundKey: PublicKey; archived?: boolean; archiveCommitment?: "confirmed" | "finalized" }> => {
     const sn = await reader.snapshot(id);
     if (sn) return sn;
-    const row = (await db.query(`select archive from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, id.toString()])).rows[0];
+    const row = (await db.query(`select archive, commitment from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, id.toString()])).rows[0];
     if (!row) throw v2err("NOT_FOUND", `round ${id} not found on chain or in the archive`);
-    return restoreSnapshot(row.archive as RoundArchive, reader.programId);
+    return { ...restoreSnapshot(row.archive as RoundArchive, reader.programId), archiveCommitment: row.commitment as "confirmed" | "finalized" };
   };
   const source = (sn: { archived?: boolean }) => (sn.archived ? { source: "archive" } : { source: "chain" });
 
@@ -382,7 +382,8 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   });
   app.get("/v2/rounds/:id", async (req) => {
     const sn = await snap(roundIdOf((req.params as any).id));
-    return ok(req, publicRound(sn), { commitment: sn.archived ? "finalized" : "confirmed", ...source(sn) });
+    // An archive reports the commitment it was read at, never more.
+    return ok(req, publicRound(sn), { commitment: sn.archiveCommitment ?? "confirmed", ...source(sn) });
   });
   app.get("/v2/rounds/:id/entries", async (req) => {
     const sn = await snap(roundIdOf((req.params as any).id));

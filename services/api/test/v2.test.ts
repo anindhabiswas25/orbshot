@@ -237,6 +237,9 @@ test("v2: a round closed by the rent sweep is served from its archived accounts"
     assert.equal(gone.status, 200);
     assert.equal(gone.body.meta.source, "archive");
     assert.deepEqual(gone.body.data, live.body.data, "same public view after closure");
+    assert.equal(gone.body.meta.commitment, "confirmed", "the archive's own commitment, never upgraded");
+    await db.query(`update round_archive set commitment='finalized' where round_id=7`);
+    assert.equal((await call("GET", "/v2/rounds/7")).body.meta.commitment, "finalized");
     assert.deepEqual((await call("GET", "/v2/rounds/7/result")).body.data, liveResult.body.data);
     const me = await call("GET", "/v2/rounds/7/me", a);
     assert.deepEqual(me.body.data.recovery_actions, [], "nothing is planned from an archive");
