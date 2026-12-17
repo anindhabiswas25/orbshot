@@ -8,7 +8,11 @@
 // public tick traces per client, signatures) to var/lab/runs/<utc>/; the
 // report is computed from it by src/lab/analyze.ts. Picks never leave memory
 // before reveal; only revealed cells (from /v2/rounds/:id/entries) are stored.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+// Service restarts run asynchronously: a synchronous child process blocked the
+// event loop shared by every simulated player for the whole restart.
+const run = promisify(execFile);
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SystemProgram, type Keypair } from "@solana/web3.js";
@@ -128,7 +132,7 @@ async function window(idx: number, sc: Scenario) {
   const balBefore = Object.fromEntries(await Promise.all(players.map(async (p) => [p.name, await conn.getBalance(p.pk, "confirmed")])));
   if (sc.gateMs) {
     const lab = resolve(ROOT, "scripts/lab/lab-local.sh");
-    execFileSync(lab, ["stop-gateway"], { stdio: "ignore" });
+    await run(lab, ["stop-gateway"]);
     log({ step: "fault", kind: "market_gateway_stopped", window: idx });
     let ready: any = null;
     for (let i = 0; i < 60; i++) {
@@ -149,7 +153,7 @@ async function window(idx: number, sc: Scenario) {
     }
     W.gating.ticket_states_while_down = Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...new Set(v)]]));
     W.gating.offered_while_down = Object.values(seen).some((v) => v.includes("offered"));
-    execFileSync(lab, ["start-gateway"], { stdio: "ignore" });
+    await run(lab, ["start-gateway"]);
     log({ step: "fault", kind: "market_gateway_started", window: idx, held_ms: Math.round(now() - gateStart), offered_while_down: W.gating.offered_while_down });
   }
   // The roster queues together (the worker admits as soon as two wallets
@@ -298,10 +302,10 @@ async function withFaults(idx: number, sc: Scenario) {
         if (t0) {
           await sleep(Math.max(0, t0 * 1000 + lose - now()));
           // Market source loss: the gateway restarts against an unreachable Pyth stream.
-          execFileSync(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"], { stdio: "ignore", env: { ...process.env, PYTH_STREAM_URLS: "wss://127.0.0.1:9/v1/stream" } });
+          await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"], { env: { ...process.env, PYTH_STREAM_URLS: "wss://127.0.0.1:9/v1/stream" } });
           log({ step: "fault", kind: "market_source_loss", window: idx, rel_t0_ms: Math.round(now() - t0 * 1000) });
           await sleep(Math.max(0, t0 * 1000 + restore - now()));
-          execFileSync(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"], { stdio: "ignore" });
+          await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"]);
           log({ step: "fault", kind: "market_source_restored", window: idx, rel_t0_ms: Math.round(now() - t0 * 1000) });
           return;
         }
@@ -325,7 +329,7 @@ async function withFaults(idx: number, sc: Scenario) {
           if (sc.restartApiAt !== undefined) {
             await sleep(Math.max(0, t0 * 1000 + sc.restartApiAt - now()));
             const t = now();
-            execFileSync(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-api"], { stdio: "ignore" });
+            await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-api"]);
             log({ step: "fault", kind: "api_restart", window: idx, ms: Math.round(now() - t) });
           }
           return;
