@@ -97,6 +97,26 @@ API (`services/api`): `ORBSHOT_V2_PROGRAM_ID`, `GRANT_ISSUER_KEYPAIR` enable
 `/v2`; contract in `packages/contracts/openapi-v2.json`, stream messages in
 `packages/contracts/schemas/ws-v2.schema.json`.
 
+### 4a. Launch (V2 compose stack, ORB-QA-003)
+
+The stack is `infra/compose/v2.yml`: its own Postgres (`orbshot_v2`, never
+shared with the V1 tables), a one-shot migration job, market gateway, worker
+(scale `worker-v2` to 2 for a hot standby), V2-only API (`ORB_API_V1=off`)
+and the player web app on the same origin. The env file holds network, RPC,
+PER, Pyth key reference, secrets directory and the web build profile.
+
+```bash
+export ORB_V2_ENV=/etc/orbshot/v2.env           # never committed
+infra/ops/v2.sh launch                           # clean tree only; images tagged <sha12>; pre-launch backup when a DB exists
+infra/ops/v2.sh verify                           # ready=true through the web origin; profile, program, genesis; service states
+docker compose --env-file "$ORB_V2_ENV" -f infra/compose/v2.yml up -d --scale worker-v2=2 --no-recreate   # hot standby
+infra/ops/v2.sh releases                         # launch/rollback history on this host
+```
+
+Every service checks the RPC genesis against `ORB_NETWORK`, the program and
+the profile at start; the web build refuses an API whose genesis, program or
+profile differs from its pin.
+
 Migrations: `pnpm --filter @orbshot/worker migrate` (forward-only; verified from
 empty and from a populated v1 database by `infra/ops/migration-repro.sh`).
 
@@ -138,7 +158,45 @@ Add `--dry-run` first; `--json` for logs.
 
 ## 7. Rollback
 
+### 7a. Services (no program change)
+
+```bash
+export ORB_V2_ENV=/etc/orbshot/v2.env
+infra/ops/v2.sh releases                         # pick the previous tag
+infra/ops/v2.sh rollback <previous sha12>        # backup first, then the old images (no rebuild), then verify
+```
+
+Migrations are additive, so an older tag runs on the newer schema. If a
+release ever carries a destructive migration, roll back by restoring the
+pre-launch backup with the services stopped:
+
+```bash
+docker compose --env-file "$ORB_V2_ENV" -f infra/compose/v2.yml stop worker-v2 api-v2 market-gateway-v2 web-v2
+ORB_COMPOSE_FILE=infra/compose/v2.yml ORB_COMPOSE_ENV="$ORB_V2_ENV" ORB_PG_SERVICE=postgres-v2 \
+  infra/ops/restore.sh var/backups/v2-pre-<sha>-<stamp> orbshot_v2
+ORB_V2_TAG=<previous sha12> docker compose --env-file "$ORB_V2_ENV" -f infra/compose/v2.yml up -d --no-build --wait
+```
+
+The database is a read model: the worker reconciles from chain (chain wins),
+and any round in flight finishes with `orbshot2` (§6).
+
+### 7b. Admissions (governance)
+
+Pause admissions before any program rollback or when a release misbehaves;
+in-flight rounds still settle and refund. The admin is the multisig: print
+the exact instruction and submit it as a multisig proposal.
+
+```bash
+infra/ops/v2.sh pause-ix --admin <multisig vault>     # set_pause flags=1: program, accounts, data (hex/base64), current flags
+(cd scripts && ./node_modules/.bin/tsx src/v2-governance.ts unpause --admin <multisig vault> --rpc "$SOLANA_RPC_URL")
+```
+
+`--send --keypair` exists for local and devnet rehearsals only; the tool
+refuses to sign when the RPC's genesis is mainnet-beta.
+
+### 7c. Program
+
 The program is upgradeable by the multisig. A rollback redeploys the previous
 SHA's ELF through the same buffer flow, only while the arena is `waiting` (no
-active round) and admissions are paused. Account layouts are pinned sizes; a
-rollback across a layout change is not allowed.
+active round) and admissions are paused (§7b). Account layouts are pinned
+sizes; a rollback across a layout change is not allowed.

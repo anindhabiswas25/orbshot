@@ -8,11 +8,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT="${1:-$ROOT/var/backups/$STAMP}"
-COMPOSE=(docker compose --env-file "$ROOT/.env" -f "$ROOT/infra/compose/docker-compose.yml")
+# V1 by default; the V2 stack: ORB_COMPOSE_FILE=infra/compose/v2.yml ORB_COMPOSE_ENV=<v2 env>
+# ORB_PG_SERVICE=postgres-v2 ORB_DB=orbshot_v2 (infra/ops/v2.sh sets these).
+COMPOSE=(docker compose --env-file "${ORB_COMPOSE_ENV:-$ROOT/.env}" -f "$ROOT/${ORB_COMPOSE_FILE:-infra/compose/docker-compose.yml}")
+PG_SVC="${ORB_PG_SERVICE:-postgres}"
+SRC_DB="${ORB_DB:-orbshot}"
 mkdir -p "$OUT"
 umask 077
 # Consistent logical dump from inside the Postgres container (no password on argv).
-"${COMPOSE[@]}" exec -T postgres pg_dump -U orbshot -d orbshot --format=custom --no-owner > "$OUT/orbshot.pgdump"
+"${COMPOSE[@]}" exec -T "$PG_SVC" pg_dump -U orbshot -d "$SRC_DB" --format=custom --no-owner > "$OUT/orbshot.pgdump"
 PROOFS="${PROOF_DIR:-$ROOT/var/proofs}"
 tar -C "$(dirname "$PROOFS")" -czf "$OUT/proofs.tar.gz" "$(basename "$PROOFS")"
 ( cd "$OUT" && sha256sum orbshot.pgdump proofs.tar.gz > SHA256SUMS )
