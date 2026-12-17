@@ -136,7 +136,7 @@ Clock ([`clock.json`](clock.json)): host NTP synchronised. Devnet block time is 
 | 33 | A dropped `schedule_round` waited out its blockhash (33 s), causing `PrepExpired` | Identical bytes re-sent every 2 s while pending (`7c72c16`) |
 | 68 | Preflight `Blockhash not found` (lagging RPC node) was retried only after a backoff, past t0 | Immediate rebuild or identical re-send (`1637e1a`) |
 | 80 | A hung RPC status request stalled the worker 2.5 min. The close snapshot had landed, but settlement passed its deadline: cancelled and refunded | 10 s deadline on every worker RPC request (`1ab4e32`) |
-| all | Finished rounds were never stepped through their planned close actions, so rent stayed locked (about 0.017 SOL of keeper rent per round) | Idle-time rent sweeper (`4923e69`), live on devnet: rounds 17 onward closed |
+| all | Finished rounds were never stepped through their planned close actions, so rent stayed locked (about 0.017 SOL of keeper rent per round) | Idle-time rent sweeper (`4923e69`). Live on devnet 05:56 to 06:16 UTC: 75 rounds (17 to 91) stepped, 540 close transactions, 0 failures. All 75 round accounts verified gone on chain. Keeper 0.211 → 0.750 SOL; entry rent back to the players (lab keys 1.108 → 1.813 SOL) |
 | (page) | Mobile 390 px layout overflowed; no client-side indication when ticks stopped | `minmax(0,1fr)`; watchdog plus running clock (`63832ec`) |
 
 Harness defects, which affected only the test driver, were fixed in the lab tooling commits and are listed in the timeline below.
@@ -156,7 +156,7 @@ Harness defects, which affected only the test driver, were fixed in the lab tool
 6. **Optimistic paint (L3)** is not measurable until the Phase 02 player UI exists.
 7. **Untracked rounds.** Rounds 37 and 63 were played by queued wallets while the harness was between windows. Both finalized with correct payouts, but their windows have no harness record.
 8. **Devnet keeper SOL.**
-   * The keeper was funded with 0.96 test SOL for this phase and held about 0.21 SOL before the rent sweeper started returning locked rent while idle.
+   * The keeper was funded with 0.96 test SOL for this phase. It held 0.21 SOL before the rent sweep and 0.75 SOL after it.
    * The default CLI devnet wallet still holds about 5.3 test SOL.
    * No further funding is needed for review.
 9. **`init_permission` retries.** The worker's permission check reports `false` for a just-created permission, so `per:init_permission` is retried in the next pass. This is harmless (idempotent) but wasteful.
@@ -177,7 +177,7 @@ All code changes were made locally and committed. The live services were restart
 | 05:24 to 05:35 | `confirm` run on the final product code (except the sweeper) |
 | 05:35 to 05:44 | `degraded` (feed stop through the relay, source loss) and `mobilefix` runs, page commit `63832ec`, harness `6a72f89` |
 | 05:48 to 05:52 | `restarts` run with asynchronous restarts (`c43b2c8`) |
-| 05:56 | Rent sweeper `4923e69` deployed; closes past rounds |
+| 05:56 to 06:16 | Rent sweeper `4923e69` deployed; rounds 17 to 91 closed, rent returned |
 
 ## Artifacts
 
