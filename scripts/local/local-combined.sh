@@ -26,10 +26,10 @@ TSX="$ROOT/scripts/node_modules/.bin/tsx"
 PYTH_API_KEY_FILE_VALUE=$(grep -E '^PYTH_API_KEY=' "$ROOT/.env" | head -1 | cut -d= -f2- || true)
 BASE_DB=$(grep -E '^DATABASE_URL=' "$ROOT/.env" | head -1 | cut -d= -f2-)
 export PYTH_API_KEY="$PYTH_API_KEY_FILE_VALUE"
-export DATABASE_URL="${BASE_DB%/*}/orbshot_local"
+export DATABASE_URL="${BASE_DB%/*}/${LOCAL_DB_NAME:-orbshot_local}"
 export ORB_PROFILE=production ORB_NETWORK=localnet ORB_API_V1=off
 export ORBSHOT_V2_PROGRAM_ID=EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N
-export SOLANA_RPC_URL=http://127.0.0.1:8899
+export SOLANA_RPC_URL="${LOCAL_RPC_URL:-http://127.0.0.1:8899}"
 export MAGIC_TEE_RPC_URL=http://127.0.0.1:7799
 export PYTH_SIGNED_PRICE_URL=http://127.0.0.1:9480/v1/price
 export PROOF_DIR="$L/proofs"
@@ -96,6 +96,9 @@ case "${1:-}" in
   restart-web) stopsvc web; VITE_ORB_DEPLOYMENT=local-combined ORB_WEB_API="http://127.0.0.1:$API_PORT" svc web apps/web ./node_modules/.bin/vite --port "${LOCAL_WEB_PORT:-5180}" --strictPort --bypass-lock --host 127.0.0.1 ;;
   restart-adapters) stopsvc adapters; ADAPTERS_QUIET=1 svc adapters scripts "$TSX" src/local/adapters.ts ;;
   stop-worker) stopsvc worker "${2:-TERM}" ;;
+  # Hot standby (lease drills): same database, its own identity, no metrics port.
+  start-standby) WORKER_ID=standby WORKER_METRICS_PORT=0 svc worker2 services/worker "$TSX" src/v2/main.ts ;;
+  stop-standby) stopsvc worker2 "${2:-TERM}" ;;
   start-worker) svc worker services/worker "$TSX" src/v2/main.ts ;;
   stop-api) stopsvc api ;;
   stop-gateway) stopsvc market-gateway ;;

@@ -38,5 +38,5 @@ ARG VITE_ORB_DEPLOYMENT
 LABEL org.orbshot.web.deployment=${VITE_ORB_DEPLOYMENT}
 COPY infra/docker/web-nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
-ENV ORB_API_UPSTREAM=api:8080 ORB_WEB_LISTEN_PORT=8080 NGINX_ENVSUBST_FILTER=ORB_
+ENV ORB_API_UPSTREAM=api:8080 ORB_WEB_LISTEN_ADDR=0.0.0.0 ORB_WEB_LISTEN_PORT=8080 NGINX_ENVSUBST_FILTER=ORB_
 EXPOSE 8080

@@ -11,8 +11,9 @@
 #   docker compose -f infra/compose/v2.yml down            (keeps volumes)
 #
 # ORB_V2_NETWORK_MODE=host runs every service on the host network (the local
-# combined chain listens on 127.0.0.1); then set ORB_V2_PG_HOST=127.0.0.1 and
-# distinct ORB_V2_*_PORT values (see infra/compose/v2.local.env.example).
+# combined chain listens on 127.0.0.1); then set ORB_V2_PG_HOST=127.0.0.1,
+# ORB_V2_PG_LISTEN=127.0.0.1, ORB_V2_BIND_HOST=127.0.0.1 (every listener on
+# loopback) and distinct ORB_V2_*_PORT values (infra/compose/v2.local.env.example).
 #
 # Required in the env file: ORB_NETWORK (devnet|localnet|mainnet),
 # SOLANA_RPC_URL, MAGIC_TEE_RPC_URL, PYTH_API_KEY, ORB_V2_PG_PASSWORD,
@@ -54,7 +55,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     network_mode: ${ORB_V2_NETWORK_MODE:-bridge}
-    command: ["postgres", "-p", "${ORB_V2_PG_INNER_PORT:-5432}"]
+    # Bridge mode: the container network only ('*' inside it; the host port is
+    # loopback). Host mode MUST set ORB_V2_PG_LISTEN=127.0.0.1 (see the example env).
+    command: ["postgres", "-p", "${ORB_V2_PG_INNER_PORT:-5432}", "-c", "listen_addresses=${ORB_V2_PG_LISTEN:-*}"]
     environment:
       POSTGRES_DB: orbshot_v2
       POSTGRES_USER: orbshot
@@ -167,6 +170,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       ORB_API_UPSTREAM: ${ORB_V2_API_UPSTREAM:-api-v2:8080}
+      ORB_WEB_LISTEN_ADDR: ${ORB_V2_BIND_HOST:-0.0.0.0}
       ORB_WEB_LISTEN_PORT: ${ORB_V2_WEB_LISTEN:-8080}
       NGINX_ENTRYPOINT_QUIET_LOGS: "1"
     ports:
