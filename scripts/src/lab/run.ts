@@ -13,7 +13,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SystemProgram, type Keypair } from "@solana/web3.js";
 import { MarketStreamClient, type TickEvent } from "@orbshot/sdk/v2/market-client";
-import { Api, conn, harnessKey, now, preflight, ROOT, sendBase, sleep } from "./common.ts";
+import { API, Api, conn, harnessKey, now, preflight, ROOT, sendBase, sleep } from "./common.ts";
 import { Player, type PlayResult } from "./player.ts";
 
 const arg = (k: string, d?: string) => {
@@ -83,7 +83,7 @@ async function rebalance(idx: number[], need = 118_000_000) {
 
 // ------------------------------------------------------------------ scenarios
 type Role = { p: number; cells: "random" | "tie" | "none"; ignoreOffer?: boolean; lockProbe?: boolean; dropAt?: number };
-interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number] }
+interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number }
 const rnd = (n: number) => Array.from({ length: n }, () => {
   const a = Math.floor(Math.random() * 81);
   if (Math.random() < 0.5) return [a];
@@ -108,6 +108,8 @@ function scenario(name: string): Scenario {
     case "drop": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", dropAt: 4000 }, { p: b!, cells: "random" }], observerDropAt: 5000 }; }
     case "apirestart": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], restartApiAt: 3000 }; }
     case "sourceloss": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], sourceLossAt: [3000, 9000] }; }
+    // Readiness gating: the market gateway is down while the roster queues; no offer may appear until it is back.
+    case "gating": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "random" }], gateMs: 25_000 }; }
     case "expire": return { name, roles: [{ p: 3, cells: "random" }, { p: 4, cells: "random" }, { p: 5, cells: "random", ignoreOffer: true }] };
     default: throw new Error(`unknown scenario ${name}`);
   }
@@ -122,10 +124,38 @@ async function window(idx: number, sc: Scenario) {
   const active = sc.roles.filter((r) => !r.ignoreOffer).map((r) => r.p);
   await rebalance(active);
   const balBefore = Object.fromEntries(await Promise.all(players.map(async (p) => [p.name, await conn.getBalance(p.pk, "confirmed")])));
-  // Queue in order (oldest-ready first); the waiting wallet joins last.
-  for (const r of sc.roles) await players[r.p]!.queue(lastParticipants.has(r.p));
+  if (sc.gateMs) {
+    const lab = resolve(ROOT, "scripts/lab/lab-local.sh");
+    execFileSync(lab, ["stop-gateway"], { stdio: "ignore" });
+    log({ step: "fault", kind: "market_gateway_stopped", window: idx });
+    let ready: any = null;
+    for (let i = 0; i < 60; i++) {
+      ready = await fetch(`${API}/v2/health/ready`).then((r) => r.json()).catch(() => null);
+      if (ready && ready.data?.ready === false) break;
+      await sleep(500);
+    }
+    W.gating = { api_ready_while_down: ready?.data?.ready ?? null, reasons: ready?.data?.reasons ?? null };
+    await Promise.all(sc.roles.map((r) => players[r.p]!.queue(lastParticipants.has(r.p))));
+    const gateStart = now();
+    const seen: Record<string, string[]> = {};
+    while (now() - gateStart < sc.gateMs) {
+      for (const r of sc.roles) {
+        const t: any = await players[r.p]!.ticket().catch(() => null);
+        (seen[players[r.p]!.name] ??= []).push(t?.offer?.state === "offered" ? "offered" : (t?.ticket?.state ?? t?.state ?? "unknown"));
+      }
+      await sleep(2000);
+    }
+    W.gating.ticket_states_while_down = Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...new Set(v)]]));
+    W.gating.offered_while_down = Object.values(seen).some((v) => v.includes("offered"));
+    execFileSync(lab, ["start-gateway"], { stdio: "ignore" });
+    log({ step: "fault", kind: "market_gateway_started", window: idx, held_ms: Math.round(now() - gateStart), offered_while_down: W.gating.offered_while_down });
+  }
+  // The roster queues together (the worker admits as soon as two wallets
+  // wait, so a sequential queue split the first five-seat window into a
+  // two-seat round); the waiting wallet joins after them.
+  await Promise.all(sc.roles.map((r) => players[r.p]!.queue(lastParticipants.has(r.p))));
   for (const w of sc.waiting ?? []) {
-    await sleep(300);
+    await sleep(150);
     await players[w]!.queue(false);
   }
   W.queued_at = now();

@@ -75,6 +75,8 @@ case "${1:-}" in
   restart-api) stopsvc api; svc api services/api src/main.ts ;;
   restart-gateway) stopsvc market-gateway; svc market-gateway services/market-gateway src/v2/main.ts ;;
   restart-worker) stopsvc worker; svc worker services/worker src/v2/main.ts ;;
+  stop-gateway) stopsvc market-gateway ;;
+  start-gateway) svc market-gateway services/market-gateway src/v2/main.ts ;;
   status)
     for n in market-gateway api worker; do
       f="$LAB/pids/$n"; if [ -f "$f" ] && kill -0 "$(cat "$f")" 2>/dev/null; then echo "$n up ($(cat "$f"))"; else echo "$n down"; fi
@@ -82,5 +84,5 @@ case "${1:-}" in
     curl -s -m 3 "http://127.0.0.1:$GATEWAY_V2_PORT/health/ready" || true; echo
     curl -s -m 3 "http://127.0.0.1:$API_PORT/v2/health/ready" || true; echo
     ;;
-  *) echo "usage: $0 start|stop|status|restart-api|restart-gateway|restart-worker" >&2; exit 2 ;;
+  *) echo "usage: $0 start|stop|status|restart-api|restart-gateway|restart-worker|stop-gateway|start-gateway" >&2; exit 2 ;;
 esac
