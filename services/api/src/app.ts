@@ -29,6 +29,8 @@ export interface AppConfig {
   /** Requests per minute per IP: [reads, auth, tx]. */
   rateLimits?: [number, number, number];
   startStream?: boolean;
+  /** Serve the V1 (Anchor, devnet-only) surface. Default true. Off: only /v1/auth/* (shared sign-in) answers under /v1. */
+  v1?: boolean;
   /** ORB-ENG-004 orbshot-core routes under /v2 (absent: v1 only). */
   v2?: import("./v2.ts").V2Config;
 }
@@ -100,6 +102,12 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
     const limit = group === "auth" ? authRpm : group === "tx" ? txRpm : readRpm;
     if (!limiter.allow(`${group}:${req.ip}`, limit)) throw new ApiError(429, "RateLimited", `too many ${group} requests`, true);
   });
+  const v1On = cfg.v1 !== false;
+  if (!v1On)
+    app.addHook("onRequest", async (req) => {
+      const route = req.routeOptions.url ?? "";
+      if (/^\/v1\//.test(route) && !/^\/v1\/auth\//.test(route)) throw new ApiError(404, "NotFound", "the V1 surface is not served by this deployment");
+    });
 
   app.setErrorHandler((err: any, req, reply) => {
     let e: ApiError;
@@ -207,6 +215,11 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
 
   app.get("/health/live", async (req) => ok(req, { status: "ok" }));
   app.get("/health/ready", async (req, reply: FastifyReply) => {
+    if (!v1On) {
+      // V2-only deployment: readiness is the V2 surface's own (/v2/health/ready).
+      const r = await app.inject({ method: "GET", url: "/v2/health/ready" });
+      return reply.status(r.statusCode).headers({ "content-type": "application/json" }).send(r.body);
+    }
     try {
       await db.query("select 1");
       await chain.slot();

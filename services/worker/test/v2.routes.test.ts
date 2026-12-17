@@ -200,3 +200,41 @@ test("ORB-LAB-001: one keeper step delegates each record and creates its PER per
   assert.equal(perNet.sent.length, 2);
   assert.ok(perNet.sent.every((raw) => Transaction.from(raw).instructions[0]!.data[0] === TAG.init_permission), "init_permission goes to the PER endpoint");
 });
+
+test("perNet: a token the PER no longer accepts is replaced and the call retried once", async () => {
+  const { createServer } = await import("node:http");
+  const { Keypair } = await import("@solana/web3.js");
+  const { perNet, isAuthRejected } = await import("../src/v2/routes.ts");
+  let logins = 0;
+  const valid = new Set<string>();
+  const srv = createServer(async (req, res) => {
+    const u = new URL(req.url!, "http://x");
+    const json = (code: number, b: unknown) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(b));
+    if (u.pathname === "/auth/challenge") return json(200, { challenge: "c" });
+    if (u.pathname === "/auth/login") {
+      for await (const _ of req);
+      const t = `t${++logins}`;
+      valid.add(t);
+      return json(200, { token: t, expiresAt: Date.now() + 600_000 });
+    }
+    let body = "";
+    for await (const c of req) body += c;
+    const { id } = JSON.parse(body);
+    if (!valid.has(u.searchParams.get("token") ?? "")) return json(401, { jsonrpc: "2.0", id, error: { code: -32001, message: "missing or expired token" } });
+    json(200, { jsonrpc: "2.0", id, result: 42 });
+  });
+  await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
+  try {
+    const url = `http://127.0.0.1:${(srv.address() as { port: number }).port}`;
+    const net = perNet(url, Keypair.generate(), Keypair.generate().publicKey);
+    assert.equal(await net.getBlockHeight(), 42);
+    assert.equal(logins, 1);
+    valid.clear(); // the endpoint restarted: every issued token is gone
+    assert.equal(await net.getBlockHeight(), 42, "re-authenticated and retried");
+    assert.equal(logins, 2);
+    assert.ok(isAuthRejected(new Error("failed to get recent blockhash: Error: 401 Unauthorized")));
+    assert.ok(!isAuthRejected(new Error("fetch failed")));
+  } finally {
+    srv.close();
+  }
+});

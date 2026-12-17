@@ -12,7 +12,15 @@ const env = (k: string, d?: string) => {
   if (v === undefined) throw new Error(`${k} is required`);
   return v;
 };
-if ((process.env.ORB_NETWORK ?? "devnet") !== "devnet") throw new Error("ORB_NETWORK must be devnet");
+// The V1 (Anchor) surface exists on devnet only. V2 (orbshot-core) runs on
+// devnet, localnet (the local combined stack) and mainnet; its own preflight
+// (assertProductionTarget) binds the genesis to ORB_NETWORK. ORB_API_V1=off
+// serves V2 without the V1 routes, V1 preflight or V1 health.
+const network = process.env.ORB_NETWORK ?? "devnet";
+if (!["devnet", "localnet", "mainnet"].includes(network)) throw new Error(`ORB_NETWORK must be devnet, localnet or mainnet, got ${network}`);
+const v1On = (process.env.ORB_API_V1 ?? (network === "devnet" ? "on" : "off")) === "on";
+if (v1On && network !== "devnet") throw new Error("ORB_API_V1=on requires ORB_NETWORK=devnet (the V1 program is devnet-only)");
+if (!v1On && !process.env.ORBSHOT_V2_PROGRAM_ID) throw new Error("ORB_API_V1=off needs ORBSHOT_V2_PROGRAM_ID: no surface would be served");
 
 /** HMAC secret for API tokens: a file reference, never the value in env. */
 function authSecret(): Buffer {
@@ -32,7 +40,7 @@ const port = Number(env("API_PORT", "8080"));
 const host = env("API_HOST", "127.0.0.1");
 const publicUrl = env("API_PUBLIC_URL", `http://${host}:${port}`);
 const chain = new SolanaChain(env("SOLANA_RPC_URL"));
-const pre = await chain.preflight();
+const pre = v1On ? await chain.preflight() : { v1: "off" };
 const db = connect();
 
 // ORB-ENG-004 /v2 (orbshot-core), opt-in: ORBSHOT_V2_PROGRAM_ID + GRANT_ISSUER_KEYPAIR.
@@ -57,7 +65,7 @@ async function v2Config() {
   return {
     profile,
     key: { cluster: genesisHash, programId: id }, reader: new CoreReader(conn, new PublicKey(id)), grantIssuer: issuer, authSecret: secret,
-    genesisHash, network: env("ORB_NETWORK", "devnet"), blockhash: () => conn.getLatestBlockhash("confirmed"),
+    genesisHash, network, blockhash: () => conn.getLatestBlockhash("confirmed"),
     txStatus: async (sig: string) => {
       const st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
       return st ? { status: st.err ? "failed" : (st.confirmationStatus ?? "processed"), slot: st.slot, err: st.err } : { status: "unknown", slot: null, err: null };
@@ -67,7 +75,9 @@ async function v2Config() {
 const secret = authSecret();
 const { app } = await buildApp(db, chain, {
   v2: await v2Config(),
-  auth: { secret, domain: new URL(publicUrl).host, uri: publicUrl, chainId: "solana:devnet" },
+  auth: { secret, domain: new URL(publicUrl).host, uri: publicUrl, chainId: `solana:${network}` },
+  v1: v1On,
+  startStream: v1On,
   corsOrigins: (process.env.API_ORIGIN_ALLOWLIST ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   endpoints: {
     tee_rpc: env("MAGIC_TEE_RPC_URL", "https://devnet-tee.magicblock.app").replace(/\/$/, ""),

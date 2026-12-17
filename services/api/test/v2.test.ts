@@ -338,3 +338,32 @@ test("rate limits classify by matched route, not the raw URL", { skip: !hasDb },
     await limited.close();
   }
 });
+
+test("V2-only deployment (ORB_API_V1=off): /v1 game routes 404, shared sign-in and V2 readiness answer", { skip: !hasDb }, async () => {
+  const v2Only = (await buildApp(db, { network: "localnet" } as any, config({
+    v1: false, startStream: false,
+    auth: { secret: SECRET, domain: "api.test", uri: "https://api.test", chainId: "solana:localnet" },
+    v2: {
+      key, reader: new CoreReader(W.f), grantIssuer: issuer, authSecret: SECRET, genesisHash: GENESIS, network: "localnet",
+      blockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 99 }),
+      txStatus: async () => ({ status: "unknown", slot: null, err: null }),
+    },
+  }))).app;
+  try {
+    for (const url of ["/v1/config", "/v1/rounds/current", "/v1/rounds/1/result"]) {
+      const r = await v2Only.inject({ method: "GET", url });
+      assert.equal(r.statusCode, 404, url);
+      assert.equal(r.json().error.code, "NotFound");
+    }
+    assert.equal((await v2Only.inject({ method: "POST", url: "/v1/tx/join", payload: {} })).statusCode, 404);
+    const ch = await v2Only.inject({ method: "POST", url: "/v1/auth/challenge", payload: { wallet: players[0]!.publicKey.toBase58() } });
+    assert.equal(ch.statusCode, 200);
+    assert.match(ch.json().data.message, /Chain ID: solana:localnet/);
+    const ready = await v2Only.inject({ method: "GET", url: "/health/ready" });
+    const v2ready = await v2Only.inject({ method: "GET", url: "/v2/health/ready" });
+    assert.equal(ready.statusCode, v2ready.statusCode);
+    assert.deepEqual(Object.keys(ready.json().data ?? ready.json().error), Object.keys(v2ready.json().data ?? v2ready.json().error));
+  } finally {
+    await v2Only.close();
+  }
+});
