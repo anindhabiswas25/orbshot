@@ -44,7 +44,18 @@ async function v2Config() {
   const conn = new Connection(env("SOLANA_RPC_URL"), "confirmed");
   const genesisHash = await conn.getGenesisHash();
   const issuer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env("GRANT_ISSUER_KEYPAIR"), "utf8"))));
+  // ORB-LAB-001 §A.4: one profile, resolved against the chain at start.
+  const sdk = await import("@orbshot/sdk/v2");
+  let profile: { kind: "production" } | { kind: "lab"; deployment: { name: string; elfSha256: string } };
+  if (sdk.requestedProfile(process.env) === "lab") {
+    const lab = await import("@orbshot/sdk/v2/lab"); // absent from production images
+    profile = await lab.resolveLabProfile(process.env, lab.connectionProbe(conn), id);
+  } else {
+    sdk.assertProductionTarget(genesisHash, id, process.env.ORB_NETWORK);
+    profile = { kind: "production" };
+  }
   return {
+    profile,
     key: { cluster: genesisHash, programId: id }, reader: new CoreReader(conn, new PublicKey(id)), grantIssuer: issuer, authSecret: secret,
     genesisHash, network: env("ORB_NETWORK", "devnet"), blockhash: () => conn.getLatestBlockhash("confirmed"),
     txStatus: async (sig: string) => {

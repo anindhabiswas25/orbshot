@@ -15,6 +15,7 @@ import {
   arenaState, heartbeat, joinQueue, leaveQueue, myTicket, offerFor, QueueError, queueTotals, replay, type ArenaKey,
 } from "../../worker/src/v2/arena.ts";
 import { since } from "../../worker/src/v2/outbox.ts";
+import { MarketHub } from "./market-v2.ts";
 import { authenticate } from "./auth.ts";
 import { ApiError } from "./app.ts";
 import type { Db } from "./db.ts";
@@ -34,6 +35,10 @@ export interface V2Config {
   checkpointFee?: bigint;
   /** Per-wallet mutations per minute, shared across replicas. */
   walletOpsPerMinute?: number;
+  /** Resolved deployment profile (ORB-LAB-001 §A.4); lab serves /lab/orb. */
+  profile?: { kind: "production" } | { kind: "lab"; deployment: { name: string; elfSha256: string } };
+  /** Max age of the gateway readiness row before it counts as not ready. */
+  gatewayStatusMaxAgeMs?: number;
 }
 
 const ORE_MINER_LEN = 752;
@@ -51,6 +56,16 @@ const s = (x: unknown): unknown =>
 
 export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   const { reader, key } = cfg;
+  const hub = new MarketHub(db, { cluster: key.cluster, programId: key.programId });
+  const hubStarted = hub.start().catch((e) => app.log.error({ err: e }, "market hub LISTEN failed"));
+  app.addHook("onClose", async () => {
+    await hubStarted;
+    await hub.stop();
+  });
+  if (cfg.profile?.kind === "lab") {
+    const profile = cfg.profile;
+    app.register(async (a) => (await import("./lab/page.ts")).registerLabPage(a, { key, deployment: profile.deployment }));
+  }
   const meta = (req: FastifyRequest, extra: Record<string, unknown> = {}) => ({ request_id: req.id, server_time_ms: Date.now(), ...extra });
   const ok = (req: FastifyRequest, data: unknown, extra: Record<string, unknown> = {}) => ({ data: s(data), meta: meta(req, extra) });
 
@@ -118,6 +133,35 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
       pause: { admissions: (g.config.pause & 1) !== 0, deployments: (g.config.pause & 2) !== 0 },
       ore: { program: EXT.ore, programdata_slot: g.config.oreProgramSlot, board: EXT.oreBoard },
       timing: { admission_s: 15, picks_s: 12, locked_s: 6 }, settlement_policy: "v1", mining_policy: "shared-budget-v1",
+    });
+  });
+
+  /** Readiness (ORB-LAB-001 §A.1): genesis, program, schema, gateway status and tick age. 503 when not ready. */
+  app.get("/v2/health/ready", async (req, reply) => {
+    const reasons: string[] = [];
+    const mig = await db.query(`select 1 from schema_migrations where version = '0009_market_v2.sql'`).catch(() => ({ rowCount: 0 }));
+    if (!mig.rowCount) reasons.push("schema_missing");
+    const gw = (await db.query(`select ready, reasons, detail, extract(epoch from (now() - updated_at)) * 1000 as age_ms from market_gateway_status where cluster=$1 and program_id=$2`, [key.cluster, key.programId]).catch(() => ({ rows: [] as any[] }))).rows[0];
+    const maxAge = cfg.gatewayStatusMaxAgeMs ?? 5_000;
+    if (!gw) reasons.push("gateway_status_missing");
+    else {
+      if (Number(gw.age_ms) > maxAge) reasons.push("gateway_status_stale");
+      if (!gw.ready) reasons.push(...(gw.reasons as string[]).map((r) => `gateway:${r}`));
+    }
+    let chainOk = true;
+    try {
+      await reader.global();
+    } catch {
+      chainOk = false;
+      reasons.push("chain_unreachable");
+    }
+    const ready = reasons.length === 0;
+    reply.code(ready ? 200 : 503);
+    return ok(req, {
+      ready, reasons, genesis_hash: cfg.genesisHash, program_id: key.programId, profile: cfg.profile?.kind ?? "production",
+      deployment: cfg.profile?.kind === "lab" ? cfg.profile.deployment.name : null, elf_sha256: cfg.profile?.kind === "lab" ? cfg.profile.deployment.elfSha256 : null,
+      schema: "0009_market_v2.sql", chain: chainOk, gateway: gw ? { ready: gw.ready, age_ms: Math.round(Number(gw.age_ms)), detail: gw.detail } : null,
+      market_stream: { subscribers: hub.subscriberCount(), ...hub.stats },
     });
   });
 
@@ -199,7 +243,10 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
       if (offer.rules_hash !== b.rules_hash) throw v2err("QUOTE_CHANGED", "rules changed");
       const g = await reader.global();
       if (g.config.pause & 1) throw v2err("PAUSED", "admissions are paused");
-      if (g.board && g.board.roundId !== BigInt(offer.official_round)) throw v2err("ORE_WINDOW_UNSAFE", "the bound ORE round is no longer current");
+      if (cfg.profile?.kind === "lab") {
+        // Market-only lab binary (join refuses extras on chain): refuse before quoting.
+        if (b.extras! > 0) throw v2err("INVALID_REQUEST", "the devnet lab is market-only: extras must be 0");
+      } else if (g.board && g.board.roundId !== BigInt(offer.official_round)) throw v2err("ORE_WINDOW_UNSAFE", "the bound ORE round is no longer current");
       const sn = await snap(id);
       const wpk = new PublicKey(w);
       const auth = reader.ix.pdas.oreAuth(wpk);
@@ -341,7 +388,10 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   app.get("/v2/rounds/:id/market", async (req) => {
     const sn = await snap(roundIdOf((req.params as any).id));
     const r = sn.round;
-    return ok(req, { asset_x: r.assetX, asset_y: r.assetY, open_prices: sn.evidence.open ? r.openPrices : null, close_prices: sn.evidence.close ? r.closePrices : null, x: r.status === "FINALIZED" ? r.x : null, y: r.status === "FINALIZED" ? r.y : null, status: !sn.evidence.open ? "BASELINE_PENDING" : !sn.evidence.close ? "LIVE" : "VERIFIED_CLOSE" });
+    // latest_tick: the gateway's latest public tick (reconnect snapshot; same
+    // wire format as /v2/stream topic market:<round_id>), or null.
+    const latest = await hub.snapshot(r.roundId.toString());
+    return ok(req, { asset_x: r.assetX, asset_y: r.assetY, open_prices: sn.evidence.open ? r.openPrices : null, close_prices: sn.evidence.close ? r.closePrices : null, x: r.status === "FINALIZED" ? r.x : null, y: r.status === "FINALIZED" ? r.y : null, status: !sn.evidence.open ? "BASELINE_PENDING" : !sn.evidence.close ? "LIVE" : "VERIFIED_CLOSE", latest_tick: latest });
   });
   app.get("/v2/rounds/:id/result", async (req) => {
     const sn = await snap(roundIdOf((req.params as any).id));
@@ -454,6 +504,7 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
 
   app.get("/v2/stream", { websocket: true }, (socket, req) => {
     const subs = new Map<string, bigint>();
+    const marketSubs = new Set<string>();
     let who: string | null = null;
     // The token is re-validated while the socket lives: expiry before every
     // delivery, revocation (DB) at least every 30 s. On failure the identity
@@ -503,6 +554,12 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
           who = c.sub;
           session = { token: m.token, exp: c.exp, checkedAt: Date.now() };
         }
+        else if (m.op === "subscribe" && m.topic && /^market:[0-9]{1,20}$/.test(m.topic)) {
+          // Live, non-durable, public: latest snapshot first, then ticks.
+          if (marketSubs.size >= 4) return;
+          marketSubs.add(m.topic);
+          await hub.subscribe(socket, m.topic.slice("market:".length));
+        }
         else if (m.op === "subscribe" && m.topic && /^[a-z.]+(:[A-Za-z0-9]+)?$/.test(m.topic)) {
           await sessionValid();
           if (isPrivate(m.topic) && m.topic.split(":")[1] !== who) {
@@ -518,7 +575,10 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
         socket.send(JSON.stringify({ error: { code: "INVALID_REQUEST" } }));
       }
     });
-    socket.on("close", () => timer && clearInterval(timer));
+    socket.on("close", () => {
+      if (timer) clearInterval(timer);
+      hub.unsubscribeAll(socket);
+    });
     void req;
   });
 }
