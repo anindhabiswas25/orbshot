@@ -42,6 +42,8 @@ const pdas = new CorePdas(PROGRAM);
 
 export class Player {
   readonly api = new Api();
+  /** Extra cells bought with the next entry (0 = market only; 1..3 mine ORE with the extras). */
+  extras = 0;
   readonly ticks = new Map<string, Map<string, { epoch: string; tick: TickEvent["tick"]; receivedMs: number }>>();
   market: MarketStreamClient | null = null;
   reconnects = 0;
@@ -78,11 +80,11 @@ export class Player {
   async queue(replay: boolean) {
     const path = replay ? "/v2/arena/replay" : "/v2/queue";
     try {
-      await this.api.call("POST", path, { extras: 0 }, `${this.name}:${path}:${Date.now()}`);
+      await this.api.call("POST", path, { extras: this.extras }, `${this.name}:${path}:${Date.now()}`);
     } catch (e) {
       // Replay is only for the previous round's participants once it is final; fall back to the free queue.
       if (!replay || !(e instanceof ApiError)) throw e;
-      await this.api.call("POST", "/v2/queue", { extras: 0 }, `${this.name}:queue:${Date.now()}`);
+      await this.api.call("POST", "/v2/queue", { extras: this.extras }, `${this.name}:queue:${Date.now()}`);
     }
     if (!this.hb) this.hb = setInterval(() => this.api.call("POST", "/v2/queue/heartbeat", {}).catch(() => {}), 20_000);
   }
@@ -116,10 +118,10 @@ export class Player {
   async join(offer: { offer_id: string; round_id: string; seat: number }, rulesHash: string) {
     const session = Keypair.generate();
     const t0 = now();
-    const q = await this.api.call("POST", `/v2/rounds/${offer.round_id}/quote`, { offer_id: offer.offer_id, extras: 0, rules_hash: rulesHash, session_signer: session.publicKey.toBase58() }, `${this.name}:q:${offer.offer_id}`);
+    const q = await this.api.call("POST", `/v2/rounds/${offer.round_id}/quote`, { offer_id: offer.offer_id, extras: this.extras, rules_hash: rulesHash, session_signer: session.publicKey.toBase58() }, `${this.name}:q:${offer.offer_id}`);
     const tQuote = now();
     const tpl = await this.api.call("POST", "/v2/tx/join", { quote_hash: q.quote.quote_hash, offer_id: offer.offer_id, rules_hash: rulesHash }, `${this.name}:j:${q.quote.quote_hash}`);
-    if (tpl.decoded.instruction !== "join_round" || tpl.decoded.program !== PROGRAM.toBase58() || tpl.decoded.extras !== 0) throw new Error("join template does not match the lab program");
+    if (tpl.decoded.instruction !== "join_round" || tpl.decoded.program !== PROGRAM.toBase58() || tpl.decoded.extras !== this.extras) throw new Error("join template does not match the requested entry");
     const tx = Transaction.from(Buffer.from(tpl.transaction, "base64"));
     if (tx.instructions.some((i) => !i.programId.equals(PROGRAM) && i.programId.toBase58() !== "Ed25519SigVerify111111111111111111111111111")) throw new Error("unexpected program in join template");
     tx.partialSign(this.wallet); // the one wallet approval for this entry
@@ -178,7 +180,7 @@ export class Player {
     const edit = async (cells: number[]) => {
       const rec: EditRec = { rev: rev + 1, rel_t0_ms: now() - t0Ms, ack_ms: null, send_ms: null, ok: false, err: null, sig: null };
       try {
-        const w = await sendPer(sess, [ix.replaceSelection({ signer: o.session.publicKey, roundId: BigInt(o.roundId), owner: this.pk, revision: rev + 1, selection: canonicalSelection(cells) })], [o.session]);
+        const w = await sendPer(sess, [ix.replaceSelection({ signer: o.session.publicKey, roundId: BigInt(o.roundId), owner: this.pk, revision: rev + 1, selection: canonicalSelection(cells.slice(0, 2), cells.slice(2)) })], [o.session]);
         Object.assign(rec, { ok: true, ack_ms: w.ms, send_ms: w.sendMs, sig: w.sig });
         rev++;
       } catch (e) {

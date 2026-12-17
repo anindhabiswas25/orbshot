@@ -14,24 +14,38 @@ import { programErrorName } from "@orbshot/sdk/v2";
 import { connectionProbe, resolveLabProfile } from "@orbshot/sdk/v2/lab";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
-export const PROGRAM = new PublicKey("5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig");
-export const RPC = process.env.SOLANA_RPC_URL ?? "";
+// ORB_LAB_TARGET=local drives the Track B local combined stack
+// (scripts/local/local-combined.sh) with the same code: the production
+// program on the local chain, local test keys, the PER emulator.
+export const LOCAL = process.env.ORB_LAB_TARGET === "local";
+const localDeployment = LOCAL ? JSON.parse(readFileSync(resolve(ROOT, "var/local/deployment.json"), "utf8")) : null;
+export const PROGRAM = new PublicKey(LOCAL ? localDeployment.program_id : "5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig");
+export const RPC = LOCAL ? localDeployment.base_rpc : (process.env.SOLANA_RPC_URL ?? "");
 if (!RPC || /mainnet/i.test(RPC)) throw new Error("SOLANA_RPC_URL must be a devnet RPC");
-export const TEE = (process.env.MAGIC_TEE_RPC_URL ?? "https://devnet-tee.magicblock.app").replace(/\/$/, "");
-export const API = (process.env.ORB_LAB_API ?? "http://127.0.0.1:8090").replace(/\/$/, "");
+export const TEE = (LOCAL ? "http://127.0.0.1:7799" : (process.env.MAGIC_TEE_RPC_URL ?? "https://devnet-tee.magicblock.app")).replace(/\/$/, "");
+export const API = (process.env.ORB_LAB_API ?? (LOCAL ? "http://127.0.0.1:8091" : "http://127.0.0.1:8090")).replace(/\/$/, "");
+/** Service control script of the target stack. */
+export const STACK = resolve(ROOT, LOCAL ? "scripts/local/local-combined.sh" : "scripts/lab/lab-local.sh");
 export const conn = new Connection(RPC, "confirmed");
 
 export const now = () => performance.timeOrigin + performance.now();
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function preflight() {
+  if (LOCAL) {
+    // Bound to the running local chain: same genesis and program as the launcher wrote, program executable.
+    const genesis = await conn.getGenesisHash();
+    if (genesis !== localDeployment.genesis) throw new Error(`local genesis ${genesis} is not the launched chain ${localDeployment.genesis}`);
+    if (!(await conn.getAccountInfo(PROGRAM))?.executable) throw new Error("orbshot-core not deployed on the local chain");
+    return { genesis, program: PROGRAM.toBase58(), deployment: "local-combined", elf_sha256: localDeployment.elf_sha256 as string, controlled_inputs: localDeployment.controlled_inputs as string[] };
+  }
   const env = { ...process.env, ORB_PROFILE: "lab", ORB_NETWORK: "devnet" };
   const p = await resolveLabProfile(env, connectionProbe(conn), PROGRAM.toBase58());
   return { genesis: p.genesis, program: p.programId, deployment: p.deployment.name, elf_sha256: p.deployment.elfSha256 };
 }
 
 export function harnessKey(name: string): Keypair {
-  const file = name === "keeper" ? resolve(ROOT, "keys/keeper-keypair.json") : resolve(ROOT, `keys/harness/${name}.json`);
+  const file = LOCAL ? resolve(ROOT, `keys/local/${name}.json`) : name === "keeper" ? resolve(ROOT, "keys/keeper-keypair.json") : resolve(ROOT, `keys/harness/${name}.json`);
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(file, "utf8"))));
 }
 

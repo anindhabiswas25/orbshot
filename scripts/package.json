@@ -29,15 +29,16 @@
     "@solana/kit": "8.6.0",
     "@solana/web3.js": "1.98.4",
     "ajv": "8.20.0",
+    "bs58": "6.0.0",
+    "pg": "8.23.1",
     "tweetnacl": "1.0.3",
-    "ws": "8.23.2",
-    "pg": "8.23.1"
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
     "@types/ws": "8.18.2",
     "tsx": "4.23.16",
-    "typescript": "5.9.3",
-    "@types/pg": "8.23.1"
+    "typescript": "5.9.3"
   }
 }

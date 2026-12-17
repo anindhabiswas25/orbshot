@@ -17,7 +17,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SystemProgram, type Keypair } from "@solana/web3.js";
 import { MarketStreamClient, type TickEvent } from "@orbshot/sdk/v2/market-client";
-import { API, Api, conn, harnessKey, now, preflight, ROOT, sendBase, sleep } from "./common.ts";
+import { API, Api, conn, harnessKey, LOCAL, now, preflight, ROOT, sendBase, sleep, STACK } from "./common.ts";
 import { Player, type PlayResult } from "./player.ts";
 
 const arg = (k: string, d?: string) => {
@@ -25,7 +25,7 @@ const arg = (k: string, d?: string) => {
   return i > 0 ? process.argv[i + 1]! : d;
 };
 const PLAN = arg("--plan", "two")!.split(",").filter(Boolean);
-const OUT = resolve(arg("--out", resolve(ROOT, `var/lab/runs/${new Date().toISOString().replace(/[:.]/g, "-")}`))!);
+const OUT = resolve(arg("--out", resolve(ROOT, `var/${LOCAL ? "local" : "lab"}/runs/${new Date().toISOString().replace(/[:.]/g, "-")}`))!);
 mkdirSync(OUT, { recursive: true });
 const jl = (f: string, o: unknown) => appendFileSync(resolve(OUT, f), JSON.stringify(o, (_k, v) => (typeof v === "bigint" ? v.toString() : v)) + "\n");
 const log = (o: Record<string, unknown>) => {
@@ -38,7 +38,7 @@ log({ step: "preflight", ...pf, plan: PLAN, out: OUT });
 const api = new Api();
 const cfg = await api.call("GET", "/v2/config");
 const ready = await api.call("GET", "/v2/health/ready");
-if (!ready.ready || ready.profile !== "lab") throw new Error(`lab stack not ready: ${JSON.stringify(ready.reasons)}`);
+if (!ready.ready || ready.profile !== (LOCAL ? "production" : "lab")) throw new Error(`lab stack not ready: ${JSON.stringify(ready.reasons)}`);
 const rulesHash: string = cfg.rules_hash;
 
 // ------------------------------------------------------------------ clients
@@ -86,7 +86,7 @@ async function rebalance(idx: number[], need = 118_000_000) {
 }
 
 // ------------------------------------------------------------------ scenarios
-type Role = { p: number; cells: "random" | "tie" | "none"; ignoreOffer?: boolean; lockProbe?: boolean; dropAt?: number };
+type Role = { p: number; cells: "random" | "tie" | "none"; extras?: number; ignoreOffer?: boolean; lockProbe?: boolean; dropAt?: number };
 interface Scenario { name: string; roles: Role[]; waiting?: number[]; restartApiAt?: number; observerDropAt?: number; sourceLossAt?: [number, number]; gateMs?: number; feedPause?: [number, number] }
 const rnd = (n: number) => Array.from({ length: n }, () => {
   const a = Math.floor(Math.random() * 81);
@@ -94,6 +94,12 @@ const rnd = (n: number) => Array.from({ length: n }, () => {
   let b = Math.floor(Math.random() * 81);
   while (b === a) b = Math.floor(Math.random() * 81);
   return [a, b];
+});
+/** Two market cells then `k` extra cells, all distinct (the whole set is replaced on every edit). */
+const rndExtras = (n: number, k: number) => Array.from({ length: n }, () => {
+  const s = new Set<number>();
+  while (s.size < 2 + k) s.add(Math.floor(Math.random() * 81));
+  return [...s];
 });
 const TIE = [[40], [31, 49], [40, 41], [30], [40]]; // shared by both tie players; final edit lands on the same cell set
 let rot = 0;
@@ -104,6 +110,11 @@ function scenario(name: string): Scenario {
     return [a, b];
   };
   switch (name) {
+    // Combined games (Track B): every seat buys 1..3 extras, so the round mines ORE.
+    case "mine2": case "mine3": case "mine4": case "mine5": {
+      const n = Number(name.slice(4));
+      return { name, roles: Array.from({ length: n }, (_, i) => ({ p: i, cells: "random" as const, extras: (i % 3) + 1, lockProbe: i === 0 })) };
+    }
     case "two": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random", lockProbe: true }, { p: b!, cells: "random" }] }; }
     case "tie": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "tie" }, { p: b!, cells: "tie" }] }; }
     case "noshot2": { const [a, b] = pair(); return { name, roles: [{ p: a!, cells: "random" }, { p: b!, cells: "none" }] }; }
@@ -129,9 +140,10 @@ async function window(idx: number, sc: Scenario) {
   const W: Record<string, any> = { window: idx, scenario: sc.name, started_at: new Date().toISOString(), roles: sc.roles.map((r) => ({ player: `player${r.p}`, cells: r.cells, ignore_offer: !!r.ignoreOffer })) };
   const active = sc.roles.filter((r) => !r.ignoreOffer).map((r) => r.p);
   await rebalance(active);
+  for (const r of sc.roles) players[r.p]!.extras = r.extras ?? 0;
   const balBefore = Object.fromEntries(await Promise.all(players.map(async (p) => [p.name, await conn.getBalance(p.pk, "confirmed")])));
   if (sc.gateMs) {
-    const lab = resolve(ROOT, "scripts/lab/lab-local.sh");
+    const lab = STACK;
     await run(lab, ["stop-gateway"]);
     log({ step: "fault", kind: "market_gateway_stopped", window: idx });
     let ready: any = null;
@@ -209,7 +221,7 @@ async function window(idx: number, sc: Scenario) {
   let restart: Promise<unknown> | null = null;
   const plays = await Promise.all(joined.map(async (x) => {
     if (!x.j) return null;
-    const cells = x.r.cells === "none" ? null : x.r.cells === "tie" ? TIE : rnd(40);
+    const cells = x.r.cells === "none" ? null : x.r.cells === "tie" ? TIE : x.r.extras ? rndExtras(40, x.r.extras) : rnd(40);
     const opp = joined.find((y) => y.j && y !== x);
     const readers = x === joined.find((y) => y.j && y.r.cells !== "none")
       ? [{ label: "owner-wallet", key: x.p.wallet }, { label: "owner-session", key: x.j.session }, ...(opp ? [{ label: `opponent:${opp.p.name}`, key: opp.p.wallet }, { label: `opponent-session:${opp.p.name}`, key: opp.j.session }] : []), { label: "observer", key: observerKey }, { label: "operator:keeper", key: keeperKey }, { label: "anonymous", key: null }]
@@ -302,10 +314,10 @@ async function withFaults(idx: number, sc: Scenario) {
         if (t0) {
           await sleep(Math.max(0, t0 * 1000 + lose - now()));
           // Market source loss: the gateway restarts against an unreachable Pyth stream.
-          await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"], { env: { ...process.env, PYTH_STREAM_URLS: "wss://127.0.0.1:9/v1/stream" } });
+          await run(STACK, ["restart-gateway"], { env: { ...process.env, PYTH_STREAM_URLS: "wss://127.0.0.1:9/v1/stream" } });
           log({ step: "fault", kind: "market_source_loss", window: idx, rel_t0_ms: Math.round(now() - t0 * 1000) });
           await sleep(Math.max(0, t0 * 1000 + restore - now()));
-          await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-gateway"]);
+          await run(STACK, ["restart-gateway"]);
           log({ step: "fault", kind: "market_source_restored", window: idx, rel_t0_ms: Math.round(now() - t0 * 1000) });
           return;
         }
@@ -329,7 +341,7 @@ async function withFaults(idx: number, sc: Scenario) {
           if (sc.restartApiAt !== undefined) {
             await sleep(Math.max(0, t0 * 1000 + sc.restartApiAt - now()));
             const t = now();
-            await run(resolve(ROOT, "scripts/lab/lab-local.sh"), ["restart-api"]);
+            await run(STACK, ["restart-api"]);
             log({ step: "fault", kind: "api_restart", window: idx, ms: Math.round(now() - t) });
           }
           return;

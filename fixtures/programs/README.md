@@ -12,3 +12,5 @@ Byte-for-byte copies of third-party programs and accounts, dumped from **devnet*
 The Pyth **storage** account is not dumped: the tests build a synthetic one that trusts a test key, so they can sign adversarial payloads. Real Pyth signatures are covered on devnet by `scripts/src/devnet-step4.ts`.
 
 Refresh after an upstream upgrade with the commands above (add `-u "$SOLANA_RPC_URL"`), update the hashes, and rerun `cargo test -p orbshot`.
+
+`pyth_storage_devnet.json` (added 2026-12-18) is the devnet Pyth Lazer storage account `3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL`, read with `getAccountInfo`. The local combined stack (`scripts/src/local/`) loads it and replaces the trusted signer list with one local test key, so the stack can sign boundary prices. That is a **controlled authenticity** input and is labelled as such in every local result.
