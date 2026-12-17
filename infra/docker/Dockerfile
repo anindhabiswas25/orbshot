@@ -29,10 +29,21 @@ COPY packages packages
 COPY services services
 COPY migrations migrations
 RUN pnpm --filter "./packages/**" --filter "./services/**" -r typecheck
+# ORB-LAB-001 §A.4: production images (the default) carry no devnet-lab code,
+# flags or identifiers; an ORB_PROFILE=lab env var alone cannot enable it.
+ARG ORB_PROFILE=production
+COPY infra/docker/prune-production.sh /usr/local/bin/prune-production.sh
+RUN case "$ORB_PROFILE" in \
+      production) sh /usr/local/bin/prune-production.sh /app ;; \
+      lab) echo "lab image: devnet harness only, never deploy as production" ;; \
+      *) echo "ORB_PROFILE must be production or lab" && exit 1 ;; \
+    esac
 
 FROM ${NODE_IMAGE} AS runtime
 ARG SERVICE
 RUN test -n "$SERVICE" || (echo "--build-arg SERVICE=api|worker|market-gateway is required" && exit 1)
+ARG ORB_PROFILE=production
+LABEL org.orbshot.profile=${ORB_PROFILE}
 ENV NODE_ENV=production SERVICE=${SERVICE}
 WORKDIR /app
 COPY --from=build --chown=node:node /app /app

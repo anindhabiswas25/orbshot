@@ -5,6 +5,9 @@
 //   orbshot2 inspect <round>
 //   orbshot2 verify-proof <round>
 //   orbshot2 verify-archive <dir> [--round <round pda>]
+//   orbshot2 watch-market [--api URL] [--round N] [--seconds S] [--json]
+//     read-only market observer (ORB-LAB-001 §B): follows the arena's active
+//     round on /v2/stream market:<round_id>, one line per accepted tick.
 //   orbshot2 <command> <round> --keypair PAYER [--wallet W] [--dry-run]
 //     command: finish-round | cancel-timeout | register-reveal | score | finalize | claim
 //              | release | checkpoint | settle-sol | claim-ore | close-eligible
@@ -35,6 +38,8 @@ const { values: o, positionals } = parseArgs({
     rpc: { type: "string", default: process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com" },
     program: { type: "string", default: process.env.ORBSHOT_V2_PROGRAM_ID ?? CORE_PROGRAM_ID.toBase58() },
     help: { type: "boolean", short: "h", default: false },
+    api: { type: "string", default: process.env.ORB_API_URL ?? "http://127.0.0.1:8090" },
+    seconds: { type: "string", default: "0" },
   },
 });
 const [cmd, arg] = positionals;
@@ -45,8 +50,39 @@ const fail = (m: string): never => {
 };
 
 if (!cmd || o.help) {
-  console.log("orbshot2 discover | inspect <round> | verify-proof <round> | verify-archive <dir> | <" + Object.keys(RECOVERY_COMMANDS).join("|") + "> <round> --keypair PAYER");
+  console.log("orbshot2 watch-market [--api URL] [--round N] [--seconds S] | discover | inspect <round> | verify-proof <round> | verify-archive <dir> | <" + Object.keys(RECOVERY_COMMANDS).join("|") + "> <round> --keypair PAYER");
   process.exit(0);
+}
+if (cmd === "watch-market") {
+  // Read-only: no RPC, keypair or token; ticks are public.
+  const { MarketStreamClient } = await import("@orbshot/sdk/v2/market-client");
+  const roundOpt = o.round?.[0];
+  let n = 0;
+  let firstPoint: number | null = null;
+  const c = new MarketStreamClient({
+    api: o.api!.replace(/\/$/, ""), roundId: roundOpt,
+    onTick: ({ tick: t, verdict, receivedMs, via }) => {
+      if (verdict !== "accepted") return;
+      n++;
+      const t0 = Number(t.timing.t0) * 1000;
+      if (firstPoint === null && t.x.coordinate !== null && t.phase === "PICKING") firstPoint = receivedMs - t0;
+      if (o.json) console.log(JSON.stringify({ received_ms: receivedMs, via, tick: t }));
+      else console.log([
+        new Date(receivedMs).toISOString().slice(11, 23), `r${t.round_id}`, `#${t.sequence}`, t.phase.padEnd(9), t.quality.padEnd(16), `base=${t.baseline.status}`,
+        `${t.x.ticker}=${t.x.coordinate ?? "-"}`, `${t.y.ticker}=${t.y.coordinate ?? "-"}`, `age=${t.freshness.max_age_ms}ms`, t.quality_reasons.join(",") || "",
+      ].join("  "));
+    },
+    onStatus: (st) => console.error(`[stream] ${st.state} round=${st.roundId ?? "-"} reconnects=${st.reconnects}${st.lastError ? ` err=${st.lastError}` : ""}`),
+  });
+  c.start();
+  const stop = () => {
+    c.stop();
+    console.error(JSON.stringify({ ticks: n, reconnects: c.status.reconnects, first_point_ms_after_t0: firstPoint }));
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  if (Number(o.seconds) > 0) setTimeout(stop, Number(o.seconds) * 1000);
+  await new Promise(() => undefined);
 }
 const conn = new Connection(o.rpc!, "confirmed");
 const reader = new CoreReader(conn, new PublicKey(o.program!));

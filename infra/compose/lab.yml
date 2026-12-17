@@ -1,0 +1,141 @@
+# Orbshot devnet orb lab (ORB-LAB-001 §A.2). Devnet only, bound to localhost,
+# its own database, proof volume, images and signers. Never a production stack.
+#
+#   docker compose --env-file .env -f infra/compose/lab.yml up -d --build
+#   open http://127.0.0.1:8090/lab/orb        (read-only diagnostic page)
+#   docker compose -f infra/compose/lab.yml down        (keeps the lab volumes)
+#   docker compose -f infra/compose/lab.yml down -v     (also drops lab DB and proofs)
+#
+# Images are built with ORB_PROFILE=lab, so they keep the lab modules that the
+# production build prunes. Every service still re-verifies the lab at start:
+# ORB_PROFILE=lab, ORB_NETWORK=devnet, devnet genesis, the allowlisted harness
+# program id and the on-chain ELF sha256 must all match the pin in
+# packages/sdk/src/v2/lab, or it refuses to start.
+name: orbshot-lab
+
+x-lab: &lab
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 30s
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+  environment: &lab-env
+    ORB_PROFILE: lab
+    ORB_NETWORK: devnet
+    ORBSHOT_V2_PROGRAM_ID: 5BZGA4YS1m56NU2fVtsP92JVFo7eQ9M7WvHhcn7hPLig
+    SOLANA_RPC_URL: ${SOLANA_RPC_URL:?set SOLANA_RPC_URL (a devnet RPC) in .env}
+    DATABASE_URL: postgres://orbshot:${ORB_PG_PASSWORD}@postgres-lab:5432/orbshot_lab
+    MAGIC_TEE_RPC_URL: ${MAGIC_TEE_RPC_URL:-https://devnet-tee.magicblock.app/}
+  depends_on:
+    postgres-lab: { condition: service_healthy }
+    migrate-lab: { condition: service_completed_successfully }
+
+x-build: &build
+  context: ../..
+  dockerfile: infra/docker/Dockerfile
+
+services:
+  postgres-lab:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orbshot_lab
+      POSTGRES_USER: orbshot
+      POSTGRES_PASSWORD: ${ORB_PG_PASSWORD:?set ORB_PG_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${ORB_LAB_PG_PORT:-54339}:5432"
+    volumes:
+      - lab-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbshot -d orbshot_lab"]
+      interval: 5s
+      retries: 10
+
+  migrate-lab:
+    image: orbshot-worker:lab
+    build: { <<: *build, args: { SERVICE: worker, ORB_PROFILE: lab } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/migrate.ts"]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgres://orbshot:${ORB_PG_PASSWORD}@postgres-lab:5432/orbshot_lab
+    depends_on:
+      postgres-lab: { condition: service_healthy }
+    restart: "no"
+
+  # V2 market gateway: Pyth Pro stream for the six assets, per-round orb,
+  # chain-verified baseline and close, readiness row for the worker.
+  market-gateway-lab:
+    <<: *lab
+    image: orbshot-market-gateway:lab
+    build: { <<: *build, args: { SERVICE: market-gateway, ORB_PROFILE: lab } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/v2/main.ts"]
+    environment:
+      <<: *lab-env
+      PYTH_API_KEY: ${PYTH_API_KEY:?set PYTH_API_KEY in .env}
+      GATEWAY_V2_HOST: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9470/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  # V2 worker: arena scheduler, keeper, PER routes. Offers paid seats only
+  # while the gateway reports ready.
+  worker-lab:
+    <<: *lab
+    image: orbshot-worker:lab
+    build: { <<: *build, args: { SERVICE: worker, ORB_PROFILE: lab } }
+    command: ["sh", "-c", "exec node_modules/.bin/tsx src/v2/main.ts"]
+    environment:
+      <<: *lab-env
+      PYTH_API_KEY: ${PYTH_API_KEY:?set PYTH_API_KEY in .env}
+      KEEPER_KEYPAIR: /run/secrets/lab_keeper_keypair
+      ADMISSION_KEYPAIR: /run/secrets/lab_admission_keypair
+      PROOF_DIR: /app/var/proofs
+      ARENA_SEATS: "5"
+      REQUIRE_MARKET_READY: "true"
+      WORKER_METRICS_HOST: 0.0.0.0
+    secrets: [lab_keeper_keypair, lab_admission_keypair]
+    volumes:
+      - lab-proofs:/app/var/proofs
+
+  api-lab:
+    <<: *lab
+    image: orbshot-api:lab
+    build: { <<: *build, args: { SERVICE: api, ORB_PROFILE: lab } }
+    environment:
+      <<: *lab-env
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+      API_PUBLIC_URL: ${ORB_LAB_PUBLIC_URL:-http://127.0.0.1:8090}
+      API_AUTH_SECRET_REF: /run/secrets/lab_api_auth_secret
+      GRANT_ISSUER_KEYPAIR: /run/secrets/lab_admission_keypair
+      PROOF_DIR: /app/var/proofs
+    secrets: [lab_api_auth_secret, lab_admission_keypair]
+    volumes:
+      - lab-proofs:/app/var/proofs:ro
+    ports:
+      - "127.0.0.1:${ORB_LAB_API_PORT:-8090}:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/v2/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+secrets:
+  lab_keeper_keypair: { file: "${ORB_LAB_SECRETS_DIR:-../../keys}/keeper-keypair.json" }
+  lab_admission_keypair: { file: "${ORB_LAB_SECRETS_DIR:-../../keys}/harness/admission.json" }
+  lab_api_auth_secret: { file: "${ORB_LAB_SECRETS_DIR:-../../keys}/api-auth.secret" }
+
+volumes:
+  lab-pgdata:
+  lab-proofs:
