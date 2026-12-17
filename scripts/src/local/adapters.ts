@@ -323,8 +323,28 @@ async function perRpc(method: string, params: unknown[], token: { pubkey: string
 }
 
 // ---------------------------------------------------------------- HTTP
+// Browser exposure: only the PER emulator is called by the web app (from
+// the local app origin); the Pyth signer (which spends the developer's Pyth
+// key) and the control endpoint are server-to-server only. No wildcard CORS,
+// loopback Host only (DNS rebinding), and a browser Origin is refused unless
+// it is a local app origin on the PER emulator.
+const APP_ORIGINS = new Set((process.env.LOCAL_WEB_ORIGINS ?? "http://127.0.0.1:5174,http://localhost:5174").split(",").map((x) => x.trim()));
+function admit(req: IncomingMessage, res: ServerResponse, browser: boolean): boolean {
+  const host = (req.headers.host ?? "").replace(/:\d+$/, "");
+  if (host !== "127.0.0.1" && host !== "localhost") {
+    send(res, 403, { error: "loopback host only" });
+    return false;
+  }
+  const origin = req.headers.origin;
+  if (origin && !(browser && APP_ORIGINS.has(origin))) {
+    send(res, 403, { error: "origin not allowed" });
+    return false;
+  }
+  if (origin) res.setHeader("access-control-allow-origin", origin), res.setHeader("vary", "origin"), res.setHeader("access-control-allow-headers", "content-type");
+  return true;
+}
 function send(res: ServerResponse, status: number, body: unknown) {
-  res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization" });
+  res.writeHead(status, { "content-type": "application/json" });
   res.end(JSON.stringify(body));
 }
 async function readBody(req: IncomingMessage) {
@@ -334,6 +354,7 @@ async function readBody(req: IncomingMessage) {
 }
 
 const perServer = createServer(async (req, res) => {
+  if (!admit(req, res, true)) return;
   const u = new URL(req.url ?? "/", "http://per");
   if (req.method === "OPTIONS") return send(res, 204, {});
   try {
@@ -376,12 +397,15 @@ const perServer = createServer(async (req, res) => {
 });
 
 const pythServer = createServer(async (req, res) => {
+  if (!admit(req, res, false)) return;
+  if (req.method === "POST" && !String(req.headers["content-type"] ?? "").startsWith("application/json")) return send(res, 415, { error: "application/json only" });
   const u = new URL(req.url ?? "/", "http://pyth");
   if (u.pathname === "/v1/price" && req.method === "POST") return pythPrice(await readBody(req), res).catch((e) => send(res, 500, { error: (e as Error).message }));
   send(res, 404, { error: "not found" });
 });
 
 const controlServer = createServer(async (req, res) => {
+  if (!admit(req, res, false)) return;
   const u = new URL(req.url ?? "/", "http://ctl");
   if (u.pathname === "/status") return send(res, 200, { counters, faults: Object.fromEntries([...faults].filter(([, t]) => t > Date.now())), ore: { paused: oreState.paused, last_error: oreState.lastError, rounds: oreState.rounds.slice(-20) }, cloned: cloned.size, pending: pendingSigs.size });
   if (u.pathname === "/ore/rounds") return send(res, 200, oreState.rounds);

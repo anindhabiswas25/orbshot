@@ -54,7 +54,7 @@ const big = (v: unknown) => (v === null || v === undefined ? null : String(v));
 const s = (x: unknown): unknown =>
   typeof x === "bigint" ? x.toString() : x instanceof PublicKey ? x.toBase58() : x instanceof Uint8Array ? hex(x) : Array.isArray(x) ? x.map(s) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v !== "function").map(([k, v]) => [k, s(v)])) : x;
 
-export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
+export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config): { readiness: () => Promise<{ ready: boolean } & Record<string, unknown>> } {
   const { reader, key } = cfg;
   const hub = new MarketHub(db, { cluster: key.cluster, programId: key.programId });
   const hubStarted = hub.start().catch((e) => app.log.error({ err: e }, "market hub LISTEN failed"));
@@ -142,7 +142,7 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
   });
 
   /** Readiness (ORB-LAB-001 §A.1): genesis, program, schema, gateway status and tick age. 503 when not ready. */
-  app.get("/v2/health/ready", async (req, reply) => {
+  const readiness = async () => {
     const reasons: string[] = [];
     const mig = await db.query(`select 1 from schema_migrations where version = '0009_market_v2.sql'`).catch(() => ({ rowCount: 0 }));
     if (!mig.rowCount) reasons.push("schema_missing");
@@ -161,13 +161,17 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
       reasons.push("chain_unreachable");
     }
     const ready = reasons.length === 0;
-    reply.code(ready ? 200 : 503);
-    return ok(req, {
+    return {
       ready, reasons, genesis_hash: cfg.genesisHash, program_id: key.programId, profile: cfg.profile?.kind ?? "production",
       deployment: cfg.profile?.kind === "lab" ? cfg.profile.deployment.name : null, elf_sha256: cfg.profile?.kind === "lab" ? cfg.profile.deployment.elfSha256 : null,
       schema: "0009_market_v2.sql", chain: chainOk, gateway: gw ? { ready: gw.ready, age_ms: Math.round(Number(gw.age_ms)), detail: gw.detail } : null,
       market_stream: { subscribers: hub.subscriberCount(), ...hub.stats },
-    });
+    };
+  };
+  app.get("/v2/health/ready", async (req, reply) => {
+    const r = await readiness();
+    reply.code(r.ready ? 200 : 503);
+    return ok(req, r);
   });
 
   app.get("/v2/arena", async (req) => {
@@ -590,4 +594,5 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config) {
     });
     void req;
   });
+  return { readiness };
 }

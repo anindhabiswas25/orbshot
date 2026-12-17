@@ -103,6 +103,7 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
     if (!limiter.allow(`${group}:${req.ip}`, limit)) throw new ApiError(429, "RateLimited", `too many ${group} requests`, true);
   });
   const v1On = cfg.v1 !== false;
+  let v2Readiness: (() => Promise<{ ready: boolean } & Record<string, unknown>>) | null = null;
   if (!v1On)
     app.addHook("onRequest", async (req) => {
       const route = req.routeOptions.url ?? "";
@@ -216,9 +217,11 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   app.get("/health/live", async (req) => ok(req, { status: "ok" }));
   app.get("/health/ready", async (req, reply: FastifyReply) => {
     if (!v1On) {
-      // V2-only deployment: readiness is the V2 surface's own (/v2/health/ready).
-      const r = await app.inject({ method: "GET", url: "/v2/health/ready" });
-      return reply.status(r.statusCode).headers({ "content-type": "application/json" }).send(r.body);
+      // V2-only deployment: readiness is the V2 surface's own (same function as /v2/health/ready).
+      if (!v2Readiness) return reply.status(503).send({ error: { code: "Unavailable", message: "no surface configured", retryable: false, request_id: req.id } });
+      const r = await v2Readiness();
+      reply.code(r.ready ? 200 : 503);
+      return ok(req, r);
     }
     try {
       await db.query("select 1");
@@ -490,7 +493,7 @@ export async function buildApp(db: Db, chain: ChainPort, cfg: AppConfig): Promis
   app.get("/v1/stream", { websocket: true }, (socket, req) => void hub.attach(socket, req.ip));
 
   // Dynamic import: v2.ts extends ApiError from this module.
-  if (cfg.v2) (await import("./v2.ts")).registerV2(app, db, cfg.v2);
+  if (cfg.v2) v2Readiness = (await import("./v2.ts")).registerV2(app, db, cfg.v2).readiness;
 
   return { app, hub };
 }
