@@ -12,8 +12,8 @@
   header b { font-size:14px }
   .tag { padding:1px 6px; border:1px solid var(--line); border-radius:3px; color:var(--mute) }
   main { display:grid; grid-template-columns:minmax(280px, 520px) 1fr; gap:14px; padding:14px }
-  @media (max-width:760px) { main { grid-template-columns:1fr } }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px }
+  @media (max-width:760px) { main { grid-template-columns:minmax(0, 1fr); padding:8px; gap:8px } td,th { max-width:110px; padding:2px 4px } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; min-width:0; overflow-x:auto }
   canvas { width:100%; aspect-ratio:1; display:block; background:#0e141b; border-radius:4px }
   table { width:100%; border-collapse:collapse } td,th { text-align:left; padding:2px 6px; border-bottom:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px }
   th { color:var(--mute); font-weight:normal }
@@ -33,6 +33,7 @@
   <span>round <b id="round">–</b></span>
   <span>phase <b id="phase">–</b></span>
   <span id="quality">waiting for a round</span>
+  <span>clock <b id="clock">–</b></span>
 </header>
 <main>
   <section class="panel">

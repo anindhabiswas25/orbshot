@@ -5,7 +5,7 @@ import { MarketStreamClient, type TickEvent } from "@orbshot/sdk/v2/market-clien
 import type { MarketTickV2 } from "@orbshot/sdk/v2/market";
 
 type Rec = { seq: string; epoch: string; round: string; via: string; verdict: string; received_ms: number; painted_ms: number | null; phase: string; quality: string; baseline: string; x: string | null; y: string | null; px: string | null; py: string | null; server_time_ms: number };
-const lab = ((window as any).__lab = { ticks: [] as Rec[], dropped: 0, reconnects: 0, errors: [] as string[], api: location.origin });
+const lab = ((window as any).__lab = { ticks: [] as Rec[], dropped: 0, watchdog: [] as { state: string; at_ms: number; round: string | null; silent_ms: number }[], reconnects: 0, errors: [] as string[], api: location.origin });
 const $ = (id: string) => document.getElementById(id)!;
 const set = (id: string, v: unknown) => ($(id).textContent = v === null || v === undefined ? "–" : String(v));
 const canvas = $("grid") as HTMLCanvasElement;
@@ -32,15 +32,44 @@ function draw() {
     ctx.stroke(); ctx.lineWidth = 1;
   }
   const t = current;
-  if (t && t.x.coordinate !== null && t.y.coordinate !== null) {
+  if (t && watch !== "UNAVAILABLE" && t.x.coordinate !== null && t.y.coordinate !== null) {
     const p = toPx(Number(t.x.coordinate), Number(t.y.coordinate));
-    ctx.fillStyle = t.quality === "LIVE" ? "#38d39f" : t.quality === "VERIFIED_CLOSE" ? "#7aa7ff" : "#f2c14e";
+    ctx.fillStyle = watch === "STALE" ? "#f2c14e" : t.quality === "LIVE" ? "#38d39f" : t.quality === "VERIFIED_CLOSE" ? "#7aa7ff" : "#f2c14e";
     ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.fill();
   }
 }
 
+// Client-side watchdog: when ticks stop arriving at all (gateway or socket
+// down) the page itself goes STALE after 1.5 s and UNAVAILABLE (no orb) after
+// 5 s, matching the gateway's own feed limits; the round clock keeps running.
+let lastTickAt = 0;
+let watch: "OK" | "STALE" | "UNAVAILABLE" = "OK";
+const SETTLED = new Set(["CLOSED", "CANCELLED", "FINALIZED"]);
+setInterval(() => {
+  const t = current;
+  if (t) {
+    const now = Date.now() / 1000;
+    const t0 = Number(t.timing.t0), tl = Number(t.timing.t_lock), te = Number(t.timing.t_end);
+    set("clock", now < t0 ? `t0 in ${(t0 - now).toFixed(1)} s` : now < tl ? `lock in ${(tl - now).toFixed(1)} s` : now < te ? `close in ${(te - now).toFixed(1)} s` : `t_end +${(now - te).toFixed(1)} s`);
+  }
+  const silent = lastTickAt ? Date.now() - lastTickAt : 0;
+  const next = !t || SETTLED.has(t.phase) || !lastTickAt ? "OK" : silent > 5_000 ? "UNAVAILABLE" : silent > 1_500 ? "STALE" : "OK";
+  if (next !== watch) {
+    watch = next;
+    lab.watchdog.push({ state: next, at_ms: Date.now(), round: t?.round_id ?? null, silent_ms: silent });
+    if (next !== "OK") {
+      const q = $("quality");
+      q.textContent = `${next} · no tick for ${(silent / 1000).toFixed(1)} s`;
+      q.className = next;
+    } else if (t) render(t);
+    log(`watchdog ${next} (silent ${silent} ms)`);
+    draw();
+  }
+}, 250);
+
 function render(t: MarketTickV2) {
   current = t;
+  lastTickAt = Date.now();
   set("round", t.round_id); set("phase", t.phase); set("seq", t.sequence); set("epoch", t.epoch.slice(0, 8));
   const q = $("quality"); q.textContent = t.quality + (t.baseline.status === "provisional" ? " · provisional baseline" : ""); q.className = t.quality;
   for (const [k, a] of [["x", t.x], ["y", t.y]] as const) {
