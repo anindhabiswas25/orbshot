@@ -62,6 +62,34 @@ async function oreLoop() {
   }
 }
 
+// ---------------------------------------------------------------- clocks
+// A local runtime's unix clock falls behind wall time when it cannot keep its
+// slot pace (the PER runtime at 50 ms slots drifted 9 s in an hour), and the
+// program judges t0/t_lock/t_end by that clock. Controlled input (labelled):
+// both runtimes are moved forward to wall time when more than 1 s behind.
+const clockStats = { corrections: 0, max_lag_s: 0, last: {} as Record<string, number> };
+async function clockLoop() {
+  for (;;) {
+    for (const [name, url, c] of [["base", BASE_RPC, base], ["er", ER_RPC, er]] as const) {
+      try {
+        const a = await c.getAccountInfo(new PublicKey("SysvarC1ock11111111111111111111111111111111"), "processed");
+        const unix = Number(Buffer.from(a!.data).readBigInt64LE(32));
+        const lag = Date.now() / 1000 - unix;
+        clockStats.last[name] = Math.round(lag * 1000) / 1000;
+        clockStats.max_lag_s = Math.max(clockStats.max_lag_s, lag);
+        if (lag > 1) {
+          await rpc(url, "surfnet_timeTravel", [{ absoluteTimestamp: Date.now() }]);
+          clockStats.corrections++;
+          log({ svc: "clock", step: "corrected", runtime: name, lag_s: Math.round(lag * 1000) / 1000, controlled: "runtime clock moved forward to wall time" });
+        }
+      } catch (e) {
+        log({ svc: "clock", step: "error", runtime: name, error: (e as Error).message.slice(0, 200) });
+      }
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
 // ---------------------------------------------------------------- VRF oracle
 const vrfFirstSeen = new Map<string, number>();
 const vrfDone = new Set<string>();
@@ -219,7 +247,20 @@ async function perSend(params: unknown[]) {
     if (tag === TAG.seal_and_return_shot) post.push({ kind: "seal_and_return_shot", shot });
   }
   await ensureFunded(keys[0]!);
-  const sig = (await rpc(ER_RPC, "sendTransaction", [Buffer.from(bytes).toString("base64"), { encoding: "base64", skipPreflight: true }])) as string;
+  let sig: string;
+  try {
+    sig = (await rpc(ER_RPC, "sendTransaction", [Buffer.from(bytes).toString("base64"), { encoding: "base64", skipPreflight: true }])) as string;
+  } catch (e) {
+    count("per_send_rejected");
+    const own = bs58.encode(tx.signatures[0]!);
+    const prior = (await er.getSignatureStatuses([own], { searchTransactionHistory: true }).catch(() => null))?.value[0] ?? null;
+    log({ svc: "per", step: "send_rejected", payer: keys[0]!.toBase58(), sig: own, tags: tx.message.compiledInstructions.map((i) => i.data[0]), prior: prior ? { slot: prior.slot, err: prior.err, status: prior.confirmationStatus } : null, error: (e as Error).message.slice(0, 300) });
+    // surfpool executes a skip-preflight transaction and reports its program
+    // error as "already processed"; the MagicBlock endpoint returns the
+    // signature and the error in its status. Do the same.
+    if (prior) return own;
+    throw e;
+  }
   for (const p of post) pendingSigs.set(sig, p);
   count("per_tx");
   return sig;
@@ -407,7 +448,7 @@ const pythServer = createServer(async (req, res) => {
 const controlServer = createServer(async (req, res) => {
   if (!admit(req, res, false)) return;
   const u = new URL(req.url ?? "/", "http://ctl");
-  if (u.pathname === "/status") return send(res, 200, { counters, faults: Object.fromEntries([...faults].filter(([, t]) => t > Date.now())), ore: { paused: oreState.paused, last_error: oreState.lastError, rounds: oreState.rounds.slice(-20) }, cloned: cloned.size, pending: pendingSigs.size });
+  if (u.pathname === "/status") return send(res, 200, { clock: clockStats, counters, faults: Object.fromEntries([...faults].filter(([, t]) => t > Date.now())), ore: { paused: oreState.paused, last_error: oreState.lastError, rounds: oreState.rounds.slice(-20) }, cloned: cloned.size, pending: pendingSigs.size });
   if (u.pathname === "/ore/rounds") return send(res, 200, oreState.rounds);
   if (u.pathname === "/fault" && req.method === "POST") {
     const name = u.searchParams.get("name") ?? "";
@@ -424,6 +465,7 @@ perServer.listen(7799, "127.0.0.1");
 pythServer.listen(9480, "127.0.0.1");
 controlServer.listen(7790, "127.0.0.1");
 log({ svc: "adapters", step: "listening", per: 7799, pyth: 9480, control: 7790, vrf_identity: VRF_ID.toBase58() });
+void clockLoop();
 void oreLoop();
 void vrfLoop();
 void perEffects();

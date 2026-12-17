@@ -156,6 +156,7 @@ async function start() {
       "ORE board reset to a fresh round; entropy var revealed with controlled values (ore.ts)",
       "PER emulated by a second local runtime; init_permission's ACL effect and the undelegation's base effect are applied by the emulator (per.ts); no TEE, no privacy evidence",
       `slot time ${process.env.LOCAL_SLOT_MS ?? "400"} ms (mainnet observed 211-226 ms)`,
+      "runtime clocks moved forward to wall time when more than 1 s behind (adapters.ts clock keeper; corrections counted in /status)",
     ],
     started_at: new Date().toISOString(),
   };
