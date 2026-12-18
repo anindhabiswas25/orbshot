@@ -381,7 +381,7 @@ function admit(req: IncomingMessage, res: ServerResponse, browser: boolean): boo
     send(res, 403, { error: "origin not allowed" });
     return false;
   }
-  if (origin) res.setHeader("access-control-allow-origin", origin), res.setHeader("vary", "origin"), res.setHeader("access-control-allow-headers", "content-type");
+  if (origin) res.setHeader("access-control-allow-origin", origin), res.setHeader("vary", "origin"), res.setHeader("access-control-allow-headers", "content-type, solana-client"), res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
   return true;
 }
 function send(res: ServerResponse, status: number, body: unknown) {

@@ -197,33 +197,59 @@ test("routes: every route renders and survives refresh (local combined, three vi
 
 test("five seats, a sixth player, replay, privacy, lock, payments, faults", async ({ browser }) => {
   test.setTimeout(2_400_000);
-  // Six wallets the 100-game batch does not use, plus an observer.
-  const A = await actor(browser, "A", "player14", "desktop");
-  const B = await actor(browser, "B", "player15", "phone", { rejectNextTx: true });
-  const C = await actor(browser, "C", "player16", "desktop");
-  const D = await actor(browser, "D", "player17", "small");
-  const E = await actor(browser, "E", "player18", "desktop");
-  const F = await actor(browser, "F", "player19", "phone");
+  // Six wallets the batch does not use, plus an observer. Roles A..E and the
+  // sixth wallet F are assigned from the offers the scheduler actually makes.
+  const W6 = [
+    await actor(browser, "w14", "player14", "desktop"),
+    await actor(browser, "w15", "player15", "phone"),
+    await actor(browser, "w16", "player16", "desktop"),
+    await actor(browser, "w17", "player17", "small"),
+    await actor(browser, "w18", "player18", "desktop"),
+    await actor(browser, "w19", "player19", "phone"),
+  ];
   const O = await actor(browser, "observer", null, "small");
-  const P = [A, B, C, D, E];
-  const all = [...P, F];
-  for (const a of all) await connect(a);
-  const bal0 = Object.fromEntries(await Promise.all(all.map(async (a) => [a.name, await balance(a.address!)] as const)));
+  for (const a of W6) {
+    await connect(a);
+    // A ticket or offer left from an earlier run would jump the queue: start clean.
+    const decline = a.page.getByTestId("offer").getByRole("button", { name: "Decline" });
+    if (await decline.isVisible().catch(() => false)) await decline.click();
+    const leave = a.page.getByRole("button", { name: "Leave queue" });
+    if (await leave.isVisible().catch(() => false)) {
+      await leave.click();
+      await expect(a.page.getByTestId("queue-btn")).toBeVisible({ timeout: 20_000 });
+    }
+  }
+  const bal0 = Object.fromEntries(await Promise.all(W6.map(async (a) => [a.key, await balance(a.address!)] as const)));
 
   // ---------------------------------------------------- group 1 + 6: entry, sixth player, worker restart
-  // Stop the worker (SIGTERM drill), queue six wallets in order, start it: the
-  // first five get seats, the sixth keeps waiting and is never debited.
+  // Stop the worker (SIGTERM drill), queue six wallets in order, start it: five
+  // get seats, the sixth keeps waiting and is never debited.
   const stopOut = stack("stop-worker", "TERM");
-  for (const a of all) await queue(a);
-  await shot(F, "queued");
+  for (const a of W6) await queue(a);
   const startOut = stack("start-worker");
   summary.worker_restart = { stop: stopOut.trim(), start: startOut.trim() };
-  await Promise.all(P.map((a) => waitPhase(a, ["offered"], 240_000)));
-  await expect(F.page.getByTestId("queue-state")).toBeVisible();
+  await expect.poll(async () => (await Promise.all(W6.map(phase))).filter((p) => p === "offered").length, { timeout: 240_000, intervals: [300] }).toBe(5);
+  await sleep(3_000); // the window is open: no sixth offer may appear
+  const offered = [] as Actor[];
+  let sixth: Actor | null = null;
+  for (const a of W6) ((await phase(a)) === "offered" ? offered.push(a) : (sixth = a));
+  expect(offered.length, "exactly five seats offered").toBe(5);
+  const seatOf = async (a: Actor) => Number(((await a.page.getByTestId("offer").locator("h2").textContent()) ?? "").replace(/\D+/g, ""));
+  const seats = await Promise.all(offered.map(seatOf));
+  const bySeat = offered.map((a, i) => [seats[i]!, a] as const).sort((x, y) => x[0] - y[0]).map(([, a]) => a);
+  const [A, B, C, D, E] = bySeat as [Actor, Actor, Actor, Actor, Actor];
+  const F = sixth! as Actor;
+  [A, B, C, D, E].forEach((a, i) => (a.name = "ABCDE"[i]!));
+  F.name = "F";
+  const P = [A, B, C, D, E];
+  const all = [...P, F];
+  summary.roles = Object.fromEntries(all.map((a) => [a.name, { key: a.key, viewport: a.vp }]));
   expect(await phase(F), "sixth wallet is not offered a seat").toBe("waiting");
+  await expect(F.page.getByTestId("queue-state")).toBeVisible();
   await shot(A, "r1-offered");
   await shot(B, "r1-offered");
   await shot(F, "r1-sixth-waiting");
+  B.wallet!.rejectNextTx = true;
 
   // Consent: B rejects the first prompt (nothing is sent), then signs.
   const extras: Record<string, number> = { A: 1, B: 3, C: 0, D: 2, E: 1 };
@@ -304,7 +330,7 @@ test("five seats, a sixth player, replay, privacy, lock, payments, faults", asyn
   // Once the round is revealed every cell is public.
   const revealed = await api<{ market: unknown }[]>(`/v2/rounds/${r1}/entries`);
   expect(revealed.some((e) => e.market !== null), "cells public after the reveal").toBe(true);
-  expect(await balance(F.address!), "the sixth wallet was never debited").toBe(bal0.F);
+  expect(await balance(F.address!), "the sixth wallet was never debited").toBe(bal0[F.key]);
 
   // ---------------------------------------------------- group 5: Play Again → 2 seats (A + the waiting F)
   await expect(A.page.getByTestId("queue-btn")).toHaveText("Play again (free, new consent)", { timeout: 60_000 });
@@ -396,7 +422,7 @@ test("five seats, a sixth player, replay, privacy, lock, payments, faults", asyn
   summary.round4 = { round: r4, fault: "vrf_stall", result: res4, cancel_text: await A.page.locator(".rail").innerText().catch(() => null), balance_delta: { A: (balAfter4.A - balBefore4.A).toString(), F: (balAfter4.F - balBefore4.F).toString() } };
 
   for (const a of all) await a.page.getByRole("button", { name: "Leave queue" }).click({ timeout: 2_000 }).catch(() => {});
-  summary.wallets = Object.fromEntries(await Promise.all(all.map(async (a) => [a.name, { key: a.key, wallet: a.address, viewport: a.vp, before: bal0[a.name]!.toString(), after: (await balance(a.address!)).toString(), prompts: a.wallet!.log }] as const)));
+  summary.wallets = Object.fromEntries(await Promise.all(all.map(async (a) => [a.name, { key: a.key, wallet: a.address, viewport: a.vp, before: bal0[a.key]!.toString(), after: (await balance(a.address!)).toString(), prompts: a.wallet!.log }] as const)));
   summary.rounds = [r1, r2, r3, r4];
   for (const a of [...all, O]) await a.ctx.close();
 });

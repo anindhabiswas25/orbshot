@@ -56,6 +56,8 @@ describe("phase machine (ORB-UX-001 §4)", () => {
     const fin = round({ status: "FINALIZED" });
     expect(derivePhase(base({ marketOnly: false, round: fin, nowS: 1030, closeVerified: true, outstanding: 2 })).phase).toBe("settling");
     expect(derivePhase(base({ marketOnly: false, round: fin, nowS: 1030, closeVerified: true, outstanding: 0 })).phase).toBe("results");
+    // Result not served yet: unknown is not zero (Track B: results flashed before seats cleared).
+    expect(derivePhase(base({ marketOnly: false, round: fin, nowS: 1030, closeVerified: true, outstanding: null })).phase).toBe("settling");
     expect(derivePhase(base({ marketOnly: false, round: round({ status: "SETTLING" }), nowS: 1030, closeVerified: true, miningStarted: true })).phase).toBe("mining");
   });
 

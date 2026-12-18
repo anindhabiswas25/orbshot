@@ -108,7 +108,9 @@ export function derivePhase(i: PhaseInput): PhaseOut {
         return { phase: "settling", role, roundId: r.round_id, remainingS: null, detail: "Paying the market result" };
       }
       case "FINALIZED":
-        if (!i.marketOnly && (i.outstanding ?? 0) > 0) return { phase: "settling", role, roundId: r.round_id, remainingS: null, detail: "Clearing every seat before the combined result" };
+        // Combined (mining) rounds: the result is final only once every seat has
+        // cleared. Unknown (result not served yet) is not zero.
+        if (!i.marketOnly && (i.outstanding === null || i.outstanding > 0)) return { phase: "settling", role, roundId: r.round_id, remainingS: null, detail: "Clearing every seat before the combined result" };
         return { phase: "results", role, roundId: r.round_id, remainingS: null, detail: "Final" };
       case "CANCELLED":
         return { phase: "cancelled", role, roundId: r.round_id, remainingS: null, detail: "Cancelled; entries refunded" };

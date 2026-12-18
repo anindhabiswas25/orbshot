@@ -275,8 +275,10 @@ export class Controller {
         // The idle rent sweep closes entry accounts soon after finalization: keep what we already have.
         const prev = this.state.value.entries;
         const entries = fetched && fetched.length ? fetched : prev && prev.length ? prev : fetched;
-        // Retry on the next poll until both are served (the result can lag the status by a moment).
-        if (result && entries?.length) this.finalLoaded.add(id);
+        // Retry on the next poll until both are served (the result can lag the
+        // status by a moment) and, for combined rounds, until every seat has
+        // cleared: a result served with outstanding seats is refreshed.
+        if (result && entries?.length && (this.dep.marketOnly || result.outstanding_seats.length === 0)) this.finalLoaded.add(id);
         this.patch({ result: result ?? this.state.value.result, entries });
         if (this.state.value.signedIn && round.roster.some((x) => x.wallet === this.state.value.wallet?.address)) void this.loadReceipt(id);
       } else if (round.status === "SETTLING" && !this.dep.marketOnly) {
