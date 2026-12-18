@@ -226,6 +226,7 @@ test("v2: a round closed by the rent sweep is served from its archived accounts"
   roster.forEach((w, seat) => W.f.set(W.pdas.entry(round7, w), encodeEntry({ seat, wallet: w, round: round7, market: [10, 20], marketPaid: 100_000_000n })));
   const live = await call("GET", "/v2/rounds/7");
   const liveResult = await call("GET", "/v2/rounds/7/result");
+  const liveEntries = await call("GET", "/v2/rounds/7/entries");
   assert.equal(live.body.meta.source, "chain");
   // The worker archives the raw accounts, then the sweep closes them.
   const archive = await new CoreReader(W.f).archive(7n);
@@ -246,6 +247,19 @@ test("v2: a round closed by the rent sweep is served from its archived accounts"
     assert.equal((await call("GET", "/v2/rounds/8")).status, 404, "never archived: still not found");
   } finally {
     W.f.map.set(round7.toBase58(), saved!);
+  }
+  // Mid-sweep (Track B replay): the round account is still open but the entry
+  // accounts are already closed. The archive is served, never the partial chain view.
+  const entryKeys = roster.map((w) => W.pdas.entry(round7, w).toBase58());
+  const savedEntries = entryKeys.map((k) => W.f.map.get(k));
+  entryKeys.forEach((k) => W.f.map.delete(k));
+  try {
+    const mid = await call("GET", "/v2/rounds/7/entries");
+    assert.equal(mid.body.data.length, 2, "entries come from the archive while the sweep runs");
+    assert.deepEqual(mid.body.data, liveEntries.body.data);
+    assert.equal((await call("GET", "/v2/rounds/7")).body.meta.source, "archive");
+  } finally {
+    entryKeys.forEach((k, i) => W.f.map.set(k, savedEntries[i]!));
   }
 });
 

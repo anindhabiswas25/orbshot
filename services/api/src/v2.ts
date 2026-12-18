@@ -85,8 +85,14 @@ export function registerV2(app: FastifyInstance, db: Db, cfg: V2Config): { readi
   // bytes (round_archive), decoded exactly as the live accounts would be.
   const snap = async (id: bigint): Promise<RoundSnapshot & { roundKey: PublicKey; archived?: boolean; archiveCommitment?: "confirmed" | "finalized" }> => {
     const sn = await reader.snapshot(id);
-    if (sn) return sn;
+    // A live round is read from the chain. A COMPLETED round is archived (from a
+    // finalized read) before the rent sweep closes anything, and the sweep then
+    // closes its accounts one by one: while it runs, the chain holds a partial
+    // round (entries and price evidence already gone). Serve the archive as soon
+    // as it exists so replay never shows a half-closed round.
+    if (sn && !sn.round.has("COMPLETED")) return sn;
     const row = (await db.query(`select archive, commitment from round_archive where cluster=$1 and program_id=$2 and round_id=$3`, [key.cluster, key.programId, id.toString()])).rows[0];
+    if (!row && sn) return sn;
     if (!row) throw v2err("NOT_FOUND", `round ${id} not found on chain or in the archive`);
     return { ...restoreSnapshot(row.archive as RoundArchive, reader.programId), archiveCommitment: row.commitment as "confirmed" | "finalized" };
   };
