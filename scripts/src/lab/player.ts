@@ -6,7 +6,7 @@
 //
 // Privacy: selections live only in memory. Traces record revisions, timings
 // and verdicts, never cells, until the round reveals them publicly.
-import { Keypair, Transaction, type Connection, type PublicKey } from "@solana/web3.js";
+import { Keypair, SYSVAR_CLOCK_PUBKEY, Transaction, type Connection, type PublicKey } from "@solana/web3.js";
 import { CoreIx, CorePdas, canonicalSelection, decodeShot } from "@orbshot/sdk/v2";
 import { MarketStreamClient, type TickEvent } from "@orbshot/sdk/v2/market-client";
 import { Api, ApiError, conn, now, PROGRAM, sendPer, sleep, teeConn, TxError } from "./common.ts";
@@ -268,10 +268,13 @@ export class Player {
     }
     let lock: PlayResult["lock_probe"] = null;
     if (o.lockProbe && o.cells) {
-      // Wait until the PER clock itself reads t_lock, then try one more edit.
+      // Wait until the PER's Clock sysvar (what the program checks) reads
+      // t_lock, then try one more edit. getBlockTime is not used: on the local
+      // emulator it does not track the Clock sysvar.
       let at: number | null = null;
-      for (let k = 0; k < 120; k++) {
-        at = await sess.getBlockTime(await sess.getSlot("confirmed")).catch(() => null);
+      for (let k = 0; k < 200; k++) {
+        const ck = await sess.getAccountInfo(SYSVAR_CLOCK_PUBKEY, "confirmed").catch(() => null);
+        at = ck ? Number(ck.data.readBigInt64LE(32)) : null;
         if (at !== null && at >= tLock) break;
         await sleep(50);
       }

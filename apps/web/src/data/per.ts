@@ -58,6 +58,9 @@ export function sessionSigner(k: Keypair): EditSigner {
   return { publicKey: k.publicKey, sign: async (tx) => (tx.sign(k), tx) };
 }
 
+/** Longest a PER blockhash is reused (its validity on the PER is ~9 s). */
+export const BLOCKHASH_MAX_AGE_MS = 2_000;
+
 export class PerClient {
   private ix: CoreIx;
   private pdas: CorePdas;
@@ -81,7 +84,10 @@ export class PerClient {
   async replace(signer: EditSigner, p: { roundId: bigint; owner: PublicKey; revision: number; market: number[]; extras: number[] }): Promise<{ sig: string; ackMs: number }> {
     const ix = this.ix.replaceSelection({ signer: signer.publicKey, roundId: p.roundId, owner: p.owner, revision: p.revision, selection: canonicalSelection(p.market, p.extras) });
     const t = performance.now();
-    if (!this.bh || t - this.bh.at > 20_000) {
+    // The PER produces ~20 blocks/s and a blockhash is valid for ~180 blocks
+    // (~9 s): a longer cache silently drops late-window edits (seen as Timeout
+    // at t0+8 s in Track B). Refresh after 2 s.
+    if (!this.bh || t - this.bh.at > BLOCKHASH_MAX_AGE_MS) {
       // A retry after a failed attempt (e.g. WrongPhase right at t0 on the PER's
       // clock) must be a NEW transaction: the same blockhash, revision and
       // signer would produce the same signature, which the PER reports as the
@@ -105,7 +111,11 @@ export class PerClient {
         throw new PerError(errName(st.err), sig, errName(st.err));
       }
       if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, ackMs: performance.now() - t };
-      if (performance.now() - t > 10_000) throw new PerError("Timeout", sig, "the edit was not confirmed in 10 s");
+      if (performance.now() - t > 10_000) {
+        this.failedHash = this.bh?.hash ?? null;
+        this.bh = null;
+        throw new PerError("Timeout", sig, "the edit was not confirmed in 10 s");
+      }
       await new Promise((r) => setTimeout(r, 25));
     }
   }

@@ -97,7 +97,9 @@ def dist(xs):
 
 
 def window_metrics(paths):
-    m = {k: [] for k in ["join_confirm_ms", "quote_ms", "edit_ack_ms", "readback_ms", "next_offer_ms", "offer_seen_ms", "per_token_ms"]}
+    # offer_seen_ms in a window record is a wall-clock timestamp, not a
+    # latency: it is not summarised as a distribution.
+    m = {k: [] for k in ["join_confirm_ms", "quote_ms", "edit_ack_ms", "readback_ms", "next_offer_ms", "per_token_ms"]}
     by = {}
     for p in paths:
         with open(p) as f:
@@ -106,7 +108,7 @@ def window_metrics(paths):
                     continue
                 w = json.loads(line)
                 key = w.get("scenario")
-                b = by.setdefault(key, {"windows": 0, "finalized": 0, "cancelled": 0, "failed": 0, "accepted_edits": 0, "rejected_edits": 0})
+                b = by.setdefault(key, {"windows": 0, "finalized": 0, "cancelled": 0, "failed": 0, "accepted_edits": 0, "rejected_edits": 0, "rejected_by_error": {}, "lock_probes": {}})
                 b["windows"] += 1
                 st = (w.get("final") or {}).get("status")
                 if w.get("error"):
@@ -120,7 +122,6 @@ def window_metrics(paths):
                     t = pl.get("timings") or {}
                     m["join_confirm_ms"].append(t.get("join_confirm_ms"))
                     m["quote_ms"].append(t.get("quote_ms"))
-                    m["offer_seen_ms"].append(t.get("offer_seen_ms"))
                     m["per_token_ms"].append(t.get("per_token_ms"))
                     for e in pl.get("edits") or []:
                         if e.get("ok"):
@@ -128,6 +129,12 @@ def window_metrics(paths):
                             m["edit_ack_ms"].append(e.get("ack_ms"))
                         else:
                             b["rejected_edits"] += 1
+                            err = str(e.get("err"))
+                            b["rejected_by_error"][err] = b["rejected_by_error"].get(err, 0) + 1
+                    lp = pl.get("lock_probe")
+                    if lp:
+                        r = "accepted" if lp.get("accepted") else str(lp.get("rejected"))
+                        b["lock_probes"][r] = b["lock_probes"].get(r, 0) + 1
                     m["readback_ms"].extend(pl.get("readback_ms") or [])
     return {"distributions": {k: dist(v) for k, v in m.items()}, "by_scenario": by}
 

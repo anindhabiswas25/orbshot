@@ -1,10 +1,10 @@
 // A failed PER edit must be retried as a NEW transaction (Track B finding:
 // the same blockhash + revision + signer re-sent identical bytes, which the
 // PER reports as the earlier WrongPhase failure until the lock).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import bs58 from "bs58";
-import { PerClient, sessionSigner } from "../src/data/per.ts";
+import { BLOCKHASH_MAX_AGE_MS, PerClient, sessionSigner } from "../src/data/per.ts";
 
 function fakeConn(failFirst: number) {
   let slot = 0;
@@ -46,5 +46,27 @@ describe("PerClient.replace retry", () => {
     await per.replace(signer, { roundId: 7n, owner, revision: 1, market: [10], extras: [] });
     await per.replace(signer, { roundId: 7n, owner, revision: 2, market: [11], extras: [] });
     expect(sent[1]!.blockhash).toBe(sent[0]!.blockhash);
+  });
+});
+
+describe("PerClient blockhash age", () => {
+  it("refreshes a blockhash older than the PER validity margin", async () => {
+    const { conn, sent } = fakeConn(0);
+    const per = new PerClient("http://per", new PublicKey("EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N"), conn as never);
+    const signer = sessionSigner(Keypair.generate());
+    const owner = Keypair.generate().publicKey;
+    let clock = 1_000;
+    const spy = vi.spyOn(performance, "now").mockImplementation(() => clock);
+    try {
+      await per.replace(signer, { roundId: 7n, owner, revision: 1, market: [10], extras: [] });
+      clock += BLOCKHASH_MAX_AGE_MS + 1;
+      // fakeConn hands out a new blockhash every third request
+      await conn.getLatestBlockhash();
+      await conn.getLatestBlockhash();
+      await per.replace(signer, { roundId: 7n, owner, revision: 2, market: [11], extras: [] });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(sent[1]!.blockhash).not.toBe(sent[0]!.blockhash);
   });
 });

@@ -160,7 +160,8 @@ export async function teeConn(k: Keypair | null): Promise<Connection> {
 const bh = new WeakMap<Connection, { hash: string; at: number }>();
 export async function sendPer(c: Connection, ixs: TransactionInstruction[], signers: Keypair[]) {
   let h = bh.get(c);
-  if (!h || now() - h.at > 20_000) {
+  // PER blockhashes are valid ~9 s (20 blocks/s): refresh after 2 s, never reuse one that timed out.
+  if (!h || now() - h.at > 2_000) {
     h = { hash: (await c.getLatestBlockhash("confirmed")).blockhash, at: now() };
     bh.set(c, h);
   }
@@ -173,7 +174,10 @@ export async function sendPer(c: Connection, ixs: TransactionInstruction[], sign
     const st = (await c.getSignatureStatuses([sig])).value[0];
     if (st?.err) throw new TxError(errName(st.err), sig, `${errName(st.err)} (${sig})`);
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, ms: now() - t, sendMs: sent - t, t };
-    if (now() - t > 10_000) throw new TxError("Timeout", sig, `not confirmed (${sig})`);
+    if (now() - t > 10_000) {
+      bh.delete(c);
+      throw new TxError("Timeout", sig, `not confirmed (${sig})`);
+    }
     await sleep(20);
   }
 }
