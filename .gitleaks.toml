@@ -3,6 +3,12 @@
 #  - the redaction test's deliberately fake token;
 #  - JSON fields named token/sessionToken that hold public Solana account
 #    addresses (session-token PDAs in devnet evidence), never credentials;
+#  - "ore_auth" in the SDK parity fixture: the public ORE authority PDA
+#    (base58 address), flagged by generic-api-key because of "auth" in the
+#    key name (CI run 49844824473). Only a 32-44 char base58 value matches;
+#  - evidence manifests that map a repository file path to its SHA-256
+#    digest (e.g. docs/verification/orb-lab/*/artifacts.json); the "api" in
+#    "openapi-v2.json" trips generic-api-key. Only path -> 64-hex matches;
 #  - the verification baseline's "openapi" field, which is the SHA-256 of the
 #    OpenAPI spec (scripts/src/baseline.ts); `generic-api-key` matches the
 #    "api" in the key name. Only that key with a 64-hex digest is allowed.
@@ -15,5 +21,7 @@ paths = ['''^services/worker/test/redact\.test\.ts$''']
 regexTarget = "line"
 regexes = [
   '''"(session)?[tT]oken":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"''',
+  '''^\s*"ore_auth":\s*"[1-9A-HJ-NP-Za-km-z]{32,44}",?\s*$''',
+  '''^\s*"[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]{1,5}":\s*"[0-9a-f]{64}",?\s*$''',
   '''^\s*"openapi":\s*"[0-9a-f]{64}",?\s*$''',
 ]

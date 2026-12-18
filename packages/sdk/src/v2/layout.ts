@@ -35,6 +35,8 @@ export const OFFSETS = {
 
 export const STATUS = ["OPEN", "PREPARING", "SCHEDULED", "SETTLING", "FINALIZED", "CANCELLED"] as const;
 export type RoundStatus = (typeof STATUS)[number];
+/** Round aux bits (programs/orbshot-core/src/state.rs `aux`). */
+export const RAUX = { VAULT_CLOSED: 1, EVIDENCE_OPEN_CLOSED: 2, EVIDENCE_CLOSE_CLOSED: 4, OUTCOME_EMPTY: 8, EVIDENCE_OPEN: 16, EVIDENCE_CLOSE: 32, OUTCOME_MISSING: 64 } as const;
 export const RFLAG = { READY: 1, PAIR_REQUESTED: 2, PAIR_SELECTED: 4, HAS_BEST: 8, MAP_REQUESTED: 16, MAPPED: 32, OUTCOME: 64, COMPLETED: 128 } as const;
 export const MINING_STATE = ["DISABLED", "RESERVED", "DEPLOYED", "SKIPPED", "CHECKPOINTED", "SETTLED"] as const;
 export const SKIP_REASON = ["NONE", "MARKET_CANCELLED", "NO_VALID_SHOT", "NO_MAPPED_PICK", "WINDOW_CLOSED", "BOARD_MOVED", "DEPLOYMENTS_PAUSED", "PROVIDER_CHANGED"] as const;

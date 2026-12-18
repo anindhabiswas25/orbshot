@@ -1,0 +1,19 @@
+$ tsx --test test/*.test.ts
+✔ A23 boundary: $19.99 passes, $20.00 and $20.01 fail (1.548839ms)
+✔ A23 rounds every cost up to the cent (0.219221ms)
+✔ A23 blocks on a missing, malformed, stale or future price (0.481556ms)
+✔ A23 blocks when the ELF changed since the rehearsal, or inputs are unknown (0.323559ms)
+✔ A23 counts setup, extra payers, priority fees and retries exactly (0.292378ms)
+✔ A23 helpers: decimal parsing, cents formatting, ELF ceiling (0.237004ms)
+✔ the source tree carries the lab modules the prune removes (0.92482ms)
+✔ production prune removes lab code, flags and identifiers (58.298005ms)
+✔ a lab identifier left in a production file fails the prune (54.538983ms)
+✔ a lab flag left in a production file fails the prune (46.184927ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 287.641535

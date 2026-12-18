@@ -98,7 +98,7 @@ export class Sender {
     preflightCommitment?: "processed" | "confirmed";
     /** ORB-ENG-004 §6.1 idempotency key: cluster:program:round:op:seat:official. */
     actionKey?: string;
-  }): Promise<string> {
+  }, retried = false): Promise<string> {
     const { blockhash, lastValidBlockHeight } = await this.blockhash();
     const tx = new Transaction({ feePayer: opts.payer.publicKey, blockhash, lastValidBlockHeight }).add(...opts.ixs);
     tx.sign(opts.payer, ...(opts.signers ?? []));
@@ -121,6 +121,26 @@ export class Sender {
     } catch (e) {
       const code = errorCode(e, this.names);
       await this.mark(signature, "failed", code);
+      // Preflight on an RPC node that has not seen our blockhash yet rejects
+      // before anything is forwarded: rebuild once on a fresh blockhash now
+      // rather than after a recovery backoff (devnet lab round 68 missed t0).
+      if (!retried && /Blockhash not found/i.test(String((e as Error)?.message ?? e))) {
+        this.bh = null;
+        await new Promise((r) => setTimeout(r, 400));
+        const fresh = await this.blockhash();
+        if (fresh.blockhash !== blockhash) return this.send(opts, true);
+        // Same blockhash: the identical signed bytes are re-sent (no new signature).
+        try {
+          await this.net.sendRawTransaction(raw, { skipPreflight: this.layer === "er", maxRetries: 0, ...(opts.preflightCommitment ? { preflightCommitment: opts.preflightCommitment } : {}) });
+          await this.db.query("update tx_attempts set status = 'sent', error_code = null, broadcasts = broadcasts + 1, updated_at = now() where signature = $1", [signature]);
+          crashHook(opts.action);
+          return signature;
+        } catch (e2) {
+          const code2 = errorCode(e2, this.names);
+          await this.mark(signature, "failed", code2);
+          throw new SendError(`${opts.action} rejected: ${code2}`, code2);
+        }
+      }
       throw new SendError(`${opts.action} rejected: ${code}`, code);
     }
     crashHook(opts.action);

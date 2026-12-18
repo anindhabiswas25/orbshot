@@ -5,7 +5,7 @@
 // RPC reads. It never decides outcomes: every action is validated on chain.
 
 import type { PublicKey } from "@solana/web3.js";
-import type { EntryAccount, RoundAccount } from "./layout.ts";
+import { RAUX, type EntryAccount, type RoundAccount } from "./layout.ts";
 import type { RulesV2 } from "./rules.ts";
 import { NO_CELL, seatList, tileMask } from "./spec.ts";
 
@@ -26,6 +26,23 @@ export interface RoundSnapshot {
   open?: { vault: boolean; evidenceOpen: boolean; evidenceClose: boolean };
   /** Recorded rent payers of closable children ("shot:<wallet>", "evidence:<kind>"). */
   rentPayers?: Record<string, PublicKey>;
+  /**
+   * PER permission present for a delegated record, keyed by wallet base58
+   * (read on the TEE endpoint). Absent map = unknown: no init is planned.
+   */
+  permissions?: Record<string, boolean>;
+}
+
+/**
+ * Server-side planning policy, derived from the resolved deployment profile
+ * (never from a request). `marketOnlyLab`: the devnet lab binary
+ * (market-only build) binds no official ORE round, so with nothing deployed
+ * publish_result needs no ORE outcome — exactly what that binary accepts on
+ * chain. The production binary rejects the same publish (OutcomeUnverified),
+ * so a wrong policy can stall a round but never skip a check.
+ */
+export interface PlanPolicy {
+  marketOnlyLab?: boolean;
 }
 
 export type ActionKind =
@@ -67,7 +84,7 @@ export function miningDecision(s: RoundSnapshot, e: EntryAccount): MiningDecisio
   return { deploy: true, mask };
 }
 
-export function planRound(s: RoundSnapshot): Action[] {
+export function planRound(s: RoundSnapshot, policy: PlanPolicy = {}): Action[] {
   const r = s.round;
   const out: Action[] = [];
   const now = s.now.unix;
@@ -78,14 +95,26 @@ export function planRound(s: RoundSnapshot): Action[] {
   const shotOf = (e: EntryAccount) => s.shots[e.wallet.toBase58()] ?? "absent";
 
   if (r.has("COMPLETED")) {
-    for (const e of s.entries) {
-      if (shotOf(e) === "base" || shotOf(e) === "returned") add({ kind: "close_shot", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "reclaim record rent" });
-      add({ kind: "close_entry", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "return entry rent to wallet" });
+    // Records are keyed by the roster, which outlives the entries. A record
+    // still delegated after the result (a round cancelled after delegation)
+    // is sealed and returned first, once its t_end has passed on the PER;
+    // otherwise its rent stays locked in the delegation program for good
+    // (devnet round 2, beta-v3 finding). close_shot needs the round account,
+    // so close_round waits until no record is left on chain.
+    const roster = r.roster.map((w, seat) => ({ w, seat })).filter((x): x is { w: PublicKey; seat: number } => !!x.w);
+    let recordsLeft = false;
+    for (const { w, seat } of roster) {
+      const loc = s.shots[w.toBase58()] ?? "absent";
+      if (loc === "absent") continue;
+      recordsLeft = true;
+      if (loc === "base" || loc === "returned") add({ kind: "close_shot", wallet: w, seat, priority: P.close, reason: "reclaim record rent" });
+      else if (r.tEnd > 0n && now >= r.tEnd) add({ kind: "per:seal_and_return_shot", wallet: w, seat, priority: P.close, reason: "return delegated record before closing" });
     }
+    for (const e of s.entries) add({ kind: "close_entry", wallet: e.wallet, seat: e.seat, priority: P.close, reason: "return entry rent to wallet" });
     if (s.open?.evidenceOpen) add({ kind: "close_evidence", kind01: 0, priority: P.close, reason: "reclaim evidence rent" });
     if (s.open?.evidenceClose) add({ kind: "close_evidence", kind01: 1, priority: P.close, reason: "reclaim evidence rent" });
     if (s.open?.vault) add({ kind: "close_vault", priority: P.close, reason: "reclaim vault rent" });
-    if (s.entries.length === 0 && !s.open?.vault && !s.open?.evidenceOpen && !s.open?.evidenceClose) add({ kind: "close_round", priority: P.close, reason: "all children closed" });
+    if (s.entries.length === 0 && !recordsLeft && !s.open?.vault && !s.open?.evidenceOpen && !s.open?.evidenceClose) add({ kind: "close_round", priority: P.close, reason: "all children closed" });
     return out;
   }
 
@@ -114,6 +143,17 @@ export function planRound(s: RoundSnapshot): Action[] {
           const loc = shotOf(e);
           if (loc === "base") add({ kind: "delegate_shot", wallet: e.wallet, seat, priority: P.prep, reason: "delegate to TEE validator" });
           else if (loc === "delegated" && !bit(r.masks.delegated, seat)) add({ kind: "mark_ready", wallet: e.wallet, seat, priority: P.prep, reason: "verify delegation" });
+        }
+      }
+      // replace_selection requires the record's private PER permission
+      // (require_private): without it no edit is accepted. Created by the
+      // program on the PER once the record is delegated.
+      if (now < r.tLock && s.permissions) {
+        for (const seat of funded) {
+          const e = byseat.get(seat)!;
+          if (shotOf(e) === "delegated" && s.permissions[e.wallet.toBase58()] === false)
+            // Same batch as the open proof: neither may starve the other inside the edit window.
+            add({ kind: "per:init_permission", wallet: e.wallet, seat, priority: P.market, reason: "private PER permission" });
         }
       }
       if (now >= r.t0 && !s.evidence.open) add({ kind: "submit_snapshot", kind01: 0, priority: P.market, reason: "open boundary proof" });
@@ -157,11 +197,15 @@ export function planRound(s: RoundSnapshot): Action[] {
           if (!bit(r.masks.ore, e.seat)) add({ kind: "claim_ore", wallet: e.wallet, seat: e.seat, priority: P.payout, reason: "deliver net ORE" });
         }
       }
-      const needOutcome = r.status === "FINALIZED" || r.miningDeployed > 0n;
-      if (needOutcome && !r.has("OUTCOME") && ended) add({ kind: "record_ore_outcome", priority: P.checkpoint, reason: "official outcome" });
+      const needOutcome = policy.marketOnlyLab ? r.miningDeployed > 0n : r.status === "FINALIZED" || r.miningDeployed > 0n;
+      // Missing evidence (ORE closed the round before capture) is recorded on
+      // chain and is final: never retried as an outcome, never published as a result.
+      const missing = (r.aux & RAUX.OUTCOME_MISSING) !== 0;
+      if (needOutcome && !r.has("OUTCOME") && !missing && ended) add({ kind: "record_ore_outcome", priority: P.checkpoint, reason: "official outcome" });
       const pending = out.length > 0;
       if (!pending) {
-        if (needOutcome && !r.has("OUTCOME")) add({ kind: "wait", priority: P.wait, reason: "awaiting official ORE reset" });
+        if (needOutcome && missing) add({ kind: "wait", priority: P.wait, reason: "RECOVERY: official outcome missing (ORE round closed before capture)" });
+        else if (needOutcome && !r.has("OUTCOME")) add({ kind: "wait", priority: P.wait, reason: "awaiting official ORE reset" });
         else add({ kind: "publish_result", priority: P.payout, reason: "every seat cleared" });
       }
       return out.sort((a, b) => a.priority - b.priority);

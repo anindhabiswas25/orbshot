@@ -10,7 +10,7 @@ export const PROGRAM_ERRORS = [
   "OutstandingLiability", "InvalidRules", "InvalidVrfCallback", "VrfAlreadyRequested", "OreWindowUnsafe", "OrePositionOpen",
   "OreMismatch", "ProviderChanged", "NotMapped", "ProofIncomplete", "OutcomeUnverified", "SetupCapExceeded", "InvalidStep",
   "InvalidCell", "DuplicateCell", "InvalidShotCount", "WrongCluster", "DeploymentsPaused", "NotDeployable", "CheckpointPending",
-  "NotAllowlisted", "InsufficientValid",
+  "NotAllowlisted", "InsufficientValid", "OutcomeMissing",
 ] as const;
 export type ProgramErrorName = (typeof PROGRAM_ERRORS)[number];
 export const ERROR_BASE = 6000;
@@ -22,7 +22,7 @@ export type ApiErrorCode =
   | "INVALID_SELECTION" | "WRONG_NETWORK" | "QUOTE_CHANGED" | "OFFER_EXPIRED" | "LOBBY_FULL" | "ALREADY_JOINED" | "SESSION_INVALID"
   | "REVISION_CONFLICT" | "PICKS_LOCKED" | "BASELINE_PENDING" | "ORE_WINDOW_UNSAFE" | "ORE_POSITION_OPEN" | "PROVIDER_CHANGED"
   | "TX_UNKNOWN" | "PROOF_INCOMPLETE" | "ALREADY_SETTLED" | "SETTLEMENT_PENDING" | "INVALID_REQUEST" | "UNAUTHORIZED"
-  | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "UNAVAILABLE" | "PAUSED" | "IDEMPOTENCY_MISMATCH" | "SETUP_CAP_EXCEEDED";
+  | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "UNAVAILABLE" | "PAUSED" | "IDEMPOTENCY_MISMATCH" | "SETUP_CAP_EXCEEDED" | "OUTCOME_MISSING";
 
 export interface ApiErrorShape {
   code: ApiErrorCode;
@@ -61,6 +61,7 @@ export const API_ERRORS: Record<ApiErrorCode, ApiErrorShape> = {
   PAUSED: E("PAUSED", 503, true, "admissions are paused"),
   IDEMPOTENCY_MISMATCH: E("IDEMPOTENCY_MISMATCH", 422, false, "reuse an idempotency key only with identical input"),
   SETUP_CAP_EXCEEDED: E("SETUP_CAP_EXCEEDED", 409, false, "first-time mining setup exceeds the rules cap; join with 0 extras"),
+  OUTCOME_MISSING: E("OUTCOME_MISSING", 409, false, "RECOVERY: the official ORE round closed before its outcome was captured; claims stay open, no result or new paid round"),
 };
 
 const MAP: Partial<Record<ProgramErrorName, ApiErrorCode>> = {
@@ -70,7 +71,7 @@ const MAP: Partial<Record<ProgramErrorName, ApiErrorCode>> = {
   RevisionConflict: "REVISION_CONFLICT", PicksLocked: "PICKS_LOCKED", SnapshotTooEarly: "BASELINE_PENDING", OreWindowUnsafe: "ORE_WINDOW_UNSAFE",
   OrePositionOpen: "ORE_POSITION_OPEN", ProviderChanged: "PROVIDER_CHANGED", ProofIncomplete: "PROOF_INCOMPLETE",
   AlreadySettled: "ALREADY_SETTLED", OutstandingLiability: "SETTLEMENT_PENDING", OutcomeUnverified: "SETTLEMENT_PENDING",
-  Paused: "PAUSED", DeploymentsPaused: "PAUSED", Unauthorized: "FORBIDDEN", SetupCapExceeded: "SETUP_CAP_EXCEEDED",
+  OutcomeMissing: "OUTCOME_MISSING", Paused: "PAUSED", DeploymentsPaused: "PAUSED", Unauthorized: "FORBIDDEN", SetupCapExceeded: "SETUP_CAP_EXCEEDED",
 };
 
 export function apiErrorForProgram(code: number): ApiErrorShape {

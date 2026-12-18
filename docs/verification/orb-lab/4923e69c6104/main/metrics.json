@@ -1,0 +1,3369 @@
+{
+  "run": "main-20261217T034501Z",
+  "generated_at": "2026-12-17T05:44:45.013Z",
+  "windows": {
+    "total": 40,
+    "live": 35,
+    "completed": 35,
+    "by_scenario": {
+      "two": 27,
+      "tie": 2,
+      "five6": 3,
+      "noshot2": 2,
+      "noshot3": 2,
+      "drop": 2,
+      "apirestart": 1,
+      "expire": 1
+    },
+    "fault_windows": 4
+  },
+  "tick_counts": {
+    "observer": 25647,
+    "player0": 21502,
+    "player1": 21501,
+    "player2": 21502,
+    "player3": 21502,
+    "player4": 21502,
+    "player5": 21502,
+    "browser-desktop": 20000,
+    "browser-mobile": 20000
+  },
+  "L1": {
+    "browser_desktop_receipt_ms": {
+      "n": 28,
+      "min": 254,
+      "p50": 296.1,
+      "p95": 623.5,
+      "p99": 671.4,
+      "max": 671
+    },
+    "browser_desktop_paint_ms": {
+      "n": 28,
+      "min": 256,
+      "p50": 300.8,
+      "p95": 626.7,
+      "p99": 672.4,
+      "max": 672
+    },
+    "browser_mobile_receipt_ms": {
+      "n": 28,
+      "min": 254,
+      "p50": 296.2,
+      "p95": 623.6,
+      "p99": 671.3,
+      "max": 671
+    },
+    "browser_mobile_paint_ms": {
+      "n": 28,
+      "min": 256,
+      "p50": 301.8,
+      "p95": 626.4,
+      "p99": 680.8,
+      "max": 681
+    },
+    "observer_receipt_ms": {
+      "n": 35,
+      "min": 245,
+      "p50": 294.4,
+      "p95": 623.4,
+      "p99": 671.7,
+      "max": 672
+    },
+    "observer_chain_confirmed_ms": {
+      "n": 31,
+      "min": 4304,
+      "p50": 5719.8,
+      "p95": 9212.5,
+      "p99": 9271,
+      "max": 9271
+    },
+    "browser_desktop_chain_confirmed_ms": {
+      "n": 24,
+      "min": 4304,
+      "p50": 5719.5,
+      "p95": 9213.3,
+      "p99": 9271.8,
+      "max": 9272
+    },
+    "first_point_from_provisional_baseline": 28,
+    "rounds_with_point": 28,
+    "rounds_live": 35,
+    "missed_rounds": [
+      "60",
+      "61",
+      "64",
+      "65",
+      "66",
+      "67",
+      "68"
+    ]
+  },
+  "L2": {
+    "rounds_with_real_movement": 35,
+    "flat_rounds": [],
+    "max_distinct_points": 59,
+    "recompute": {
+      "checked": 271946,
+      "mismatched": 0,
+      "examples": []
+    },
+    "parity": {
+      "sequences_seen_by_2plus": 21502,
+      "identical": 21502,
+      "differing": 0,
+      "examples": []
+    },
+    "browser_parity": {
+      "checked": 5508,
+      "mismatched": 0
+    }
+  },
+  "L3": {
+    "accepted_edits": 1574,
+    "attempted_edits": 1611,
+    "rejected_in_window": {
+      "InvalidDelegation": 10,
+      "InvalidExecutionLane": 27
+    },
+    "edit_ack_ms": {
+      "n": 1574,
+      "min": 208,
+      "p50": 236.3,
+      "p95": 389.1,
+      "p99": 653.8,
+      "max": 1056
+    },
+    "edit_send_ms": {
+      "n": 1574,
+      "min": 102,
+      "p50": 120.2,
+      "p95": 194.1,
+      "p99": 531.3,
+      "max": 695
+    },
+    "by_client": {
+      "player0": {
+        "n": 322,
+        "min": 212,
+        "p50": 239.1,
+        "p95": 326.7,
+        "p99": 635.5,
+        "max": 719
+      },
+      "player1": {
+        "n": 342,
+        "min": 208,
+        "p50": 234.8,
+        "p95": 291,
+        "p99": 668.6,
+        "max": 735
+      },
+      "player2": {
+        "n": 329,
+        "min": 208,
+        "p50": 232.9,
+        "p95": 298.4,
+        "p99": 617.1,
+        "max": 675
+      },
+      "player3": {
+        "n": 314,
+        "min": 209,
+        "p50": 236.1,
+        "p95": 460.1,
+        "p99": 654.8,
+        "max": 1016
+      },
+      "player4": {
+        "n": 267,
+        "min": 216,
+        "p50": 238.2,
+        "p95": 408.6,
+        "p99": 670.3,
+        "max": 1056
+      }
+    },
+    "owner_readback_ms": {
+      "n": 431,
+      "min": 99,
+      "p50": 115.6,
+      "p95": 142.5,
+      "p99": 207.4,
+      "max": 320
+    },
+    "lock_probes": {
+      "n": 27,
+      "rejected_picks_locked": 27,
+      "accepted": 0,
+      "at_exact_t_lock": 27,
+      "examples": [
+        {
+          "round": "29",
+          "at_per_unix": 1797479169,
+          "t_lock": 1797479169,
+          "rejected": "PicksLocked",
+          "accepted": false
+        },
+        {
+          "round": "30",
+          "at_per_unix": 1797479278,
+          "t_lock": 1797479278,
+          "rejected": "PicksLocked",
+          "accepted": false
+        },
+        {
+          "round": "41",
+          "at_per_unix": 1797480936,
+          "t_lock": 1797480936,
+          "rejected": "PicksLocked",
+          "accepted": false
+        }
+      ]
+    },
+    "privacy": {
+      "reads": 238,
+      "leaks": [],
+      "owner_control_visible": 34,
+      "owner_control_total": 34,
+      "readers": [
+        "owner-session",
+        "owner-wallet",
+        "anonymous",
+        "operator:keeper",
+        "opponent",
+        "opponent-session",
+        "observer"
+      ]
+    },
+    "wallet_tx_signatures_per_entry": {
+      "min": 1,
+      "max": 1,
+      "entries": 74
+    },
+    "per_edit_wallet_prompts": 0
+  },
+  "L4": {
+    "finalized": 32,
+    "cancelled": 3,
+    "position_ok": 32,
+    "scores_ok": 32,
+    "winners_ok": 32,
+    "payouts_ok": 32,
+    "ties": [
+      "31",
+      "51"
+    ],
+    "refunds_in_finalized": [
+      {
+        "round": "34",
+        "seats": [
+          2
+        ]
+      }
+    ],
+    "cancelled_full_refunds_ok": 3,
+    "next_offer_ms": {
+      "n": 33,
+      "min": 23142,
+      "p50": 28947.8,
+      "p95": 94882.4,
+      "p99": 254801.4,
+      "max": 254801
+    },
+    "consecutive_finalized_pairs": 28,
+    "rounds": [
+      {
+        "round": "29",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "225848",
+          "y": "138465",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "0"
+          },
+          {
+            "seat": 1,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": null
+      },
+      {
+        "round": "30",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "137981",
+          "y": "522239",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27962.132568359375
+      },
+      {
+        "round": "31",
+        "scenario": "tie",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "262685",
+          "y": "245744",
+          "winners": [
+            0,
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "100000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "100000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "100000000"
+          },
+          {
+            "seat": 0,
+            "paid": "100000000"
+          }
+        ],
+        "tie": true,
+        "refunded_seats": [],
+        "next_offer_ms": 23142.314453125
+      },
+      {
+        "round": "32",
+        "scenario": "five6",
+        "status": "CANCELLED",
+        "cancel_reason": 14,
+        "checks": {
+          "full_refunds": true
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "100000000"
+          },
+          {
+            "seat": 1,
+            "paid": "100000000"
+          },
+          {
+            "seat": 4,
+            "paid": "100000000"
+          },
+          {
+            "seat": 2,
+            "paid": "100000000"
+          },
+          {
+            "seat": 3,
+            "paid": "100000000"
+          }
+        ],
+        "next_offer_ms": 254801.37890625
+      },
+      {
+        "round": "34",
+        "scenario": "noshot3",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-638292",
+          "y": "-357825",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            },
+            {
+              "seat": 2,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "100000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "200000000"
+          },
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 2,
+            "paid": "100000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [
+          2
+        ],
+        "next_offer_ms": null
+      },
+      {
+        "round": "35",
+        "scenario": "noshot2",
+        "status": "CANCELLED",
+        "cancel_reason": 56,
+        "checks": {
+          "full_refunds": true
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "100000000"
+          },
+          {
+            "seat": 1,
+            "paid": "100000000"
+          }
+        ],
+        "next_offer_ms": 31005.093505859375
+      },
+      {
+        "round": "38",
+        "scenario": "drop",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-212989",
+          "y": "-1177123",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "0"
+          },
+          {
+            "seat": 1,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 94882.39428710938
+      },
+      {
+        "round": "39",
+        "scenario": "apirestart",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-149651",
+          "y": "-213142",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 25662.353515625
+      },
+      {
+        "round": "40",
+        "scenario": "expire",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "289901",
+          "y": "47306",
+          "winners": [
+            2
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "0"
+            },
+            {
+              "seat": 2,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 2,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          },
+          {
+            "seat": 1,
+            "paid": null
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 24253.4326171875
+      },
+      {
+        "round": "41",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-207713",
+          "y": "-279680",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 26945.8388671875
+      },
+      {
+        "round": "42",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "190215",
+          "y": "496952",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 28947.82568359375
+      },
+      {
+        "round": "43",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-11743",
+          "y": "191828",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 30369.125
+      },
+      {
+        "round": "44",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "292717",
+          "y": "672074",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 24777.663330078125
+      },
+      {
+        "round": "45",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-670474",
+          "y": "-557682",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27677.6904296875
+      },
+      {
+        "round": "46",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "688197",
+          "y": "418952",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29854.790283203125
+      },
+      {
+        "round": "47",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "70743",
+          "y": "1273942",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27244.888916015625
+      },
+      {
+        "round": "48",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "232118",
+          "y": "276501",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 24321.499267578125
+      },
+      {
+        "round": "49",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-713799",
+          "y": "-759096",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29835.50634765625
+      },
+      {
+        "round": "50",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "28315",
+          "y": "-380788",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 24930.6640625
+      },
+      {
+        "round": "51",
+        "scenario": "tie",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "112752",
+          "y": "442336",
+          "winners": [
+            0,
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "100000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "100000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "100000000"
+          },
+          {
+            "seat": 0,
+            "paid": "100000000"
+          }
+        ],
+        "tie": true,
+        "refunded_seats": [],
+        "next_offer_ms": 27537.708251953125
+      },
+      {
+        "round": "52",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "654948",
+          "y": "755752",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29731.19580078125
+      },
+      {
+        "round": "53",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "166710",
+          "y": "419114",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29813.677734375
+      },
+      {
+        "round": "54",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "155884",
+          "y": "575221",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29471.851806640625
+      },
+      {
+        "round": "55",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "459960",
+          "y": "335008",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 31127.193603515625
+      },
+      {
+        "round": "56",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-553013",
+          "y": "-112027",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 24899.38916015625
+      },
+      {
+        "round": "57",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-830938",
+          "y": "-212972",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29146.600830078125
+      },
+      {
+        "round": "58",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "149781",
+          "y": "138715",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 30023.79345703125
+      },
+      {
+        "round": "59",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "229247",
+          "y": "617800",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "0"
+          },
+          {
+            "seat": 0,
+            "paid": "200000000"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27602.518310546875
+      },
+      {
+        "round": "60",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "102372",
+          "y": "413756",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27870.847412109375
+      },
+      {
+        "round": "61",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-833970",
+          "y": "-183975",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29361.9833984375
+      },
+      {
+        "round": "64",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "-77967",
+          "y": "5249",
+          "winners": [
+            0
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "oaTH3aYaDMaNvtH6e4zL84G4u78bkFvJYTynLfQNxHD",
+              "due": "200000000"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "0"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 0,
+            "paid": "200000000"
+          },
+          {
+            "seat": 1,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29618.964111328125
+      },
+      {
+        "round": "65",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "102588",
+          "y": "-4575",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 29588.61376953125
+      },
+      {
+        "round": "66",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "0",
+          "y": "2354",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "DXfozcR3ALp3F1NPf7XifBH8QaYVxv8K6A8V9DTmTUqe",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 32352.596923828125
+      },
+      {
+        "round": "67",
+        "scenario": "two",
+        "status": "FINALIZED",
+        "cancel_reason": null,
+        "checks": {
+          "position": true,
+          "scores": true,
+          "winners": true,
+          "payouts": true
+        },
+        "expected": {
+          "x": "11613",
+          "y": "646505",
+          "winners": [
+            1
+          ],
+          "due": [
+            {
+              "seat": 0,
+              "wallet": "3HoWfxUcmdM9h3VVArQnxtqrJ8f4CYGeuUXjL2vE4cQ7",
+              "due": "0"
+            },
+            {
+              "seat": 1,
+              "wallet": "ER9j1UDrgwbjqSG85cg2pN6c2nTCKSxUmvFWB1FuHQcf",
+              "due": "200000000"
+            }
+          ]
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "200000000"
+          },
+          {
+            "seat": 0,
+            "paid": "0"
+          }
+        ],
+        "tie": false,
+        "refunded_seats": [],
+        "next_offer_ms": 27704.239013671875
+      },
+      {
+        "round": "68",
+        "scenario": "two",
+        "status": "CANCELLED",
+        "cancel_reason": 14,
+        "checks": {
+          "full_refunds": true
+        },
+        "paid": [
+          {
+            "seat": 1,
+            "paid": "100000000"
+          },
+          {
+            "seat": 0,
+            "paid": "100000000"
+          }
+        ],
+        "next_offer_ms": 28400.083740234375
+      }
+    ]
+  },
+  "L5": {
+    "faults": [
+      {
+        "t": "2026-12-17T03:48:52.215Z",
+        "step": "fault",
+        "kind": "gateway_restart",
+        "after_window": 1,
+        "note": "operator restart to deploy the late-follow/drop fix (between windows)"
+      },
+      {
+        "t": "2026-12-17T03:54:15.238Z",
+        "step": "fault",
+        "kind": "worker_restart",
+        "note": "operator restart to deploy the arena fix: duplicate arena_rounds key after an abandoned create_round wedged offers (window 3)"
+      },
+      {
+        "t": "2026-12-17T03:57:05.385Z",
+        "step": "fault",
+        "kind": "worker_restart",
+        "note": "operator restart to deploy the roster-reconcile fix: expired rows of the abandoned attempt for round 32 collided with live offers (offers_active_seat)"
+      },
+      {
+        "t": "2026-12-17T03:59:34.204Z",
+        "step": "fault",
+        "kind": "worker_restart",
+        "note": "operator restart to deploy executor concurrency 8 (five-seat delegation in one batch) and lease release on stop"
+      },
+      {
+        "t": "2026-12-17T04:00:56.783Z",
+        "step": "fault",
+        "kind": "observer_drop",
+        "window": 6
+      },
+      {
+        "t": "2026-12-17T04:03:10.542Z",
+        "step": "fault",
+        "kind": "worker_restart",
+        "note": "operator restart to deploy keeper rebroadcast-while-pending (round 33: dropped schedule_round expired after 33 s, preparation timeout) ; driver crashed on API restart + 15-min token expiry, harness now re-logs in"
+      },
+      {
+        "t": "2026-12-17T04:10:06.001Z",
+        "step": "fault",
+        "kind": "observer_drop",
+        "window": 8
+      },
+      {
+        "t": "2026-12-17T04:12:11.155Z",
+        "step": "fault",
+        "kind": "api_restart",
+        "window": 9,
+        "ms": 20155
+      }
+    ],
+    "fault_windows": [
+      {
+        "window": 6,
+        "scenario": "drop",
+        "round": null,
+        "status": null,
+        "joins": []
+      },
+      {
+        "window": 8,
+        "scenario": "drop",
+        "round": "38",
+        "status": "FINALIZED",
+        "observer_reconnects": 1,
+        "player_reconnects": {
+          "player0": 0,
+          "player1": 1,
+          "player2": 0,
+          "player3": 0,
+          "player4": 0,
+          "player5": 0
+        },
+        "joins": [
+          {
+            "p": "player1",
+            "joined": true,
+            "errors": []
+          },
+          {
+            "p": "player2",
+            "joined": true,
+            "errors": []
+          }
+        ],
+        "balances_before": {
+          "player0": 111246200,
+          "player1": 118000000,
+          "player2": 118000000,
+          "player3": 153976000,
+          "player4": 56385600,
+          "player5": 160000000
+        },
+        "balances_after": {
+          "player0": 111246200,
+          "player1": 16795200,
+          "player2": 316795200,
+          "player3": 253976000,
+          "player4": 156385600,
+          "player5": 160000000
+        }
+      },
+      {
+        "window": 9,
+        "scenario": "apirestart",
+        "round": "39",
+        "status": "FINALIZED",
+        "observer_reconnects": 7,
+        "player_reconnects": {
+          "player0": 6,
+          "player1": 7,
+          "player2": 6,
+          "player3": 6,
+          "player4": 6,
+          "player5": 6
+        },
+        "joins": [
+          {
+            "p": "player2",
+            "joined": true,
+            "errors": []
+          },
+          {
+            "p": "player3",
+            "joined": true,
+            "errors": []
+          }
+        ],
+        "balances_before": {
+          "player0": 111246200,
+          "player1": 16795200,
+          "player2": 316795200,
+          "player3": 253976000,
+          "player4": 156385600,
+          "player5": 160000000
+        },
+        "balances_after": {
+          "player0": 111246200,
+          "player1": 16795200,
+          "player2": 215590400,
+          "player3": 352771200,
+          "player4": 156385600,
+          "player5": 160000000
+        }
+      },
+      {
+        "window": 10,
+        "scenario": "expire",
+        "round": "40",
+        "status": "FINALIZED",
+        "observer_reconnects": 7,
+        "player_reconnects": {
+          "player0": 6,
+          "player1": 7,
+          "player2": 6,
+          "player3": 6,
+          "player4": 6,
+          "player5": 6
+        },
+        "joins": [
+          {
+            "p": "player3",
+            "joined": true,
+            "errors": []
+          },
+          {
+            "p": "player4",
+            "joined": true,
+            "errors": []
+          },
+          {
+            "p": "player5",
+            "joined": false,
+            "errors": [
+              "ignored (consent expires)"
+            ]
+          }
+        ],
+        "balances_before": {
+          "player0": 111246200,
+          "player1": 16795200,
+          "player2": 215590400,
+          "player3": 352771200,
+          "player4": 156385600,
+          "player5": 160000000
+        },
+        "balances_after": {
+          "player0": 111246200,
+          "player1": 16795200,
+          "player2": 215590400,
+          "player3": 451566400,
+          "player4": 55180800,
+          "player5": 160000000
+        }
+      }
+    ],
+    "waiting_wallet": [
+      {
+        "round": "32",
+        "waiting": [
+          {
+            "player": "player5",
+            "ticket": {
+              "ticket_id": "32",
+              "wallet": "F7TEoeZrdXncD4kSoZaV6zgpPLVZ1i3STPcdh4ehJx85",
+              "state": "waiting",
+              "rank": 1,
+              "ahead": 0,
+              "presence_until": "2026-12-17T03:55:25.366Z",
+              "extras_preference": 0,
+              "replay": false,
+              "offer": null
+            }
+          }
+        ],
+        "debit": [
+          0
+        ]
+      },
+      {
+        "round": "36",
+        "waiting": [
+          {
+            "player": "player5",
+            "ticket": {
+              "ticket_id": "45",
+              "wallet": "F7TEoeZrdXncD4kSoZaV6zgpPLVZ1i3STPcdh4ehJx85",
+              "state": "waiting",
+              "rank": 1,
+              "ahead": 0,
+              "presence_until": "2026-12-17T04:08:46.162Z",
+              "extras_preference": 0,
+              "replay": false,
+              "offer": null
+            }
+          }
+        ],
+        "debit": [
+          0
+        ]
+      },
+      {
+        "round": "62",
+        "waiting": [
+          {
+            "player": "player5",
+            "ticket": {
+              "ticket_id": "100",
+              "wallet": "F7TEoeZrdXncD4kSoZaV6zgpPLVZ1i3STPcdh4ehJx85",
+              "state": "waiting",
+              "rank": 1,
+              "ahead": 0,
+              "presence_until": "2026-12-17T04:55:22.436Z",
+              "extras_preference": 0,
+              "replay": false,
+              "offer": null
+            }
+          }
+        ],
+        "debit": [
+          0
+        ]
+      }
+    ],
+    "window_errors": [
+      {
+        "window": 5,
+        "scenario": "noshot3",
+        "error": "POST /v2/queue: Unauthenticated: token expired"
+      },
+      {
+        "window": 6,
+        "scenario": "drop",
+        "error": "POST /v2/queue: Unauthenticated: token expired"
+      }
+    ],
+    "quality_by_round": {
+      "29": {
+        "LIVE": 213,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 46,
+        "VERIFIED_CLOSE": 470
+      },
+      "30": {
+        "LIVE": 209,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 83,
+        "VERIFIED_CLOSE": 355
+      },
+      "31": {
+        "LIVE": 209,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 71,
+        "VERIFIED_CLOSE": 751
+      },
+      "32": {
+        "LIVE": 115,
+        "BASELINE_PENDING": 4,
+        "UNAVAILABLE": 297
+      },
+      "34": {
+        "LIVE": 214,
+        "BASELINE_PENDING": 4,
+        "VERIFYING_RESULT": 49,
+        "VERIFIED_CLOSE": 475
+      },
+      "35": {
+        "LIVE": 210,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 88,
+        "VERIFIED_CLOSE": 189,
+        "UNAVAILABLE": 275
+      },
+      "38": {
+        "LIVE": 205,
+        "BASELINE_PENDING": 4,
+        "VERIFYING_RESULT": 56,
+        "VERIFIED_CLOSE": 427
+      },
+      "39": {
+        "LIVE": 80,
+        "BASELINE_PENDING": 2,
+        "VERIFIED_CLOSE": 362
+      },
+      "40": {
+        "LIVE": 221,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 52,
+        "VERIFIED_CLOSE": 443
+      },
+      "41": {
+        "LIVE": 215,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 45,
+        "VERIFIED_CLOSE": 458
+      },
+      "42": {
+        "LIVE": 221,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 80,
+        "VERIFIED_CLOSE": 476
+      },
+      "43": {
+        "LIVE": 219,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 71,
+        "VERIFIED_CLOSE": 423
+      },
+      "44": {
+        "LIVE": 210,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 47,
+        "VERIFIED_CLOSE": 440
+      },
+      "45": {
+        "LIVE": 208,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 57,
+        "VERIFIED_CLOSE": 472
+      },
+      "46": {
+        "LIVE": 207,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 66,
+        "VERIFIED_CLOSE": 454
+      },
+      "47": {
+        "LIVE": 215,
+        "BASELINE_PENDING": 5,
+        "VERIFYING_RESULT": 82,
+        "VERIFIED_CLOSE": 423
+      },
+      "48": {
+        "LIVE": 217,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 81,
+        "VERIFIED_CLOSE": 476
+      },
+      "49": {
+        "LIVE": 209,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 54,
+        "VERIFIED_CLOSE": 434
+      },
+      "50": {
+        "LIVE": 215,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 57,
+        "VERIFIED_CLOSE": 438
+      },
+      "51": {
+        "LIVE": 207,
+        "BASELINE_PENDING": 4,
+        "VERIFYING_RESULT": 71,
+        "VERIFIED_CLOSE": 461
+      },
+      "52": {
+        "LIVE": 215,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 80,
+        "VERIFIED_CLOSE": 471
+      },
+      "53": {
+        "LIVE": 213,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 45,
+        "VERIFIED_CLOSE": 464
+      },
+      "54": {
+        "LIVE": 203,
+        "BASELINE_PENDING": 5,
+        "VERIFYING_RESULT": 47,
+        "VERIFIED_CLOSE": 483
+      },
+      "55": {
+        "LIVE": 212,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 84,
+        "VERIFIED_CLOSE": 423
+      },
+      "56": {
+        "LIVE": 196,
+        "BASELINE_PENDING": 4,
+        "STALE": 3,
+        "VERIFYING_RESULT": 51,
+        "VERIFIED_CLOSE": 467
+      },
+      "57": {
+        "LIVE": 211,
+        "BASELINE_PENDING": 5,
+        "VERIFYING_RESULT": 65,
+        "VERIFIED_CLOSE": 481
+      },
+      "58": {
+        "LIVE": 221,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 76,
+        "VERIFIED_CLOSE": 435
+      },
+      "59": {
+        "LIVE": 213,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 56,
+        "VERIFIED_CLOSE": 437
+      },
+      "60": {
+        "LIVE": 215,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 57,
+        "VERIFIED_CLOSE": 461
+      },
+      "61": {
+        "LIVE": 217,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 54,
+        "VERIFIED_CLOSE": 495
+      },
+      "64": {
+        "LIVE": 212,
+        "BASELINE_PENDING": 3,
+        "VERIFYING_RESULT": 54,
+        "VERIFIED_CLOSE": 459
+      },
+      "65": {
+        "LIVE": 212,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 45,
+        "VERIFIED_CLOSE": 503
+      },
+      "66": {
+        "LIVE": 211,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 53,
+        "VERIFIED_CLOSE": 477
+      },
+      "67": {
+        "LIVE": 224,
+        "BASELINE_PENDING": 2,
+        "VERIFYING_RESULT": 86,
+        "VERIFIED_CLOSE": 472
+      },
+      "68": {
+        "LIVE": 83,
+        "BASELINE_PENDING": 3,
+        "UNAVAILABLE": 263
+      }
+    }
+  },
+  "first_pick_readback_ms": {
+    "n": 66,
+    "min": 104,
+    "p50": 113.5,
+    "p95": 160.4,
+    "p99": 235.1,
+    "max": 235
+  },
+  "first_accept_rel_t0_ms": {
+    "n": 66,
+    "min": 731,
+    "p50": 980.2,
+    "p95": 3720.1,
+    "p99": 4128.1,
+    "max": 4128
+  },
+  "live_pairs": {
+    "5->6": 2,
+    "1->6": 3,
+    "4->3": 1,
+    "5->3": 2,
+    "3->2": 1,
+    "2->4": 1,
+    "3->1": 1,
+    "2->6": 2,
+    "5->2": 1,
+    "5->1": 3,
+    "2->5": 3,
+    "1->2": 1,
+    "2->1": 1,
+    "6->3": 6,
+    "6->1": 1,
+    "4->6": 1,
+    "6->5": 1,
+    "1->3": 1,
+    "4->5": 2,
+    "4->2": 1
+  },
+  "per_window": [
+    {
+      "window": 0,
+      "round": "29",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 37,
+      "ack_p50": 235.8,
+      "ack_p95": 424.9,
+      "first_point_browser_paint_ms": 290,
+      "first_point_observer_ms": 288.767822265625,
+      "chain_confirmed_ms": 6374.317138671875,
+      "by_client": {
+        "player0": {
+          "accepted": 18,
+          "failed": 1,
+          "ack_p95": 424.9
+        },
+        "player1": {
+          "accepted": 19,
+          "failed": 1,
+          "ack_p95": 431.6
+        }
+      }
+    },
+    {
+      "window": 1,
+      "round": "30",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 238.6,
+      "ack_p95": 266.5,
+      "first_point_browser_paint_ms": 296.300048828125,
+      "first_point_observer_ms": 293.227783203125,
+      "chain_confirmed_ms": 5697.93603515625,
+      "by_client": {
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 250.1
+        },
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 266.5
+        }
+      }
+    },
+    {
+      "window": 2,
+      "round": "31",
+      "scenario": "tie",
+      "status": "FINALIZED",
+      "pair": [
+        4,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 46,
+      "ack_p50": 228.6,
+      "ack_p95": 250.8,
+      "first_point_browser_paint_ms": 286.60009765625,
+      "first_point_observer_ms": 284.460205078125,
+      "chain_confirmed_ms": 4304.27099609375,
+      "by_client": {
+        "player2": {
+          "accepted": 23,
+          "failed": 0,
+          "ack_p95": 247.2
+        },
+        "player3": {
+          "accepted": 23,
+          "failed": 0,
+          "ack_p95": 250.8
+        }
+      }
+    },
+    {
+      "window": 3,
+      "round": "32",
+      "scenario": "five6",
+      "status": "CANCELLED",
+      "pair": [
+        5,
+        3
+      ],
+      "players": 5,
+      "accepted_edits": 0,
+      "ack_p50": null,
+      "ack_p95": null,
+      "first_point_browser_paint_ms": 408,
+      "first_point_observer_ms": 406.4140625,
+      "chain_confirmed_ms": null,
+      "by_client": {
+        "player0": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        },
+        "player1": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        },
+        "player2": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        },
+        "player3": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        },
+        "player4": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        }
+      }
+    },
+    {
+      "window": 5,
+      "round": "34",
+      "scenario": "noshot3",
+      "status": "FINALIZED",
+      "pair": [
+        3,
+        2
+      ],
+      "players": 3,
+      "accepted_edits": 51,
+      "ack_p50": 239.2,
+      "ack_p95": 345.7,
+      "first_point_browser_paint_ms": 301.900146484375,
+      "first_point_observer_ms": 299.58251953125,
+      "chain_confirmed_ms": 5743.9892578125,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 308.7
+        },
+        "player1": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 345.7
+        },
+        "player2": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        }
+      }
+    },
+    {
+      "window": 6,
+      "round": "35",
+      "scenario": "noshot2",
+      "status": "CANCELLED",
+      "pair": [
+        2,
+        4
+      ],
+      "players": 2,
+      "accepted_edits": 25,
+      "ack_p50": 239.8,
+      "ack_p95": 288.1,
+      "first_point_browser_paint_ms": 285.199951171875,
+      "first_point_observer_ms": 282.318603515625,
+      "chain_confirmed_ms": 5287.7392578125,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 288.1
+        },
+        "player1": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        }
+      }
+    },
+    {
+      "window": 8,
+      "round": "38",
+      "scenario": "drop",
+      "status": "FINALIZED",
+      "pair": [
+        3,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 237.7,
+      "ack_p95": 316.7,
+      "first_point_browser_paint_ms": 315.800048828125,
+      "first_point_observer_ms": 315.031982421875,
+      "chain_confirmed_ms": 5913.3046875,
+      "by_client": {
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 316.1
+        },
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 316.7
+        }
+      }
+    },
+    {
+      "window": 9,
+      "round": "39",
+      "scenario": "apirestart",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 11,
+      "ack_p50": 266.2,
+      "ack_p95": 675.3,
+      "first_point_browser_paint_ms": 316.699951171875,
+      "first_point_observer_ms": 305.807373046875,
+      "chain_confirmed_ms": null,
+      "by_client": {
+        "player2": {
+          "accepted": 5,
+          "failed": 0,
+          "ack_p95": 675.3
+        },
+        "player3": {
+          "accepted": 6,
+          "failed": 0,
+          "ack_p95": 427.9
+        }
+      }
+    },
+    {
+      "window": 10,
+      "round": "40",
+      "scenario": "expire",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        2
+      ],
+      "players": 3,
+      "accepted_edits": 48,
+      "ack_p50": 251.2,
+      "ack_p95": 653.8,
+      "first_point_browser_paint_ms": 334.10009765625,
+      "first_point_observer_ms": 333.5625,
+      "chain_confirmed_ms": 5714.062255859375,
+      "by_client": {
+        "player3": {
+          "accepted": 24,
+          "failed": 0,
+          "ack_p95": 653.8
+        },
+        "player4": {
+          "accepted": 24,
+          "failed": 0,
+          "ack_p95": 501.2
+        },
+        "player5": {
+          "accepted": 0,
+          "failed": 0,
+          "ack_p95": null
+        }
+      }
+    },
+    {
+      "window": 11,
+      "round": "41",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 44,
+      "ack_p50": 237.3,
+      "ack_p95": 272.9,
+      "first_point_browser_paint_ms": 330.60009765625,
+      "first_point_observer_ms": 328.367919921875,
+      "chain_confirmed_ms": 5719.829345703125,
+      "by_client": {
+        "player3": {
+          "accepted": 19,
+          "failed": 1,
+          "ack_p95": 264.3
+        },
+        "player4": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 294
+        }
+      }
+    },
+    {
+      "window": 12,
+      "round": "42",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 242.5,
+      "ack_p95": 351.3,
+      "first_point_browser_paint_ms": 334.699951171875,
+      "first_point_observer_ms": 331.164306640625,
+      "chain_confirmed_ms": 9270.958251953125,
+      "by_client": {
+        "player4": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 285.4
+        },
+        "player0": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 351.3
+        }
+      }
+    },
+    {
+      "window": 13,
+      "round": "43",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 245.7,
+      "ack_p95": 277.7,
+      "first_point_browser_paint_ms": 300.800048828125,
+      "first_point_observer_ms": 299.4169921875,
+      "chain_confirmed_ms": 9212.49853515625,
+      "by_client": {
+        "player0": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 270.6
+        },
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 277.7
+        }
+      }
+    },
+    {
+      "window": 14,
+      "round": "44",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 234.5,
+      "ack_p95": 291,
+      "first_point_browser_paint_ms": 275.699951171875,
+      "first_point_observer_ms": 274.732177734375,
+      "chain_confirmed_ms": 5507.30517578125,
+      "by_client": {
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 291
+        },
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 263.9
+        }
+      }
+    },
+    {
+      "window": 15,
+      "round": "45",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        2
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 231.8,
+      "ack_p95": 415.9,
+      "first_point_browser_paint_ms": 315,
+      "first_point_observer_ms": 313.70556640625,
+      "chain_confirmed_ms": null,
+      "by_client": {
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 290.8
+        },
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 460.1
+        }
+      }
+    },
+    {
+      "window": 16,
+      "round": "46",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 38,
+      "ack_p50": 231.9,
+      "ack_p95": 285.7,
+      "first_point_browser_paint_ms": 302.300048828125,
+      "first_point_observer_ms": 297.665283203125,
+      "chain_confirmed_ms": 7927.1396484375,
+      "by_client": {
+        "player3": {
+          "accepted": 20,
+          "failed": 5,
+          "ack_p95": 244.8
+        },
+        "player4": {
+          "accepted": 18,
+          "failed": 2,
+          "ack_p95": 486.4
+        }
+      }
+    },
+    {
+      "window": 17,
+      "round": "47",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 242.1,
+      "ack_p95": 296,
+      "first_point_browser_paint_ms": 672.400146484375,
+      "first_point_observer_ms": 671.72314453125,
+      "chain_confirmed_ms": 5524.45849609375,
+      "by_client": {
+        "player4": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 267.2
+        },
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 296
+        }
+      }
+    },
+    {
+      "window": 18,
+      "round": "48",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 242.9,
+      "ack_p95": 276.4,
+      "first_point_browser_paint_ms": 287.10009765625,
+      "first_point_observer_ms": 284.467529296875,
+      "chain_confirmed_ms": 5252.3720703125,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 276.4
+        },
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 265.8
+        }
+      }
+    },
+    {
+      "window": 19,
+      "round": "49",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 231.2,
+      "ack_p95": 298.4,
+      "first_point_browser_paint_ms": 288.699951171875,
+      "first_point_observer_ms": 281.119384765625,
+      "chain_confirmed_ms": 6035.3671875,
+      "by_client": {
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 258.2
+        },
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 298.4
+        }
+      }
+    },
+    {
+      "window": 20,
+      "round": "50",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 242.8,
+      "ack_p95": 474.7,
+      "first_point_browser_paint_ms": 256.5,
+      "first_point_observer_ms": 257.75,
+      "chain_confirmed_ms": 6757.5771484375,
+      "by_client": {
+        "player2": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 281.4
+        },
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 474.7
+        }
+      }
+    },
+    {
+      "window": 21,
+      "round": "51",
+      "scenario": "tie",
+      "status": "FINALIZED",
+      "pair": [
+        2,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 43,
+      "ack_p50": 236.1,
+      "ack_p95": 431.8,
+      "first_point_browser_paint_ms": 296.699951171875,
+      "first_point_observer_ms": 281.613525390625,
+      "chain_confirmed_ms": 7285.833740234375,
+      "by_client": {
+        "player3": {
+          "accepted": 21,
+          "failed": 0,
+          "ack_p95": 406.5
+        },
+        "player4": {
+          "accepted": 22,
+          "failed": 0,
+          "ack_p95": 431.8
+        }
+      }
+    },
+    {
+      "window": 22,
+      "round": "52",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 237.1,
+      "ack_p95": 279.2,
+      "first_point_browser_paint_ms": 256.199951171875,
+      "first_point_observer_ms": 253.74462890625,
+      "chain_confirmed_ms": 4856.5419921875,
+      "by_client": {
+        "player4": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 279.2
+        },
+        "player0": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 267.3
+        }
+      }
+    },
+    {
+      "window": 23,
+      "round": "53",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 235.9,
+      "ack_p95": 283,
+      "first_point_browser_paint_ms": 297.800048828125,
+      "first_point_observer_ms": 295.894287109375,
+      "chain_confirmed_ms": 5401.071533203125,
+      "by_client": {
+        "player0": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 259.7
+        },
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 283
+        }
+      }
+    },
+    {
+      "window": 24,
+      "round": "54",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        5,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 225.7,
+      "ack_p95": 269.3,
+      "first_point_browser_paint_ms": 626.699951171875,
+      "first_point_observer_ms": 622.829345703125,
+      "chain_confirmed_ms": 5976.341796875,
+      "by_client": {
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 266.8
+        },
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 269.3
+        }
+      }
+    },
+    {
+      "window": 25,
+      "round": "55",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 235.5,
+      "ack_p95": 266.8,
+      "first_point_browser_paint_ms": 263.60009765625,
+      "first_point_observer_ms": 261.51416015625,
+      "chain_confirmed_ms": 5687.141357421875,
+      "by_client": {
+        "player2": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 266.8
+        },
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 261.5
+        }
+      }
+    },
+    {
+      "window": 26,
+      "round": "56",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        1
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 231.1,
+      "ack_p95": 254.2,
+      "first_point_browser_paint_ms": 478.400146484375,
+      "first_point_observer_ms": 476.17724609375,
+      "chain_confirmed_ms": 6510.858642578125,
+      "by_client": {
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 254.2
+        },
+        "player4": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 246.4
+        }
+      }
+    },
+    {
+      "window": 27,
+      "round": "57",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 236.2,
+      "ack_p95": 326.7,
+      "first_point_browser_paint_ms": 624.800048828125,
+      "first_point_observer_ms": 623.41552734375,
+      "chain_confirmed_ms": 6835.615234375,
+      "by_client": {
+        "player4": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 262
+        },
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 326.7
+        }
+      }
+    },
+    {
+      "window": 28,
+      "round": "58",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 225.6,
+      "ack_p95": 396.6,
+      "first_point_browser_paint_ms": 277.300048828125,
+      "first_point_observer_ms": 276.34326171875,
+      "chain_confirmed_ms": 5240.30859375,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 396.6
+        },
+        "player1": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 272.5
+        }
+      }
+    },
+    {
+      "window": 29,
+      "round": "59",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        4,
+        6
+      ],
+      "players": 2,
+      "accepted_edits": 39,
+      "ack_p50": 225,
+      "ack_p95": 249.6,
+      "first_point_browser_paint_ms": 307.300048828125,
+      "first_point_observer_ms": 305.1865234375,
+      "chain_confirmed_ms": 6340.814453125,
+      "by_client": {
+        "player1": {
+          "accepted": 20,
+          "failed": 1,
+          "ack_p95": 244
+        },
+        "player2": {
+          "accepted": 19,
+          "failed": 1,
+          "ack_p95": 249.6
+        }
+      }
+    },
+    {
+      "window": 30,
+      "round": "60",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 231.4,
+      "ack_p95": 264.5,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 282.5322265625,
+      "chain_confirmed_ms": 6057.632568359375,
+      "by_client": {
+        "player2": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 264.5
+        },
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 253.7
+        }
+      }
+    },
+    {
+      "window": 31,
+      "round": "61",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 242.1,
+      "ack_p95": 461.9,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 299.7177734375,
+      "chain_confirmed_ms": 5357.146484375,
+      "by_client": {
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 461.9
+        },
+        "player4": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 418.8
+        }
+      }
+    },
+    {
+      "window": 33,
+      "round": "64",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        6,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 50,
+      "ack_p50": 245.2,
+      "ack_p95": 441,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 294.376953125,
+      "chain_confirmed_ms": 5537.9765625,
+      "by_client": {
+        "player4": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 441
+        },
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 398
+        }
+      }
+    },
+    {
+      "window": 34,
+      "round": "65",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        1,
+        3
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 229.9,
+      "ack_p95": 246.3,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 245.3310546875,
+      "chain_confirmed_ms": 5564.45849609375,
+      "by_client": {
+        "player0": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 246.3
+        },
+        "player1": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 245.9
+        }
+      }
+    },
+    {
+      "window": 35,
+      "round": "66",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        4,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 237.6,
+      "ack_p95": 271.6,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 265.936279296875,
+      "chain_confirmed_ms": 6070.90869140625,
+      "by_client": {
+        "player1": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 271.6
+        },
+        "player2": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 258.9
+        }
+      }
+    },
+    {
+      "window": 36,
+      "round": "67",
+      "scenario": "two",
+      "status": "FINALIZED",
+      "pair": [
+        4,
+        5
+      ],
+      "players": 2,
+      "accepted_edits": 51,
+      "ack_p50": 226,
+      "ack_p95": 247,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 273.21240234375,
+      "chain_confirmed_ms": 5159.631103515625,
+      "by_client": {
+        "player2": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 247
+        },
+        "player3": {
+          "accepted": 26,
+          "failed": 0,
+          "ack_p95": 244.2
+        }
+      }
+    },
+    {
+      "window": 37,
+      "round": "68",
+      "scenario": "two",
+      "status": "CANCELLED",
+      "pair": [
+        4,
+        2
+      ],
+      "players": 2,
+      "accepted_edits": 25,
+      "ack_p50": 252.4,
+      "ack_p95": 635.1,
+      "first_point_browser_paint_ms": null,
+      "first_point_observer_ms": 276.684814453125,
+      "chain_confirmed_ms": null,
+      "by_client": {
+        "player3": {
+          "accepted": 25,
+          "failed": 0,
+          "ack_p95": 635.1
+        },
+        "player4": {
+          "accepted": 0,
+          "failed": 25,
+          "ack_p95": null
+        }
+      }
+    }
+  ],
+  "clock": {
+    "measured_at": "2026-12-17T04:08:01.322Z",
+    "samples": 20,
+    "devnet": {
+      "median_offset_ms": -1481,
+      "min_offset_ms": -1959,
+      "max_offset_ms": -1050,
+      "median_rtt_ms": 616,
+      "uncertainty_ms": 808,
+      "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+    },
+    "per": {
+      "median_offset_ms": -472,
+      "min_offset_ms": -968,
+      "max_offset_ms": -347,
+      "median_rtt_ms": 240,
+      "uncertainty_ms": 620,
+      "note": "chain/PER block time (1 s resolution) minus local wall clock at the request midpoint"
+    },
+    "host_ntp": [
+      "Timezone=Asia/Kolkata",
+      "NTP=yes",
+      "NTPSynchronized=yes"
+    ]
+  }
+}

@@ -14,3 +14,7 @@ id.json
 
 # runtime: worker logs, local proof archive, chaos markers
 var/
+
+# web app build and browser test output
+apps/web/dist/
+apps/web/test-results/

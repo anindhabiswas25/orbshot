@@ -6,7 +6,7 @@
 // the exact boundary timestamp, feeds, staleness and confidence.
 import { createPublicKey, verify } from "node:crypto";
 import { Connection, type Keypair, PublicKey } from "@solana/web3.js";
-import { CorePdas, parsePythMessage, type ExternalRoutes, type RoundAccount } from "@orbshot/sdk/v2";
+import { CorePdas, parsePythMessage, permissionPda, type ExternalRoutes, type RoundAccount } from "@orbshot/sdk/v2";
 import { ProofArchive } from "../archive.ts";
 import type { Db } from "../db.ts";
 import { fetchSigned, type PythSource } from "../evidence.ts";
@@ -83,12 +83,41 @@ export function oracleRoute(o: OracleRouteOpts): NonNullable<ExternalRoutes["ora
  */
 export function perNet(url: string, keeper: Keypair, permissionProgram: PublicKey): Net & { per: Per } {
   const per = new Per(url, keeper, permissionProgram);
-  const c = async () => per.connection();
+  // A token the endpoint no longer accepts (TEE restart, revocation, clock
+  // skew) answers 401 until the cached token's TTL runs out: sign in again
+  // and retry once instead of failing every PER action for up to 10 minutes.
+  const call = async <T>(f: (c: Connection) => Promise<T>): Promise<T> => {
+    try {
+      return await f(await per.connection());
+    } catch (e) {
+      if (!isAuthRejected(e)) throw e;
+      per.reset();
+      return f(await per.connection());
+    }
+  };
   return {
     per,
-    getLatestBlockhash: (async (...a: Parameters<Connection["getLatestBlockhash"]>) => (await c()).getLatestBlockhash(...a)) as Connection["getLatestBlockhash"],
-    sendRawTransaction: (async (...a: Parameters<Connection["sendRawTransaction"]>) => (await c()).sendRawTransaction(...a)) as Connection["sendRawTransaction"],
-    getSignatureStatuses: (async (...a: Parameters<Connection["getSignatureStatuses"]>) => (await c()).getSignatureStatuses(...a)) as Connection["getSignatureStatuses"],
-    getBlockHeight: (async (...a: Parameters<Connection["getBlockHeight"]>) => (await c()).getBlockHeight(...a)) as Connection["getBlockHeight"],
+    getLatestBlockhash: ((...a: Parameters<Connection["getLatestBlockhash"]>) => call((c) => c.getLatestBlockhash(...a))) as Connection["getLatestBlockhash"],
+    sendRawTransaction: ((...a: Parameters<Connection["sendRawTransaction"]>) => call((c) => c.sendRawTransaction(...a))) as Connection["sendRawTransaction"],
+    getSignatureStatuses: ((...a: Parameters<Connection["getSignatureStatuses"]>) => call((c) => c.getSignatureStatuses(...a))) as Connection["getSignatureStatuses"],
+    getBlockHeight: ((...a: Parameters<Connection["getBlockHeight"]>) => call((c) => c.getBlockHeight(...a))) as Connection["getBlockHeight"],
+  };
+}
+
+/** The PER refused the session token (HTTP 401 / JSON-RPC unauthorized), as opposed to any other failure. */
+export function isAuthRejected(e: unknown): boolean {
+  return /\b401\b|unauthori[sz]ed|missing or expired token/i.test(String((e as Error)?.message ?? e));
+}
+
+/**
+ * Whether each delegated record's private permission exists on the PER (read
+ * with the keeper's token; the permission account itself carries no picks).
+ * Owner must be the ACL program; anything else counts as missing.
+ */
+export function permissionRoute(net: { per: Per }, acl: PublicKey): NonNullable<ExternalRoutes["permissions"]> {
+  return async (shots) => {
+    const c = await net.per.connection();
+    const accs = await c.getMultipleAccountsInfo(shots.map((s) => permissionPda(s)), "confirmed");
+    return accs.map((a) => !!a && a.owner.equals(acl));
   };
 }

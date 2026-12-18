@@ -1,0 +1,188 @@
+{
+  "schema": "orbshot.timing-budget.v1",
+  "generated_at": "2026-12-17T21:36:16.423Z",
+  "sources": {
+    "lab_rounds": 99,
+    "completed_rounds": 99,
+    "lab_attempts": 2366,
+    "stage_basis": "devnet lab keeper attempts (send/confirm wall clock, keeper poll delay included)",
+    "mainnet": {
+      "rpc": "api.mainnet-beta.solana.com",
+      "samples": 60,
+      "read_only": true
+    }
+  },
+  "stages_seconds": {
+    "offer_window_to_seal_sent": {
+      "n": 99,
+      "min": 9.285,
+      "p50": 17.857,
+      "p95": 19.4,
+      "p99": 213.662,
+      "max": 213.662
+    },
+    "seal_confirm": {
+      "n": 99,
+      "min": 1.734,
+      "p50": 1.885,
+      "p95": 2.149,
+      "p99": 3.57,
+      "max": 3.57
+    },
+    "seal_to_t0": {
+      "n": 69,
+      "min": 20.477,
+      "p50": 22.251,
+      "p95": 29.072,
+      "p99": 36.281,
+      "max": 36.281
+    },
+    "pair_vrf": {
+      "n": 71,
+      "min": 1.983,
+      "p50": 2.078,
+      "p95": 4.666,
+      "p99": 5.89,
+      "max": 5.89
+    },
+    "t18_to_finalized": {
+      "n": 68,
+      "min": 22.521,
+      "p50": 23.329,
+      "p95": 27.07,
+      "p99": 48.736,
+      "max": 48.736
+    },
+    "finalized_to_published": {
+      "n": 68,
+      "min": 13.606,
+      "p50": 14.065,
+      "p95": 20.099,
+      "p99": 38.015,
+      "max": 38.015
+    },
+    "create_to_published": {
+      "n": 99,
+      "min": 24.75,
+      "p50": 98.304,
+      "p95": 123.168,
+      "p99": 261.411,
+      "max": 261.411
+    },
+    "between_games": {
+      "n": 95,
+      "min": 6.311,
+      "p50": 12.344,
+      "p95": 151.333,
+      "p99": 316.196,
+      "max": 316.196
+    },
+    "parallel_batch": {
+      "n": 70,
+      "min": 2.54,
+      "p50": 2.704,
+      "p95": 3.005,
+      "p99": 4.618,
+      "max": 4.618
+    },
+    "base_confirm": {
+      "n": 2062,
+      "min": 1.139,
+      "p50": 1.981,
+      "p95": 2.929,
+      "p99": 5.239,
+      "max": 7.338
+    },
+    "per_confirm": {
+      "n": 293,
+      "min": 0.211,
+      "p50": 0.266,
+      "p95": 0.462,
+      "p99": 0.931,
+      "max": 2.816
+    }
+  },
+  "mainnet_slot_seconds": {
+    "n": 60,
+    "min": 0.213,
+    "p50": 0.218,
+    "p95": 0.223,
+    "p99": 0.224,
+    "max": 0.224
+  },
+  "ore_board": {
+    "observed": {
+      "round_id": "511554",
+      "start_slot": "482758012",
+      "end_slot": "482758312",
+      "observed_slot": "482758143"
+    },
+    "observed_round_slots": 300,
+    "reference_round_slots": 300,
+    "intermission_slots": 60
+  },
+  "budget": {
+    "inputs_p99": {
+      "sealS": 3.57,
+      "preparationS": 36.281,
+      "marketFinalizeS": 48.736,
+      "mappingReadyS": 11.129,
+      "deployBatchS": 4.618,
+      "contentionPerWalletS": 0,
+      "retryAllowanceS": 5.239,
+      "fastSlotS": 0.213,
+      "guardSlots": 8
+    },
+    "breakdown_seconds": [
+      [
+        "offer_window",
+        15
+      ],
+      [
+        "seal_lobby",
+        3.57
+      ],
+      [
+        "preparation_to_t0",
+        36.281
+      ],
+      [
+        "market",
+        18
+      ],
+      [
+        "t18_to_finalized",
+        48.736
+      ],
+      [
+        "mapping_vrf (proxy: pair VRF + confirm)",
+        11.129
+      ],
+      [
+        "deploy_batch (proxy: parallel delegate batch)",
+        4.618
+      ],
+      [
+        "retry (one base confirmation p99)",
+        5.239
+      ]
+    ],
+    "total_seconds": 142.573,
+    "fast_slot_s": 0.213,
+    "required_slots": 678
+  },
+  "fit": {
+    "board_slots": 300,
+    "fits": false,
+    "admissible_slots_per_board": 0,
+    "admissible_fraction_of_cycle": 0,
+    "note": "A game is admitted only while end_slot - slot >= required_slots; outside that part of each board the arena waits free for the next board."
+  },
+  "skipped_windows": {
+    "created_without_result_or_cancel": 0
+  },
+  "proxies": [
+    "mapping_vrf: no live mapping VRF exists on devnet (no ORE); the pair VRF uses the same oracle and queue",
+    "deploy_batch: no official ORE on devnet; measured parallel delegate_shot batch (one tx per seat, 2-5 seats) stands in"
+  ]
+}

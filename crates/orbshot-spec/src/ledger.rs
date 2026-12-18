@@ -52,6 +52,9 @@ pub enum Completion {
 pub enum Blocker {
     MarketNotTerminal,
     OutcomeUnverified,
+    /// The bound official round closed before its outcome was captured:
+    /// no verified outcome can ever exist. RECOVERY, never a normal result.
+    OutcomeMissing,
     SeatsOutstanding(u32),
     LiabilityOutstanding,
     UnknownEffects,
@@ -61,7 +64,12 @@ pub enum Blocker {
 pub struct RoundTotals {
     pub market_terminal: bool,
     pub market_cancelled: bool,
+    /// Official outcome captured on chain from the canonical, terminal ORE
+    /// round: a winning square, or a verified empty result (no RNG).
     pub outcome_verified: bool,
+    /// The canonical ORE round account was already closed when capture was
+    /// attempted: evidence is missing (distinct from not-yet-captured).
+    pub outcome_missing: bool,
     /// Any seat deployed principal into ORE in this round.
     pub any_deployed: bool,
     pub outstanding_market: u64,
@@ -86,6 +94,10 @@ pub fn completion(m: &SeatMasks, t: &RoundTotals) -> Result<Completion, Blocker>
     }
     if t.market_cancelled && !t.any_deployed {
         return Ok(Completion::Cancelled);
+    }
+    // Missing evidence is never a verified outcome, even with zero deployments.
+    if t.outcome_missing {
+        return Err(Blocker::OutcomeMissing);
     }
     if !t.outcome_verified {
         return Err(Blocker::OutcomeUnverified);
@@ -212,6 +224,61 @@ mod tests {
             ..t
         };
         assert_eq!(completion(&m, &t2), Err(Blocker::OutcomeUnverified));
+    }
+
+    /// Expired board: missing evidence blocks a normal result even when every
+    /// seat is clear and nothing was deployed; only an objective pre-deployment
+    /// cancellation may still complete.
+    #[test]
+    fn missing_outcome_is_recovery_not_result() {
+        let f = 0b11;
+        let m = SeatMasks {
+            funded: f,
+            market: f,
+            release: f,
+            resolved: f,
+            no_deploy: f,
+            ..Default::default()
+        };
+        let t = RoundTotals {
+            market_terminal: true,
+            outcome_missing: true,
+            ..Default::default()
+        };
+        assert_eq!(completion(&m, &t), Err(Blocker::OutcomeMissing));
+        // A flag combination that claims both is still not a result.
+        let both = RoundTotals {
+            outcome_verified: true,
+            ..t
+        };
+        assert_eq!(completion(&m, &both), Err(Blocker::OutcomeMissing));
+        let deployed = RoundTotals {
+            any_deployed: true,
+            ..all_clear_missing()
+        };
+        assert_eq!(completion(&all(f), &deployed), Err(Blocker::OutcomeMissing));
+        let cancelled = RoundTotals {
+            market_cancelled: true,
+            ..t
+        };
+        assert_eq!(completion(&m, &cancelled), Ok(Completion::Cancelled));
+        let cancelled_deployed = RoundTotals {
+            market_cancelled: true,
+            any_deployed: true,
+            ..t
+        };
+        assert_eq!(
+            completion(&all(f), &cancelled_deployed),
+            Err(Blocker::OutcomeMissing)
+        );
+    }
+
+    fn all_clear_missing() -> RoundTotals {
+        RoundTotals {
+            market_terminal: true,
+            outcome_missing: true,
+            ..Default::default()
+        }
     }
 
     #[test]

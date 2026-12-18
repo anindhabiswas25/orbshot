@@ -1,0 +1,517 @@
+ Image orbshot-api:d28daa20c6c8 Building 
+ Image orbshot-web:d28daa20c6c8-local-combined Building 
+ Image orbshot-worker:d28daa20c6c8 Building 
+ Image orbshot-market-gateway:d28daa20c6c8 Building 
+ Image orbshot-worker:d28daa20c6c8 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.83kB done
+#1 DONE 0.0s
+
+#2 [worker-v2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.62kB done
+#2 DONE 0.0s
+
+#3 [web-v2 internal] load build definition from web.Dockerfile
+#3 transferring dockerfile: 2.08kB done
+#3 DONE 0.0s
+
+#4 [web-v2] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#4 ...
+
+#5 [api-v2] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#5 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e 0.0s done
+#5 CACHED
+
+#4 [migrate-v2] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#4 DONE 6.6s
+
+#6 [migrate-v2 internal] load build definition from Dockerfile
+#6 transferring dockerfile: 2.62kB done
+#6 DONE 0.0s
+
+#7 [market-gateway-v2 internal] load build definition from Dockerfile
+#7 transferring dockerfile: 2.62kB done
+#7 DONE 0.0s
+
+#8 [worker-v2 internal] load build definition from Dockerfile
+#8 transferring dockerfile: 2.62kB done
+#8 DONE 0.0s
+
+#9 [api-v2 internal] load build definition from Dockerfile
+#9 transferring dockerfile: 2.62kB done
+#9 DONE 0.0s
+
+#10 [web-v2 internal] load build definition from web.Dockerfile
+#10 transferring dockerfile: 2.08kB done
+#10 DONE 0.0s
+
+#11 [web-v2 internal] load metadata for docker.io/library/node:24.21.0-bookworm-slim
+#11 ...
+
+#12 [web-v2 internal] load metadata for docker.io/library/nginx:1.29-alpine
+#12 DONE 2.8s
+
+#11 [web-v2 internal] load metadata for docker.io/library/node:24.21.0-bookworm-slim
+#11 DONE 3.0s
+
+#13 [market-gateway-v2 internal] load .dockerignore
+#13 transferring context: 399B done
+#13 DONE 0.0s
+
+#14 [web-v2 internal] load .dockerignore
+#14 transferring context: 399B done
+#14 DONE 0.0s
+
+#15 [api-v2 internal] load .dockerignore
+#15 transferring context: 399B done
+#15 DONE 0.0s
+
+#16 [worker-v2 internal] load .dockerignore
+#16 transferring context: 399B done
+#16 DONE 0.1s
+
+#17 [web-v2 internal] load build context
+#17 DONE 0.0s
+
+#18 [migrate-v2 internal] load .dockerignore
+#18 transferring context: 399B done
+#18 DONE 0.1s
+
+#19 [market-gateway-v2 internal] load build context
+#19 DONE 0.0s
+
+#20 [worker-v2 build  1/17] FROM docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#20 resolve docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#20 resolve docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 0.0s done
+#20 DONE 0.1s
+
+#21 [web-v2 runtime 1/3] FROM docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+#21 resolve docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de 0.0s done
+#21 DONE 0.1s
+
+#17 [web-v2 internal] load build context
+#17 transferring context: 95.73kB 0.0s done
+#17 DONE 0.0s
+
+#22 [worker-v2 internal] load build context
+#22 transferring context: 9.98kB 0.0s done
+#22 DONE 0.0s
+
+#19 [market-gateway-v2 internal] load build context
+#19 transferring context: 9.98kB 0.0s done
+#19 DONE 0.1s
+
+#23 [migrate-v2 internal] load build context
+#23 transferring context: 9.98kB 0.0s done
+#23 DONE 0.1s
+
+#24 [api-v2 internal] load build context
+#24 transferring context: 649.87kB 0.0s done
+#24 DONE 0.1s
+
+#25 [web-v2 build 11/17] COPY scripts/package.json scripts/
+#25 CACHED
+
+#26 [web-v2 build 10/17] COPY services/market-gateway/package.json services/market-gateway/
+#26 CACHED
+
+#27 [web-v2 build  6/17] COPY packages/contracts/package.json packages/contracts/
+#27 CACHED
+
+#28 [web-v2 build  5/17] COPY packages/sdk/package.json packages/sdk/
+#28 CACHED
+
+#29 [web-v2 build 12/17] COPY apps/web/package.json apps/web/
+#29 CACHED
+
+#30 [web-v2 build  7/17] COPY packages/cli/package.json packages/cli/
+#30 CACHED
+
+#31 [web-v2 build  2/17] RUN corepack enable && corepack prepare pnpm@11.17.0 --activate
+#31 CACHED
+
+#32 [web-v2 build  8/17] COPY services/api/package.json services/api/
+#32 CACHED
+
+#33 [web-v2 build  4/17] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+#33 CACHED
+
+#34 [web-v2 build  3/17] WORKDIR /app
+#34 CACHED
+
+#35 [web-v2 build 13/17] RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+#35 CACHED
+
+#36 [web-v2 build  9/17] COPY services/worker/package.json services/worker/
+#36 CACHED
+
+#37 [web-v2 build 14/17] COPY packages packages
+#37 CACHED
+
+#38 [worker-v2 build 13/18] COPY packages packages
+#38 CACHED
+
+#39 [worker-v2 runtime 5/6] RUN mkdir -p /app/var/proofs && chown -R node:node /app/var
+#39 CACHED
+
+#40 [worker-v2 runtime 4/6] COPY --from=build --chown=node:node /app /app
+#40 CACHED
+
+#41 [worker-v2 build 15/18] COPY migrations migrations
+#41 CACHED
+
+#42 [worker-v2 runtime 3/6] WORKDIR /app
+#42 CACHED
+
+#43 [worker-v2 build 14/18] COPY services services
+#43 CACHED
+
+#44 [worker-v2 build 18/18] RUN case "production" in       production) sh /usr/local/bin/prune-production.sh /app ;;       lab) echo "lab image: devnet harness only, never deploy as production" ;;       *) echo "ORB_PROFILE must be production or lab" && exit 1 ;;     esac
+#44 CACHED
+
+#45 [worker-v2 build  8/18] COPY services/api/package.json services/api/
+#45 CACHED
+
+#46 [worker-v2 build 10/18] COPY services/market-gateway/package.json services/market-gateway/
+#46 CACHED
+
+#47 [worker-v2 build  9/18] COPY services/worker/package.json services/worker/
+#47 CACHED
+
+#48 [worker-v2 build 17/18] COPY infra/docker/prune-production.sh /usr/local/bin/prune-production.sh
+#48 CACHED
+
+#49 [worker-v2 build 16/18] RUN pnpm --filter "./packages/**" --filter "./services/**" -r typecheck
+#49 CACHED
+
+#50 [worker-v2 build  5/18] COPY packages/sdk/package.json packages/sdk/
+#50 CACHED
+
+#51 [worker-v2 build  4/18] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+#51 CACHED
+
+#52 [worker-v2 build  7/18] COPY packages/cli/package.json packages/cli/
+#52 CACHED
+
+#53 [worker-v2 runtime 2/6] RUN test -n "worker" || (echo "--build-arg SERVICE=api|worker|market-gateway is required" && exit 1)
+#53 CACHED
+
+#54 [worker-v2 build 11/18] COPY scripts/package.json scripts/
+#54 CACHED
+
+#55 [worker-v2 build 12/18] RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+#55 CACHED
+
+#56 [worker-v2 build  6/18] COPY packages/contracts/package.json packages/contracts/
+#56 CACHED
+
+#57 [market-gateway-v2 build  4/18] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+#57 CACHED
+
+#58 [market-gateway-v2 runtime 3/6] WORKDIR /app
+#58 CACHED
+
+#59 [market-gateway-v2 build  5/18] COPY packages/sdk/package.json packages/sdk/
+#59 CACHED
+
+#60 [market-gateway-v2 build  7/18] COPY packages/cli/package.json packages/cli/
+#60 CACHED
+
+#61 [market-gateway-v2 build 15/18] COPY migrations migrations
+#61 CACHED
+
+#62 [market-gateway-v2 build  9/18] COPY services/worker/package.json services/worker/
+#62 CACHED
+
+#63 [market-gateway-v2 build 12/18] RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+#63 CACHED
+
+#64 [market-gateway-v2 runtime 5/6] RUN mkdir -p /app/var/proofs && chown -R node:node /app/var
+#64 CACHED
+
+#65 [market-gateway-v2 build 11/18] COPY scripts/package.json scripts/
+#65 CACHED
+
+#66 [market-gateway-v2 build  6/18] COPY packages/contracts/package.json packages/contracts/
+#66 CACHED
+
+#67 [market-gateway-v2 runtime 2/6] RUN test -n "market-gateway" || (echo "--build-arg SERVICE=api|worker|market-gateway is required" && exit 1)
+#67 CACHED
+
+#68 [market-gateway-v2 build 17/18] COPY infra/docker/prune-production.sh /usr/local/bin/prune-production.sh
+#68 CACHED
+
+#69 [market-gateway-v2 build 13/18] COPY packages packages
+#69 CACHED
+
+#70 [market-gateway-v2 build 16/18] RUN pnpm --filter "./packages/**" --filter "./services/**" -r typecheck
+#70 CACHED
+
+#71 [market-gateway-v2 build 10/18] COPY services/market-gateway/package.json services/market-gateway/
+#71 CACHED
+
+#72 [market-gateway-v2 build  8/18] COPY services/api/package.json services/api/
+#72 CACHED
+
+#73 [market-gateway-v2 build 18/18] RUN case "production" in       production) sh /usr/local/bin/prune-production.sh /app ;;       lab) echo "lab image: devnet harness only, never deploy as production" ;;       *) echo "ORB_PROFILE must be production or lab" && exit 1 ;;     esac
+#73 CACHED
+
+#74 [market-gateway-v2 build 14/18] COPY services services
+#74 CACHED
+
+#75 [market-gateway-v2 runtime 4/6] COPY --from=build --chown=node:node /app /app
+#75 CACHED
+
+#76 [worker-v2 runtime 6/6] WORKDIR /app/services/worker
+#76 CACHED
+
+#77 [api-v2 build 14/18] COPY services services
+#77 CACHED
+
+#78 [api-v2 build 13/18] COPY packages packages
+#78 CACHED
+
+#79 [api-v2 runtime 4/6] COPY --from=build --chown=node:node /app /app
+#79 CACHED
+
+#80 [api-v2 build 11/18] COPY scripts/package.json scripts/
+#80 CACHED
+
+#81 [api-v2 runtime 2/6] RUN test -n "api" || (echo "--build-arg SERVICE=api|worker|market-gateway is required" && exit 1)
+#81 CACHED
+
+#82 [api-v2 build  8/18] COPY services/api/package.json services/api/
+#82 CACHED
+
+#83 [api-v2 build 12/18] RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+#83 CACHED
+
+#84 [api-v2 build 10/18] COPY services/market-gateway/package.json services/market-gateway/
+#84 CACHED
+
+#85 [api-v2 build  4/18] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+#85 CACHED
+
+#86 [api-v2 runtime 5/6] RUN mkdir -p /app/var/proofs && chown -R node:node /app/var
+#86 CACHED
+
+#31 [api-v2 build  2/17] RUN corepack enable && corepack prepare pnpm@11.17.0 --activate
+#31 CACHED
+
+#87 [api-v2 build  5/18] COPY packages/sdk/package.json packages/sdk/
+#87 CACHED
+
+#88 [api-v2 build 15/18] COPY migrations migrations
+#88 CACHED
+
+#89 [api-v2 build 16/18] RUN pnpm --filter "./packages/**" --filter "./services/**" -r typecheck
+#89 CACHED
+
+#90 [api-v2 build  7/18] COPY packages/cli/package.json packages/cli/
+#90 CACHED
+
+#91 [api-v2 build 18/18] RUN case "production" in       production) sh /usr/local/bin/prune-production.sh /app ;;       lab) echo "lab image: devnet harness only, never deploy as production" ;;       *) echo "ORB_PROFILE must be production or lab" && exit 1 ;;     esac
+#91 CACHED
+
+#92 [api-v2 build  6/18] COPY packages/contracts/package.json packages/contracts/
+#92 CACHED
+
+#34 [api-v2 build  3/17] WORKDIR /app
+#34 CACHED
+
+#93 [api-v2 build  9/18] COPY services/worker/package.json services/worker/
+#93 CACHED
+
+#94 [api-v2 build 17/18] COPY infra/docker/prune-production.sh /usr/local/bin/prune-production.sh
+#94 CACHED
+
+#95 [api-v2 runtime 3/6] WORKDIR /app
+#95 CACHED
+
+#96 [api-v2 runtime 6/6] WORKDIR /app/services/api
+#96 CACHED
+
+#97 [market-gateway-v2 runtime 6/6] WORKDIR /app/services/market-gateway
+#97 CACHED
+
+#98 [migrate-v2] exporting to image
+#98 exporting layers done
+#98 exporting manifest sha256:e58c5c6bbea8e98f9181f69ca8dc8eedeaae7a58a9356be3943728906ecca577 done
+#98 exporting config sha256:f3c374d0f15d6b1a492def89c5d588ad9c17b4dc8b300989c82b9418a522a5db done
+#98 exporting attestation manifest sha256:cb13b3215322393d4e1e9fabdf36ccae07abf4481eda8598601bc0219bcfcfda
+#98 ...
+
+#99 [web-v2 build 15/17] COPY apps/web apps/web
+#99 DONE 0.1s
+
+#98 [migrate-v2] exporting to image
+#98 exporting attestation manifest sha256:cb13b3215322393d4e1e9fabdf36ccae07abf4481eda8598601bc0219bcfcfda 0.1s done
+#98 exporting manifest list sha256:a2832222c60e08cce39edcb59aeab5c73622540bcb7a901656100aee6c44b7fc
+#98 exporting manifest list sha256:a2832222c60e08cce39edcb59aeab5c73622540bcb7a901656100aee6c44b7fc 0.1s done
+#98 naming to docker.io/library/orbshot-worker:d28daa20c6c8 0.0s done
+#98 unpacking to docker.io/library/orbshot-worker:d28daa20c6c8 0.0s done
+#98 DONE 0.3s
+
+#100 [market-gateway-v2] exporting to image
+#100 exporting layers done
+#100 exporting manifest sha256:5316b9deb440ae1e1d1ed692e1cc98ccf3cdcfa82cc9ca770151a7d81242cb8d done
+#100 exporting config sha256:e7119833747c19722a8a0632ed6c02e7f45c0b586eb3670b2cdf21e9de68a9c7 done
+#100 exporting attestation manifest sha256:e3f5a9d9d8ce14ffac5b33ad9a3be173ea951f89f08ae2b0d70b229d4bf41b3d 0.1s done
+#100 exporting manifest list sha256:df032791650df9070dac77a892a8e6609d5636305340cb3ecba4f5628b67a523 0.1s done
+#100 naming to docker.io/library/orbshot-market-gateway:d28daa20c6c8 0.0s done
+#100 unpacking to docker.io/library/orbshot-market-gateway:d28daa20c6c8 0.0s done
+#100 DONE 0.3s
+
+#101 [worker-v2] exporting to image
+#101 exporting layers done
+#101 exporting manifest sha256:34dad5f6c14fdb968a1ec3d0b2e42acb0bcdaceaf19ae48270932b4579676238 0.0s done
+#101 exporting config sha256:e4028f58392529d4aa57ec562acbb13bdb1b2c43b4a65d5dbd2bdd02bb1476ca 0.0s done
+#101 exporting attestation manifest sha256:4f57d95d19e64317cf514e1781576d46bb4768b4a00124fd164eeede6a604d2a 0.1s done
+#101 exporting manifest list sha256:57198d121985741641bda03a42b8a371f6039864271b5a6ccd9d47e9086e811b 0.0s done
+#101 naming to docker.io/library/orbshot-worker:d28daa20c6c8 0.0s done
+#101 unpacking to docker.io/library/orbshot-worker:d28daa20c6c8 0.0s done
+#101 DONE 0.4s
+
+#102 [api-v2] exporting to image
+#102 exporting layers done
+#102 exporting manifest sha256:cf85cceef4a0ff3b4a4b5a4315b0a5eb926e5c5553b6e3964c37ce80d1d9c3f1 done
+#102 exporting config sha256:ba6552f942aaee05f629243874f5fd4c974897ed2b4f3474736aa3bf7b5c076e done
+#102 exporting attestation manifest sha256:9413d40bd894a33ba6e13cebcc5c540bc3dbe48307c762c017509e50632425af 0.1s done
+#102 exporting manifest list sha256:b727bd481a970440cec6f6f584f2a87a3430edd07e4e57add49ff96181f49a2d 0.1s done
+#102 naming to docker.io/library/orbshot-api:d28daa20c6c8 0.0s done
+#102 unpacking to docker.io/library/orbshot-api:d28daa20c6c8 0.0s done
+#102 DONE 0.4s
+
+#103 [web-v2 build 16/17] RUN test -n "local-combined" || (echo "--build-arg VITE_ORB_DEPLOYMENT=devnet-lab|local-combined|mainnet-preview is required" && exit 1)
+#103 DONE 0.4s
+
+#104 [api-v2] resolving provenance for metadata file
+#104 DONE 0.1s
+
+#105 [migrate-v2] resolving provenance for metadata file
+#105 DONE 0.1s
+
+#106 [market-gateway-v2] resolving provenance for metadata file
+#106 DONE 0.1s
+
+#107 [worker-v2] resolving provenance for metadata file
+#107 DONE 0.0s
+
+#108 [web-v2 build 17/17] RUN pnpm --filter ./apps/web build && rm -f apps/web/dist/assets/*.map
+#108 0.915 $ tsc -p tsconfig.json && vite build
+#108 4.746 [36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+#108 4.757 transforming...
+#108 4.887 ✓ 201 modules transformed.
+#108 4.970 rendering chunks...
+#108 5.143 computing gzip size...
+#108 5.154 dist/index.html                                              0.64 kB │ gzip:   0.37 kB
+#108 5.154 dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+#108 5.154 dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+#108 5.154 dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+#108 5.154 dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+#108 5.154 dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+#108 5.154 dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+#108 5.154 dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+#108 5.154 dist/assets/index-CLBr4Eeo.css                              14.35 kB │ gzip:   4.18 kB
+#108 5.154 dist/assets/index-BM-8dmpW.js                              705.73 kB │ gzip: 218.82 kB │ map: 3,677.49 kB
+#108 5.154 
+#108 5.155 [33m[plugin builtin:vite-reporter] 
+#108 5.155 (!) Some chunks are larger than 500 kB after minification. Consider:
+#108 5.155 - Using dynamic import() to code-split the application
+#108 5.155 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#108 5.155 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+#108 5.157 [33m[INEFFECTIVE_DYNAMIC_IMPORT] ../../packages/sdk/src/v2/planner.ts is dynamically imported by ../../packages/sdk/src/v2/read.ts but also statically imported by ../../packages/sdk/src/v2/index.ts, dynamic import will not move module into another chunk.
+#108 5.157 [39m
+#108 5.157 [32m✓ built in 410ms[39m
+#108 DONE 5.2s
+
+#109 [web-v2 runtime 2/3] COPY infra/docker/web-nginx.conf /etc/nginx/templates/default.conf.template
+#109 CACHED
+
+#110 [web-v2 runtime 3/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#110 DONE 0.1s
+
+#111 [web-v2] exporting to image
+#111 exporting layers 0.1s done
+#111 exporting manifest sha256:b47c71d0335d3b531a126bad119263f0808e9ce4b3f8f176cd0cda04a9ceed74 0.0s done
+#111 exporting config sha256:7937455a1d7f62568a815f11e257f0d744050dfb7fb5a3b80b2bf6df65b21e65 0.0s done
+#111 exporting attestation manifest sha256:00c1abb14eb11664040197d101e78dcfed7ebb173d8842dc6ea9c7ee05493d1b 0.0s done
+#111 exporting manifest list sha256:d6aab11d59a79efdb9a17287d097716d6167e29dc6227d597309ab645ffc4459 0.0s done
+#111 naming to docker.io/library/orbshot-web:d28daa20c6c8-local-combined
+#111 naming to docker.io/library/orbshot-web:d28daa20c6c8-local-combined done
+#111 unpacking to docker.io/library/orbshot-web:d28daa20c6c8-local-combined 0.1s done
+#111 DONE 0.3s
+
+#112 [web-v2] resolving provenance for metadata file
+#112 DONE 0.0s
+ Image orbshot-api:d28daa20c6c8 Built 
+ Image orbshot-market-gateway:d28daa20c6c8 Built 
+ Image orbshot-worker:d28daa20c6c8 Built 
+ Image orbshot-web:d28daa20c6c8-local-combined Built 
+ Image orbshot-worker:d28daa20c6c8 Built 
+ Volume orbshot-v2_v2-pgdata Creating 
+ Volume orbshot-v2_v2-pgdata Created 
+ Volume orbshot-v2_v2-proofs Creating 
+ Volume orbshot-v2_v2-proofs Created 
+ Container orbshot-v2-postgres-v2-1 Creating 
+ postgres-v2 Published ports are discarded when using host network mode 
+ Container orbshot-v2-postgres-v2-1 Created 
+ Container orbshot-v2-migrate-v2-1 Creating 
+ Container orbshot-v2-migrate-v2-1 Created 
+ Container orbshot-v2-market-gateway-v2-1 Creating 
+ Container orbshot-v2-worker-v2-1 Creating 
+ Container orbshot-v2-api-v2-1 Creating 
+ Container orbshot-v2-market-gateway-v2-1 Created 
+ Container orbshot-v2-api-v2-1 Created 
+ Container orbshot-v2-worker-v2-1 Created 
+ Container orbshot-v2-web-v2-1 Creating 
+ web-v2 Published ports are discarded when using host network mode 
+ Container orbshot-v2-web-v2-1 Created 
+ Container orbshot-v2-postgres-v2-1 Starting 
+ Container orbshot-v2-postgres-v2-1 Started 
+ Container orbshot-v2-postgres-v2-1 Waiting 
+ Container orbshot-v2-postgres-v2-1 Healthy 
+ Container orbshot-v2-migrate-v2-1 Starting 
+ Container orbshot-v2-migrate-v2-1 Started 
+ Container orbshot-v2-postgres-v2-1 Waiting 
+ Container orbshot-v2-migrate-v2-1 Waiting 
+ Container orbshot-v2-migrate-v2-1 Waiting 
+ Container orbshot-v2-postgres-v2-1 Waiting 
+ Container orbshot-v2-postgres-v2-1 Waiting 
+ Container orbshot-v2-migrate-v2-1 Waiting 
+ Container orbshot-v2-postgres-v2-1 Healthy 
+ Container orbshot-v2-postgres-v2-1 Healthy 
+ Container orbshot-v2-postgres-v2-1 Healthy 
+ Container orbshot-v2-migrate-v2-1 Exited 
+ Container orbshot-v2-api-v2-1 Starting 
+ Container orbshot-v2-migrate-v2-1 Exited 
+ Container orbshot-v2-migrate-v2-1 Exited 
+ Container orbshot-v2-worker-v2-1 Starting 
+ Container orbshot-v2-market-gateway-v2-1 Starting 
+ Container orbshot-v2-market-gateway-v2-1 Started 
+ Container orbshot-v2-api-v2-1 Started 
+ Container orbshot-v2-api-v2-1 Waiting 
+ Container orbshot-v2-worker-v2-1 Started 
+ Container orbshot-v2-api-v2-1 Healthy 
+ Container orbshot-v2-web-v2-1 Starting 
+ Container orbshot-v2-web-v2-1 Started 
+ Container orbshot-v2-postgres-v2-1 Waiting 
+ Container orbshot-v2-migrate-v2-1 Waiting 
+ Container orbshot-v2-market-gateway-v2-1 Waiting 
+ Container orbshot-v2-worker-v2-1 Waiting 
+ Container orbshot-v2-api-v2-1 Waiting 
+ Container orbshot-v2-web-v2-1 Waiting 
+ Container orbshot-v2-api-v2-1 Healthy 
+ Container orbshot-v2-migrate-v2-1 Exited 
+ Container orbshot-v2-worker-v2-1 Healthy 
+ Container orbshot-v2-postgres-v2-1 Healthy 
+ Container orbshot-v2-market-gateway-v2-1 Healthy 
+ Container orbshot-v2-web-v2-1 Healthy 
+{"ready":true,"reasons":[],"profile":"production","program_id":"EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N","genesis":"BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f","deployment":null}
+api-v2 running healthy orbshot-api:d28daa20c6c8
+market-gateway-v2 running healthy orbshot-market-gateway:d28daa20c6c8
+postgres-v2 running healthy postgres:16-alpine
+web-v2 running healthy orbshot-web:d28daa20c6c8-local-combined
+worker-v2 running  orbshot-worker:d28daa20c6c8
+launched d28daa20c6c8
+exit 0

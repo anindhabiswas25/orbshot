@@ -1,0 +1,891 @@
+{
+ "started": "2026-12-17T15:27:15.970Z",
+ "routes": [
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/",
+   "status": 200,
+   "heading": "Two assets. Two shots. 18 seconds.",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/play",
+   "status": 200,
+   "heading": "Waiting",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/how-it-works",
+   "status": 200,
+   "heading": "How it works",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/activity",
+   "status": 200,
+   "heading": "Activity",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/recovery",
+   "status": 200,
+   "heading": "Recovery",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/status",
+   "status": 200,
+   "heading": "Status",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/rounds/91",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/rounds/91/proof",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop-1440x900",
+   "route": "/nope",
+   "status": 200,
+   "heading": "Not found",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/",
+   "status": 200,
+   "heading": "Two assets. Two shots. 18 seconds.",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/play",
+   "status": 200,
+   "heading": "Waiting",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/how-it-works",
+   "status": 200,
+   "heading": "How it works",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/activity",
+   "status": 200,
+   "heading": "Activity",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/recovery",
+   "status": 200,
+   "heading": "Recovery",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/status",
+   "status": 200,
+   "heading": "Status",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/rounds/91",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/rounds/91/proof",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-390x844",
+   "route": "/nope",
+   "status": 200,
+   "heading": "Not found",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/",
+   "status": 200,
+   "heading": "Two assets. Two shots. 18 seconds.",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/play",
+   "status": 200,
+   "heading": "Waiting",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/how-it-works",
+   "status": 200,
+   "heading": "How it works",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/activity",
+   "status": 200,
+   "heading": "Activity",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/recovery",
+   "status": 200,
+   "heading": "Recovery",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/status",
+   "status": 200,
+   "heading": "Status",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/rounds/91",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/rounds/91/proof",
+   "status": 200,
+   "heading": "Round 91",
+   "overflow": 0
+  },
+  {
+   "viewport": "phone-320x700",
+   "route": "/nope",
+   "status": 200,
+   "heading": "Not found",
+   "overflow": 0
+  }
+ ],
+ "wrong_network": "blocked",
+ "round1_offers_until_seated": {
+  "A": 1,
+  "B": 1
+ },
+ "round1": "111",
+ "round1_result": {
+  "kind": "FINALIZED",
+  "best_score": "1049463",
+  "x": "262882",
+  "y": "-786581",
+  "valid": 2,
+  "winners": [
+   1
+  ],
+  "market_paid_lamports": "0",
+  "mining_deployed_lamports": "0",
+  "mining_released_lamports": "0",
+  "mining_sol_paid_lamports": "0",
+  "ore_paid": "0",
+  "winning_square": null,
+  "completed": false,
+  "outstanding_seats": [
+   0,
+   1
+  ]
+ },
+ "round1_result_shown": "Round 111 · final\n\nOne winner of 2 valid players. Not your round.\n\nVerified endpoint 0.263, -0.787 cells · best distance 1.049 cells\n\nRound details · Proof · market-only lab settlement",
+ "round1_receipt_shown": "GROSS PRIZE\n–\nYOUR NET CHANGE\n–\nEntry\t–\tpaid\nMarket payout\t–\tunavailable\nMining stake used\t\tnot in lab\nUnused reserve returned\na return of your own reserve, not profit\n\t\tnot in lab\nOfficial SOL return\t\tnot in lab\nSetup retained (ORE accounts)\t\tnot in lab\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t–\t\nNet ORE\t\tnot in lab\n\nDevnet lab receipt: market only. Lines marked \"not in lab\" do not exist on devnet. Nothing here is an ORE settlement.",
+ "round1_prompts": {
+  "A": [
+   {
+    "kind": "message",
+    "at": 1797521337663,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521364247,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521470243,
+    "decision": "signed"
+   },
+   {
+    "kind": "message",
+    "at": 1797521506030,
+    "decision": "signed"
+   },
+   {
+    "kind": "message",
+    "at": 1797521508410,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521509715,
+    "decision": "signed"
+   }
+  ],
+  "B": [
+   {
+    "kind": "message",
+    "at": 1797521344814,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521364389,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521471303,
+    "decision": "rejected"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521472979,
+    "decision": "signed"
+   }
+  ]
+ },
+ "round1_telemetry": {
+  "A": {
+   "snap": {
+    "first_tick": {
+     "111": 1797521385954
+    },
+    "first_paint": {
+     "111": {
+      "round": "111",
+      "seq": "54",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521392202.2,
+      "painted_ms": 1797521392242.8,
+      "t0_ms": 1797521392000
+     }
+    },
+    "paints": 400,
+    "edits": [
+     {
+      "round": "111",
+      "revision": 1,
+      "sent_ms": 1797521392173.3,
+      "ack_ms": null,
+      "ok": false,
+      "err": "InvalidDelegation",
+      "signer": "session"
+     },
+     {
+      "round": "111",
+      "revision": 1,
+      "sent_ms": 1797521393161.4,
+      "ack_ms": 303.8999999985099,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     },
+     {
+      "round": "111",
+      "revision": 2,
+      "sent_ms": 1797521393697.7,
+      "ack_ms": 315.8999999985099,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     }
+    ],
+    "joins": [
+     {
+      "round": "111",
+      "offer_id": "2f34030d-bd00-4488-83d8-e396a176357a",
+      "seen_ms": 1797521360222.9,
+      "via": "stream",
+      "left_at_seen_ms": 10585,
+      "quote_ms": 2887,
+      "sign_click_ms": 3277,
+      "confirmed_ms": 4983,
+      "error": null
+     }
+    ],
+    "api_errors": [],
+    "stale": [],
+    "fps": 43
+   },
+   "phases": [
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521335805
+    },
+    {
+     "phase": "cancelled",
+     "role": "none",
+     "at": 1797521340463
+    },
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521356506
+    },
+    {
+     "phase": "offered",
+     "role": "player",
+     "at": 1797521360268
+    },
+    {
+     "phase": "confirming",
+     "role": "player",
+     "at": 1797521364306
+    },
+    {
+     "phase": "preparing",
+     "role": "player",
+     "at": 1797521365217
+    },
+    {
+     "phase": "picking",
+     "role": "player",
+     "at": 1797521392056
+    },
+    {
+     "phase": "locked",
+     "role": "player",
+     "at": 1797521404056
+    },
+    {
+     "phase": "verifying",
+     "role": "player",
+     "at": 1797521410056
+    },
+    {
+     "phase": "settling",
+     "role": "player",
+     "at": 1797521420600
+    },
+    {
+     "phase": "results",
+     "role": "player",
+     "at": 1797521443506
+    }
+   ]
+  },
+  "B": {
+   "snap": {
+    "first_tick": {
+     "111": 1797521385954
+    },
+    "first_paint": {
+     "111": {
+      "round": "111",
+      "seq": "54",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521392202.3,
+      "painted_ms": 1797521392242.9001,
+      "t0_ms": 1797521392000
+     }
+    },
+    "paints": 404,
+    "edits": [
+     {
+      "round": "111",
+      "revision": 1,
+      "sent_ms": 1797521392435.9001,
+      "ack_ms": 700.5,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     },
+     {
+      "round": "111",
+      "revision": 2,
+      "sent_ms": 1797521393144,
+      "ack_ms": 320.1000000014901,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     }
+    ],
+    "joins": [
+     {
+      "round": "111",
+      "offer_id": "1b391d29-3754-4b67-b6f9-f76e891354d0",
+      "seen_ms": 1797521359880.8,
+      "via": "stream",
+      "left_at_seen_ms": 10946.5,
+      "quote_ms": 2458,
+      "sign_click_ms": 3621,
+      "confirmed_ms": 5325,
+      "error": null
+     }
+    ],
+    "api_errors": [],
+    "stale": [],
+    "fps": 44
+   },
+   "phases": [
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521336276
+    },
+    {
+     "phase": "cancelled",
+     "role": "none",
+     "at": 1797521340808
+    },
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521356958
+    },
+    {
+     "phase": "offered",
+     "role": "player",
+     "at": 1797521359918
+    },
+    {
+     "phase": "confirming",
+     "role": "player",
+     "at": 1797521364408
+    },
+    {
+     "phase": "preparing",
+     "role": "player",
+     "at": 1797521365218
+    },
+    {
+     "phase": "picking",
+     "role": "player",
+     "at": 1797521391908
+    },
+    {
+     "phase": "locked",
+     "role": "player",
+     "at": 1797521403908
+    },
+    {
+     "phase": "verifying",
+     "role": "player",
+     "at": 1797521409908
+    },
+    {
+     "phase": "settling",
+     "role": "player",
+     "at": 1797521420613
+    },
+    {
+     "phase": "results",
+     "role": "player",
+     "at": 1797521442008
+    }
+   ]
+  },
+  "O": {
+   "snap": {
+    "first_tick": {
+     "111": 1797521385954.1
+    },
+    "first_paint": {
+     "111": {
+      "round": "111",
+      "seq": "54",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521392202.4001,
+      "painted_ms": 1797521392250.9001,
+      "t0_ms": 1797521392000
+     }
+    },
+    "paints": 397,
+    "edits": [],
+    "joins": [],
+    "api_errors": [],
+    "stale": [],
+    "fps": 43
+   },
+   "phases": [
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521336776
+    },
+    {
+     "phase": "cancelled",
+     "role": "none",
+     "at": 1797521342274
+    },
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521356813
+    },
+    {
+     "phase": "waiting",
+     "role": "spectator",
+     "at": 1797521361013
+    },
+    {
+     "phase": "preparing",
+     "role": "spectator",
+     "at": 1797521375663
+    },
+    {
+     "phase": "picking",
+     "role": "spectator",
+     "at": 1797521391863
+    },
+    {
+     "phase": "locked",
+     "role": "spectator",
+     "at": 1797521403864
+    },
+    {
+     "phase": "verifying",
+     "role": "spectator",
+     "at": 1797521409863
+    },
+    {
+     "phase": "settling",
+     "role": "spectator",
+     "at": 1797521420613
+    },
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521443763
+    }
+   ]
+  }
+ },
+ "round1_proof": "served; recomputed coordinate = on chain",
+ "round2": "112",
+ "round2_owner_edit": {
+  "result": "saved",
+  "wallet_tx_prompts": 1
+ },
+ "round2_expiry": {
+  "wallet": "AsMc5Yhsx1xJtVnGGTchtig4spGXR7A8i9b3R7UFNBvC",
+  "before": "300239600",
+  "after": "300239600",
+  "debited": "0",
+  "prompts": [
+   {
+    "kind": "message",
+    "at": 1797521458779,
+    "decision": "signed"
+   },
+   {
+    "kind": "transaction",
+    "at": 1797521471384,
+    "decision": "ignored"
+   }
+  ]
+ },
+ "round2_result": {
+  "kind": "FINALIZED",
+  "best_score": "3752927",
+  "x": "408622",
+  "y": "-161549",
+  "valid": 2,
+  "winners": [
+   2
+  ],
+  "market_paid_lamports": "0",
+  "mining_deployed_lamports": "0",
+  "mining_released_lamports": "0",
+  "mining_sol_paid_lamports": "0",
+  "ore_paid": "0",
+  "winning_square": null,
+  "completed": false,
+  "outstanding_seats": [
+   1,
+   2
+  ]
+ },
+ "round2_result_shown": "Round 112 · final\n\nOne winner of 2 valid players. Not your round.\n\nVerified endpoint 0.409, -0.162 cells · best distance 3.753 cells\n\nRound details · Proof · market-only lab settlement",
+ "round2_telemetry": {
+  "A": {
+   "snap": {
+    "first_tick": {
+     "112": 1797521507695.7
+    },
+    "first_paint": {
+     "112": {
+      "round": "112",
+      "seq": "110",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521507842.1,
+      "painted_ms": 1797521507954.1,
+      "t0_ms": 1797521503000
+     }
+    },
+    "paints": 315,
+    "edits": [
+     {
+      "round": "112",
+      "revision": 3,
+      "sent_ms": 1797521509581.9,
+      "ack_ms": 423.29999999701977,
+      "ok": true,
+      "err": null,
+      "signer": "owner"
+     }
+    ],
+    "joins": [],
+    "api_errors": [],
+    "stale": [],
+    "fps": 25
+   },
+   "phases": [
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521504675
+    },
+    {
+     "phase": "picking",
+     "role": "player",
+     "at": 1797521507953
+    },
+    {
+     "phase": "locked",
+     "role": "player",
+     "at": 1797521514450
+    },
+    {
+     "phase": "verifying",
+     "role": "player",
+     "at": 1797521520447
+    },
+    {
+     "phase": "settling",
+     "role": "player",
+     "at": 1797521528211
+    },
+    {
+     "phase": "results",
+     "role": "player",
+     "at": 1797521549793
+    }
+   ]
+  },
+  "B": {
+   "snap": {
+    "first_tick": {
+     "111": 1797521385954,
+     "112": 1797521496584.9001
+    },
+    "first_paint": {
+     "111": {
+      "round": "111",
+      "seq": "54",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521392202.3,
+      "painted_ms": 1797521392242.9001,
+      "t0_ms": 1797521392000
+     },
+     "112": {
+      "round": "112",
+      "seq": "65",
+      "epoch": "c54bc8a8203b4c32",
+      "received_ms": 1797521503190.2002,
+      "painted_ms": 1797521503227.3,
+      "t0_ms": 1797521503000
+     }
+    },
+    "paints": 895,
+    "edits": [
+     {
+      "round": "111",
+      "revision": 1,
+      "sent_ms": 1797521392435.9001,
+      "ack_ms": 700.5,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     },
+     {
+      "round": "111",
+      "revision": 2,
+      "sent_ms": 1797521393144,
+      "ack_ms": 320.1000000014901,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     },
+     {
+      "round": "112",
+      "revision": 1,
+      "sent_ms": 1797521503459,
+      "ack_ms": 681.5,
+      "ok": true,
+      "err": null,
+      "signer": "session"
+     }
+    ],
+    "joins": [
+     {
+      "round": "111",
+      "offer_id": "1b391d29-3754-4b67-b6f9-f76e891354d0",
+      "seen_ms": 1797521359880.8,
+      "via": "stream",
+      "left_at_seen_ms": 10946.5,
+      "quote_ms": 2458,
+      "sign_click_ms": 3621,
+      "confirmed_ms": 5325,
+      "error": null
+     },
+     {
+      "round": "112",
+      "offer_id": "fc111dc7-bf67-42ba-8892-e6b1a167d250",
+      "seen_ms": 1797521466524.6,
+      "via": "stream",
+      "left_at_seen_ms": 11297,
+      "quote_ms": 3366,
+      "sign_click_ms": 5323,
+      "confirmed_ms": 7563,
+      "error": null
+     }
+    ],
+    "api_errors": [],
+    "stale": [],
+    "fps": 26
+   },
+   "phases": [
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521336276
+    },
+    {
+     "phase": "cancelled",
+     "role": "none",
+     "at": 1797521340808
+    },
+    {
+     "phase": "waiting",
+     "role": "none",
+     "at": 1797521356958
+    },
+    {
+     "phase": "offered",
+     "role": "player",
+     "at": 1797521359918
+    },
+    {
+     "phase": "confirming",
+     "role": "player",
+     "at": 1797521364408
+    },
+    {
+     "phase": "preparing",
+     "role": "player",
+     "at": 1797521365218
+    },
+    {
+     "phase": "picking",
+     "role": "player",
+     "at": 1797521391908
+    },
+    {
+     "phase": "locked",
+     "role": "player",
+     "at": 1797521403908
+    },
+    {
+     "phase": "verifying",
+     "role": "player",
+     "at": 1797521409908
+    },
+    {
+     "phase": "settling",
+     "role": "player",
+     "at": 1797521420613
+    },
+    {
+     "phase": "results",
+     "role": "player",
+     "at": 1797521442008
+    },
+    {
+     "phase": "offered",
+     "role": "player",
+     "at": 1797521467066
+    },
+    {
+     "phase": "confirming",
+     "role": "player",
+     "at": 1797521473008
+    },
+    {
+     "phase": "preparing",
+     "role": "player",
+     "at": 1797521474108
+    },
+    {
+     "phase": "picking",
+     "role": "player",
+     "at": 1797521502911
+    },
+    {
+     "phase": "locked",
+     "role": "player",
+     "at": 1797521514908
+    },
+    {
+     "phase": "verifying",
+     "role": "player",
+     "at": 1797521520908
+    },
+    {
+     "phase": "settling",
+     "role": "player",
+     "at": 1797521528159
+    },
+    {
+     "phase": "results",
+     "role": "player",
+     "at": 1797521548408
+    }
+   ]
+  }
+ },
+ "balances": {
+  "A": {
+   "before": "509748000",
+   "after": "307338400"
+  },
+  "B": {
+   "before": "534941800",
+   "after": "732532200"
+  }
+ },
+ "finished": "2026-12-17T15:33:11.152Z"
+}

@@ -1,0 +1,115 @@
+{
+ "inputs": [
+  "var/evidence-stage/batch20/chunk1/windows.jsonl",
+  "var/evidence-stage/batch20/chunk2/windows.jsonl",
+  "var/evidence-stage/batch20/chunk3/windows.jsonl",
+  "var/evidence-stage/batch20/chunk4/windows.jsonl",
+  "var/evidence-stage/batch20/chunk5/windows.jsonl"
+ ],
+ "distributions": {
+  "join_confirm_ms": {
+   "n": 70,
+   "p50": 219.1,
+   "p95": 361.0,
+   "p99": 389.1,
+   "max": 427.135986328125
+  },
+  "quote_ms": {
+   "n": 70,
+   "p50": 60.7,
+   "p95": 97.7,
+   "p99": 113.8,
+   "max": 114.4462890625
+  },
+  "edit_ack_ms": {
+   "n": 756,
+   "p50": 40.0,
+   "p95": 65.8,
+   "p99": 72.3,
+   "max": 82.460693359375
+  },
+  "readback_ms": {
+   "n": 210,
+   "p50": 3.1,
+   "p95": 9.1,
+   "p99": 12.2,
+   "max": 23.04248046875
+  },
+  "next_offer_ms": {
+   "n": 15,
+   "p50": 57478.0,
+   "p95": 61680.4,
+   "p99": 67722.4,
+   "max": 69232.96606445312
+  },
+  "per_token_ms": {
+   "n": 70,
+   "p50": 9.2,
+   "p95": 20.8,
+   "p99": 22.6,
+   "max": 24.373291015625
+  }
+ },
+ "by_scenario": {
+  "mine2": {
+   "windows": 5,
+   "finalized": 5,
+   "cancelled": 0,
+   "failed": 0,
+   "accepted_edits": 109,
+   "rejected_edits": 20,
+   "rejected_by_error": {
+    "WrongPhase": 10,
+    "Timeout": 10
+   },
+   "lock_probes": {
+    "Timeout": 5
+   }
+  },
+  "mine3": {
+   "windows": 5,
+   "finalized": 5,
+   "cancelled": 0,
+   "failed": 0,
+   "accepted_edits": 164,
+   "rejected_edits": 30,
+   "rejected_by_error": {
+    "WrongPhase": 15,
+    "Timeout": 15
+   },
+   "lock_probes": {
+    "Timeout": 5
+   }
+  },
+  "mine4": {
+   "windows": 5,
+   "finalized": 5,
+   "cancelled": 0,
+   "failed": 0,
+   "accepted_edits": 219,
+   "rejected_edits": 40,
+   "rejected_by_error": {
+    "WrongPhase": 20,
+    "Timeout": 20
+   },
+   "lock_probes": {
+    "Timeout": 5
+   }
+  },
+  "mine5": {
+   "windows": 5,
+   "finalized": 5,
+   "cancelled": 0,
+   "failed": 0,
+   "accepted_edits": 264,
+   "rejected_edits": 50,
+   "rejected_by_error": {
+    "WrongPhase": 25,
+    "Timeout": 25
+   },
+   "lock_probes": {
+    "Timeout": 5
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{"at":1797592417358.105,"state":"connecting","reconnects":0,"roundId":"50","lastError":null}
+{"at":1797592417358.3308,"state":"connecting","reconnects":0,"roundId":"50","lastError":null}
+{"at":1797592417368.9097,"state":"open","reconnects":0,"roundId":"50","lastError":null}
+{"at":1797592447057.056,"state":"closed","reconnects":0,"roundId":"50","lastError":null}
+{"at":1797592447257.9976,"state":"connecting","reconnects":1,"roundId":"50","lastError":null}
+{"at":1797592447264.2205,"state":"connecting","reconnects":1,"roundId":"50","lastError":"socket error"}
+{"at":1797592447264.275,"state":"closed","reconnects":1,"roundId":"50","lastError":"socket error"}
+{"at":1797592447338.4917,"state":"closed","reconnects":1,"roundId":"50","lastError":"fetch failed"}
+{"at":1797592447664.2744,"state":"connecting","reconnects":2,"roundId":"50","lastError":"fetch failed"}
+{"at":1797592447666.095,"state":"connecting","reconnects":2,"roundId":"50","lastError":"socket error"}
+{"at":1797592447666.1602,"state":"closed","reconnects":2,"roundId":"50","lastError":"socket error"}
+{"at":1797592448466.8745,"state":"connecting","reconnects":3,"roundId":"50","lastError":"socket error"}
+{"at":1797592448475.1064,"state":"open","reconnects":3,"roundId":"50","lastError":"socket error"}

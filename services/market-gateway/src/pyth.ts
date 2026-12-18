@@ -16,6 +16,10 @@ export interface PythStreamOptions {
   silenceMs?: number;
   onFeeds: (feeds: PythStreamFeed[], receivedMs: number) => void;
   onEvent?: (e: Record<string, unknown>) => void;
+  /** Stream properties (default: price, exponent, feedUpdateTimestamp). The V2 gateway adds confidence. */
+  properties?: string[];
+  /** Raw streamUpdated message, for parsers that keep more than PythStreamFeed. */
+  onMessage?: (msg: unknown, receivedMs: number) => void;
 }
 
 export class PythStream {
@@ -60,7 +64,7 @@ export class PythStream {
         type: "subscribe",
         subscriptionId: this.subId,
         priceFeedIds: this.feeds,
-        properties: ["price", "exponent", "feedUpdateTimestamp"],
+        properties: this.o.properties ?? ["price", "exponent", "feedUpdateTimestamp"],
         formats: [],
         deliveryFormat: "json",
         channel: PYTH_STREAM_CHANNEL,
@@ -95,6 +99,7 @@ export class PythStream {
       if (msg?.type === "streamUpdated") {
         if (msg.subscriptionId !== this.subId) return; // superseded subscription
         this.messages++;
+        this.o.onMessage?.(msg, receivedMs);
         const feeds = parsePythStreamUpdate(msg);
         if (feeds.length) this.o.onFeeds(feeds, receivedMs);
       } else if (msg?.type === "subscriptionError" || msg?.type === "error") {

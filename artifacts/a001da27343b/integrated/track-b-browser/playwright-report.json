@@ -1,0 +1,276 @@
+{
+  "config": {
+    "argv": [
+      "/home/asus/.nvm/versions/node/v24.21.0/bin/node",
+      "/home/asus/Project/orbshot/apps/web/node_modules/@playwright/test/cli.js",
+      "test",
+      "--project",
+      "combined"
+    ],
+    "configFile": "/home/asus/Project/orbshot/apps/web/playwright.config.ts",
+    "rootDir": "/home/asus/Project/orbshot/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "fixtures",
+        "name": "fixtures",
+        "testDir": "/home/asus/Project/orbshot/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/fixtures\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "live",
+        "name": "live",
+        "testDir": "/home/asus/Project/orbshot/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/live\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "combined",
+        "name": "combined",
+        "testDir": "/home/asus/Project/orbshot/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/combined\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "combined",
+        "testDir": "/home/asus/Project/orbshot/apps/web/e2e",
+        "snapshotDir": "/home/asus/Project/orbshot/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 600000,
+        "use": {
+          "channel": "chrome",
+          "baseURL": "http://127.0.0.1:5180",
+          "trace": "on",
+          "actionTimeout": 30000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "combined"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../var/acceptance/track-b-combined/playwright-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "combined.spec.ts",
+      "file": "combined.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "routes: every route renders and survives refresh (local combined, three viewports)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "combined",
+              "projectName": "combined",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-18T12:47:00.655Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright/combined-routes-every-rout-b287a-l-combined-three-viewports--combined/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c8fc5bd7b8d71727c205-847c29831c44b07e5d92",
+          "file": "combined.spec.ts",
+          "line": 180,
+          "column": 1
+        },
+        {
+          "title": "five seats, a sixth player, replay, privacy, lock, payments, faults",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 2400000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "combined",
+              "projectName": "combined",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 529106,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-18T12:47:10.597Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/asus/Project/orbshot/var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c8fc5bd7b8d71727c205-ee766d55639dd27e91c5",
+          "file": "combined.spec.ts",
+          "line": 211,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-18T12:46:58.172Z",
+    "duration": 580175.487,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

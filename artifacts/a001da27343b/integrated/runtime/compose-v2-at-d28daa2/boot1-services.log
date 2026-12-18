@@ -1,0 +1,137 @@
+migrate-v2-1         | 2026-12-18T12:17:53.019749288Z applied: 0001_init.sql, 0002_api.sql, 0003_rebroadcast.sql, 0004_indexes.sql, 0005_arena.sql, 0006_mining.sql, 0007_reliability.sql, 0008_recovery.sql, 0009_market_v2.sql, 0010_keeper_reliability.sql, 0011_round_archive.sql, 0012_round_archive_commitment.sql
+web-v2-1             | 2026-12-18T12:18:03.887480262Z 2026/12/18 12:18:03 [notice] 1#1: using the "epoll" event method
+web-v2-1             | 2026-12-18T12:18:03.887517270Z 2026/12/18 12:18:03 [notice] 1#1: nginx/1.29.8
+web-v2-1             | 2026-12-18T12:18:03.887520335Z 2026/12/18 12:18:03 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-v2-1             | 2026-12-18T12:18:03.887522030Z 2026/12/18 12:18:03 [notice] 1#1: OS: Linux 7.0.0-44-generic
+web-v2-1             | 2026-12-18T12:18:03.887523586Z 2026/12/18 12:18:03 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:524288
+web-v2-1             | 2026-12-18T12:18:03.887525161Z 2026/12/18 12:18:03 [notice] 1#1: start worker processes
+web-v2-1             | 2026-12-18T12:18:03.887535387Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 25
+web-v2-1             | 2026-12-18T12:18:03.887668907Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 26
+worker-v2-1          | 2026-12-18T12:17:54.505184004Z {"step":"worker_v2_profile","profile":"production","cluster":"BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f","program":"EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N"}
+worker-v2-1          | 2026-12-18T12:17:54.609654733Z {"at":"2026-12-18T12:17:54.609Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:17:55.625202377Z {"at":"2026-12-18T12:17:55.625Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:17:56.655589291Z {"at":"2026-12-18T12:17:56.655Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:17:57.697235735Z {"at":"2026-12-18T12:17:57.696Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:17:58.722446627Z {"at":"2026-12-18T12:17:58.722Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:17:59.758778200Z {"at":"2026-12-18T12:17:59.758Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:18:00.792679711Z {"at":"2026-12-18T12:18:00.792Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:18:01.812268573Z {"at":"2026-12-18T12:18:01.812Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:18:02.828923676Z {"at":"2026-12-18T12:18:02.828Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:18:03.853602390Z {"at":"2026-12-18T12:18:03.853Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:04.872949368Z {"at":"2026-12-18T12:18:04.872Z","kind":"waiting","reason":"BOARD_ENDED"}
+postgres-v2-1        | 2026-12-18T12:17:46.500925106Z The files belonging to this database system will be owned by user "postgres".
+postgres-v2-1        | 2026-12-18T12:17:46.500959025Z This user must also own the server process.
+postgres-v2-1        | 2026-12-18T12:17:46.500961631Z 
+postgres-v2-1        | 2026-12-18T12:17:46.501784715Z The database cluster will be initialized with locale "en_US.utf8".
+postgres-v2-1        | 2026-12-18T12:17:46.501786696Z The default database encoding has accordingly been set to "UTF8".
+postgres-v2-1        | 2026-12-18T12:17:46.501787744Z The default text search configuration will be set to "english".
+postgres-v2-1        | 2026-12-18T12:17:46.501788703Z 
+postgres-v2-1        | 2026-12-18T12:17:46.501789575Z Data page checksums are disabled.
+postgres-v2-1        | 2026-12-18T12:17:46.501807570Z 
+market-gateway-v2-1  | 2026-12-18T12:17:54.391243655Z {"t":"2026-12-18T12:17:54.386Z","svc":"market-gateway-v2","step":"boot","profile":"production","deployment":null,"genesis":"BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f","program":"EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N","epoch":"3e24b98b70944d14"}
+market-gateway-v2-1  | 2026-12-18T12:17:54.437431698Z {"t":"2026-12-18T12:17:54.437Z","svc":"market-gateway-v2","step":"gateway_v2_started","port":9571,"feeds":[1,2,6,13,14,15]}
+market-gateway-v2-1  | 2026-12-18T12:18:00.724169376Z {"t":"2026-12-18T12:18:00.723Z","svc":"market-gateway-v2","step":"pyth_stream_open","url":"wss://pyth-lazer-0.dourolabs.app/v1/stream"}
+web-v2-1             | 2026-12-18T12:18:03.887677462Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 27
+web-v2-1             | 2026-12-18T12:18:03.887741539Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 28
+web-v2-1             | 2026-12-18T12:18:03.887940607Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 29
+postgres-v2-1        | 2026-12-18T12:17:46.501840363Z fixing permissions on existing directory /var/lib/postgresql/data ... ok
+postgres-v2-1        | 2026-12-18T12:17:46.502085286Z creating subdirectories ... ok
+postgres-v2-1        | 2026-12-18T12:17:46.502130984Z selecting dynamic shared memory implementation ... posix
+postgres-v2-1        | 2026-12-18T12:17:46.518941280Z selecting default max_connections ... 100
+postgres-v2-1        | 2026-12-18T12:17:46.534545416Z selecting default shared_buffers ... 128MB
+postgres-v2-1        | 2026-12-18T12:17:46.588896569Z selecting default time zone ... UTC
+web-v2-1             | 2026-12-18T12:18:03.887960677Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 30
+web-v2-1             | 2026-12-18T12:18:03.888057060Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 31
+worker-v2-1          | 2026-12-18T12:18:05.894129775Z {"at":"2026-12-18T12:18:05.893Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:06.918938153Z {"at":"2026-12-18T12:18:06.918Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:07.937554308Z {"at":"2026-12-18T12:18:07.937Z","kind":"waiting","reason":"BOARD_ENDED"}
+postgres-v2-1        | 2026-12-18T12:17:46.589838156Z creating configuration files ... ok
+api-v2-1             | 2026-12-18T12:17:55.380664390Z {"step":"api_listening","url":"http://127.0.0.1:8280","v1":"off"}
+postgres-v2-1        | 2026-12-18T12:17:46.702288889Z running bootstrap script ... ok
+postgres-v2-1        | 2026-12-18T12:17:46.875776554Z sh: line 0: locale: not found
+postgres-v2-1        | 2026-12-18T12:17:46.875926869Z 2026-12-18 12:17:46.875 UTC [35] WARNING:  no usable system locales were found
+postgres-v2-1        | 2026-12-18T12:17:47.226028630Z performing post-bootstrap initialization ... ok
+worker-v2-1          | 2026-12-18T12:18:08.961189707Z {"at":"2026-12-18T12:18:08.960Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:09.986289115Z {"at":"2026-12-18T12:18:09.986Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:11.009924570Z {"at":"2026-12-18T12:18:11.009Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:12.037285256Z {"at":"2026-12-18T12:18:12.037Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:13.067563593Z {"at":"2026-12-18T12:18:13.067Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:14.094747083Z {"at":"2026-12-18T12:18:14.094Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:15.114835626Z {"at":"2026-12-18T12:18:15.114Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:16.139280815Z {"at":"2026-12-18T12:18:16.139Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:17.161491188Z {"at":"2026-12-18T12:18:17.161Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:18.181281413Z {"at":"2026-12-18T12:18:18.181Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:19.205910538Z {"at":"2026-12-18T12:18:19.205Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:20.227223401Z {"at":"2026-12-18T12:18:20.226Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:21.248408390Z {"at":"2026-12-18T12:18:21.248Z","kind":"waiting","reason":"BOARD_ENDED"}
+postgres-v2-1        | 2026-12-18T12:17:47.515836957Z syncing data to disk ... ok
+web-v2-1             | 2026-12-18T12:18:03.888142158Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 32
+web-v2-1             | 2026-12-18T12:18:03.888238859Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 33
+worker-v2-1          | 2026-12-18T12:18:22.272644971Z {"at":"2026-12-18T12:18:22.272Z","kind":"waiting","reason":"BOARD_ENDED"}
+web-v2-1             | 2026-12-18T12:18:03.888368589Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 34
+web-v2-1             | 2026-12-18T12:18:03.888534183Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 35
+web-v2-1             | 2026-12-18T12:18:03.888698855Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 36
+web-v2-1             | 2026-12-18T12:18:03.888845838Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 37
+web-v2-1             | 2026-12-18T12:18:03.888989173Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 38
+web-v2-1             | 2026-12-18T12:18:03.889090605Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 39
+web-v2-1             | 2026-12-18T12:18:03.889208194Z 2026/12/18 12:18:03 [notice] 1#1: start worker process 40
+web-v2-1             | 2026-12-18T12:18:08.894511552Z 127.0.0.1 - - [18/Dec/2026:12:18:08 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "Wget" "-"
+postgres-v2-1        | 2026-12-18T12:17:47.515866468Z 
+postgres-v2-1        | 2026-12-18T12:17:47.515870845Z 
+postgres-v2-1        | 2026-12-18T12:17:47.515864191Z initdb: warning: enabling "trust" authentication for local connections
+postgres-v2-1        | 2026-12-18T12:17:47.515886706Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+postgres-v2-1        | 2026-12-18T12:17:47.515873572Z Success. You can now start the database server using:
+postgres-v2-1        | 2026-12-18T12:17:47.515893680Z 
+postgres-v2-1        | 2026-12-18T12:17:47.515895577Z     pg_ctl -D /var/lib/postgresql/data -l logfile start
+postgres-v2-1        | 2026-12-18T12:17:47.515897167Z 
+postgres-v2-1        | 2026-12-18T12:17:47.555858477Z waiting for server to start....2026-12-18 12:17:47.555 UTC [41] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+worker-v2-1          | 2026-12-18T12:18:23.290395582Z {"at":"2026-12-18T12:18:23.290Z","kind":"waiting","reason":"BOARD_ENDED"}
+worker-v2-1          | 2026-12-18T12:18:24.309388202Z {"at":"2026-12-18T12:18:24.309Z","kind":"waiting","reason":"BOARD_UNSET"}
+worker-v2-1          | 2026-12-18T12:18:25.330960903Z {"at":"2026-12-18T12:18:25.330Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:26.351833544Z {"at":"2026-12-18T12:18:26.351Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:27.373312790Z {"at":"2026-12-18T12:18:27.373Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:28.393567568Z {"at":"2026-12-18T12:18:28.393Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:29.417278590Z {"at":"2026-12-18T12:18:29.416Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:30.439499711Z {"at":"2026-12-18T12:18:30.439Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:31.498914187Z {"at":"2026-12-18T12:18:31.498Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+postgres-v2-1        | 2026-12-18T12:17:47.558033455Z 2026-12-18 12:17:47.557 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+postgres-v2-1        | 2026-12-18T12:17:47.564879807Z 2026-12-18 12:17:47.564 UTC [44] LOG:  database system was shut down at 2026-12-18 12:17:47 UTC
+postgres-v2-1        | 2026-12-18T12:17:47.571183072Z 2026-12-18 12:17:47.571 UTC [41] LOG:  database system is ready to accept connections
+postgres-v2-1        | 2026-12-18T12:17:47.640040037Z  done
+postgres-v2-1        | 2026-12-18T12:17:47.640108866Z server started
+postgres-v2-1        | 2026-12-18T12:17:47.701761315Z CREATE DATABASE
+postgres-v2-1        | 2026-12-18T12:17:47.702059172Z 
+postgres-v2-1        | 2026-12-18T12:17:47.702093776Z 
+postgres-v2-1        | 2026-12-18T12:17:47.702097065Z /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+postgres-v2-1        | 2026-12-18T12:17:47.702099088Z 
+postgres-v2-1        | 2026-12-18T12:17:47.702879994Z waiting for server to shut down....2026-12-18 12:17:47.702 UTC [41] LOG:  received fast shutdown request
+postgres-v2-1        | 2026-12-18T12:17:47.705907138Z 2026-12-18 12:17:47.705 UTC [41] LOG:  aborting any active transactions
+postgres-v2-1        | 2026-12-18T12:17:47.707766345Z 2026-12-18 12:17:47.707 UTC [41] LOG:  background worker "logical replication launcher" (PID 47) exited with exit code 1
+postgres-v2-1        | 2026-12-18T12:17:47.707885797Z 2026-12-18 12:17:47.707 UTC [42] LOG:  shutting down
+worker-v2-1          | 2026-12-18T12:18:32.516869550Z {"at":"2026-12-18T12:18:32.516Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:33.540230820Z {"at":"2026-12-18T12:18:33.539Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:34.557391417Z {"at":"2026-12-18T12:18:34.557Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:35.582675682Z {"at":"2026-12-18T12:18:35.582Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+worker-v2-1          | 2026-12-18T12:18:36.604256657Z {"at":"2026-12-18T12:18:36.604Z","kind":"waiting","reason":"INSUFFICIENT_DEMAND"}
+web-v2-1             | 2026-12-18T12:18:09.355496261Z 127.0.0.1 - - [18/Dec/2026:12:18:09 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:18:18.947592813Z 127.0.0.1 - - [18/Dec/2026:12:18:18 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "Wget" "-"
+web-v2-1             | 2026-12-18T12:18:28.997466513Z 127.0.0.1 - - [18/Dec/2026:12:18:28 +0000] "GET /v2/health/ready HTTP/1.1" 200 923 "-" "Wget" "-"
+web-v2-1             | 2026-12-18T12:18:31.122825896Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET / HTTP/1.1" 200 641 "-" "curl/8.5.0" "-"
+postgres-v2-1        | 2026-12-18T12:17:47.710741416Z 2026-12-18 12:17:47.710 UTC [42] LOG:  checkpoint starting: shutdown immediate
+postgres-v2-1        | 2026-12-18T12:17:47.795017488Z 2026-12-18 12:17:47.794 UTC [42] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.017 s, sync=0.056 s, total=0.087 s; sync files=301, longest=0.016 s, average=0.001 s; distance=4355 kB, estimate=4355 kB; lsn=0/1949CE8, redo lsn=0/1949CE8
+postgres-v2-1        | 2026-12-18T12:17:47.805752913Z 2026-12-18 12:17:47.805 UTC [41] LOG:  database system is shut down
+postgres-v2-1        | 2026-12-18T12:17:47.903610745Z  done
+postgres-v2-1        | 2026-12-18T12:17:47.903678816Z server stopped
+postgres-v2-1        | 2026-12-18T12:17:47.906897734Z 
+postgres-v2-1        | 2026-12-18T12:17:47.906970782Z PostgreSQL init process complete; ready for start up.
+postgres-v2-1        | 2026-12-18T12:17:47.906980669Z 
+postgres-v2-1        | 2026-12-18T12:17:47.941450080Z 2026-12-18 12:17:47.941 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+web-v2-1             | 2026-12-18T12:18:31.142943557Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET /v2/arena HTTP/1.1" 200 553 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:18:31.155979558Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET /v2/health/live HTTP/1.1" 404 125 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:18:31.163499682Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET /rounds/67 HTTP/1.1" 200 641 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:18:31.183353132Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET /v2/rounds/67 HTTP/1.1" 404 192 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:18:31.238798674Z 127.0.0.1 - - [18/Dec/2026:12:18:31 +0000] "GET /v2/arena HTTP/1.1" 200 553 "-" "curl/8.5.0" "-"
+postgres-v2-1        | 2026-12-18T12:17:47.941471683Z 2026-12-18 12:17:47.941 UTC [1] LOG:  listening on IPv4 address "127.0.0.1", port 55440
+postgres-v2-1        | 2026-12-18T12:17:47.947241346Z 2026-12-18 12:17:47.947 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.55440"
+postgres-v2-1        | 2026-12-18T12:17:47.955390009Z 2026-12-18 12:17:47.955 UTC [57] LOG:  database system was shut down at 2026-12-18 12:17:47 UTC
+postgres-v2-1        | 2026-12-18T12:17:47.967596739Z 2026-12-18 12:17:47.967 UTC [1] LOG:  database system is ready to accept connections

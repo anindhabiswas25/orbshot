@@ -1,0 +1,4878 @@
+{
+ "A": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.5999
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.4,
+     "painted_ms": 1797592802535.2998,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 92,
+   "edits": [
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801578.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801607.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801638.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801719.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801845,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801876,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801972,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802094.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802112.0999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802344,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802361.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802593.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802622.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802843.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802868.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803094.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803132.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803361.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803594.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803621.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803872,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804094.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804124.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804364.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804593.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804619.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804843.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804871.0999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805094.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805122.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805369,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805593.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805630.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805843.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805873.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806094.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806135.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806361.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806593.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806630.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806882.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807094.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807131.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807369.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807593.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807616.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807878.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808094.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808133.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808343.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808372,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808595.0999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808629.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808867.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809094.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809132.5999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809343.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809371.0999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809593.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809616.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809843.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809882,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810094.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810134.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810343.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810372.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810593.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810611.5999,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810869,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811095.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811130.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811343.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811373.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811594,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811612.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811880.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812094.2998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812118.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812343.7998,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812374.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812594,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812611.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812843.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812885,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "53",
+     "offer_id": "ba3db437-8ef6-4ba7-b7ac-f97b2fd4ec15",
+     "seen_ms": 1797592786869.2,
+     "via": "stream",
+     "left_at_seen_ms": 14128,
+     "quote_ms": 144,
+     "sign_click_ms": 814,
+     "confirmed_ms": 1226,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797592783340,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592783598,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592783615,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 31
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592781050
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592781168
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797592786926
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797592787818
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797592788127
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797592801118
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797592813118
+   }
+  ]
+ },
+ "B": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.3
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.2,
+     "painted_ms": 1797592802556.8,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 98,
+   "edits": [
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801595.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801710.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801758.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801940.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801975.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802053.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802150.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802183.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802215.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802433.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802451.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802700.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802933.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802960.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803183.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803213.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803433.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803461.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803700.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803933.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803963.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804183.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804212.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804433.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804465.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804683.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804704.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804933.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804959.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805224.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805433.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805469.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805706.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805933.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805951,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806183.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806211.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806433.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806458.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806708,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806933.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806950.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807212.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807433.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807459.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807684,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807707.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807933.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807950.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808234.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808433.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808480.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808683.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808716.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808933.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808951.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809218.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809433.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809474.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809683.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809708.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809933.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809950.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810208.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810434,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810462.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810683.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810707.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810933.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810950.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811183.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811223.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811434.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811465.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811683.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811717.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811933.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811950.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812183.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812212.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812433.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812467.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812683.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812720.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812933.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812955.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "53",
+     "offer_id": "6c2dcdaa-abb6-47c1-8f69-cd0d33be925b",
+     "seen_ms": 1797592787100.1,
+     "via": "stream",
+     "left_at_seen_ms": 13867,
+     "quote_ms": 136,
+     "sign_click_ms": 800,
+     "confirmed_ms": 988,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797592783584,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592783937,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592783957,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 30
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592781400
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592781475
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592786517
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797592786567
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797592787135
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797592787967
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797592788120
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797592801217
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797592813217
+   }
+  ]
+ },
+ "C": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.2
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802541.4001,
+     "painted_ms": 1797592802577.8,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 98,
+   "edits": [
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801581.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801685.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801752.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801794.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802001.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802030.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802251.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802271.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802528.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802752.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802777,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803001.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803023.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803251.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803276.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803525.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803752,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803775.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804001.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804025.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804252,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804276.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804540.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804752,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804782.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805001.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805030,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805251.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805289.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805502.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805527.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805752.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805780,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806001.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806033.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806251.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806276.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806536.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806752.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806774.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807001.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807026.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807251.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807268.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807501.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807535.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807751.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807775.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808001.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808030.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808251.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808268.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808539.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808751.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808786.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809001.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809029.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809252,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809275.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809531.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809752.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809787.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810001.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810022.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810251.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810268.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810533.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810752.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810783.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811001.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811023.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811251.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811275.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811501.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811541.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811752.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811792.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812001.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812026.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812251.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812277.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812501.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812536.4001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812751.9001,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812778.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "53",
+     "offer_id": "13b3e2ee-f95d-41e4-8d9d-7947f9ee402b",
+     "seen_ms": 1797592786765.3,
+     "via": "poll",
+     "left_at_seen_ms": 14232.5,
+     "quote_ms": 153,
+     "sign_click_ms": 919,
+     "confirmed_ms": 1334,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797592783838,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784255,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784276,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 31
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592781717
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592781800
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797592786792
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797592787836
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797592788138
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797592801036
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797592813038
+   }
+  ]
+ },
+ "D": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.5
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.5,
+     "painted_ms": 1797592802556.3,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 94,
+   "edits": [
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801591.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801623.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801707.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801851.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801913.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802002.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802077,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802095,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802356.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802603.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802857.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803076.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803102.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803604.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803860.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804077.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804123.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804576.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804603.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804851.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805076.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805099.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805346.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805601.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805826.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805861.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806076.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806107.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806348.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806607.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806858,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807077.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807116,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807326.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807599.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807851,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808076.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808099.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808610.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808826.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808869.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809077,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809106,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809344.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809577.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809600.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809856.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810076.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810100.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810326.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810605.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810826.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810868.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811076.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811103.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811326.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811576.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811604.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811826.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811856.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812077.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812117.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812326.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812344.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812576.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812601.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812826.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812860,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "53",
+     "offer_id": "a69e67a5-dfc5-4cca-bf86-109487655dd9",
+     "seen_ms": 1797592787090.5,
+     "via": "stream",
+     "left_at_seen_ms": 13906.5,
+     "quote_ms": 117,
+     "sign_click_ms": 578,
+     "confirmed_ms": 1029,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797592784071,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784581,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784599,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 28
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592782067
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592782184
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797592787124
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797592787757
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797592788149
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797592801098
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797592813098
+   }
+  ]
+ },
+ "E": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.5
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.3,
+     "painted_ms": 1797592802535.2,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 96,
+   "edits": [
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801580,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801673.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801711.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801779.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801924.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592801963.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802014.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802201.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802423.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802446,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802673.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802692.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802923.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592802959,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803212.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803423.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803461.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803673.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803699.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803923.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592803951.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804173.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804201.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804423.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804452.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804699,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804923.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592804954.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805213.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805423.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805453,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805673.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805704.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805923.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592805943.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806211.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806423.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806462.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806697,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806923.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592806942.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807200.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807423.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807449.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807694.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807923,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592807942.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808199.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808423.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808448.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808697.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808923.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592808942.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809173.9,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809199.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809423.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809448.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809697.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809923.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592809943,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810173.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810211.7,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810423.5,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810450.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810673.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810714,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810923.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592810942.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811173.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811210.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811423.3,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811448.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811697.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811923,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592811952.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812173,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812197.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812423.8,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812456.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812673.1,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812700.6,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812923.2,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    },
+    {
+     "round": "53",
+     "revision": 1,
+     "sent_ms": 1797592812951.4,
+     "ack_ms": null,
+     "ok": false,
+     "err": "failed to get recent blockhash: TypeError: Failed to fetch",
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "53",
+     "offer_id": "7249030a-fd78-458c-bffd-c42c5da2180c",
+     "seen_ms": 1797592786826.8,
+     "via": "stream",
+     "left_at_seen_ms": 14149.5,
+     "quote_ms": 142,
+     "sign_click_ms": 841,
+     "confirmed_ms": 1258,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797592784311,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784938,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592784960,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 28
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592782388
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592782495
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592786485
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797592786534
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797592786854
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797592787784
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797592788092
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797592801192
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797592813184
+   }
+  ]
+ },
+ "F": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793725.7
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.4,
+     "painted_ms": 1797592802535.2998,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 95,
+   "edits": [],
+   "joins": [],
+   "api_errors": [
+    {
+     "at": 1797592784546,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592785267,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    },
+    {
+     "at": 1797592785285,
+     "path": "GET /v2/queue/me",
+     "code": "NOT_FOUND",
+     "status": 404
+    }
+   ],
+   "stale": [],
+   "fps": 31
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592782733
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592782838
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592786799
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797592786838
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797592789889
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797592801038
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797592813038
+   }
+  ]
+ },
+ "observer": {
+  "snap": {
+   "first_tick": {
+    "53": 1797592793726.8
+   },
+   "first_paint": {
+    "53": {
+     "round": "53",
+     "seq": "80",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797592802504.7,
+     "painted_ms": 1797592802541,
+     "t0_ms": 1797592801000
+    }
+   },
+   "paints": 96,
+   "edits": [],
+   "joins": [],
+   "api_errors": [],
+   "stale": [],
+   "fps": 31
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592783096
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797592783176
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797592787176
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797592787284
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797592789227
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797592801135
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797592813129
+   }
+  ]
+ }
+}

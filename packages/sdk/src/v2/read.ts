@@ -9,7 +9,7 @@ import { readLe } from "./bytes.ts";
 import { CORE_PROGRAM_ID, EXT, ore } from "./ids.ts";
 import { CoreIx } from "./instructions.ts";
 import { ACCOUNT_TAG, decodeArena, decodeBoard, decodeConfig, decodeEntry, decodeRound, decodeShot, LEN, OFFSETS, type EntryAccount, type RoundAccount } from "./layout.ts";
-import type { Action, RoundSnapshot, ShotLocation } from "./planner.ts";
+import type { Action, PlanPolicy, RoundSnapshot, ShotLocation } from "./planner.ts";
 import { decodeRules, RULES_LEN, type RulesV2 } from "./rules.ts";
 import { seatList } from "./spec.ts";
 
@@ -167,6 +167,26 @@ export class CoreReader {
     };
   }
 
+  /**
+   * Raw account bytes of a finished round (round, rules, entries) plus its
+   * record locations and evidence flags, taken before the rent sweep closes
+   * the accounts. `restoreSnapshot` rebuilds the same read views from it, so
+   * the API can serve a round after closure without trusting a summary.
+   */
+  async archive(roundId: bigint): Promise<RoundArchive | null> {
+    const s = await this.snapshot(roundId);
+    if (!s) return null;
+    const wallets = s.round.roster.filter((w): w is PublicKey => !!w);
+    const [ra, rules, ...es] = await this.many([s.roundKey, this.p.rules(s.round.rulesHash), ...wallets.map((w) => this.p.entry(s.roundKey, w))]);
+    if (!ra || !rules) return null;
+    const b64 = (d: Uint8Array) => Buffer.from(d).toString("base64");
+    return {
+      version: 1, round_id: roundId.toString(), round: b64(ra.data), rules: b64(rules.data),
+      entries: es.filter((e): e is AccountInfoLite => !!e).map((e) => b64(e.data)),
+      evidence: s.evidence, shots: s.shots, slot: s.now.slot.toString(), unix: s.now.unix.toString(),
+    };
+  }
+
   /** Round ids worth inspecting: the active one plus a window of recent ids. */
   async discover(window = 20n): Promise<{ id: bigint; key: PublicKey; status: string; completed: boolean }[]> {
     const g = await this.global();
@@ -282,8 +302,10 @@ export interface ExternalRoutes {
     /** Pyth treasury, read from the Pyth storage account (never hard-coded). */
     treasury(): Promise<PublicKey>;
   };
-  /** Sends PER instructions (seal_and_return_shot) to the TEE endpoint; idempotent per key. */
+  /** Sends PER instructions (init_permission, seal_and_return_shot) to the TEE endpoint; idempotent per key. */
   per?: Submit;
+  /** Whether each delegated record's PER permission exists (read on the TEE). Enables per:init_permission. */
+  permissions?: (shots: PublicKey[]) => Promise<boolean[]>;
 }
 
 /** Boundary time (µs) and feed ids a price proof must carry. */
@@ -309,6 +331,8 @@ export interface StepReport {
   /** Actions needing input this executor cannot supply (oracle payloads, PER). */
   external: Action[];
   done: boolean;
+  /** PER permission presence per delegated record, when it was checked this step. */
+  permissions?: Record<string, boolean>;
 }
 
 /**
@@ -319,12 +343,20 @@ export async function executeStep(
   reader: CoreReader,
   roundId: bigint,
   submit: Submit,
-  opts: { cluster: string; payer: PublicKey; concurrency?: number; only?: Action["kind"][]; routes?: ExternalRoutes },
+  opts: { cluster: string; payer: PublicKey; concurrency?: number; only?: Action["kind"][]; routes?: ExternalRoutes; policy?: PlanPolicy },
 ): Promise<StepReport> {
   const s = await reader.snapshot(roundId);
   if (!s) return { roundId, status: "CLOSED", actions: [], results: [], external: [], done: true };
   const { planRound } = await import("./planner.ts");
-  let actions = planRound(s);
+  const perm = opts.routes?.permissions;
+  if (perm && (s.round.status === "SCHEDULED" || s.round.status === "SETTLING") && s.now.unix < s.round.tLock) {
+    const delegated = Object.entries(s.shots).filter(([, loc]) => loc === "delegated").map(([w]) => w);
+    if (delegated.length) {
+      const have = await perm(delegated.map((w) => reader.ix.pdas.shot(s.roundKey, new PublicKey(w))));
+      s.permissions = Object.fromEntries(delegated.map((w, i) => [w, have[i] === true]));
+    }
+  }
+  let actions = planRound(s, opts.policy);
   if (opts.only) actions = actions.filter((a) => opts.only!.includes(a.kind) || a.kind === "wait");
   const runnable: { action: Action; ixs: () => Promise<TransactionInstruction[]>; key: string; via: Submit }[] = [];
   const external: Action[] = [];
@@ -347,6 +379,8 @@ export async function executeStep(
           return snapshotInstructions(reader.ix, { payer: opts.payer, roundId, rulesHash: s.round.rulesHash, kind, message, pythTreasury: await oracle.treasury() });
         },
       });
+    } else if (a.kind === "per:init_permission" && routes.per) {
+      runnable.push({ action: a, key, via: routes.per, ixs: async () => [reader.ix.initPermission(opts.payer, roundId, a.wallet!)] });
     } else if (a.kind === "per:seal_and_return_shot" && routes.per) {
       runnable.push({ action: a, key, via: routes.per, ixs: async () => [reader.ix.sealAndReturnShot(opts.payer, roundId, a.wallet!)] });
     } else external.push(a);
@@ -375,6 +409,49 @@ export async function executeStep(
     );
     results.push(...out);
   }
+  // A delegated record is useless to its owner until its private PER
+  // permission exists (replace_selection checks it), and the whole
+  // delegate -> permission chain must fit before t0. Create the permission
+  // right after the delegation confirms instead of waiting a full step.
+  const per = routes.per;
+  if (per && s.round.status === "SCHEDULED") {
+    const delegated = results.filter((r) => r.action.kind === "delegate_shot" && r.result.status === "confirmed" && r.action.wallet);
+    const follow = await Promise.all(delegated.map(async (d) => {
+      const a: Action = { kind: "per:init_permission", wallet: d.action.wallet, seat: d.action.seat, priority: d.action.priority, reason: "private PER permission (after delegation)" };
+      const key = actionKey(opts.cluster, reader.programId, s, a);
+      try {
+        return { action: a, key, result: await per([reader.ix.initPermission(opts.payer, roundId, a.wallet!)], key, a) };
+      } catch (e) {
+        return { action: a, key, result: { signature: null, status: "failed" as const, error: (e as Error).message, stage: "submit" as const } };
+      }
+    }));
+    results.push(...follow);
+  }
   const done = s.round.has("COMPLETED") && actions.length === 0;
-  return { roundId, status: s.round.status, actions, results, external, done };
+  return { roundId, status: s.round.status, actions, results, external, done, permissions: s.permissions };
+}
+
+export interface RoundArchive {
+  version: 1;
+  round_id: string;
+  /** base64 account data */
+  round: string;
+  rules: string;
+  entries: string[];
+  evidence: { open: boolean; close: boolean };
+  shots: Record<string, ShotLocation>;
+  slot: string;
+  unix: string;
+}
+
+/** Rebuild a read-only snapshot from an archive (no board: nothing is planned from it). */
+export function restoreSnapshot(a: RoundArchive, programId: PublicKey = CORE_PROGRAM_ID): RoundSnapshot & { roundKey: PublicKey; archived: true } {
+  const u = (x: string) => new Uint8Array(Buffer.from(x, "base64"));
+  const round = decodeRound(u(a.round));
+  const { rules } = decodeRulesAccount(u(a.rules));
+  const ix = new CoreIx(programId);
+  return {
+    roundKey: ix.pdas.round(round.roundId), round, rules, entries: a.entries.map((e) => decodeEntry(u(e))), shots: a.shots, evidence: a.evidence,
+    board: null, now: { unix: BigInt(a.unix), slot: BigInt(a.slot) }, deploymentsPaused: false, orePinOk: true, archived: true,
+  };
 }

@@ -163,3 +163,28 @@ test("jobs: planned opens, unplanned closes, concurrent leases are disjoint", { 
   const re = (await db.query("select state, attempts, tx_sig from jobs where id = $1", [seat1.id])).rows[0];
   assert.deepEqual(re, { state: "pending", attempts: 0, tx_sig: null });
 });
+
+test("preflight 'Blockhash not found' (lagging RPC node) is retried at once, never left to a backoff", { skip: !hasDb && "no DATABASE_URL" }, async () => {
+  const net = new FakeNet();
+  let calls = 0;
+  const orig = net.sendRawTransaction.bind(net);
+  net.sendRawTransaction = async (raw: Buffer) => {
+    if (calls++ === 0) throw new Error("Simulation failed. Message: Transaction simulation failed: Blockhash not found. Logs: [].");
+    return orig(raw);
+  };
+  const s = new Sender(db, net as unknown as Net, "base");
+  const sig = await s.send({ jobId: null, round: "R-bh", action: "delegate_shot", ixs: [ix()], payer, actionKey: "R-bh:delegate_shot" });
+  assert.equal(calls, 2);
+  assert.deepEqual(net.sent, [sig], "one signature reached the network");
+  const rows = (await db.query("select signature, status from tx_attempts where action_key = 'R-bh:delegate_shot'")).rows;
+  assert.equal(rows.length, 1, "same blockhash: identical bytes re-sent, no second attempt row");
+  assert.equal(rows[0].status, "sent");
+  // A second lagging rejection is a real failure.
+  calls = 0;
+  net.sendRawTransaction = async () => {
+    calls++;
+    throw new Error("Transaction simulation failed: Blockhash not found");
+  };
+  await assert.rejects(s.send({ jobId: null, round: "R-bh2", action: "delegate_shot", ixs: [ix()], payer }), /rejected/);
+  assert.equal(calls, 2);
+});

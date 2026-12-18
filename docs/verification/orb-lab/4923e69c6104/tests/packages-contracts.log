@@ -1,0 +1,19 @@
+$ tsx --test test/*.test.ts
+✔ all schemas compile and refs resolve (271.715472ms)
+✔ PRD §12.2 example round response validates (1.345529ms)
+✔ money fields must be decimal strings, not numbers (0.290995ms)
+✔ fixture rules validate as the RulesConfig wire form (1.870722ms)
+✔ WebSocket envelopes (4.67302ms)
+✔ openapi.json is generated and current (96.617323ms)
+✔ openapi-v2.json and v2 schemas are generated and current (133.246114ms)
+✔ every /v2 route the API registers is documented, and nothing undocumented is claimed (4.326045ms)
+✔ v2 schemas: money is a decimal string; events and stream messages validate (6.352564ms)
+✔ MarketTick: frozen examples validate; stream topic and server message include market ticks (5.228984ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 782.738179

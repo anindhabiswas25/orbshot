@@ -1,0 +1,18 @@
+$ tsx --test test/*.test.ts
+✔ programError maps custom codes from objects, JSON text and escaped messages (1.577764ms)
+✔ sol formats lamports exactly (0.417604ms)
+✔ verify-archive: anchored proofs verify; a closed Evidence account is unanchored, not verified (106.528003ms)
+✔ verify-archive: tampering, untrusted signers and chain disagreement all fail (83.326892ms)
+✔ archive oracle resubmits the archived bytes for the exact boundary only (11.182278ms)
+✔ claim recovers every unpaid seat to its recorded wallet, then stops (40.88324ms)
+✔ --wallet limits recovery to one recorded wallet (11.546625ms)
+✔ finish-round drives a paid cancelled round to publish_result, then close-eligible (41.696684ms)
+✔ verify-proof recomputes commitment, winners, entitlements and map (19.034523ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 862.130655

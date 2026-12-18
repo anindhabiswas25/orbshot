@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orb lab · observer (devnet)</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#121820; --ink:#d8e1ea; --mute:#7f8fa0; --line:#223040; --live:#38d39f; --warn:#f2c14e; --bad:#ef6b6b; --prov:#7aa7ff; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  header { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; gap:14px; flex-wrap:wrap; align-items:baseline }
+  header b { font-size:14px }
+  .tag { padding:1px 6px; border:1px solid var(--line); border-radius:3px; color:var(--mute) }
+  main { display:grid; grid-template-columns:minmax(280px, 520px) 1fr; gap:14px; padding:14px }
+  @media (max-width:760px) { main { grid-template-columns:minmax(0, 1fr); padding:8px; gap:8px } td,th { max-width:110px; padding:2px 4px } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; min-width:0; overflow-x:auto }
+  canvas { width:100%; aspect-ratio:1; display:block; background:#0e141b; border-radius:4px }
+  table { width:100%; border-collapse:collapse } td,th { text-align:left; padding:2px 6px; border-bottom:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px }
+  th { color:var(--mute); font-weight:normal }
+  #quality { font-weight:bold; font-size:15px }
+  .LIVE{color:var(--live)} .INDICATIVE,.STALE,.BASELINE_PENDING,.VERIFYING_RESULT{color:var(--warn)} .UNAVAILABLE{color:var(--bad)} .VERIFIED_CLOSE{color:var(--prov)}
+  label { color:var(--mute) } a { color:var(--prov) }
+  #log { height:150px; overflow:auto; color:var(--mute); white-space:pre }
+</style>
+</head>
+<body>
+<header>
+  <b>Orb lab · read-only observer</b>
+  <span class="tag">devnet · %DEPLOYMENT%</span>
+  <span class="tag">program %PROGRAM%</span>
+  <span class="tag">genesis %CLUSTER%</span>
+  <span class="tag">elf %ELF%…</span>
+  <span>round <b id="round">–</b></span>
+  <span>phase <b id="phase">–</b></span>
+  <span id="quality">waiting for a round</span>
+  <span>clock <b id="clock">–</b></span>
+</header>
+<main>
+  <section class="panel">
+    <canvas id="grid" width="720" height="720" aria-label="9 by 9 orb grid"></canvas>
+    <div style="margin-top:8px; display:flex; gap:14px; flex-wrap:wrap">
+      <label><input type="checkbox" id="trace" checked> trace</label>
+      <span>seq <b id="seq">–</b></span>
+      <span>epoch <b id="epoch">–</b></span>
+      <span>reconnects <b id="reconnects">0</b></span>
+      <span>socket <b id="socket">–</b></span>
+    </div>
+  </section>
+  <section class="panel">
+    <table>
+      <tr><th></th><th>X</th><th>Y</th></tr>
+      <tr><th>asset</th><td id="x_asset"></td><td id="y_asset"></td></tr>
+      <tr><th>feed / exp</th><td id="x_feed"></td><td id="y_feed"></td></tr>
+      <tr><th>open (verified)</th><td id="x_open"></td><td id="y_open"></td></tr>
+      <tr><th>price</th><td id="x_price"></td><td id="y_price"></td></tr>
+      <tr><th>return ppb</th><td id="x_ret"></td><td id="y_ret"></td></tr>
+      <tr><th>coordinate µcell</th><td id="x_coord"></td><td id="y_coord"></td></tr>
+      <tr><th>source age ms</th><td id="x_age"></td><td id="y_age"></td></tr>
+      <tr><th>source ts µs</th><td id="x_ts"></td><td id="y_ts"></td></tr>
+      <tr><th>step ppb</th><td id="x_step"></td><td id="y_step"></td></tr>
+    </table>
+    <table style="margin-top:10px">
+      <tr><th>t0 / t_lock / t_end</th><td id="times"></td></tr>
+      <tr><th>server time</th><td id="srv"></td></tr>
+      <tr><th>source · reasons</th><td id="reasons"></td></tr>
+      <tr><th>freshness</th><td id="fresh"></td></tr>
+      <tr><th>baseline</th><td id="baseline"></td></tr>
+      <tr><th>close</th><td id="close"></td></tr>
+      <tr><th>proof</th><td id="proof"></td></tr>
+    </table>
+    <div id="log"></div>
+  </section>
+</main>
+<script type="module" src="/lab/orb.js"></script>
+</body>
+</html>

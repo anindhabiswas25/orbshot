@@ -74,25 +74,58 @@ export function allocate(candidates: Candidate[], seats: number, reserved = RESE
 // ------------------------------------------------------------ admission budget (§2.1)
 
 export interface StageBudget {
-  /** Measured p99 seconds per stage (20-wallet load). */
+  /** Measured p99 seconds per stage (scripts/src/timing-budget.ts). */
+  /** seal_lobby landing after the 15 s offer window closes. */
+  sealS?: number;
+  /** seal confirmed → t0: pair VRF, records, schedule (start lead), delegation, ready. */
   preparationS: number;
+  /** t18 → FINALIZED: close proof, PER seal and return, reveal, score, finalize. */
   marketFinalizeS: number;
+  /** FINALIZED → MAPPED: request_mapping plus the second VRF callback. */
   mappingReadyS: number;
+  /** MAPPED → last deploy_ore landed: one transaction per mining wallet, sent together. */
   deployBatchS: number;
+  /** Extra time per additional mining wallet sharing the batch (contention). */
+  contentionPerWalletS?: number;
+  /** Mining wallets the batch is budgeted for (seats). */
+  miningWallets?: number;
+  /** One retry of the slowest post-market step. */
   retryAllowanceS: number;
   /** Conservative (fast) observed slot duration. */
   fastSlotS: number;
   guardSlots: bigint;
+  /**
+   * Only with live evidence that mapping overlaps market finalization. The
+   * planner requests mapping after FINALIZED, so the default is sequential.
+   */
+  mappingConcurrent?: boolean;
 }
 
 export const OFFER_S = 15;
 export const MARKET_S = 18;
 export const U64_MAX = (1n << 64n) - 1n;
 
+/**
+ * The admission budget as a sequential critical path: every stage waits for
+ * the previous one on chain, so the stages are summed. `max` is used only
+ * where concurrency is configured from evidence (mappingConcurrent).
+ */
+export function budgetBreakdown(b: StageBudget): { stages: [string, number][]; totalS: number; slots: bigint } {
+  const contention = (b.contentionPerWalletS ?? 0) * Math.max(0, (b.miningWallets ?? 1) - 1);
+  const post: [string, number][] = b.mappingConcurrent
+    ? [["finalize_or_mapping (concurrent, evidenced)", Math.max(b.marketFinalizeS, b.mappingReadyS)]]
+    : [["t18_to_finalized", b.marketFinalizeS], ["mapping_vrf", b.mappingReadyS]];
+  const stages: [string, number][] = [
+    ["offer_window", OFFER_S], ["seal_lobby", b.sealS ?? 0], ["preparation_to_t0", b.preparationS], ["market", MARKET_S],
+    ...post, ["deploy_batch", b.deployBatchS], ["deploy_contention", contention], ["retry", b.retryAllowanceS],
+  ];
+  const totalS = stages.reduce((x, [, v]) => x + v, 0);
+  return { stages, totalS, slots: BigInt(Math.ceil(totalS / b.fastSlotS)) + b.guardSlots };
+}
+
 export function requiredSlots(b: StageBudget, remainingWorkS?: number): bigint {
-  const post = Math.max(b.marketFinalizeS, b.mappingReadyS) + b.deployBatchS + b.retryAllowanceS;
-  const total = remainingWorkS ?? OFFER_S + b.preparationS + MARKET_S + post;
-  return BigInt(Math.ceil(total / b.fastSlotS)) + b.guardSlots;
+  if (remainingWorkS !== undefined) return BigInt(Math.ceil(remainingWorkS / b.fastSlotS)) + b.guardSlots;
+  return budgetBreakdown(b).slots;
 }
 
 export type WindowCheck = { ok: true; remaining: bigint; required: bigint } | { ok: false; reason: "BOARD_UNSET" | "BOARD_ENDED" | "ORE_WINDOW_UNSAFE"; remaining: bigint; required: bigint };

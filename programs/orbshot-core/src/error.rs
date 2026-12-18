@@ -66,6 +66,9 @@ pub enum E {
     NotAllowlisted,
     /// Fewer than two valid predictors: every seat is refunded.
     InsufficientValid,
+    /// The bound official ORE round closed before its outcome was captured:
+    /// RECOVERY; no normal result and no new funded round.
+    OutcomeMissing,
 }
 
 impl E {
@@ -128,6 +131,7 @@ impl E {
         E::CheckpointPending,
         E::NotAllowlisted,
         E::InsufficientValid,
+        E::OutcomeMissing,
     ];
 }
 

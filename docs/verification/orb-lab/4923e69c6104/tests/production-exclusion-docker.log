@@ -1,0 +1,7 @@
+#23 [build 17/18] COPY infra/docker/prune-production.sh /usr/local/bin/prune-production.sh
+#24 [build 18/18] RUN case "production" in       production) sh /usr/local/bin/prune-production.sh /app ;;       lab) echo "lab image: devnet harness only, never deploy as production" ;;       *) echo "ORB_PROFILE must be production or lab" && exit 1 ;;     esac
+#24 0.234 prune-production: no lab code, flags or identifiers
+exit 0
+ls: cannot access '/app/packages/sdk/src/v2/lab': No such file or directory
+grep-done
+lab import refused: ERR_PACKAGE_PATH_NOT_EXPORTED

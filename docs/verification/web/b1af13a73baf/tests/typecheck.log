@@ -1,0 +1,17 @@
+Scope: 8 of 9 workspace projects
+packages/contracts typecheck$ tsc -p tsconfig.json
+packages/sdk typecheck$ tsc -p tsconfig.json
+packages/contracts typecheck: Done
+packages/sdk typecheck: Done
+apps/web typecheck$ tsc -p tsconfig.json
+packages/cli typecheck$ tsc -p tsconfig.json
+scripts typecheck$ tsc -p tsconfig.json
+services/api typecheck$ tsc -p tsconfig.json
+packages/cli typecheck: Done
+services/market-gateway typecheck$ tsc -p tsconfig.json
+scripts typecheck: Done
+services/worker typecheck$ tsc -p tsconfig.json
+services/api typecheck: Done
+apps/web typecheck: Done
+services/market-gateway typecheck: Done
+services/worker typecheck: Done

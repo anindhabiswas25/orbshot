@@ -174,3 +174,67 @@ test("an untrusted Pyth signer costs no transaction and is recorded for recovery
   assert.ok(rec[0].outstanding && rec[0].error_class === "retryable" && /not trusted/.test(rec[0].last_error));
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("ORB-LAB-001: one keeper step delegates each record and creates its PER permission before t0 (no step in between)", { skip: !hasDb }, async () => {
+  const rules = launchProfile();
+  const payer = Keypair.generate();
+  const wallets = [Keypair.generate().publicKey, Keypair.generate().publicKey];
+  // Chain clock 2 s before t0: the whole delegate -> permission chain must land now.
+  const W = world({ rules, admissionSigner: payer.publicKey, nextRoundId: 9n, board: { roundId: 10n, endSlot: 9_000n }, clock: { slot: 500n, unix: 998n }, arena: { hasActive: true, activeRound: 8n } });
+  const key = W.pdas.round(8n);
+  W.f.set(key, encodeRound({
+    status: "SCHEDULED", flags: ["PAIR_SELECTED"], roundId: 8n, officialRound: 10n, rulesHash: W.hash, roster: wallets, rentPayer: payer.publicKey,
+    t0: 1_000n, tLock: 1_012n, tEnd: 1_018n, settleDeadline: 5_000n, assets: [1, 2], masks: { funded: 0b11, shot: 0b11, delegated: 0 },
+  }));
+  wallets.forEach((w, seat) => {
+    W.f.set(W.pdas.entry(key, w), encodeEntry({ seat, wallet: w, round: key, marketPaid: 0n }));
+    W.f.set(W.pdas.shot(key, w), new Uint8Array(LEN.Shot)); // still on the base layer, owned by the program
+  });
+  const base = new FakeNet();
+  const perNet = new FakeNet();
+  const k = new Keeper(db, new CoreReader(W.f), base as any, { cluster: "c-perm", programId: W.pdas.programId, payer, confirmMs: 50 }, { perNet: perNet as any });
+  const r = await k.step(8n);
+  const ok = (kind: string) => r.results.filter((x) => x.action.kind === kind && x.result.status === "confirmed").map((x) => x.action.seat).sort();
+  assert.deepEqual(ok("delegate_shot"), [0, 1]);
+  assert.deepEqual(ok("per:init_permission"), [0, 1], "permission follows its delegation in the same step");
+  assert.equal(perNet.sent.length, 2);
+  assert.ok(perNet.sent.every((raw) => Transaction.from(raw).instructions[0]!.data[0] === TAG.init_permission), "init_permission goes to the PER endpoint");
+});
+
+test("perNet: a token the PER no longer accepts is replaced and the call retried once", async () => {
+  const { createServer } = await import("node:http");
+  const { Keypair } = await import("@solana/web3.js");
+  const { perNet, isAuthRejected } = await import("../src/v2/routes.ts");
+  let logins = 0;
+  const valid = new Set<string>();
+  const srv = createServer(async (req, res) => {
+    const u = new URL(req.url!, "http://x");
+    const json = (code: number, b: unknown) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(b));
+    if (u.pathname === "/auth/challenge") return json(200, { challenge: "c" });
+    if (u.pathname === "/auth/login") {
+      for await (const _ of req);
+      const t = `t${++logins}`;
+      valid.add(t);
+      return json(200, { token: t, expiresAt: Date.now() + 600_000 });
+    }
+    let body = "";
+    for await (const c of req) body += c;
+    const { id } = JSON.parse(body);
+    if (!valid.has(u.searchParams.get("token") ?? "")) return json(401, { jsonrpc: "2.0", id, error: { code: -32001, message: "missing or expired token" } });
+    json(200, { jsonrpc: "2.0", id, result: 42 });
+  });
+  await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
+  try {
+    const url = `http://127.0.0.1:${(srv.address() as { port: number }).port}`;
+    const net = perNet(url, Keypair.generate(), Keypair.generate().publicKey);
+    assert.equal(await net.getBlockHeight(), 42);
+    assert.equal(logins, 1);
+    valid.clear(); // the endpoint restarted: every issued token is gone
+    assert.equal(await net.getBlockHeight(), 42, "re-authenticated and retried");
+    assert.equal(logins, 2);
+    assert.ok(isAuthRejected(new Error("failed to get recent blockhash: Error: 401 Unauthorized")));
+    assert.ok(!isAuthRejected(new Error("fetch failed")));
+  } finally {
+    srv.close();
+  }
+});

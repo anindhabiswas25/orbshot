@@ -14,3 +14,5 @@ export * from "./quote.ts";
 export * from "./planner.ts";
 export * from "./read.ts";
 export * from "./oracle.ts";
+export * from "./market.ts";
+export * from "./profile.ts";

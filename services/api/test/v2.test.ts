@@ -219,6 +219,50 @@ test("v2: picks are withheld before reveal", { skip: !hasDb }, async () => {
   assert.equal(m.body.data.positions, null);
 });
 
+test("v2: a round closed by the rent sweep is served from its archived accounts", { skip: !hasDb }, async () => {
+  const [a, b] = players;
+  const roster = [a!.publicKey, b!.publicKey];
+  putRound({ status: "FINALIZED", flags: ["READY", "PAIR_SELECTED", "OUTCOME", "COMPLETED"], roster, assets: [1, 2], masks: { funded: 0b11, market: 0b11, release: 0b11, resolved: 0b11, no_deploy: 0b11 } });
+  roster.forEach((w, seat) => W.f.set(W.pdas.entry(round7, w), encodeEntry({ seat, wallet: w, round: round7, market: [10, 20], marketPaid: 100_000_000n })));
+  const live = await call("GET", "/v2/rounds/7");
+  const liveResult = await call("GET", "/v2/rounds/7/result");
+  const liveEntries = await call("GET", "/v2/rounds/7/entries");
+  assert.equal(live.body.meta.source, "chain");
+  // The worker archives the raw accounts, then the sweep closes them.
+  const archive = await new CoreReader(W.f).archive(7n);
+  await db.query(`insert into round_archive (cluster, program_id, round_id, archive, slot) values ($1,$2,7,$3,$4) on conflict do nothing`, [key.cluster, key.programId, JSON.stringify(archive), archive!.slot]);
+  const saved = W.f.map.get(round7.toBase58());
+  W.f.map.delete(round7.toBase58());
+  try {
+    const gone = await call("GET", "/v2/rounds/7");
+    assert.equal(gone.status, 200);
+    assert.equal(gone.body.meta.source, "archive");
+    assert.deepEqual(gone.body.data, live.body.data, "same public view after closure");
+    assert.equal(gone.body.meta.commitment, "confirmed", "the archive's own commitment, never upgraded");
+    await db.query(`update round_archive set commitment='finalized' where round_id=7`);
+    assert.equal((await call("GET", "/v2/rounds/7")).body.meta.commitment, "finalized");
+    assert.deepEqual((await call("GET", "/v2/rounds/7/result")).body.data, liveResult.body.data);
+    const me = await call("GET", "/v2/rounds/7/me", a);
+    assert.deepEqual(me.body.data.recovery_actions, [], "nothing is planned from an archive");
+    assert.equal((await call("GET", "/v2/rounds/8")).status, 404, "never archived: still not found");
+  } finally {
+    W.f.map.set(round7.toBase58(), saved!);
+  }
+  // Mid-sweep (Track B replay): the round account is still open but the entry
+  // accounts are already closed. The archive is served, never the partial chain view.
+  const entryKeys = roster.map((w) => W.pdas.entry(round7, w).toBase58());
+  const savedEntries = entryKeys.map((k) => W.f.map.get(k));
+  entryKeys.forEach((k) => W.f.map.delete(k));
+  try {
+    const mid = await call("GET", "/v2/rounds/7/entries");
+    assert.equal(mid.body.data.length, 2, "entries come from the archive while the sweep runs");
+    assert.deepEqual(mid.body.data, liveEntries.body.data);
+    assert.equal((await call("GET", "/v2/rounds/7")).body.meta.source, "archive");
+  } finally {
+    entryKeys.forEach((k, i) => W.f.map.set(k, savedEntries[i]!));
+  }
+});
+
 test("v2: durable events resume by sequence; private topics are owner-only", { skip: !hasDb }, async () => {
   const pub = await call("GET", "/v2/events?topic=arena&after=0");
   assert.ok(pub.body.data.length >= 2);
@@ -306,5 +350,51 @@ test("rate limits classify by matched route, not the raw URL", { skip: !hasDb },
     assert.equal(encoded.statusCode, 429, `encoded path must share the tx bucket (got ${encoded.statusCode})`);
   } finally {
     await limited.close();
+  }
+});
+
+test("V2-only deployment (ORB_API_V1=off): /v1 game routes 404, shared sign-in and V2 readiness answer", { skip: !hasDb }, async () => {
+  const v2Only = (await buildApp(db, { network: "localnet" } as any, config({
+    v1: false, startStream: false,
+    auth: { secret: SECRET, domain: "api.test", uri: "https://api.test", chainId: "solana:localnet" },
+    v2: {
+      key, reader: new CoreReader(W.f), grantIssuer: issuer, authSecret: SECRET, genesisHash: GENESIS, network: "localnet",
+      blockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 99 }),
+      txStatus: async () => ({ status: "unknown", slot: null, err: null }),
+    },
+  }))).app;
+  try {
+    for (const url of ["/v1/config", "/v1/rounds/current", "/v1/rounds/1/result"]) {
+      const r = await v2Only.inject({ method: "GET", url });
+      assert.equal(r.statusCode, 404, url);
+      assert.equal(r.json().error.code, "NotFound");
+    }
+    assert.equal((await v2Only.inject({ method: "POST", url: "/v1/tx/join", payload: {} })).statusCode, 404);
+    const ch = await v2Only.inject({ method: "POST", url: "/v1/auth/challenge", payload: { wallet: players[0]!.publicKey.toBase58() } });
+    assert.equal(ch.statusCode, 200);
+    assert.match(ch.json().data.message, /Chain ID: solana:localnet/);
+    const ready = await v2Only.inject({ method: "GET", url: "/health/ready" });
+    const v2ready = await v2Only.inject({ method: "GET", url: "/v2/health/ready" });
+    assert.equal(ready.statusCode, v2ready.statusCode);
+    assert.deepEqual(Object.keys(ready.json().data ?? ready.json().error), Object.keys(v2ready.json().data ?? v2ready.json().error));
+  } finally {
+    await v2Only.close();
+  }
+});
+
+test("trustProxy: per-IP limits see the forwarded client only from the configured proxy", { skip: !hasDb }, async () => {
+  const mk = async (trustProxy?: string) => (await buildApp(db, { network: "devnet" } as any, config({ rateLimits: [1000, 1000, 1], trustProxy }))).app;
+  const behind = await mk("127.0.0.1");
+  const direct = await mk(undefined);
+  try {
+    const hit = (a: typeof behind, xff: string) => a.inject({ method: "POST", url: "/v1/tx/join", payload: {}, headers: { "x-forwarded-for": xff } });
+    assert.notEqual((await hit(behind, "198.51.100.1")).statusCode, 429);
+    assert.notEqual((await hit(behind, "198.51.100.2")).statusCode, 429, "a second player behind the proxy has its own bucket");
+    assert.equal((await hit(behind, "198.51.100.1")).statusCode, 429, "the same player is limited");
+    assert.notEqual((await hit(direct, "198.51.100.1")).statusCode, 429);
+    assert.equal((await hit(direct, "198.51.100.2")).statusCode, 429, "without trustProxy a client-sent header is ignored");
+  } finally {
+    await behind.close();
+    await direct.close();
   }
 });

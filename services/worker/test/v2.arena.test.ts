@@ -6,11 +6,11 @@ import { after, before, test } from "node:test";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import { admissionWindow, allocate, deploySafe, RESERVED_FRESH, requiredSlots, U64_MAX, type Candidate } from "../src/v2/allocator.ts";
 import {
-  abandonRound, acquireLease, expireOffers, Fenced, joinQueue, leaveQueue, myTicket, offerFor, openSigning, publishResults, QueueError,
+  abandonRound, acquireLease, activateOffers, expireOffers, Fenced, joinQueue, leaveQueue, myTicket, offerFor, openSigning, publishResults, QueueError,
   reconcileRoster, replay, setPhase,
 } from "../src/v2/arena.ts";
 import { since } from "../src/v2/outbox.ts";
-import { AUX_OUTCOME_EXPIRED, CAPTURE_OVERDUE_SLOTS, phaseOf, recoveryReason } from "../src/v2/scheduler.ts";
+import { AUX_OUTCOME_MISSING, CAPTURE_OVERDUE_SLOTS, phaseOf, recoveryReason } from "../src/v2/scheduler.ts";
 import type { Db } from "../src/db.ts";
 import { hasDb, testDb } from "./helpers.ts";
 
@@ -82,8 +82,11 @@ test("allocator: ties break by oldest prior admission, then wallet bytes", () =>
 
 test("admission budget and deploy guard (§2.1)", () => {
   const b = { preparationS: 10, marketFinalizeS: 8, mappingReadyS: 6, deployBatchS: 8, retryAllowanceS: 6, fastSlotS: 0.4, guardSlots: 8n };
-  // (15 + 10 + 18 + max(8,6) + 8 + 6) / 0.4 = 162.5 → 163 + 8
-  assert.equal(requiredSlots(b), 171n);
+  // Sequential: mapping is requested after FINALIZED. (15 + 10 + 18 + 8 + 6 + 8 + 6) / 0.4 = 177.5 → 178 + 8
+  assert.equal(requiredSlots(b), 186n);
+  assert.equal(requiredSlots({ ...b, mappingConcurrent: true }), 171n, "max only when concurrency is evidenced");
+  // Seal landing (+1 s) and contention of 4 extra mining wallets at 0.5 s each (+2 s): 74 s / 0.4 = 185 + 8.
+  assert.equal(requiredSlots({ ...b, sealS: 1, contentionPerWalletS: 0.5, miningWallets: 5 }), 193n);
   assert.equal(requiredSlots(b, 20), 58n, "recalculated with remaining work");
   assert.deepEqual(admissionWindow({ endSlot: U64_MAX }, 1n, 171n).ok, false, "unset end slot has no countdown");
   assert.equal((admissionWindow({ endSlot: U64_MAX }, 1n, 171n) as any).reason, "BOARD_UNSET");
@@ -98,6 +101,8 @@ test("phase mapping follows chain status", () => {
   assert.equal(phaseOf("FINALIZED", false, true).phase, "awaiting_ore");
   assert.equal(phaseOf("FINALIZED", true, true).phase, "settling");
   assert.equal(phaseOf("CANCELLED", false, false).phase, "settling", "cancelled before deploy needs no ORE outcome");
+  assert.equal(phaseOf("FINALIZED", false, false).phase, "awaiting_ore", "a normal result waits for the outcome even with no deployment");
+  assert.equal(phaseOf("FINALIZED", false, false, true).phase, "settling", "devnet lab binds no official round");
 });
 
 test("RECOVERY: stalled, expired and uncertain rounds are classified; healthy ones are not", () => {
@@ -116,8 +121,10 @@ test("RECOVERY: stalled, expired and uncertain rounds are classified; healthy on
   assert.equal(recoveryReason(fin, at(999n, 1_000n), { roundId: 12n, startSlot: 1_000n }), "ORE_OUTCOME_CAPTURE_OVERDUE", "a further reset is overdue");
   assert.equal(recoveryReason(fin, at(999n, 5_000n), { roundId: 10n, startSlot: 0n }), null, "official round still running: awaiting_ore, not recovery");
   assert.equal(recoveryReason({ ...fin, has: () => true }, at(999n, 99_999n), board), null, "outcome captured");
-  assert.equal(recoveryReason({ ...fin, miningDeployed: 0n }, at(999n, 99_999n), board), null, "nothing deployed: no ORE dependency");
-  assert.equal(recoveryReason({ ...fin, aux: AUX_OUTCOME_EXPIRED, has: () => true }, at(999n), board), "ORE_ROUND_EXPIRED_BEFORE_CAPTURE");
+  // Rules v3 / ORB-QA-003: a normal result needs the verified outcome even with zero deployments.
+  assert.equal(recoveryReason({ ...fin, miningDeployed: 0n }, at(999n, 99_999n), board), "ORE_OUTCOME_CAPTURE_OVERDUE", "finalized with nothing deployed still needs the outcome");
+  assert.equal(recoveryReason({ ...fin, status: "CANCELLED", miningDeployed: 0n }, at(999n, 99_999n), board), null, "cancelled before any deployment: no ORE dependency");
+  assert.equal(recoveryReason({ ...fin, aux: AUX_OUTCOME_MISSING, has: () => true }, at(999n), board), "ORE_OUTCOME_MISSING");
   assert.equal(recoveryReason({ ...base, status: "UNKNOWN" }, at(0n), board), "UNKNOWN_ROUND_STATUS", "fail closed on unknown state");
 });
 
@@ -227,6 +234,23 @@ test("signing: offers per seat, binding unique per ORE round, expiry, chain wins
   await openSigning(db, key, e2, { roundId: 8n, officialRound: 509208n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 20 });
   await abandonRound(db, key, e2, 8n, "create_round rejected");
   assert.equal((await myTicket(db, key, W[5]!))!.state, "waiting");
+  // The chain's next id is still 8: the retry takes the abandoned row over
+  // (devnet lab 2026-12-17: a duplicate-key loop wedged the arena here).
+  const again = await openSigning(db, key, e2, { roundId: 8n, officialRound: 509208n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 20 });
+  assert.ok(again.offers.length >= 3, "the waiting wallets are offered again");
+  assert.equal((await db.query(`select state from arena_rounds where cluster=$1 and program_id=$2 and round_id=8`, [key.cluster, key.programId])).rows[0].state, "signing");
+  // ...but a live row for the same id is never replaced.
+  for (const w of W.slice(8, 10)) await joinQueue(db, key, w);
+  await assert.rejects(openSigning(db, key, e2, { roundId: 8n, officialRound: 509209n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 20 }), (e: QueueError) => e.code === "CONFLICT");
+  // Chain wins over the retried attempt: reconciling the roster confirms each
+  // wallet's latest offer and never revives the abandoned attempt's rows.
+  await abandonRound(db, key, e2, 8n, "test cleanup");
+  const retry = await openSigning(db, key, e2, { roundId: 8n, officialRound: 509208n, rulesHash: "ab".repeat(32), deployBeforeSlot: 900n, seats: 20 });
+  const r = await reconcileRoster(db, key, 8n, retry.offers.map((o) => o.wallet));
+  assert.equal(r.confirmed, retry.offers.length);
+  const live = (await db.query(`select count(*)::int n from offers where cluster=$1 and program_id=$2 and round_id=8 and state='confirmed'`, [key.cluster, key.programId])).rows[0].n;
+  assert.equal(live, retry.offers.length);
+  await abandonRound(db, key, e2, 8n, "test cleanup");
 });
 
 test("settlement components: resolved rows are immutable", { skip: !hasDb }, async () => {
@@ -259,4 +283,36 @@ test("beta signing: five seats, allowlist enforced by the service, sixth wallet 
   const sixth = ws[6]!;
   assert.equal((await myTicket(db, k2, sixth))!.state, "waiting", "sixth allowlisted wallet keeps its free place");
   assert.equal((await myTicket(db, k2, unlisted))!.state, "waiting");
+});
+
+test("seat window (ORB-LAB-001 §A.5): offers are invisible until create_round confirms, then expire exactly at the on-chain deadline", { skip: !hasDb }, async () => {
+  const k3 = { cluster: "window-genesis", programId: key.programId };
+  const epoch = (await acquireLease(db, k3, "ww", 60_000))!;
+  const ws = Array.from({ length: 6 }, () => Keypair.generate().publicKey.toBase58());
+  for (const w of ws) await joinQueue(db, k3, w);
+  const o = await openSigning(db, k3, epoch, { roundId: 3n, officialRound: 3n, rulesHash: "ab".repeat(32), deployBeforeSlot: 0n, seats: 5, minPlayers: 2, defer: true });
+  assert.equal(o.offers.length, 5, "five seats");
+  assert.equal((await myTicket(db, k3, ws[5]!))!.state, "waiting", "sixth ready wallet queues, free");
+  // Pending: not delivered, not quotable, no event.
+  assert.equal((await myTicket(db, k3, ws[0]!))!.offer, null);
+  await assert.rejects(offerFor(db, k3, o.offers[0]!.offerId, ws[0]!), (e: QueueError) => e.code === "CONFLICT");
+  assert.equal((await since(db, `queue.me:${ws[0]}`, 0n, ws[0]!)).filter((e) => e.type === "seat.offered").length, 0);
+  // create_round confirmed: the chain's offer_deadline is the one deadline.
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 15);
+  const a = await activateOffers(db, k3, epoch, 3n, deadline, 3n);
+  assert.equal(a.activated, 5);
+  const t = (await myTicket(db, k3, ws[0]!))!;
+  assert.equal(new Date(t.offer!.expires_at).getTime(), Number(deadline) * 1000, "expires_at == on-chain offer_deadline");
+  const ev = (await since(db, `queue.me:${ws[0]}`, 0n, ws[0]!)).filter((e) => e.type === "seat.offered");
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0]!.payload.expires_at, new Date(Number(deadline) * 1000).toISOString());
+  assert.equal((await activateOffers(db, k3, epoch, 3n, deadline, 3n)).activated, 0, "idempotent (leader restart)");
+  assert.ok(await offerFor(db, k3, o.offers[0]!.offerId, ws[0]!));
+  // An abandoned round expires pending offers too; nobody is debited.
+  for (const w of ws.slice(0, 5)) await db.query(`update queue_tickets set state='waiting' where wallet=$1`, [w]);
+  await db.query(`update arena_state set active_round_id=null where cluster=$1`, [k3.cluster]);
+  await openSigning(db, k3, epoch, { roundId: 4n, officialRound: 4n, rulesHash: "ab".repeat(32), deployBeforeSlot: 0n, seats: 5, minPlayers: 2, defer: true }).catch(() => null);
+  await abandonRound(db, k3, epoch, 4n, "create_round failed");
+  const left = await db.query(`select count(*)::int n from offers where cluster=$1 and round_id=4 and state='pending'`, [k3.cluster]);
+  assert.equal(left.rows[0].n, 0);
 });

@@ -104,6 +104,7 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
         market_terminal: r.is_terminal(),
         market_cancelled: r.status == status::CANCELLED,
         outcome_verified,
+        outcome_missing: r.aux & aux::OUTCOME_MISSING != 0,
         any_deployed: r.mining_deployed.get() > 0,
         outstanding_market: r.gross_deposits.get().saturating_sub(r.claimed_total.get()),
         outstanding_mining,
@@ -115,6 +116,7 @@ pub fn publish_result(a: &mut [AccountView]) -> ProgramResult {
         Err(orbshot_spec::ledger::Blocker::OutcomeUnverified) => {
             return Err(E::OutcomeUnverified.into())
         }
+        Err(orbshot_spec::ledger::Blocker::OutcomeMissing) => return Err(E::OutcomeMissing.into()),
         Err(orbshot_spec::ledger::Blocker::MarketNotTerminal) => return Err(E::WrongPhase.into()),
         Err(_) => return Err(E::OutstandingLiability.into()),
     };

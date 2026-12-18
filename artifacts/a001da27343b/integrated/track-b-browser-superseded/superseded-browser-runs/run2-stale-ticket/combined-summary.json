@@ -1,0 +1,183 @@
+{
+ "started": "2026-12-18T11:21:31.583Z",
+ "environment": "local-combined (Track B)",
+ "routes": [
+  {
+   "viewport": "desktop",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  }
+ ],
+ "health_via_web_origin": {
+  "ready": true,
+  "reasons": [],
+  "genesis_hash": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+  "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+  "profile": "production",
+  "deployment": null,
+  "elf_sha256": null,
+  "schema": "0009_market_v2.sql",
+  "chain": true,
+  "gateway": {
+   "ready": true,
+   "age_ms": 956,
+   "detail": {
+    "pyth": {
+     "dropped": {
+      "older": 0,
+      "invalid": 0,
+      "duplicate": 0
+     },
+     "accepted": 10722,
+     "messages": 1787,
+     "connected": true,
+     "feed_age_ms": 154
+    },
+    "epoch": "ee78c71e24ae4af0",
+    "rounds": [],
+    "schema": "0009_market_v2.sql",
+    "genesis": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+    "profile": "production",
+    "published": 1725,
+    "deployment": null,
+    "elf_sha256": null,
+    "gateway_id": "local:339004:ee78c7",
+    "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+    "notify_failures": 0
+   }
+  },
+  "market_stream": {
+   "subscribers": 0,
+   "received": 528,
+   "rejected": 0,
+   "delivered": 1374,
+   "coalesced": 0
+  }
+ },
+ "worker_restart": {
+  "stop": "worker stopped (TERM)",
+  "start": "worker pid 353636"
+ },
+ "finished": "2026-12-18T11:25:45.314Z"
+}

@@ -69,6 +69,13 @@
         "source_slot": {
           "$ref": "#/$defs/U64"
         },
+        "source": {
+          "type": "string",
+          "enum": [
+            "chain",
+            "archive"
+          ]
+        },
         "page": {
           "type": "object",
           "required": [
@@ -1282,7 +1289,8 @@
         "close_prices",
         "x",
         "y",
-        "status"
+        "status",
+        "latest_tick"
       ],
       "additionalProperties": false,
       "properties": {
@@ -1351,6 +1359,506 @@
             "LIVE",
             "VERIFIED_CLOSE"
           ]
+        },
+        "latest_tick": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarketTick"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "I128": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,38})$",
+      "description": "signed integer as a decimal string (micro-cells, ppb)"
+    },
+    "MarketAxis": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "ticker",
+        "feed_id",
+        "exponent",
+        "open_price",
+        "price",
+        "confidence",
+        "step_ppb",
+        "return_ppb",
+        "coordinate",
+        "source_timestamp_us",
+        "publish_time_us",
+        "slot",
+        "received_ms",
+        "age_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "feed_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exponent": {
+          "type": "integer",
+          "minimum": -18,
+          "maximum": 18
+        },
+        "open_price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step_ppb": {
+          "$ref": "#/$defs/U64"
+        },
+        "return_ppb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I128"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coordinate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I128"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_timestamp_us": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publish_time_us": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "received_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/I64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "age_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "MarketTick": {
+      "type": "object",
+      "required": [
+        "type",
+        "schema",
+        "schema_version",
+        "topic",
+        "cluster",
+        "program_id",
+        "round_id",
+        "round_pubkey",
+        "rules_hash",
+        "epoch",
+        "sequence",
+        "timing",
+        "x",
+        "y",
+        "phase",
+        "source",
+        "quality",
+        "quality_reasons",
+        "freshness",
+        "baseline",
+        "close"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "market.tick"
+        },
+        "schema": {
+          "const": "orbshot.market.v2"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "^market:(0|[1-9][0-9]{0,19})$"
+        },
+        "cluster": {
+          "$ref": "#/$defs/Pubkey"
+        },
+        "program_id": {
+          "$ref": "#/$defs/Pubkey"
+        },
+        "round_id": {
+          "$ref": "#/$defs/U64"
+        },
+        "round_pubkey": {
+          "$ref": "#/$defs/Pubkey"
+        },
+        "rules_hash": {
+          "$ref": "#/$defs/Hex32"
+        },
+        "epoch": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{4,64}$"
+        },
+        "sequence": {
+          "$ref": "#/$defs/U64"
+        },
+        "timing": {
+          "type": "object",
+          "required": [
+            "unit",
+            "t0",
+            "t_lock",
+            "t_end",
+            "server_time_ms"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "const": "unix_s"
+            },
+            "t0": {
+              "$ref": "#/$defs/I64"
+            },
+            "t_lock": {
+              "$ref": "#/$defs/I64"
+            },
+            "t_end": {
+              "$ref": "#/$defs/I64"
+            },
+            "server_time_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "x": {
+          "$ref": "#/$defs/MarketAxis"
+        },
+        "y": {
+          "$ref": "#/$defs/MarketAxis"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "PRE_START",
+            "PICKING",
+            "LOCKED",
+            "VERIFYING",
+            "CLOSED",
+            "CANCELLED"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "pyth_pro",
+                "magicblock_er",
+                "signed_close"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "BASELINE_PENDING",
+            "LIVE",
+            "INDICATIVE",
+            "STALE",
+            "UNAVAILABLE",
+            "VERIFYING_RESULT",
+            "VERIFIED_CLOSE"
+          ]
+        },
+        "quality_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16
+        },
+        "freshness": {
+          "type": "object",
+          "required": [
+            "max_age_ms",
+            "pair_skew_ms",
+            "stale"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "max_age_ms": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pair_skew_ms": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          }
+        },
+        "baseline": {
+          "type": "object",
+          "required": [
+            "status",
+            "payload_sha256",
+            "evidence_pubkey",
+            "confirmed_slot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "provisional",
+                "chain_confirmed",
+                "mismatch"
+              ]
+            },
+            "payload_sha256": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Hex32"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_pubkey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Pubkey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "confirmed_slot": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/U64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "close": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "payload_sha256",
+                "evidence_pubkey",
+                "confirmed_slot"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "const": "chain_confirmed"
+                },
+                "payload_sha256": {
+                  "$ref": "#/$defs/Hex32"
+                },
+                "evidence_pubkey": {
+                  "$ref": "#/$defs/Pubkey"
+                },
+                "confirmed_slot": {
+                  "$ref": "#/$defs/U64"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Public live market tick, non-durable (GET /v2/stream topic market:<round_id>; snapshot in GET /v2/rounds/{id}/market latest_tick). sequence is strictly increasing per (epoch, round); a new epoch resets client state. coordinate = trunc((price-open)*10^9*10^6/(open*step_ppb)) micro-cells, X right, Y up, centre cell 40; null until a verified baseline (provisional = signature-verified t0 payload before chain acceptance; chain_confirmed = equal payload hash on chain). Display only: the payout uses the on-chain snapshots. No private data."
+    },
+    "Readiness": {
+      "type": "object",
+      "required": [
+        "ready",
+        "reasons",
+        "genesis_hash",
+        "program_id",
+        "profile",
+        "deployment",
+        "elf_sha256",
+        "schema",
+        "chain",
+        "gateway",
+        "market_stream"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "genesis_hash": {
+          "type": "string"
+        },
+        "program_id": {
+          "$ref": "#/$defs/Pubkey"
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "production",
+            "lab"
+          ]
+        },
+        "deployment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elf_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hex32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema": {
+          "type": "string"
+        },
+        "chain": {
+          "type": "boolean"
+        },
+        "gateway": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "market_stream": {
+          "type": "object"
         }
       }
     },

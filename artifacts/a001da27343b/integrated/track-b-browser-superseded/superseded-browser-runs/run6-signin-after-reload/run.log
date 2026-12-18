@@ -1,0 +1,46 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [combined] › e2e/combined.spec.ts:170:1 › routes: every route renders and survives refresh (local combined, three viewports) (7.8s)
+  ✘  2 [combined] › e2e/combined.spec.ts:201:1 › five seats, a sixth player, replay, privacy, lock, payments, faults (4.2m)
+
+
+  1) [combined] › e2e/combined.spec.ts:201:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('queue-state').or(getByTestId('offer')).or(getByTestId('queue-btn')).first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('queue-state').or(getByTestId('offer')).or(getByTestId('queue-btn')).first() with timeout 20000ms
+      - waiting for getByTestId('queue-state').or(getByTestId('offer')).or(getByTestId('queue-btn')).first()
+
+
+       99 |   const btn = a.page.getByTestId("queue-btn");
+      100 |   // The ticket loads asynchronously: wait until the page shows either state.
+    > 101 |   await expect(q.or(btn).first()).toBeVisible({ timeout: 20_000 });
+          |                                   ^
+      102 |   if (!(await q.first().isVisible())) await btn.click({ timeout: 5_000 }).catch(() => {}); // a restored ticket may replace the button
+      103 |   await expect(q.first()).toBeVisible({ timeout: 20_000 });
+      104 | }
+        at queue (/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:101:35)
+        at /home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:389:9
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [combined] › e2e/combined.spec.ts:201:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+  1 passed (4.9m)

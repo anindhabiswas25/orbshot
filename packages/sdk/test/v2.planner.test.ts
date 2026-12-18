@@ -100,13 +100,41 @@ test("planner: mining, barrier and result", () => {
   assert.deepEqual(kinds(snap(done)), ["publish_result"]);
   const cancelled = round({ status: "CANCELLED", masks: { market: 0b111 } });
   assert.deepEqual(kinds(snap(cancelled)), ["publish_result"], "cancelled before deployment needs no ORE outcome");
+  // A normal result needs the verified outcome even with nothing deployed.
+  const noDeploy = round({ status: "FINALIZED", flags: 0xff & ~128 & ~64, masks: { market: 0b111 } });
+  assert.deepEqual(kinds(snap(noDeploy)), ["wait"], "zero deployments still wait for the official reset");
+  assert.deepEqual(kinds(snap(noDeploy, { board: { roundId: 101n, endSlot: 2000n } })), ["record_ore_outcome"]);
+  // Missing evidence (ORE closed the round before capture): RECOVERY, never retried, never published.
+  const missing = round({ status: "FINALIZED", flags: 0xff & ~128 & ~64, aux: 64, masks: { market: 0b111 } });
+  const plan = planRound(snap(missing, { board: { roundId: 101n, endSlot: 2000n } }));
+  assert.deepEqual(plan.map((a) => a.kind), ["wait"]);
+  assert.match(plan[0]!.reason, /RECOVERY: official outcome missing/);
 });
 
 test("planner: close-eligible after the result", () => {
-  const r = round({ status: "FINALIZED", flags: 0xff });
+  const r = round({ status: "FINALIZED", flags: 0xff, roster: W.slice(0, 3) });
   const s = snap(r, { shots: { [W[0]!.toBase58()]: "returned" }, open: { vault: true, evidenceOpen: true, evidenceClose: false } });
   assert.deepEqual(kinds(s), ["close_shot", "close_entry", "close_entry", "close_entry", "close_evidence", "close_vault"]);
   assert.deepEqual(kinds(snap(r, { entries: [], open: { vault: false, evidenceOpen: false, evidenceClose: false } })), ["close_round"]);
+  // The record closes from the roster even after its entry is gone; the round waits for it.
+  const shotOnly = snap(r, { entries: [], shots: { [W[1]!.toBase58()]: "returned" }, open: { vault: false, evidenceOpen: false, evidenceClose: false } });
+  assert.deepEqual(planRound(shotOnly).map((a) => [a.kind, a.seat]), [["close_shot", 1]]);
+});
+
+test("planner: a record still delegated after a cancelled round is returned before any close", () => {
+  // Cancelled at t0 (not ready) after two seats delegated: the records sit in
+  // the delegation program until sealed on the PER at t_end.
+  const c = round({ status: "CANCELLED", flags: 2 | 4 | 128, roster: W.slice(0, 3), masks: { market: 0b111, closed: 0 } });
+  const del = { [W[0]!.toBase58()]: "delegated" as const, [W[1]!.toBase58()]: "delegated" as const, [W[2]!.toBase58()]: "base" as const };
+  const closedChildren = { vault: false, evidenceOpen: false, evidenceClose: false };
+  const before = snap(c, { entries: [], shots: del, now: { unix: 47n, slot: 0n }, open: closedChildren });
+  assert.deepEqual(kinds(before), ["close_shot"], "before t_end only the undelegated record closes; close_round waits");
+  const after = snap(c, { entries: [], shots: del, now: { unix: 48n, slot: 0n }, open: closedChildren });
+  assert.deepEqual(planRound(after).map((a) => [a.kind, a.seat]), [["per:seal_and_return_shot", 0], ["per:seal_and_return_shot", 1], ["close_shot", 2]]);
+  const returned = snap(c, { entries: [], shots: { [W[0]!.toBase58()]: "returned", [W[1]!.toBase58()]: "absent" }, now: { unix: 60n, slot: 0n }, open: closedChildren });
+  assert.deepEqual(kinds(returned), ["close_shot"]);
+  const never = round({ status: "CANCELLED", flags: 128, tEnd: 0n, roster: W.slice(0, 1), masks: { market: 0b1 } });
+  assert.deepEqual(kinds(snap(never, { entries: [], shots: { [W[0]!.toBase58()]: "delegated" }, now: { unix: 999n, slot: 0n }, open: closedChildren })), [], "never scheduled: no seal is possible, nothing closes the round");
 });
 
 export const _unused = PublicKey;
