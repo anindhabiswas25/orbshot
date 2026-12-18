@@ -95,9 +95,22 @@ async function connect(a: Actor) {
 }
 
 async function queue(a: Actor) {
-  const q = a.page.getByTestId("queue-state").or(a.page.getByTestId("offer")).first();
-  if (!(await q.isVisible())) await a.page.getByTestId("queue-btn").click({ timeout: 15_000 });
-  await expect(q).toBeVisible({ timeout: 20_000 });
+  const q = a.page.getByTestId("queue-state").or(a.page.getByTestId("offer"));
+  const btn = a.page.getByTestId("queue-btn");
+  // The ticket loads asynchronously: wait until the page shows either state
+  // (signing in again first when the app asks, e.g. after a full reload).
+  const signIn = a.page.getByRole("button", { name: /Sign in/ });
+  for (let i = 0; i < 3; i++) {
+    await expect(q.or(btn).or(signIn).first()).toBeVisible({ timeout: 20_000 });
+    if (!(await signIn.isVisible().catch(() => false))) break;
+    (summary.sign_in_prompts ??= [] as string[]) as string[];
+    (summary.sign_in_prompts as string[]).push(`${a.name}@${new Date().toISOString()}`);
+    await signIn.click().catch(() => {});
+    await sleep(1_500);
+  }
+  await expect(q.or(btn).first()).toBeVisible({ timeout: 20_000 });
+  if (!(await q.first().isVisible())) await btn.click({ timeout: 5_000 }).catch(() => {}); // a restored ticket may replace the button
+  await expect(q.first()).toBeVisible({ timeout: 20_000 });
 }
 
 /** Review the exact quote for `extras`, tick the consent box and sign once. */
@@ -342,7 +355,7 @@ test("five seats, a sixth player, replay, privacy, lock, payments, faults", asyn
   await Promise.all([waitPhase(A, ["picking"], 240_000), waitPhase(F, ["picking"], 240_000)]);
   const r2 = await roundIdOf(A);
   expect(r2).not.toBe(r1);
-  await tapCells(A, [10, 90], "market");
+  await tapCells(A, [10, 80], "market");
   await tapCells(A, [11, 12], "extra");
   await tapCells(F, [45, 46], "market");
   await expect(F.page.getByLabel("Your selected cells").getByText("saved privately")).toHaveCount(2, { timeout: 12_000 });

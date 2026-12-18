@@ -62,6 +62,8 @@ export class PerClient {
   private ix: CoreIx;
   private pdas: CorePdas;
   private bh: { hash: string; height: number; at: number } | null = null;
+  /** Blockhash of the last attempt that failed: a retry must not reuse it. */
+  private failedHash: string | null = null;
   constructor(readonly per: string, readonly programId: PublicKey, readonly conn: Connection) {
     this.ix = new CoreIx(programId);
     this.pdas = new CorePdas(programId);
@@ -80,15 +82,26 @@ export class PerClient {
     const ix = this.ix.replaceSelection({ signer: signer.publicKey, roundId: p.roundId, owner: p.owner, revision: p.revision, selection: canonicalSelection(p.market, p.extras) });
     const t = performance.now();
     if (!this.bh || t - this.bh.at > 20_000) {
-      const l = await this.conn.getLatestBlockhash("confirmed");
-      this.bh = { hash: l.blockhash, height: l.lastValidBlockHeight, at: t };
+      // A retry after a failed attempt (e.g. WrongPhase right at t0 on the PER's
+      // clock) must be a NEW transaction: the same blockhash, revision and
+      // signer would produce the same signature, which the PER reports as the
+      // earlier failure forever. Wait for the next blockhash.
+      for (let i = 0; ; i++) {
+        const l = await this.conn.getLatestBlockhash("confirmed");
+        if (l.blockhash !== this.failedHash || i >= 40) {
+          this.bh = { hash: l.blockhash, height: l.lastValidBlockHeight, at: t };
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      }
     }
     const tx = await signer.sign(new Transaction({ feePayer: signer.publicKey, blockhash: this.bh.hash, lastValidBlockHeight: this.bh.height }).add(ix));
     const sig = await this.conn.sendRawTransaction(tx.serialize(), { skipPreflight: true });
     for (;;) {
       const st = (await this.conn.getSignatureStatuses([sig])).value[0];
       if (st?.err) {
-        if (errName(st.err).includes("Blockhash")) this.bh = null;
+        this.failedHash = this.bh?.hash ?? null;
+        this.bh = null;
         throw new PerError(errName(st.err), sig, errName(st.err));
       }
       if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, ackMs: performance.now() - t };
