@@ -1,0 +1,37 @@
+{
+  "candidate": "a001da27343bae6b589125e593ef0b1406377215",
+  "dirty": false,
+  "elf": {
+    "path": "target/deploy/orbshot_core_program.so",
+    "bytes": 133992,
+    "sha256": "220695ca928248726d6bb9ba4ed989922227bbdd69c016e4691db5bae9af8e95"
+  },
+  "rehearsal_ore_source": {
+    "games": 100,
+    "ledger_rows": 375,
+    "unexplained_lamport_rows": 0,
+    "unexplained_token_rows": 0,
+    "max_tx_bytes": 994
+  },
+  "rehearsal_ore_mainnet": {
+    "games": 100,
+    "ledger_rows": 375,
+    "unexplained_lamport_rows": 0,
+    "unexplained_token_rows": 0,
+    "max_tx_bytes": 994
+  },
+  "files": {
+    "build-core.log": "630a5d15570794db0a6098998905f0f2c656806bae309f565557ad71d16c9322",
+    "cargo-test-ore-mainnet.log": "aff5e7d8c832c9e1616adccb98c1a9a805a70c3c018c7bce4325754406de9b6c",
+    "cargo-test-ore-source.log": "5fcdf4b2375b3275c4344573d8381ed9cc06daaeb2cf6d8b34c33fb4d3de42b0",
+    "cu-capacity-20-ore-mainnet.json": "25b12043706667e42194712c783d29f90dd9c5c5ce2983d1cad5fc7270864f90",
+    "cu-capacity-20-ore-source.json": "e1ee506d6d11461abd0d00de153e9adb0f32402e2a780bbfa39e8ee5f8fce443",
+    "cu-rehearsal-100-ore-mainnet.json": "8c57f09472723ee7fd8172e46e1563b8df95056a7e06821819e104e453138d8e",
+    "cu-rehearsal-100-ore-source.json": "061c4646e736a977714b75f69c26fff048cbb09d404dfb5e64a24b9c8416e637",
+    "ledger-ore-mainnet.jsonl": "b55dc38369f8e0181381f42a7d8bb51ff5fd53e5b3ffb3aa2a2065272c6b4622",
+    "ledger-ore-source.jsonl": "d250fc905128a98603a2498b6098e5ebebec0f65649d0270242135ffdbce7ee9",
+    "rehearsal-summary-ore-mainnet.json": "adc06792e9b59e0c6869b94045489d85db69b5af0eb84826fad818edbd3b612b",
+    "rehearsal-summary-ore-source.json": "210078cba65148caae231b4bf7603403df630827653e56202f2f34d27a4c078a",
+    "run.log": "6d446c2005386db13a82b891bc35cc1594de6749bf33724c4cc2ef4b5271e6d1"
+  }
+}

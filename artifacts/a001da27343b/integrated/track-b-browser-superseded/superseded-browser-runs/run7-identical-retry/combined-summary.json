@@ -1,0 +1,304 @@
+{
+ "started": "2026-12-18T11:59:30.412Z",
+ "environment": "local-combined (Track B)",
+ "routes": [
+  {
+   "viewport": "desktop",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  }
+ ],
+ "health_via_web_origin": {
+  "ready": true,
+  "reasons": [],
+  "genesis_hash": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+  "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+  "profile": "production",
+  "deployment": null,
+  "elf_sha256": null,
+  "schema": "0009_market_v2.sql",
+  "chain": true,
+  "gateway": {
+   "ready": true,
+   "age_ms": 431,
+   "detail": {
+    "pyth": {
+     "dropped": {
+      "older": 0,
+      "invalid": 0,
+      "duplicate": 0
+     },
+     "accepted": 78234,
+     "messages": 13039,
+     "connected": true,
+     "feed_age_ms": 43
+    },
+    "epoch": "ee78c71e24ae4af0",
+    "rounds": [],
+    "schema": "0009_market_v2.sql",
+    "genesis": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+    "profile": "production",
+    "published": 7306,
+    "deployment": null,
+    "elf_sha256": null,
+    "gateway_id": "local:339004:ee78c7",
+    "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+    "notify_failures": 0
+   }
+  },
+  "market_stream": {
+   "subscribers": 0,
+   "received": 6045,
+   "rejected": 0,
+   "delivered": 39925,
+   "coalesced": 0
+  }
+ },
+ "worker_restart": {
+  "stop": "worker stopped (TERM)",
+  "start": "worker pid 427520"
+ },
+ "roles": {
+  "A": {
+   "key": "player14",
+   "viewport": "desktop-1440x900"
+  },
+  "B": {
+   "key": "player15",
+   "viewport": "phone-390x844"
+  },
+  "C": {
+   "key": "player16",
+   "viewport": "desktop-1440x900"
+  },
+  "D": {
+   "key": "player17",
+   "viewport": "small-320x700"
+  },
+  "E": {
+   "key": "player18",
+   "viewport": "desktop-1440x900"
+  },
+  "F": {
+   "key": "player19",
+   "viewport": "phone-390x844"
+  }
+ },
+ "round1": {
+  "round": "64",
+  "extras": {
+   "A": 1,
+   "B": 3,
+   "C": 0,
+   "D": 2,
+   "E": 1
+  },
+  "quotes": {
+   "A": "Market entry\t0.10 Local SOL\nMining reserve\n3 cells × 0.003333333, dust 1 lamports returned\n\t0.01 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00089088 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.11413532 Local SOL\nExact\t114,135,320 lamports",
+   "B": "Market entry\t0.10 Local SOL\nMining reserve\n5 cells × 0.006, dust 0 lamports returned\n\t0.03 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00089088 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.13413532 Local SOL\nExact\t134,135,320 lamports",
+   "C": "Market entry\t0.10 Local SOL\nMining reserve\nnone\n\t0.00 Local SOL\nFirst-time setup (up to)\t0.00 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.10324444 Local SOL\nExact\t103,244,440 lamports",
+   "E": "Market entry\t0.10 Local SOL\nMining reserve\n3 cells × 0.003333333, dust 1 lamports returned\n\t0.01 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00089088 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.11413532 Local SOL\nExact\t114,135,320 lamports",
+   "D": "Market entry\t0.10 Local SOL\nMining reserve\n4 cells × 0.005, dust 0 lamports returned\n\t0.02 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00089088 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.12413532 Local SOL\nExact\t124,135,320 lamports"
+  }
+ },
+ "round1_pair": {
+  "shown": "XRP → · BTC ↑",
+  "seqs": [
+   64,
+   64,
+   64,
+   64,
+   64,
+   64
+  ],
+  "api_pair": null
+ },
+ "privacy": {
+  "observer_marks": 0,
+  "b_marks": 5,
+  "api_cells_withheld": true,
+  "per_read_other": "denied",
+  "per_read_owner": "ok",
+  "privacy_mode": "emulated (local PER)"
+ },
+ "round1_result": {
+  "kind": "FINALIZED",
+  "best_score": "1669979",
+  "x": "1020179",
+  "y": "1690158",
+  "valid": 5,
+  "winners": [
+   2
+  ],
+  "market_paid_lamports": "500000000",
+  "mining_deployed_lamports": "29333332",
+  "mining_released_lamports": "44230188",
+  "mining_sol_paid_lamports": "29699520",
+  "ore_paid": "0",
+  "winning_square": 2,
+  "completed": true,
+  "outstanding_seats": []
+ },
+ "round1_receipts": {
+  "A": "GROSS PRIZE\n0.00 Local SOL\nYOUR NET CHANGE\n−0.089472453 Local SOL\nEntry\t−0.10\tpaid\nMarket payout\t0.00\tfinalized\nMining stake used\t0.003333333\tfinalized\nUnused reserve returned\na return of your own reserve, not profit\n\t0.006666667\tfinalized\nOfficial SOL return\t0.00386088\tfinalized\nSetup retained (ORE accounts)\t0.00\tlocked rent\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t−0.089472453\t\nNet ORE\t0 ORE\t\nORE raw units\t0 raw units, 11 decimals\n\nMarket payment transaction",
+  "B": "GROSS PRIZE\n0.00 Local SOL\nYOUR NET CHANGE\n−0.06976312 Local SOL\nEntry\t−0.10\tpaid\nMarket payout\t0.00\tfinalized\nMining stake used\t0.006\tfinalized\nUnused reserve returned\na return of your own reserve, not profit\n\t0.024\tfinalized\nOfficial SOL return\t0.00623688\tfinalized\nSetup retained (ORE accounts)\t0.00\tlocked rent\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t−0.06976312\t\nNet ORE\t0 ORE\t\nORE raw units\t0 raw units, 11 decimals\n\nMarket payment transaction\n\nOpen steps: close_shot, close_entry. They can be completed by anyone; see Recovery.",
+  "C": "GROSS PRIZE\n0.50 Local SOL\nYOUR NET CHANGE\n+0.40 Local SOL\nEntry\t−0.10\tpaid\nMarket payout\t0.50\tfinalized\nMining stake used\t0.00\tunavailable\nUnused reserve returned\na return of your own reserve, not profit\n\t0.00\tunavailable\nOfficial SOL return\t0.00\tunavailable\nSetup retained (ORE accounts)\t0.00\tlocked rent\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t+0.40\t\nNet ORE\t0 ORE\t\nORE raw units\t0 raw units, 11 decimals\n\nMarket payment transaction",
+  "D": "GROSS PRIZE\n0.00 Local SOL\nYOUR NET CHANGE\n−0.08019912 Local SOL\nEntry\t−0.10\tpaid\nMarket payout\t0.00\tfinalized\nMining stake used\t0.01\tfinalized\nUnused reserve returned\na return of your own reserve, not profit\n\t0.01\tfinalized\nOfficial SOL return\t0.00980088\tfinalized\nSetup retained (ORE accounts)\t0.00\tlocked rent\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t−0.08019912\t\nNet ORE\t0 ORE\t\nORE raw units\t0 raw units, 11 decimals\n\nMarket payment transaction\n\nOpen steps: close_shot, close_entry. They can be completed by anyone; see Recovery.",
+  "E": "GROSS PRIZE\n0.00 Local SOL\nYOUR NET CHANGE\n−0.090199119 Local SOL\nEntry\t−0.10\tpaid\nMarket payout\t0.00\tfinalized\nMining stake used\t0.009999999\tfinalized\nUnused reserve returned\na return of your own reserve, not profit\n\t0.000000001\tfinalized\nOfficial SOL return\t0.00980088\tfinalized\nSetup retained (ORE accounts)\t0.00\tlocked rent\nAccount rent\nreturned to the payer when the round's accounts close\n\t\tnot itemized\nNetwork fees\npaid by your wallet; see the transaction\n\t\tnot itemized\nNet SOL (excl. rent and fees)\t−0.090199119\t\nNet ORE\t0 ORE\t\nORE raw units\t0 raw units, 11 decimals\n\nMarket payment transaction"
+ },
+ "round2": {
+  "round": "65",
+  "extras": {
+   "A": 2,
+   "F": 0
+  },
+  "refresh_readback": "phase ended before read-back"
+ },
+ "round2_result": {
+  "kind": "FINALIZED",
+  "best_score": "4476401",
+  "x": "94355",
+  "y": "382046",
+  "valid": 2,
+  "winners": [
+   0
+  ],
+  "market_paid_lamports": "200000000",
+  "mining_deployed_lamports": "5000000",
+  "mining_released_lamports": "15890880",
+  "mining_sol_paid_lamports": "5345880",
+  "ore_paid": "0",
+  "winning_square": 10,
+  "completed": false,
+  "outstanding_seats": []
+ },
+ "replay": {
+  "64": "proof served, recomputed = on chain",
+  "65": "proof served, recomputed = on chain"
+ },
+ "sign_in_prompts": [
+  "F@2026-12-18T12:03:41.714Z"
+ ],
+ "finished": "2026-12-18T12:04:34.945Z"
+}

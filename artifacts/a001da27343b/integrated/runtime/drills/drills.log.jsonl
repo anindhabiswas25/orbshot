@@ -1,0 +1,15 @@
+{"t":"2026-12-18T11:04:59.251Z","drill":"cold_start","step":"start"}
+{"t":"2026-12-18T11:08:10.196Z","drill":"cold_start","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:08:10.196Z","drill":"sigterm","step":"start"}
+{"t":"2026-12-18T11:10:03.428Z","drill":"sigterm","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:10:03.428Z","drill":"lease_handover","step":"start"}
+{"t":"2026-12-18T11:11:35.586Z","drill":"lease_handover","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:11:35.587Z","drill":"stale_leader","step":"start"}
+{"t":"2026-12-18T11:13:18.884Z","drill":"stale_leader","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:13:18.885Z","drill":"api_restart","step":"start"}
+{"t":"2026-12-18T11:15:34.768Z","drill":"api_restart","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:15:34.769Z","drill":"db_restore","step":"start"}
+{"t":"2026-12-18T11:17:27.406Z","drill":"db_restore","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:17:27.406Z","drill":"rpc_unavailable","step":"start"}
+{"t":"2026-12-18T11:19:16.580Z","drill":"rpc_unavailable","step":"end","verdict":"PASS"}
+{"t":"2026-12-18T11:19:16.582Z","step":"done","out":"/home/asus/Project/orbshot/var/local/drills/20261218T110447Z","verdicts":{"cold_start":"PASS","sigterm":"PASS","lease_handover":"PASS","stale_leader":"PASS","api_restart":"PASS","db_restore":"PASS","rpc_unavailable":"PASS"}}

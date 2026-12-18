@@ -1,0 +1,17 @@
+# boot1 2026-12-18T12:58:05Z
+/ 200 text/html
+/v2/arena 200 application/json; charset=utf-8
+/v2/health/ready 200 application/json; charset=utf-8
+/rounds/79 200 text/html
+# listeners
+127.0.0.1:55440
+127.0.0.1:8280
+127.0.0.1:8281
+127.0.0.1:9571
+# worker reasons, last 30 s
+     30 "reason":"ORE_WINDOW_UNSAFE"
+api-v2 running healthy orbshot-api:a001da27343b
+market-gateway-v2 running healthy orbshot-market-gateway:a001da27343b
+postgres-v2 running healthy postgres:16-alpine
+web-v2 running healthy orbshot-web:a001da27343b-local-combined
+worker-v2 running  orbshot-worker:a001da27343b

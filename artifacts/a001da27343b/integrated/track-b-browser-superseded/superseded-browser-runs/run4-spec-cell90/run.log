@@ -1,0 +1,39 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [combined] › e2e/combined.spec.ts:167:1 › routes: every route renders and survives refresh (local combined, three viewports) (8.1s)
+  ✘  2 [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults (3.4m)
+
+
+  1) [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+
+    TimeoutError: locator.tap: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-cell="90"]')
+
+
+      157 |     const cell = a.page.locator(`[data-cell="${c}"]`);
+      158 |     if (a.vp.startsWith("desktop")) await cell.click();
+    > 159 |     else await cell.tap();
+          |                     ^
+      160 |   }
+      161 | }
+      162 |
+        at tapCells (/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:159:21)
+        at /home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:345:3
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+  1 passed (4.1m)

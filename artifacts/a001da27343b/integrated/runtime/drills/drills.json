@@ -1,0 +1,436 @@
+[
+ {
+  "drill": "cold_start",
+  "verdict": "PASS",
+  "ms": 190945,
+  "stops": [
+   "worker stopped (TERM)",
+   "api stopped (TERM)",
+   "market-gateway stopped (TERM)"
+  ],
+  "ready_while_down": null,
+  "start_to_ready_ms": 1101,
+  "ready_detail": [],
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "46",
+     "status": "FINALIZED",
+     "cancel_reason": null,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 1
+      },
+      {
+       "player": "player1",
+       "seat": 0
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "46"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "46",
+    "status": "FINALIZED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "sigterm",
+  "verdict": "PASS",
+  "ms": 113232,
+  "round": "47",
+  "at_status": "PREPARING",
+  "stop_ms": 1534,
+  "lease_before": {
+   "leader": "Anindha:318915",
+   "epoch": "7",
+   "lease_until": "2026-12-18T11:09:26.394Z",
+   "live": true
+  },
+  "lease_after_stop": {
+   "leader": "Anindha:318915",
+   "epoch": "7",
+   "lease_until": "2026-12-18T11:08:27.917Z",
+   "live": false
+  },
+  "lease_after_restart": {
+   "leader": "Anindha:325282",
+   "epoch": "8",
+   "lease_until": "2026-12-18T11:09:34.431Z",
+   "live": true
+  },
+  "lease_released_on_term": true,
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "47",
+     "status": "FINALIZED",
+     "cancel_reason": null,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 0
+      },
+      {
+       "player": "player1",
+       "seat": 1
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "47"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "47",
+    "status": "FINALIZED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "lease_handover",
+  "verdict": "PASS",
+  "ms": 92158,
+  "round": "48",
+  "killed_at_status": "PREPARING",
+  "lease_before": {
+   "leader": "Anindha:325282",
+   "epoch": "8",
+   "lease_until": "2026-12-18T11:11:08.773Z",
+   "live": true
+  },
+  "lease_after": {
+   "leader": "standby",
+   "epoch": "9",
+   "lease_until": "2026-12-18T11:12:26.109Z",
+   "live": true
+  },
+  "handover_ms": 60713,
+  "lease_ms": 60000,
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "48",
+     "status": "CANCELLED",
+     "cancel_reason": 13,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 0
+      },
+      {
+       "player": "player1",
+       "seat": 1
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "48"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "48",
+    "status": "CANCELLED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "stale_leader",
+  "verdict": "PASS",
+  "ms": 103297,
+  "round": "49",
+  "frozen": "worker2",
+  "lease_before": {
+   "leader": "standby",
+   "epoch": "9",
+   "lease_until": "2026-12-18T11:12:35.054Z",
+   "live": true
+  },
+  "lease_after": {
+   "leader": "Anindha:331023",
+   "epoch": "10",
+   "lease_until": "2026-12-18T11:14:02.177Z",
+   "live": true
+  },
+  "takeover_ms": 60176,
+  "resumed_fenced_or_not_leader_ticks": 15,
+  "resumed_leader_ticks": 0,
+  "resumed_log_sample": [
+   "{\"at\":\"2026-12-18T11:13:02.243Z\",\"kind\":\"not_leader\"}",
+   "{\"at\":\"2026-12-18T11:13:03.248Z\",\"kind\":\"not_leader\"}",
+   "{\"at\":\"2026-12-18T11:13:04.254Z\",\"kind\":\"not_leader\"}",
+   "{\"at\":\"2026-12-18T11:13:05.255Z\",\"kind\":\"not_leader\"}",
+   "{\"at\":\"2026-12-18T11:13:06.260Z\",\"kind\":\"not_leader\"}",
+   "{\"at\":\"2026-12-18T11:13:07.264Z\",\"kind\":\"not_leader\"}"
+  ],
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "49",
+     "status": "CANCELLED",
+     "cancel_reason": 13,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 1
+      },
+      {
+       "player": "player1",
+       "seat": 0
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "49"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "49",
+    "status": "CANCELLED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "api_restart",
+  "verdict": "PASS",
+  "ms": 135884,
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "50",
+     "status": "FINALIZED",
+     "cancel_reason": null,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 0
+      },
+      {
+       "player": "player1",
+       "seat": 1
+      }
+     ]
+    }
+   ]
+  },
+  "ready_after_ms": 8,
+  "rounds": [
+   "50"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "50",
+    "status": "FINALIZED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "db_restore",
+  "verdict": "PASS",
+  "ms": 112637,
+  "counts_before": {
+   "round_cleanup": 50,
+   "settlement_components": 479,
+   "tx_attempts": 1856,
+   "arena_queue": -1,
+   "round_archive": 50
+  },
+  "counts_after_restore": {
+   "round_cleanup": 50,
+   "settlement_components": 479,
+   "tx_attempts": 1856,
+   "arena_queue": -1,
+   "round_archive": 50
+  },
+  "identical": true,
+  "restore_ms": 997,
+  "ready_ms": 777,
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "51",
+     "status": "FINALIZED",
+     "cancel_reason": null,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 1
+      },
+      {
+       "player": "player1",
+       "seat": 0
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "51"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "51",
+    "status": "FINALIZED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ },
+ {
+  "drill": "rpc_unavailable",
+  "verdict": "PASS",
+  "ms": 109174,
+  "round": "52",
+  "outage_ms": 20000,
+  "readiness_during_outage": [
+   {
+    "at_ms": 2000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 4000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 6000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 8000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 10000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 12000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 14000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   },
+   {
+    "at_ms": 16000,
+    "ready": false,
+    "reasons": [
+     "chain_unreachable"
+    ]
+   }
+  ],
+  "proxy": {
+   "refused": 361,
+   "forwarded": 3139
+  },
+  "ready_after_ms": 792,
+  "game": {
+   "code": 0,
+   "windows": [
+    {
+     "round": "52",
+     "status": "FINALIZED",
+     "cancel_reason": null,
+     "error": null,
+     "seated": [
+      {
+       "player": "player0",
+       "seat": 1
+      },
+      {
+       "player": "player1",
+       "seat": 0
+      }
+     ]
+    }
+   ]
+  },
+  "rounds": [
+   "52"
+  ],
+  "pass": true,
+  "checks": [
+   {
+    "round": "52",
+    "status": "FINALIZED",
+    "completed": true,
+    "cleanup": "done",
+    "duplicate_confirmed_action_keys": [],
+    "outstanding_seats": []
+   }
+  ]
+ }
+]

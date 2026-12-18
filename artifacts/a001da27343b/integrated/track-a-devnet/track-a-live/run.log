@@ -1,0 +1,27 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [live] › e2e/live.spec.ts:126:1 › routes: deep links and refresh on every route (live API) (51.6s)
+  ✓  2 [live] › e2e/live.spec.ts:153:1 › wrong network: a build pinned to the mainnet preview refuses the devnet service (1.6s)
+[A] pageerror Cannot read properties of null (reading 'setAttribute')
+[WebServer] 2:57:26 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of null (reading 'setAttribute')
+[WebServer]  > apply src/components/Board.tsx:101:8
+[WebServer]     99  |        const pos = reduce ? to : interpolate(from, to, performance.now() - startedAt, INTERP_MS);
+[WebServer]     100 |        const o = orb.current!, h = halo.current!;
+[WebServer]     101 |        o.setAttribute("cx", String(pos.x));
+[WebServer]         |          ^
+[WebServer]     102 |        o.setAttribute("cy", String(pos.y));
+[WebServer]     103 |        h.setAttribute("cx", String(pos.x));
+[WebServer]  > loop src/components/Board.tsx:120:6
+[WebServer] 
+[WebServer] 3:00:05 AM [vite] ws proxy error:
+[WebServer] Error: read ECONNRESET
+[WebServer]     at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+[WebServer] 3:00:05 AM [vite] ws proxy socket error:
+[WebServer] Error: read ECONNRESET
+[WebServer]     at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+  ✓  3 [live] › e2e/live.spec.ts:166:1 › two wallets and an observer play live rounds on devnet (4.9m)
+
+  Slow test file: [live] › e2e/live.spec.ts (5.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 passed (5.9m)

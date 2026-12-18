@@ -1,0 +1,1134 @@
+{
+ "A": {
+  "snap": {
+   "first_tick": {},
+   "first_paint": {},
+   "paints": 0,
+   "edits": [],
+   "joins": [],
+   "api_errors": [],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594756217
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797594756394
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594756594
+   }
+  ]
+ },
+ "B": {
+  "snap": {
+   "first_tick": {
+    "60": 1797594560161.2998,
+    "61": 1797594674010.2998
+   },
+   "first_paint": {
+    "60": {
+     "round": "60",
+     "seq": "74",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594568334.7,
+     "painted_ms": 1797594568375.9,
+     "t0_ms": 1797594567000
+    },
+    "61": {
+     "round": "61",
+     "seq": "75",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682228.9,
+     "painted_ms": 1797594682288.4,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 1130,
+   "edits": [
+    {
+     "round": "60",
+     "revision": 1,
+     "sent_ms": 1797594567504.2,
+     "ack_ms": 282.7000000011176,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 2,
+     "sent_ms": 1797594567788.5999,
+     "ack_ms": 80.20000000111759,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 3,
+     "sent_ms": 1797594568133.0999,
+     "ack_ms": 105,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 4,
+     "sent_ms": 1797594568303.7,
+     "ack_ms": 91.5,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 5,
+     "sent_ms": 1797594568605.5999,
+     "ack_ms": 57.19999999925494,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "60",
+     "offer_id": "1dabdb60-9977-4bc6-95f0-29d932ede2ba",
+     "seen_ms": 1797594550746.5999,
+     "via": "stream",
+     "left_at_seen_ms": 14251,
+     "quote_ms": 169,
+     "sign_click_ms": 4158,
+     "confirmed_ms": 4598,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797594587202,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594587228,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700895,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700913,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705908,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594543719
+   },
+   {
+    "phase": "cancelled",
+    "role": "none",
+    "at": 1797594543854
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797594550805
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797594555023
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797594555373
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797594567054
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797594579054
+   },
+   {
+    "phase": "verifying",
+    "role": "player",
+    "at": 1797594585055
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594586554
+   },
+   {
+    "phase": "mining",
+    "role": "player",
+    "at": 1797594587155
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594592054
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594640454
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594655004
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594669904
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594681054
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594693054
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594699054
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594700304
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594700904
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594708054
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594752816
+   }
+  ]
+ },
+ "C": {
+  "snap": {
+   "first_tick": {
+    "60": 1797594560160.9,
+    "61": 1797594674010
+   },
+   "first_paint": {
+    "60": {
+     "round": "60",
+     "seq": "74",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594568324,
+     "painted_ms": 1797594568350.4,
+     "t0_ms": 1797594567000
+    },
+    "61": {
+     "round": "61",
+     "seq": "75",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682228.7,
+     "painted_ms": 1797594682288.5,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 1117,
+   "edits": [
+    {
+     "round": "60",
+     "revision": 1,
+     "sent_ms": 1797594567523.9,
+     "ack_ms": 151.90000000037253,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 2,
+     "sent_ms": 1797594567731.7,
+     "ack_ms": 85.60000000149012,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "60",
+     "offer_id": "98a8cb8d-4456-4d86-b603-7888e6aa76a0",
+     "seen_ms": 1797594550464.2998,
+     "via": "stream",
+     "left_at_seen_ms": 14496,
+     "quote_ms": 248,
+     "sign_click_ms": 4196,
+     "confirmed_ms": 4512,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797594586629,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594591524,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700563,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700586,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705565,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594544198
+   },
+   {
+    "phase": "cancelled",
+    "role": "none",
+    "at": 1797594544333
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594550321
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594550421
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797594550514
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797594554721
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797594555035
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797594567021
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797594579021
+   },
+   {
+    "phase": "verifying",
+    "role": "player",
+    "at": 1797594585021
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594586438
+   },
+   {
+    "phase": "mining",
+    "role": "player",
+    "at": 1797594586571
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594592571
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594640682
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594654477
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594670371
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594681026
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594693021
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594699021
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594700271
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594700521
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594707586
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594753327
+   }
+  ]
+ },
+ "D": {
+  "snap": {
+   "first_tick": {
+    "60": 1797594560161.3,
+    "61": 1797594674010.2
+   },
+   "first_paint": {
+    "60": {
+     "round": "60",
+     "seq": "74",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594568364.8,
+     "painted_ms": 1797594568459.5999,
+     "t0_ms": 1797594567000
+    },
+    "61": {
+     "round": "61",
+     "seq": "75",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682228.8,
+     "painted_ms": 1797594682288.4,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 1109,
+   "edits": [
+    {
+     "round": "60",
+     "revision": 1,
+     "sent_ms": 1797594567554.7,
+     "ack_ms": 164.19999999925494,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 2,
+     "sent_ms": 1797594567890,
+     "ack_ms": 93.09999999962747,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 3,
+     "sent_ms": 1797594568155.5999,
+     "ack_ms": 91.5,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 4,
+     "sent_ms": 1797594568322.8,
+     "ack_ms": 110.90000000037253,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "60",
+     "offer_id": "222a0072-a80a-4d51-abb7-2a3d8faa18ce",
+     "seen_ms": 1797594550693.9,
+     "via": "stream",
+     "left_at_seen_ms": 14303.5,
+     "quote_ms": 206,
+     "sign_click_ms": 4023,
+     "confirmed_ms": 4259,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797594587110,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594587168,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700819,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705854,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594544692
+   },
+   {
+    "phase": "cancelled",
+    "role": "none",
+    "at": 1797594544807
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797594550730
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797594554848
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797594555022
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797594567013
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797594579008
+   },
+   {
+    "phase": "verifying",
+    "role": "player",
+    "at": 1797594584998
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594586498
+   },
+   {
+    "phase": "mining",
+    "role": "player",
+    "at": 1797594586998
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594591961
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594642101
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594654898
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594669848
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594680998
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594692998
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594699000
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594700248
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594700801
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594707999
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594752798
+   }
+  ]
+ },
+ "E": {
+  "snap": {
+   "first_tick": {
+    "60": 1797594560160.9001,
+    "61": 1797594674009.7002
+   },
+   "first_paint": {
+    "60": {
+     "round": "60",
+     "seq": "74",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594568323.5,
+     "painted_ms": 1797594568351,
+     "t0_ms": 1797594567000
+    },
+    "61": {
+     "round": "61",
+     "seq": "75",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682228.6,
+     "painted_ms": 1797594682288.6,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 1129,
+   "edits": [
+    {
+     "round": "60",
+     "revision": 1,
+     "sent_ms": 1797594567529.9001,
+     "ack_ms": 123,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 2,
+     "sent_ms": 1797594567728.5,
+     "ack_ms": 91.30000000074506,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    },
+    {
+     "round": "60",
+     "revision": 3,
+     "sent_ms": 1797594568141,
+     "ack_ms": 90.09999999962747,
+     "ok": true,
+     "err": null,
+     "signer": "session"
+    }
+   ],
+   "joins": [
+    {
+     "round": "60",
+     "offer_id": "4dc0326e-eadb-4762-a981-5926542e9c15",
+     "seen_ms": 1797594550309.7002,
+     "via": "poll",
+     "left_at_seen_ms": 14682.5,
+     "quote_ms": 217,
+     "sign_click_ms": 4409,
+     "confirmed_ms": 4758,
+     "error": null
+    }
+   ],
+   "api_errors": [
+    {
+     "at": 1797594586672,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700510,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700554,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705555,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594545193
+   },
+   {
+    "phase": "cancelled",
+    "role": "none",
+    "at": 1797594545298
+   },
+   {
+    "phase": "cancelled",
+    "role": "player",
+    "at": 1797594547345
+   },
+   {
+    "phase": "offered",
+    "role": "player",
+    "at": 1797594550371
+   },
+   {
+    "phase": "confirming",
+    "role": "player",
+    "at": 1797594554827
+   },
+   {
+    "phase": "preparing",
+    "role": "player",
+    "at": 1797594555078
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797594566983
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797594579002
+   },
+   {
+    "phase": "verifying",
+    "role": "player",
+    "at": 1797594584980
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594586487
+   },
+   {
+    "phase": "mining",
+    "role": "player",
+    "at": 1797594586627
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594592531
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594641642
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594654350
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594670327
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594681029
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594692977
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594698977
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594700231
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594700427
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594707577
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594753277
+   }
+  ]
+ },
+ "F": {
+  "snap": {
+   "first_tick": {
+    "61": 1797594682256.0999
+   },
+   "first_paint": {
+    "61": {
+     "round": "61",
+     "seq": "76",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682270.2,
+     "painted_ms": 1797594682350.2,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 555,
+   "edits": [],
+   "joins": [],
+   "api_errors": [
+    {
+     "at": 1797594700227,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705264,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594682139
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594682256
+   },
+   {
+    "phase": "picking",
+    "role": "player",
+    "at": 1797594682466
+   },
+   {
+    "phase": "locked",
+    "role": "player",
+    "at": 1797594693198
+   },
+   {
+    "phase": "verifying",
+    "role": "player",
+    "at": 1797594699198
+   },
+   {
+    "phase": "mining",
+    "role": "player",
+    "at": 1797594700202
+   },
+   {
+    "phase": "settling",
+    "role": "player",
+    "at": 1797594707248
+   },
+   {
+    "phase": "results",
+    "role": "player",
+    "at": 1797594751298
+   }
+  ]
+ },
+ "observer": {
+  "snap": {
+   "first_tick": {
+    "60": 1797594560161,
+    "61": 1797594674010
+   },
+   "first_paint": {
+    "60": {
+     "round": "60",
+     "seq": "74",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594568323.4,
+     "painted_ms": 1797594568374.4,
+     "t0_ms": 1797594567000
+    },
+    "61": {
+     "round": "61",
+     "seq": "75",
+     "epoch": "ee78c71e24ae4af0",
+     "received_ms": 1797594682228.7,
+     "painted_ms": 1797594682288.2,
+     "t0_ms": 1797594681000
+    }
+   },
+   "paints": 1144,
+   "edits": [],
+   "joins": [],
+   "api_errors": [
+    {
+     "at": 1797594587420,
+     "path": "GET /v2/rounds/60/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700491,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594700522,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    },
+    {
+     "at": 1797594705538,
+     "path": "GET /v2/rounds/61/result",
+     "code": "SETTLEMENT_PENDING",
+     "status": 409
+    }
+   ],
+   "stale": [],
+   "fps": 61
+  },
+  "phases": [
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594546162
+   },
+   {
+    "phase": "cancelled",
+    "role": "none",
+    "at": 1797594546275
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594550224
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594550337
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594556325
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594567024
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594579024
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594585024
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594586477
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594587330
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594592474
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797594644292
+   },
+   {
+    "phase": "waiting",
+    "role": "spectator",
+    "at": 1797594654284
+   },
+   {
+    "phase": "preparing",
+    "role": "spectator",
+    "at": 1797594670274
+   },
+   {
+    "phase": "picking",
+    "role": "spectator",
+    "at": 1797594681025
+   },
+   {
+    "phase": "locked",
+    "role": "spectator",
+    "at": 1797594693025
+   },
+   {
+    "phase": "verifying",
+    "role": "spectator",
+    "at": 1797594699024
+   },
+   {
+    "phase": "settling",
+    "role": "spectator",
+    "at": 1797594700225
+   },
+   {
+    "phase": "mining",
+    "role": "spectator",
+    "at": 1797594700427
+   },
+   {
+    "phase": "waiting",
+    "role": "none",
+    "at": 1797594707524
+   },
+   {
+    "phase": "results",
+    "role": "none",
+    "at": 1797594754274
+   }
+  ]
+ }
+}

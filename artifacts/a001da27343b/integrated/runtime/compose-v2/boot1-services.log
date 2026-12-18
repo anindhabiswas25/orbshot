@@ -1,0 +1,84 @@
+web-v2-1  | 2026-12-18T12:57:59.651341786Z 2026/12/18 12:57:59 [notice] 1#1: using the "epoll" event method
+web-v2-1  | 2026-12-18T12:57:59.651393133Z 2026/12/18 12:57:59 [notice] 1#1: nginx/1.29.8
+web-v2-1  | 2026-12-18T12:57:59.651396781Z 2026/12/18 12:57:59 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-v2-1  | 2026-12-18T12:57:59.651398739Z 2026/12/18 12:57:59 [notice] 1#1: OS: Linux 7.0.0-44-generic
+web-v2-1  | 2026-12-18T12:57:59.651400620Z 2026/12/18 12:57:59 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:524288
+web-v2-1  | 2026-12-18T12:57:59.651402573Z 2026/12/18 12:57:59 [notice] 1#1: start worker processes
+web-v2-1  | 2026-12-18T12:57:59.651534546Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 26
+web-v2-1  | 2026-12-18T12:57:59.651768770Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 27
+web-v2-1  | 2026-12-18T12:57:59.651980684Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 28
+web-v2-1  | 2026-12-18T12:57:59.652185069Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 29
+web-v2-1  | 2026-12-18T12:57:59.652427914Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 30
+web-v2-1  | 2026-12-18T12:57:59.652586982Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 31
+web-v2-1  | 2026-12-18T12:57:59.652790253Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 32
+web-v2-1  | 2026-12-18T12:57:59.653063068Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 33
+web-v2-1  | 2026-12-18T12:57:59.653446841Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 34
+web-v2-1  | 2026-12-18T12:57:59.653654801Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 35
+web-v2-1  | 2026-12-18T12:57:59.653920872Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 36
+web-v2-1  | 2026-12-18T12:57:59.654136259Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 37
+web-v2-1  | 2026-12-18T12:57:59.654400995Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 38
+web-v2-1  | 2026-12-18T12:57:59.654673124Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 39
+web-v2-1  | 2026-12-18T12:57:59.654962754Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 40
+web-v2-1  | 2026-12-18T12:57:59.655237125Z 2026/12/18 12:57:59 [notice] 1#1: start worker process 41
+web-v2-1  | 2026-12-18T12:58:04.672068033Z 127.0.0.1 - - [18/Dec/2026:12:58:04 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "Wget" "-"
+web-v2-1  | 2026-12-18T12:58:05.137285596Z 127.0.0.1 - - [18/Dec/2026:12:58:05 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "curl/8.5.0" "-"
+web-v2-1  | 2026-12-18T12:58:05.312336833Z 127.0.0.1 - - [18/Dec/2026:12:58:05 +0000] "GET / HTTP/1.1" 200 641 "-" "curl/8.5.0" "-"
+web-v2-1             | 2026-12-18T12:58:05.334011569Z 127.0.0.1 - - [18/Dec/2026:12:58:05 +0000] "GET /v2/arena HTTP/1.1" 200 551 "-" "curl/8.5.0" "-"
+market-gateway-v2-1  | 2026-12-18T12:57:55.432103722Z {"t":"2026-12-18T12:57:55.429Z","svc":"market-gateway-v2","step":"boot","profile":"production","deployment":null,"genesis":"BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f","program":"EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N","epoch":"ee4f166c947e4363"}
+web-v2-1             | 2026-12-18T12:58:05.348393135Z 127.0.0.1 - - [18/Dec/2026:12:58:05 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "curl/8.5.0" "-"
+market-gateway-v2-1  | 2026-12-18T12:57:55.504676345Z {"t":"2026-12-18T12:57:55.504Z","svc":"market-gateway-v2","step":"gateway_v2_started","port":9571,"feeds":[1,2,6,13,14,15]}
+market-gateway-v2-1  | 2026-12-18T12:57:56.076955515Z {"t":"2026-12-18T12:57:56.076Z","svc":"market-gateway-v2","step":"pyth_stream_open","url":"wss://pyth-lazer-0.dourolabs.app/v1/stream"}
+web-v2-1             | 2026-12-18T12:58:05.357640507Z 127.0.0.1 - - [18/Dec/2026:12:58:05 +0000] "GET /rounds/79 HTTP/1.1" 200 641 "-" "curl/8.5.0" "-"
+migrate-v2-1         | 2026-12-18T12:57:53.666008116Z up to date
+api-v2-1             | 2026-12-18T12:57:56.469727288Z {"step":"api_listening","url":"http://127.0.0.1:8280","v1":"off"}
+web-v2-1             | 2026-12-18T12:58:14.750764677Z 127.0.0.1 - - [18/Dec/2026:12:58:14 +0000] "GET /v2/health/ready HTTP/1.1" 200 922 "-" "Wget" "-"
+web-v2-1             | 2026-12-18T12:58:24.808482335Z 127.0.0.1 - - [18/Dec/2026:12:58:24 +0000] "GET /v2/health/ready HTTP/1.1" 200 923 "-" "Wget" "-"
+worker-v2-1          | 2026-12-18T12:57:55.688335645Z {"step":"worker_v2_profile","profile":"production","cluster":"BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f","program":"EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N"}
+worker-v2-1          | 2026-12-18T12:57:55.925045457Z {"at":"2026-12-18T12:57:55.924Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:57:56.964556045Z {"at":"2026-12-18T12:57:56.964Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+web-v2-1             | 2026-12-18T12:58:34.874070808Z 127.0.0.1 - - [18/Dec/2026:12:58:34 +0000] "GET /v2/health/ready HTTP/1.1" 200 924 "-" "Wget" "-"
+postgres-v2-1        | 2026-12-18T12:57:47.624385042Z 
+worker-v2-1          | 2026-12-18T12:57:57.991662600Z {"at":"2026-12-18T12:57:57.991Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:57:59.024233644Z {"at":"2026-12-18T12:57:59.024Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:00.063517757Z {"at":"2026-12-18T12:58:00.063Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:01.093089692Z {"at":"2026-12-18T12:58:01.092Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:02.118629061Z {"at":"2026-12-18T12:58:02.118Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:03.146602301Z {"at":"2026-12-18T12:58:03.146Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:04.175512569Z {"at":"2026-12-18T12:58:04.175Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:05.212336027Z {"at":"2026-12-18T12:58:05.212Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:06.240961355Z {"at":"2026-12-18T12:58:06.240Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:07.262376914Z {"at":"2026-12-18T12:58:07.262Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:08.283108422Z {"at":"2026-12-18T12:58:08.282Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:09.317698978Z {"at":"2026-12-18T12:58:09.317Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:10.343940916Z {"at":"2026-12-18T12:58:10.343Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:11.379645416Z {"at":"2026-12-18T12:58:11.379Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:12.402607838Z {"at":"2026-12-18T12:58:12.402Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:13.425421835Z {"at":"2026-12-18T12:58:13.425Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+postgres-v2-1        | 2026-12-18T12:57:47.624450560Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+worker-v2-1          | 2026-12-18T12:58:14.450918844Z {"at":"2026-12-18T12:58:14.449Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+postgres-v2-1        | 2026-12-18T12:57:47.624458863Z 
+worker-v2-1          | 2026-12-18T12:58:15.470930902Z {"at":"2026-12-18T12:58:15.470Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:16.495712403Z {"at":"2026-12-18T12:58:16.495Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:17.524380260Z {"at":"2026-12-18T12:58:17.524Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:18.551256638Z {"at":"2026-12-18T12:58:18.550Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:19.575089028Z {"at":"2026-12-18T12:58:19.574Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:20.598089713Z {"at":"2026-12-18T12:58:20.597Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:21.627020446Z {"at":"2026-12-18T12:58:21.626Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:22.652052807Z {"at":"2026-12-18T12:58:22.651Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:23.675079160Z {"at":"2026-12-18T12:58:23.674Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:24.693717780Z {"at":"2026-12-18T12:58:24.693Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:25.713728856Z {"at":"2026-12-18T12:58:25.713Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:26.752508936Z {"at":"2026-12-18T12:58:26.752Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:27.775286783Z {"at":"2026-12-18T12:58:27.774Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:28.795762418Z {"at":"2026-12-18T12:58:28.795Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:29.824357104Z {"at":"2026-12-18T12:58:29.824Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:30.844049103Z {"at":"2026-12-18T12:58:30.843Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:31.869862197Z {"at":"2026-12-18T12:58:31.869Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:32.891496848Z {"at":"2026-12-18T12:58:32.891Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:33.916933639Z {"at":"2026-12-18T12:58:33.916Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+worker-v2-1          | 2026-12-18T12:58:34.936702856Z {"at":"2026-12-18T12:58:34.936Z","kind":"waiting","reason":"ORE_WINDOW_UNSAFE"}
+postgres-v2-1        | 2026-12-18T12:57:47.656979718Z 2026-12-18 12:57:47.656 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+postgres-v2-1        | 2026-12-18T12:57:47.657014249Z 2026-12-18 12:57:47.656 UTC [1] LOG:  listening on IPv4 address "127.0.0.1", port 55440
+postgres-v2-1        | 2026-12-18T12:57:47.661992005Z 2026-12-18 12:57:47.661 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.55440"
+postgres-v2-1        | 2026-12-18T12:57:47.669897684Z 2026-12-18 12:57:47.669 UTC [29] LOG:  database system was shut down at 2026-12-18 12:20:27 UTC
+postgres-v2-1        | 2026-12-18T12:57:47.680441907Z 2026-12-18 12:57:47.680 UTC [1] LOG:  database system is ready to accept connections

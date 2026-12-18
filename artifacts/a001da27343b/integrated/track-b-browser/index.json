@@ -1,0 +1,9 @@
+{
+ "path": "var/evidence-stage/local-only/track-b-five-seats-trace.scrubbed.zip",
+ "bytes": 461657953,
+ "sha256": "6651a1d424f6c009d90a335963b37e81a105f7bd398dd3c902fc65985228ddd1",
+ "scrubbed_matches": 10356,
+ "source": "var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip",
+ "rounds": "79 (5 seats), 80 (2 seats), 81 (PER outage), 82 (VRF stall), replay of 79 and 80",
+ "why_local_only": "too large for the repository"
+}

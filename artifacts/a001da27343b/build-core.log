@@ -1,0 +1,4 @@
+warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/asus/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/asus/.cargo/bin` before `/home/asus/.local/share/solana/install/active_release/bin` in your PATH.
+    Finished `release` profile [optimized] target(s) in 0.25s
+warning: This `cargo-build-sbf` was installed with the Solana CLI. Install the latest version with `cargo install cargo-build-sbf`, then either delete or rename `/home/asus/.local/share/solana/install/active_release/bin/cargo-build-sbf`, or place `/home/asus/.cargo/bin` before `/home/asus/.local/share/solana/install/active_release/bin` in your PATH.
+build-core: 133992 bytes, sha256 220695ca928248726d6bb9ba4ed989922227bbdd69c016e4691db5bae9af8e95

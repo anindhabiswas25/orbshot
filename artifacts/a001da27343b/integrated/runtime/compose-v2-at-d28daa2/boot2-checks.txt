@@ -1,0 +1,19 @@
+# boot2 2026-12-18T12:20:26Z (after 'down' + 'v2.sh launch' on the kept volume; migrate: up to date)
+/ 200 text/html
+/v2/arena 200 application/json; charset=utf-8
+/v2/health/ready 200 application/json; charset=utf-8
+/rounds/67 200 text/html
+# listeners
+127.0.0.1:55440
+127.0.0.1:8280
+127.0.0.1:8281
+127.0.0.1:9571
+# worker reasons, last 30 s
+     18 "reason":"BOARD_ENDED"
+      2 "reason":"BOARD_UNSET"
+     10 "reason":"INSUFFICIENT_DEMAND"
+api-v2 running healthy orbshot-api:d28daa20c6c8
+market-gateway-v2 running healthy orbshot-market-gateway:d28daa20c6c8
+postgres-v2 running healthy postgres:16-alpine
+web-v2 running healthy orbshot-web:d28daa20c6c8-local-combined
+worker-v2 running  orbshot-worker:d28daa20c6c8

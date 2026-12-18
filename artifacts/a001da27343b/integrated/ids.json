@@ -1,0 +1,30 @@
+{
+ "candidate": "a001da27343bae6b589125e593ef0b1406377215",
+ "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+ "elf_sha256": "220695ca928248726d6bb9ba4ed989922227bbdd69c016e4691db5bae9af8e95",
+ "elf_bytes": 133992,
+ "schema": "0009_market_v2.sql",
+ "networks": {
+  "track_a": {
+   "cluster": "devnet",
+   "note": "lab program, market-only, no ORE"
+  },
+  "track_b": {
+   "cluster": "local surfpool, 300 ms slots",
+   "genesis": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+   "ore": "official ORE program copies",
+   "funds": "valueless"
+  }
+ },
+ "images": {
+  "worker": "orbshot-worker:a001da27343b",
+  "api": "orbshot-api:a001da27343b",
+  "market-gateway": "orbshot-market-gateway:a001da27343b",
+  "web": "orbshot-web:a001da27343b-local-combined"
+ },
+ "track_c": "artifacts/a001da27343b/manifest.json",
+ "provenance": {
+  "finance_batch_cancel_drills": "ran after 1efea82; services/packages/programs changed since only in a001da2 (API read path)",
+  "browser_compose_trackc": "a001da27343bae6b589125e593ef0b1406377215"
+ }
+}

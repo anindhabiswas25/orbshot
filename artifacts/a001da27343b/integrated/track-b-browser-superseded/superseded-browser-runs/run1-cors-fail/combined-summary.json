@@ -1,0 +1,212 @@
+{
+ "started": "2026-12-18T11:19:33.861Z",
+ "environment": "local-combined (Track B)",
+ "routes": [
+  {
+   "viewport": "desktop",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "desktop",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "phone",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/play",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/how-it-works",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/activity",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/recovery",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/status",
+   "status": 200,
+   "overflow": 0
+  },
+  {
+   "viewport": "small",
+   "route": "/nope",
+   "status": 200,
+   "overflow": 0
+  }
+ ],
+ "health_via_web_origin": {
+  "ready": true,
+  "reasons": [],
+  "genesis_hash": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+  "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+  "profile": "production",
+  "deployment": null,
+  "elf_sha256": null,
+  "schema": "0009_market_v2.sql",
+  "chain": true,
+  "gateway": {
+   "ready": true,
+   "age_ms": 466,
+   "detail": {
+    "pyth": {
+     "dropped": {
+      "older": 0,
+      "invalid": 0,
+      "duplicate": 0
+     },
+     "accepted": 7212,
+     "messages": 1202,
+     "connected": true,
+     "feed_age_ms": 124
+    },
+    "epoch": "ee78c71e24ae4af0",
+    "rounds": [],
+    "schema": "0009_market_v2.sql",
+    "genesis": "BSsbb6DC8cB6x38DmDUYbAtDh7RVjhdFL4LT7mPh6i4f",
+    "profile": "production",
+    "published": 1356,
+    "deployment": null,
+    "elf_sha256": null,
+    "gateway_id": "local:339004:ee78c7",
+    "program_id": "EFaf4rNhbpJVq9GmsaA8ZYV6jX6182XWvNgPQHHT5U5N",
+    "notify_failures": 0
+   }
+  },
+  "market_stream": {
+   "subscribers": 0,
+   "received": 160,
+   "rejected": 0,
+   "delivered": 0,
+   "coalesced": 0
+  }
+ },
+ "worker_restart": {
+  "stop": "worker stopped (TERM)",
+  "start": "worker pid 347948"
+ },
+ "round1": {
+  "round": "53",
+  "extras": {
+   "A": 1,
+   "B": 3,
+   "C": 0,
+   "D": 2,
+   "E": 1
+  },
+  "quotes": {
+   "E": "Market entry\t0.10 Local SOL\nMining reserve\n3 cells × 0.003333333, dust 1 lamports returned\n\t0.01 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00702568 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00489984 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.12194052 Local SOL\nExact\t121,940,520 lamports",
+   "D": "Market entry\t0.10 Local SOL\nMining reserve\n4 cells × 0.005, dust 0 lamports returned\n\t0.02 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00702568 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00489984 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.13194052 Local SOL\nExact\t131,940,520 lamports",
+   "B": "Market entry\t0.10 Local SOL\nMining reserve\n5 cells × 0.006, dust 0 lamports returned\n\t0.03 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00702568 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00489984 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.14194052 Local SOL\nExact\t141,940,520 lamports",
+   "C": "Market entry\t0.10 Local SOL\nMining reserve\nnone\n\t0.00 Local SOL\nFirst-time setup (up to)\t0.00 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00322944 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.10324444 Local SOL\nExact\t103,244,440 lamports",
+   "A": "Market entry\t0.10 Local SOL\nMining reserve\n3 cells × 0.003333333, dust 1 lamports returned\n\t0.01 Local SOL\nFirst-time setup (up to)\n0.00089088 refundable deposit\n\t0.00702568 Local SOL\nAccount rent (up to)\nreturned when the round accounts close\n\t0.00489984 Local SOL\nNetwork fees (up to)\t0.000015 Local SOL\nOrbshot fee\t0.00 Local SOL\nMaximum wallet debit\t0.12194052 Local SOL\nExact\t121,940,520 lamports"
+  }
+ },
+ "round1_pair": {
+  "shown": "DOGE → · XRP ↑",
+  "seqs": [
+   70,
+   70,
+   70,
+   70,
+   70,
+   70
+  ],
+  "api_pair": null
+ },
+ "finished": "2026-12-18T11:20:15.039Z"
+}

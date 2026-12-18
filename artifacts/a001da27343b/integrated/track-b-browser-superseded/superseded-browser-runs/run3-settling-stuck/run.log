@@ -1,0 +1,49 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [combined] › e2e/combined.spec.ts:167:1 › routes: every route renders and survives refresh (local combined, three viewports) (6.4s)
+  ✘  2 [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults (12.1m)
+
+
+  1) [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+
+    Error: B → results
+
+    B → results
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^(results)$/
+    Received string:  "settling"
+
+    Call Log:
+    - Timeout 600000ms exceeded while waiting on the predicate
+
+      82 |
+      83 | async function waitPhase(a: Actor, phases: string[], timeout: number) {
+    > 84 |   await expect.poll(() => phase(a), { timeout, intervals: [200], message: `${a.name} → ${phases.join("|")}` }).toMatch(new RegExp(`^(${phases.join("|")})$`));
+         |                                                                                                                ^
+      85 |   return phase(a);
+      86 | }
+      87 |
+        at waitPhase (/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:84:112)
+        at map (/home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:319:34)
+        at /home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:319:23
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [combined] › e2e/combined.spec.ts (12.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [combined] › e2e/combined.spec.ts:198:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+  1 passed (16.5m)

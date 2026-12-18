@@ -1,0 +1,113 @@
+{
+ "inputs": [
+  "var/evidence-stage/cancel20/chunk1/windows.jsonl",
+  "var/evidence-stage/cancel20/chunk2/windows.jsonl",
+  "var/evidence-stage/cancel20/chunk3/windows.jsonl",
+  "var/evidence-stage/cancel20/chunk4/windows.jsonl",
+  "var/evidence-stage/cancel20/chunk5/windows.jsonl"
+ ],
+ "distributions": {
+  "join_confirm_ms": {
+   "n": 45,
+   "p50": 145.9,
+   "p95": 325.9,
+   "p99": 340.7,
+   "max": 341.540283203125
+  },
+  "quote_ms": {
+   "n": 45,
+   "p50": 44.1,
+   "p95": 56.2,
+   "p99": 59.8,
+   "max": 61.166259765625
+  },
+  "edit_ack_ms": {
+   "n": 213,
+   "p50": 40.4,
+   "p95": 67.7,
+   "p99": 70.5,
+   "max": 75.519287109375
+  },
+  "readback_ms": {
+   "n": 60,
+   "p50": 3.4,
+   "p95": 6.3,
+   "p99": 9.1,
+   "max": 9.502197265625
+  },
+  "next_offer_ms": {
+   "n": 20,
+   "p50": 54833.1,
+   "p95": 91459.7,
+   "p99": 95708.3,
+   "max": 96770.435546875
+  },
+  "per_token_ms": {
+   "n": 45,
+   "p50": 13.0,
+   "p95": 20.3,
+   "p99": 21.5,
+   "max": 21.9638671875
+  }
+ },
+ "by_scenario": {
+  "cxl_offer": {
+   "windows": 5,
+   "finalized": 0,
+   "cancelled": 5,
+   "failed": 0,
+   "accepted_edits": 0,
+   "rejected_edits": 0,
+   "rejected_by_error": {},
+   "lock_probes": {}
+  },
+  "cxl_pair": {
+   "windows": 5,
+   "finalized": 0,
+   "cancelled": 5,
+   "failed": 0,
+   "accepted_edits": 0,
+   "rejected_edits": 0,
+   "rejected_by_error": {},
+   "lock_probes": {}
+  },
+  "cxl_per": {
+   "windows": 5,
+   "finalized": 0,
+   "cancelled": 5,
+   "failed": 0,
+   "accepted_edits": 0,
+   "rejected_edits": 270,
+   "rejected_by_error": {
+    "failed to get recent blockhash: SolanaJSONRPCError: failed to get latest blockhash: fault: per_unavailable": 270
+   },
+   "lock_probes": {}
+  },
+  "cxl_pyth": {
+   "windows": 5,
+   "finalized": 0,
+   "cancelled": 5,
+   "failed": 0,
+   "accepted_edits": 109,
+   "rejected_edits": 20,
+   "rejected_by_error": {
+    "WrongPhase": 10,
+    "Timeout": 10
+   },
+   "lock_probes": {}
+  },
+  "pubrestart": {
+   "windows": 5,
+   "finalized": 5,
+   "cancelled": 0,
+   "failed": 0,
+   "accepted_edits": 104,
+   "rejected_edits": 20,
+   "rejected_by_error": {
+    "WrongPhase": 10,
+    "Timeout": 10
+   },
+   "lock_probes": {}
+  }
+ }
+}

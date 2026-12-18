@@ -1,0 +1,47 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [combined] › e2e/combined.spec.ts:180:1 › routes: every route renders and survives refresh (local combined, three viewports) (8.4s)
+  ✘  2 [combined] › e2e/combined.spec.ts:211:1 › five seats, a sixth player, replay, privacy, lock, payments, faults (4.7m)
+
+
+  1) [combined] › e2e/combined.spec.ts:211:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByLabel('Your selected cells').getByText('saved privately')
+    Expected: 1
+    Received: 0
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveCount" getByLabel('Your selected cells').getByText('saved privately') with timeout 12000ms
+      - waiting for getByLabel('Your selected cells').getByText('saved privately')
+        28 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      402 |   const r3 = await roundIdOf(A);
+      403 |   await tapCells(A, [22], "market");
+    > 404 |   await expect(A.page.getByLabel("Your selected cells").getByText("saved privately")).toHaveCount(1, { timeout: 12_000 });
+          |                                                                                       ^
+      405 |   await fault("per_unavailable", 4_000);
+      406 |   await tapCells(A, [23], "market");
+      407 |   await sleep(1_500);
+        at /home/asus/Project/orbshot/apps/web/e2e/combined.spec.ts:404:87
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    Error Context: ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../var/acceptance/track-b-combined/playwright/combined-five-seats-a-sixt-a96a8-rivacy-lock-payments-faults-combined/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [combined] › e2e/combined.spec.ts:211:1 › five seats, a sixth player, replay, privacy, lock, payments, faults 
+  1 passed (5.6m)
